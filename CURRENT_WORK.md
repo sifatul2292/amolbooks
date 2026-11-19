@@ -1,5 +1,12 @@
 # CURRENT_WORK
 
+## Profit dashboard special-package contribution (2026-11-19)
+
+- Reproduced the reported unavailable contribution with a mixed ordinary-book + “সফল উদ্যোক্তা বান্ডেল” order lacking historical cost snapshots. Decision analytics looked up all order-line IDs only in Product; special-package IDs never resolved, so their missing COGS disabled contribution for the entire period.
+- Registered SpecialPackage in DashboardModule. Decision analytics now resolves unmatched IDs against special packages, populates component product costs, and totals cost × component quantity for one package. The existing calculation then multiplies by ordered package quantity and consistently uses this estimated cost in summary, profit bridge, trend, comparison, source and product contribution. Saved `costPriceAtOrder` still wins. Empty packages, deleted components and missing/invalid component costs remain unavailable; explicit zero cost is valid. No order data is rewritten.
+- Added `scripts/check-profit-dashboard-packages.cjs`: reproduced the pre-fix failure (`null` contribution instead of ৳475.50), then passed mixed-order arithmetic, package/component quantities, profit bridge, comparison-only package lookup, snapshot priority, ordinary-book behavior, missing costs, deleted packages and zero-cost cases. Existing publication/filter check and API build pass. `npm run lint` still fails before linting because the existing configuration ignores the entire source glob.
+- Prepared the focused dashboard fix for `codex/prod-release-20260926`; not deployed or verified against production orders. On the VPS use `AMOL_DEPLOY_BRANCH=codex/prod-release-20260926 bash scripts/vps-safe-pull.sh`, rebuild the API and restart `amolbooks-api`. Existing unrelated working-tree changes, including the publication/filter work, are excluded from this release commit and preserved locally.
+
 ## Security and startup fixes release (2026-10-17)
 
 - Prepared the admin signup, password reset and product startup flash fixes for `codex/prod-release-20260926`. Unrelated working changes and generated API output are excluded; VPS deployment must rebuild the API from source. Use `AMOL_DEPLOY_BRANCH=codex/prod-release-20260926 bash scripts/vps-safe-pull.sh`, then build in `api/` and restart `amolbooks-api`.
