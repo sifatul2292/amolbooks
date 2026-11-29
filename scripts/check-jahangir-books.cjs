@@ -99,8 +99,8 @@ async function main(){
   assert.equal(await t.page.locator('app-header').count(),1);assert.equal(await t.page.locator('app-footer').count(),1);
   assert.equal(await t.page.locator('.aj-hero-price,[data-aj-full-delivery]').count(),0,'Hero price and delivery blocks are removed');
   assert.equal(await t.page.locator('#aj-choose .aj-heading h2').innerText(),'আপনার পছন্দ অনুযায়ী বেছে নিন');
-  assert.match(await t.page.locator('[data-aj-selected-delivery]').innerText(),/৬ টি বই একত্রে নিলে ডেলিভারি চার্জ একদম ফ্রি/);
-  assert.match(await t.page.locator('[data-aj-full-offer]').innerText(),/৬ টি বই একত্রে নিলে ডেলিভারি চার্জ একদম ফ্রি/);
+  assert.match(await t.page.locator('[data-aj-selected-delivery]').innerText(),/৬ টি বই একত্রে নিলে শুধুমাত্র আজকের জন্য ডেলিভারি চার্জ একদম ফ্রি/);
+  assert.match(await t.page.locator('[data-aj-full-offer]').innerText(),/৬ টি বই একত্রে নিলে শুধুমাত্র আজকের জন্য ডেলিভারি চার্জ একদম ফ্রি/);
   assert.equal(await t.page.locator('.aj-author-profile img').getAttribute('alt'),config.author);
   await t.page.waitForFunction(()=>document.querySelector('.aj-author-profile img').naturalWidth>0);
   assert.equal(await t.page.locator('.aj-receipt [data-aj-buy]').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(179, 73, 32)','Receipt buy button has the requested contrasting background');
@@ -127,14 +127,17 @@ async function main(){
   assert.equal(await t.page.locator('app-product-list > :not(#ab-jahangir-books):visible').count(),0,'Only the six-book landing content is visible');
   await t.page.locator('[data-aj-custom]').click();assert.equal(await t.page.locator('[data-aj-select]:checked').count(),2,'Custom choice does not reset selected books');
   await t.page.locator('[data-aj-select-all]').check();assert.equal(await t.page.locator('[data-aj-select]:checked').count(),6);
-  for(const width of [320,375,414,768,1024,1440]){
+  for(const width of [320,375,414,545,768,1024,1440]){
    await t.page.setViewportSize({width,height:1050});await t.page.waitForTimeout(100);
    assert.equal(await t.page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,'No overflow at '+width);
    assert.equal(await t.page.locator('.aj-book').count(),6);
    assert.equal(await t.page.locator('[data-aj-add]').count(),0,'Landing has no Add to Cart action');
    assert.equal(await t.page.locator('.aj-receipt [data-aj-buy]').isVisible(),true);
    if(width<768){
-    assert.equal(await t.page.locator('.aj-mobile-offer').innerText(),'৬ টি বই একত্রে নিলে ডেলিভারি চার্জ একদম ফ্রি');
+    assert.equal(await t.page.locator('app-header .bottom-nav').isVisible(),false,'Native bottom nav hidden only on collection');
+    const bar=await t.page.locator('.aj-mobile-buy').evaluate(el=>({height:el.getBoundingClientRect().height,bottom:el.getBoundingClientRect().bottom,background:getComputedStyle(el).backgroundColor}));
+    assert.ok(bar.height<=100,'Compact bottom bar at '+width);assert.equal(bar.bottom,1050,'Bar meets viewport bottom');assert.equal(bar.background,'rgb(255, 243, 215)','Distinct warm background');
+    assert.equal(await t.page.locator('.aj-mobile-offer').innerText(),'৬ টি বই একত্রে নিলে শুধুমাত্র আজকের জন্য ডেলিভারি চার্জ একদম ফ্রি');
     const controls=await t.page.locator('.aj-mobile-buy').evaluate(el=>{const b=el.querySelector('button').getBoundingClientRect(),w=el.querySelector('.aj-whatsapp').getBoundingClientRect(),v=el.firstElementChild.getBoundingClientRect();return {gap:w.left-b.right,width:w.width,height:w.height,offerInside:v.left>=0&&v.right<=innerWidth};});
     assert.ok(controls.gap>=0&&controls.width>=44&&controls.height>=44&&controls.offerInside,'WhatsApp and order controls fit '+width);
    }
@@ -149,9 +152,9 @@ async function main(){
   t=await setup(browser,{stock:{[books[0].slug]:0}});await ready(t.page);assert.equal(await t.page.locator('[data-aj-full-buy]').isEnabled(),false);assert.equal(await t.page.locator('[data-aj-select="'+books[0].slug+'"]').isEnabled(),false);assert.equal(await t.page.locator('[data-aj-select]:checked').count(),5);await t.context.close();
   t=await setup(browser,{existing:[{product:ids[0],selectedQty:2,collectionSource:'abdullah-jahangir'},{product:ids[5],selectedQty:1,collectionSource:'abdullah-jahangir'}]});await t.page.goto(origin+'/checkout');await t.page.locator('#ab-collection-delivery').waitFor();assert.match(await t.page.locator('#ab-collection-delivery').innerText(),/২.৩১ কেজি/,'Normal checkout still uses cart quantities');await t.context.close();
   t=await setup(browser,{missingWeight:true});await ready(t.page);await select(t.page,[0,1]);assert.match(await t.page.locator('[data-aj-selected-delivery]').innerText(),/ওজনের তথ্য সম্পূর্ণ পাওয়া যায়নি/);await t.context.close();
-  t=await setup(browser,{failShipping:true});await ready(t.page);assert.equal(await t.page.locator('[data-aj-full-buy]').isEnabled(),true,'Delivery estimate failure does not block purchase');assert.match(await t.page.locator('[data-aj-selected-delivery]').innerText(),/৬ টি বই একত্রে নিলে ডেলিভারি চার্জ একদম ফ্রি/);await t.context.close();
+  t=await setup(browser,{failShipping:true});await ready(t.page);assert.equal(await t.page.locator('[data-aj-full-buy]').isEnabled(),true,'Delivery estimate failure does not block purchase');assert.match(await t.page.locator('[data-aj-selected-delivery]').innerText(),/৬ টি বই একত্রে নিলে শুধুমাত্র আজকের জন্য ডেলিভারি চার্জ একদম ফ্রি/);await t.context.close();
   t=await setup(browser,{failLoad:true});await t.page.locator('[data-aj-retry]').waitFor();assert.equal(await t.page.locator('[data-aj-buy]').count(),0);t.state.failLoad=false;await t.page.locator('[data-aj-retry]').click();await ready(t.page);
-  await t.page.goto(origin+'/product-list');assert.equal(await t.page.locator('#ab-jahangir-books').count(),0,'Ordinary catalogue is untouched');await t.context.close();
+  await t.page.setViewportSize({width:375,height:900});await t.page.goto(origin+'/product-list');assert.equal(await t.page.locator('#ab-jahangir-books').count(),0,'Ordinary catalogue is untouched');assert.equal(await t.page.locator('app-header .bottom-nav').isVisible(),true,'Bottom nav returns on other routes');await t.page.goBack();await ready(t.page);assert.equal(await t.page.locator('app-header .bottom-nav').isVisible(),false,'Collection return hides nav again');await t.context.close();
   console.log('Six-book collection passed: six catalogue titles, reader quotes/reviewer names without retailer details, simplified hero and revised heading, weight/slab estimates, checkout weight/zone/quantity/fallback, native shell, selection/totals, one/two/all, responsive layouts, all six PDF readers/close controls, single on-page purchase action, no cart detour, native checkout quantities, notebook exclusion, stock, scroll stability, loading and route cleanup.');
  }finally{await browser.close();}
 }

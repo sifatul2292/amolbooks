@@ -127,12 +127,12 @@ html.ab-jahangir-collection app-product-list > :not(#ab-jahangir-books) { displa
  .aj-layout { grid-template-columns:minmax(0,1fr); gap:24px; } .aj-grid { gap:14px; } .aj-book { grid-template-columns:82px minmax(0,1fr); padding:16px; gap:14px; }
  .aj-book-cover img { width:82px; height:116px; } .aj-book h3 { font-size:18px; } .aj-description { font-size:13px; }
  .aj-receipt { position:static; padding:20px; }
- .aj-mobile-buy { position:fixed; z-index:10040; left:0; right:0; bottom:calc(60px + env(safe-area-inset-bottom,0px)); display:grid; grid-template-columns:minmax(62px,1fr) auto auto; align-items:center; gap:8px; padding:8px 12px 10px; background:var(--aj-paper); border-top:1px solid var(--aj-line); }
- .aj-mobile-buy small { display:block; color:var(--aj-muted); font-size:12px; } .aj-mobile-buy strong { font-size:20px; } .aj-mobile-buy .aj-primary { min-height:48px; font-size:15px; padding:10px 16px; }
+ .aj-mobile-buy { position:fixed; z-index:10040; left:0; right:0; bottom:0; display:grid; grid-template-columns:minmax(62px,1fr) auto auto; align-items:center; gap:4px 8px; padding:6px 10px calc(6px + env(safe-area-inset-bottom,0px)); background:#fff3d7; border-top:2px solid #d6ac60; }
+ .aj-mobile-buy small { display:block; color:#695737; font-size:10px; line-height:1.3; } .aj-mobile-buy strong { font-size:18px; line-height:1.3; } .aj-mobile-buy .aj-primary { min-height:44px; padding:8px 10px; }
  .aj-mobile-buy .aj-status { grid-column:1 / -1; font-size:12px; }
- .aj-mobile-buy .aj-primary { font-size:14px; padding-inline:12px; }
- #ab-jahangir-books .aj-mobile-offer { grid-column:1 / -1; padding:6px 10px; border-radius:5px; background:#fff0c7; color:#563e12; text-align:center; font-size:14px; font-weight:600; line-height:1.4; }
- #ab-jahangir-books .aj-whatsapp { display:flex; align-items:center; justify-content:center; gap:6px; min-width:44px; min-height:48px; padding:10px; border:1px solid #175c36; border-radius:6px; color:#175c36; background:#edf6ef; font:600 13px/1.4 Arial,sans-serif; }
+ .aj-mobile-buy .aj-primary { font-size:13px; }
+ #ab-jahangir-books .aj-mobile-offer { grid-column:1 / -1; padding:0; color:#563e12; text-align:center; font-size:12px; font-weight:600; line-height:1.3; }
+ #ab-jahangir-books .aj-whatsapp { display:flex; align-items:center; justify-content:center; gap:6px; min-width:44px; min-height:44px; padding:8px; border:1px solid #175c36; border-radius:6px; color:#175c36; background:#edf6ef; font:600 13px/1.4 Arial,sans-serif; }
  .aj-whatsapp svg { width:22px; height:22px; flex:none; }
  .aj-whatsapp span { display:none; } .aj-mobile-buy .aj-status:empty { display:none; }
 }
@@ -140,7 +140,8 @@ html.ab-jahangir-collection app-product-list > :not(#ab-jahangir-books) { displa
 @media(max-width:360px) { .aj-book { grid-template-columns:70px minmax(0,1fr); padding:13px; gap:12px; } .aj-book-cover img { width:70px; height:104px; } .aj-book h3 { font-size:16px; } .aj-choice { font-size:13px; } }
 </style>
 <style>
-html.ab-jahangir-collection #ab-header-ticker { display:none!important; }
+html.ab-jahangir-collection #ab-header-ticker,
+html.ab-jahangir-collection app-header .bottom-nav { display:none!important; }
 /* Give ordering its own section, separate from the book cards and reviews. */
 .aj-checkout-section { padding-block:36px 48px; background:#edf4ef; border-block:1px solid #d3e2d7; }
 .aj-checkout { scroll-margin-top:20px; max-width:780px; margin-inline:auto; padding:28px; border:2px solid var(--aj-green); border-radius:12px; background:var(--aj-paper); box-shadow:0 8px 24px #173b2510; overflow:hidden; }
@@ -180,7 +181,7 @@ html.ab-jahangir-collection #ab-header-ticker { display:none!important; }
  if(window.__amolJahangirBooks)return;window.__amolJahangirBooks=true;
  var local=/^(localhost|127\.0\.0\.1|\[?::1\]?)$/.test(location.hostname)||/^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(location.hostname)||/\.trycloudflare\.com$/.test(location.hostname);
  var API=local?location.origin+'/api':'https://apisub.amolbooks.com/api';
- var FREE_DELIVERY_TEXT='৬ টি বই একত্রে নিলে ডেলিভারি চার্জ একদম ফ্রি';
+ var FREE_DELIVERY_TEXT='৬ টি বই একত্রে নিলে শুধুমাত্র আজকের জন্য ডেলিভারি চার্জ একদম ফ্রি';
  var shipping=null,checkout=null,checkoutSignature='',config,books=[],selected={},loading=false,failed=false,busy=false,notice='',syncing=false,restored=false,choiceVersion=0;
  var inlineFunnel={},inlineQuote=null,inlineQuoteKey='',inlineQuoteSerial=0,inlineQuoteTimer=null,inlineQuoteError='',inlineSending=false,inlineOrder=null,inlineDraft={},inlineEpsEnabled=false;
  try{inlineOrder=JSON.parse(sessionStorage.getItem('aj-inline-order-v1')||'null');inlineDraft=JSON.parse(sessionStorage.getItem('aj-inline-draft-v1')||'{}');}catch(_){}
