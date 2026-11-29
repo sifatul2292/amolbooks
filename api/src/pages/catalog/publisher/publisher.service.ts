@@ -1,5 +1,8 @@
 import {
   BadRequestException,
+  CACHE_MANAGER,
+  Inject,
+  ServiceUnavailableException,
   ConflictException,
   Injectable,
   InternalServerErrorException,
@@ -21,6 +24,9 @@ import {
   UpdatePublisherDto,
 } from '../../../dto/publisher.dto';
 import { User } from '../../../interfaces/user/user.interface';
+import { Product } from '../../../interfaces/common/product.interface';
+import { Cache } from 'cache-manager';
+import { publicationCostExpression } from '../../../shared/utils/publication-cost.util';
 
 const ObjectId = Types.ObjectId;
 
@@ -31,9 +37,68 @@ export class PublisherService {
   constructor(
     @InjectModel('Publisher') private readonly publisherModel: Model<Publisher>,
     @InjectModel('User') private readonly userModel: Model<User>,
+    @InjectModel('Product') private readonly productModel: Model<Product>,
+    @Inject(CACHE_MANAGER) private readonly cacheManager: Cache,
     private configService: ConfigService,
     private utilsService: UtilsService,
   ) {}
+
+  private rejectWholesaleField(data: any) {
+    if (Object.prototype.hasOwnProperty.call(data, 'wholesaleDiscountPercent')) {
+      throw new BadRequestException('Use the protected wholesale discount endpoint');
+    }
+  }
+
+  async getWholesaleSettings(): Promise<ResponsePayload> {
+    const data = await this.publisherModel.aggregate([
+      { $lookup: {
+        from: this.productModel.collection.name,
+        let: { publisher: '$_id' },
+        pipeline: [
+          { $match: { $expr: { $eq: ['$publisher._id', '$$publisher'] } } },
+          { $count: 'count' },
+        ],
+        as: 'books',
+      } },
+      { $project: { name: 1, wholesaleDiscountPercent: 1, productCount: { $ifNull: [{ $arrayElemAt: ['$books.count', 0] }, 0] } } },
+      { $sort: { name: 1 } },
+    ]);
+    return { success: true, message: 'Success', data } as ResponsePayload;
+  }
+
+  async setWholesaleDiscount(id: string, percent: number | null): Promise<ResponsePayload> {
+    if (percent !== null && (typeof percent !== 'number' || !Number.isFinite(percent) || percent < 0 || percent > 100 || Math.abs(percent * 100 - Math.round(percent * 100)) > 1e-8)) {
+      throw new BadRequestException('Wholesale discount must be between 0 and 100, with at most two decimal places');
+    }
+    const publisher = await this.publisherModel.findByIdAndUpdate(
+      id, { $set: { wholesaleDiscountPercent: percent } }, { new: true, runValidators: true },
+    );
+    if (!publisher) throw new NotFoundException('Publication not found');
+    const filter = { 'publisher._id': new ObjectId(id) };
+    let updatedProducts = 0;
+    let skippedProducts = 0;
+    try {
+      if (percent !== null) {
+        const total = await this.productModel.countDocuments(filter);
+        const result = await this.productModel.updateMany(
+          { ...filter, salePrice: { $type: 'number', $gte: 0, $lt: Infinity } },
+          [{ $set: { costPrice: publicationCostExpression(percent) } }],
+        );
+        updatedProducts = result.matchedCount;
+        skippedProducts = total - updatedProducts;
+      }
+    } catch (_error) {
+      throw new ServiceUnavailableException('Percentage saved, but some book costs could not be updated. Save this percentage again to retry.');
+    } finally {
+      const keys: string[] = await this.cacheManager.store.keys();
+      await Promise.all(keys.filter((key) => key.startsWith('getAllProducts')).map((key) => this.cacheManager.del(key)));
+    }
+    return {
+      success: true,
+      message: percent === null ? 'Automatic costing removed; current book costs retained' : 'Publication costs updated',
+      data: { wholesaleDiscountPercent: percent, updatedProducts, skippedProducts },
+    } as ResponsePayload;
+  }
 
   /**
    * addPublisher
@@ -42,6 +107,7 @@ export class PublisherService {
   async addPublisher(
     addPublisherDto: AddPublisherDto,
   ): Promise<ResponsePayload> {
+    this.rejectWholesaleField(addPublisherDto);
     const { name, slug } = addPublisherDto;
 
     try {
@@ -83,6 +149,7 @@ export class PublisherService {
     addPublishersDto: AddPublisherDto[],
     optionPublisherDto: OptionPublisherDto,
   ): Promise<ResponsePayload> {
+    addPublishersDto.forEach((data) => this.rejectWholesaleField(data));
     const { deleteMany } = optionPublisherDto;
     if (deleteMany) {
       await this.publisherModel.deleteMany({});
@@ -124,6 +191,7 @@ export class PublisherService {
 
       const data = await this.publisherModel
         .find()
+        .select('-wholesaleDiscountPercent')
         .skip(pageSize * (currentPage - 1))
         .limit(Number(pageSize));
       return {
@@ -147,7 +215,7 @@ export class PublisherService {
     const { select } = filterPublisherDto;
 
     // Essential Variables
-    const aggregateSpublisheres = [];
+    const aggregateSpublisheres: any[] = [{ $unset: 'wholesaleDiscountPercent' }];
     let mFilter = {};
     let mSort = {};
     let mSelect = {};
@@ -257,7 +325,7 @@ export class PublisherService {
 
   async getPublisherById(id: string, select: string): Promise<ResponsePayload> {
     try {
-      const data = await this.publisherModel.findById(id).select(select);
+      const data = await this.publisherModel.findById(id).select(select).select('-wholesaleDiscountPercent');
       return {
         success: true,
         message: 'Single publisher get Successfully',
@@ -276,6 +344,7 @@ export class PublisherService {
     id: string,
     updatePublisherDto: UpdatePublisherDto,
   ): Promise<ResponsePayload> {
+    this.rejectWholesaleField(updatePublisherDto);
     try {
       const { name, slug } = updatePublisherDto;
 
@@ -316,6 +385,7 @@ export class PublisherService {
     ids: string[],
     updatePublisherDto: UpdatePublisherDto,
   ): Promise<ResponsePayload> {
+    this.rejectWholesaleField(updatePublisherDto);
     const mIds = ids.map((m) => new ObjectId(m));
 
     try {

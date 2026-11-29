@@ -38,6 +38,7 @@ import { CreateStockPurchaseDto, GetStockMovementsDto } from '../../dto/stock.dt
 import { Order } from '../../interfaces/common/order.interface';
 import { OrderStatus } from '../../enum/order.enum';
 import * as moment from 'moment-timezone';
+import { publicationCost } from '../../shared/utils/publication-cost.util';
 const ObjectId = Types.ObjectId;
 
 // Spelling-tolerant search (product-search.util.ts): the searchable fields of
@@ -81,6 +82,17 @@ export class ProductService {
     @Inject(CACHE_MANAGER) private cacheManager: Cache,
     @InjectModel('Review') private readonly reviewModel: Model<any>,
   ) {}
+
+  private async applyPublicationCost(update: any, current: any = {}) {
+    const product = { ...current, ...update };
+    const publisherId = product.publisher?._id;
+    if (!publisherId) return;
+    const publisher = await this.publisherModel.findById(publisherId).select('wholesaleDiscountPercent').lean();
+    if (publisher?.wholesaleDiscountPercent === null || publisher?.wholesaleDiscountPercent === undefined) return;
+    const cost = publicationCost(product.salePrice, publisher.wholesaleDiscountPercent);
+    if (cost === undefined) throw new BadRequestException('A valid Sale Price is required for automatic publication costs');
+    update.costPrice = cost;
+  }
 
   private normalizeProductImageUrl(image?: string): string | undefined {
     if (!image || typeof image !== 'string') {
@@ -150,6 +162,7 @@ export class ProductService {
     };
 
     const mData = { ...addProductDto, ...defaultData };
+    await this.applyPublicationCost(mData);
     const newData = new this.productModel(mData);
 
     try {
@@ -355,6 +368,7 @@ export class ProductService {
       delete product.createdAt;
       delete product.updatedAt;
 
+      await this.applyPublicationCost(product);
       const newData = new this.productModel(product);
       const saveData = await newData.save();
 
@@ -388,9 +402,6 @@ export class ProductService {
     optionProductDto: OptionProductDto,
   ): Promise<ResponsePayload> {
     const { deleteMany } = optionProductDto;
-    if (deleteMany) {
-      await this.productModel.deleteMany({});
-    }
     const mData = addProductsDto.map((m) => {
       return {
         ...m,
@@ -399,6 +410,10 @@ export class ProductService {
         },
       };
     });
+    await Promise.all(mData.map((product) => this.applyPublicationCost(product)));
+    if (deleteMany) {
+      await this.productModel.deleteMany({});
+    }
     try {
       const saveData = await this.productModel.insertMany(mData);
 
@@ -1308,6 +1323,7 @@ export class ProductService {
           finalData.quantity = finalData.quantity ? finalData.quantity : 0;
         }
 
+      await this.applyPublicationCost(finalData, (data as any).toObject());
       await this.productModel.findByIdAndUpdate(id, {
         $set: finalData,
       });
@@ -1350,10 +1366,13 @@ export class ProductService {
     }
 
     try {
-      await this.productModel.updateMany(
-        { _id: { $in: mIds } },
-        { $set: updateProductDto },
-      );
+      const products = await this.productModel.find({ _id: { $in: mIds } }).select('salePrice publisher').lean();
+      const operations = await Promise.all(products.map(async (product) => {
+        const update = { ...updateProductDto };
+        await this.applyPublicationCost(update, product);
+        return { updateOne: { filter: { _id: product._id }, update: { $set: update } } };
+      }));
+      if (operations.length) await this.productModel.bulkWrite(operations);
 
       // Cache Removed
       await this.cacheManager.del(this.cacheProductPage);
@@ -2169,7 +2188,7 @@ ${items.join('\n')}
     try {
       const product = await this.productModel
         .findById(dto.productId)
-        .select('sku stock')
+        .select('sku stock salePrice publisher')
         .lean();
       if (!product) {
         throw new NotFoundException('Product not found');
@@ -2179,11 +2198,13 @@ ${items.join('\n')}
       const unitCost = Math.max(0, Number(dto.unitCost) || 0);
       const totalCost = qty * unitCost;
 
+      const costUpdate = { costPrice: unitCost };
+      await this.applyPublicationCost(costUpdate, product);
       const updated = await this.productModel.findByIdAndUpdate(
         dto.productId,
         {
           $inc: { stock: qty },
-          $set: { costPrice: unitCost },
+          $set: costUpdate,
         },
         { new: true },
       );

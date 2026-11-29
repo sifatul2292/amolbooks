@@ -3690,6 +3690,32 @@ export class OrderService {
    * getAllOrders
    * getOrderById
    */
+  private async getPublicationOrderFilter(publisherId: string) {
+    if (!/^[a-f\d]{24}$/i.test(publisherId)) {
+      throw new BadRequestException('Invalid publication');
+    }
+    const publisher = new ObjectId(publisherId);
+    const products = await this.productModel
+      .find({ 'publisher._id': publisher })
+      .select('_id')
+      .lean();
+    const productIds = products.map((product) => product._id);
+    const packages = productIds.length
+      ? await this.specialPackageModel
+          .find({ 'products.product': { $in: productIds } })
+          .select('_id')
+          .lean()
+      : [];
+    const itemIds = [...productIds, ...packages.map((item) => item._id)];
+    // Keep historical snapshots, even when a book is no longer in the catalogue.
+    return {
+      $or: [
+        { 'orderedItems.publisher._id': { $in: [publisher, publisherId] } },
+        { 'orderedItems._id': { $in: [...itemIds, ...itemIds.map(String)] } },
+      ],
+    };
+  }
+
   async getAllOrders(
     filterOrderDto: FilterAndPaginationOrderDto,
     searchQuery?: string,
@@ -3740,6 +3766,11 @@ export class OrderService {
             ],
           },
         ],
+      };
+    }
+    if (filterOrderDto.publisherId) {
+      mFilter = {
+        $and: [mFilter, await this.getPublicationOrderFilter(filterOrderDto.publisherId)],
       };
     }
     // Sort

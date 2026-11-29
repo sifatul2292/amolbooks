@@ -36,6 +36,7 @@ export const ADMIN_NAV: NavSection[] = [
     items: [
       { label: 'Stock Management', href: 'custom-orders.html?view=stock', icon: 'fa-boxes-stacked', id: 'navStock' },
       { label: 'Book Gift Offers', href: 'book-gift-offers.html', icon: 'fa-gift', id: 'navBookGiftOffers', hideForSalesman: true },
+      { label: 'Publication Costs', href: 'publication-costs.html', icon: 'fa-percentage', id: 'navPublicationCosts', hideForSalesman: true },
     ],
   },
   {

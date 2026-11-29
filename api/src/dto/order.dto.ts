@@ -253,6 +253,10 @@ export class GenerateInvoicesDto {
 
 export class FilterAndPaginationOrderDto {
   @IsOptional()
+  @IsMongoId()
+  publisherId?: string;
+
+  @IsOptional()
   @IsNotEmptyObject()
   @IsObject()
   @ValidateNested()

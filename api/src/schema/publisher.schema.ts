@@ -17,6 +17,12 @@ export const PublisherSchema = new mongoose.Schema(
       type: String,
       required: false,
     },
+    wholesaleDiscountPercent: {
+      type: Number,
+      min: 0,
+      max: 100,
+      default: null,
+    },
     image: {
       type: String,
       required: false,

@@ -6,6 +6,9 @@ import {
   IsNotEmpty,
   IsNotEmptyObject,
   IsNumber,
+  Min,
+  Max,
+  ValidateIf,
   IsObject,
   IsOptional,
   IsString,
@@ -13,6 +16,14 @@ import {
 } from 'class-validator';
 import { Type } from 'class-transformer';
 import { PaginationDto } from './pagination.dto';
+
+export class UpdateWholesaleDiscountDto {
+  @ValidateIf((_object, value) => value !== null)
+  @IsNumber({ maxDecimalPlaces: 2 })
+  @Min(0)
+  @Max(100)
+  wholesaleDiscountPercent: number | null;
+}
 
 export class AddPublisherDto {
   @IsNotEmpty()

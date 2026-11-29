@@ -1,0 +1,58 @@
+<style>
+  #orderPublication { width: 240px; max-width: 100%; }
+  #orderPublication:focus { outline: 2px solid #7c3aed; outline-offset: 2px; }
+  @media (max-width: 600px) { #orderPublication { width: 100%; } }
+</style>
+<script>
+(function () {
+  'use strict';
+  var view = new URLSearchParams(location.search).get('view');
+  if (location.pathname !== '/upload/static/custom-orders.html' ||
+      (view && view !== 'orders') ||
+      document.getElementById('orderPublication')) return;
+  var perPage = document.getElementById('perPageSelect');
+  if (!perPage) return;
+  var API_BASE = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? location.origin + '/api' : 'https://apisub.amolbooks.com/api';
+  var select = document.createElement('select');
+  select.id = 'orderPublication';
+  select.className = 'per-page-select';
+  select.setAttribute('aria-label', 'Filter orders by publication');
+  select.title = 'Orders containing any book from this publication, within the selected dates';
+  select.add(new Option('Loading publications…', ''));
+  select.disabled = true;
+  perPage.before(select);
+
+  select.addEventListener('change', function () {
+    window.clearSelection();
+    window.changePageSize();
+  });
+  var reset = window.resetAllFilters;
+  window.resetAllFilters = function () {
+    select.value = '';
+    return reset.apply(this, arguments);
+  };
+
+  // No pagination: every publication must be selectable, even if it has no orders today.
+  fetch(API_BASE + '/publisher/get-all', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ select: { name: 1 }, sort: { name: 1 } }),
+  })
+  .then(function (response) {
+    if (!response.ok) throw new Error('Could not load publications');
+    return response.json();
+  })
+  .then(function (response) {
+    if (response.success === false || !Array.isArray(response.data)) throw new Error('Could not load publications');
+    select.replaceChildren(new Option('All publications', ''));
+    response.data.sort(function (a, b) { return String(a.name || '').localeCompare(String(b.name || ''), 'bn'); })
+      .forEach(function (publication) {
+        if (publication._id && publication.name) select.add(new Option(publication.name, publication._id));
+      });
+    select.disabled = false;
+  })
+  .catch(function () {
+    select.replaceChildren(new Option('Publications unavailable', ''));
+    window.showToast('Could not load publications. Reload the page to retry.', 'error');
+  });
+})();
+</script>

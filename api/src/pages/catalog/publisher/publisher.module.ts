@@ -4,11 +4,13 @@ import { PublisherController } from './publisher.controller';
 import { MongooseModule } from '@nestjs/mongoose';
 import { PublisherSchema } from '../../../schema/publisher.schema';
 import { UserSchema } from '../../../schema/user.schema';
+import { ProductSchema } from '../../../schema/product.schema';
 
 @Module({
   imports: [
     MongooseModule.forFeature([
       { name: 'Publisher', schema: PublisherSchema },
+      { name: 'Product', schema: ProductSchema },
       { name: 'User', schema: UserSchema },
     ]),
   ],

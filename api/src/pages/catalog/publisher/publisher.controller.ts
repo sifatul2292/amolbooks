@@ -27,6 +27,7 @@ import {
   FilterAndPaginationPublisherDto,
   OptionPublisherDto,
   UpdatePublisherDto,
+  UpdateWholesaleDiscountDto,
 } from '../../../dto/publisher.dto';
 import { ResponsePayload } from '../../../interfaces/core/response-payload.interface';
 import { MongoIdValidationPipe } from '../../../pipes/mongo-id-validation.pipe';
@@ -97,6 +98,26 @@ export class PublisherController {
   @Get('/get-all-basic')
   async getAllPublishersBasic(): Promise<ResponsePayload> {
     return await this.publisherService.getAllPublishersBasic();
+  }
+
+  @Version(VERSION_NEUTRAL)
+  @Get('/wholesale-settings')
+  @AdminMetaRoles(AdminRoles.SUPER_ADMIN, AdminRoles.ADMIN)
+  @UseGuards(AdminJwtAuthGuard, AdminRolesGuard)
+  async getWholesaleSettings(): Promise<ResponsePayload> {
+    return this.publisherService.getWholesaleSettings();
+  }
+
+  @Version(VERSION_NEUTRAL)
+  @Put('/:id/wholesale-discount')
+  @AdminMetaRoles(AdminRoles.SUPER_ADMIN, AdminRoles.ADMIN)
+  @UseGuards(AdminJwtAuthGuard, AdminRolesGuard)
+  @UsePipes(new ValidationPipe({ whitelist: true, forbidNonWhitelisted: true }))
+  async setWholesaleDiscount(
+    @Param('id', MongoIdValidationPipe) id: string,
+    @Body() body: UpdateWholesaleDiscountDto,
+  ): Promise<ResponsePayload> {
+    return this.publisherService.setWholesaleDiscount(id, body.wholesaleDiscountPercent);
   }
 
   @Version(VERSION_NEUTRAL)

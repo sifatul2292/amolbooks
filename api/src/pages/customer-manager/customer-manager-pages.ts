@@ -34,6 +34,10 @@ const PAGES: Record<string, { file: string; sidebar: SharedSidebarPage }> = {
     file: 'gtm-snippets/book-gift-offers.html',
     sidebar: { active: 'book-gift-offers.html', asideId: 'navigation', breakpoint: 768, offset: 'body', addMenuButton: true },
   },
+  '/upload/static/publication-costs.html': {
+    file: 'gtm-snippets/publication-costs.html',
+    sidebar: { active: 'publication-costs.html', asideId: 'navigation', breakpoint: 768, offset: 'body', addMenuButton: true },
+  },
   '/upload/static/profit-dashboard.html': {
     file: 'api/upload/static/profit-dashboard.html',
     sidebar: { active: 'profit-dashboard.html', asideId: 'sidebar', breakpoint: 992, offset: '.main', addMenuButton: false },
@@ -71,6 +75,17 @@ export function customerManagerPages(root: string) {
         page = page.replace(
           /<nav class="sidebar-nav">[\s\S]*?<\/nav>/,
           () => `<nav class="sidebar-nav">${renderAdminNav('orders')}</nav>`,
+        );
+        // Add publication state only to the order-list request, not bundle saves.
+        page = page.replace(
+          /(function buildRequestBody\(\) \{[\s\S]*?)    return body;/,
+          `$1    var publication = document.getElementById('orderPublication');
+    if (!isIncompleteView && publication && publication.value) body.publisherId = publication.value;
+    return body;`,
+        );
+        page = page.replace(
+          /<\/body>\s*<\/html>\s*$/i,
+          () => readFileSync(join(root, 'gtm-snippets/order-publication-filter.html'), 'utf8') + '</body></html>',
         );
         // Gift orders use the same order list, with their saved fulfilment details.
         const giftDetails = readFileSync(join(root, 'gtm-snippets', 'gift-order-admin.html'), 'utf8');
