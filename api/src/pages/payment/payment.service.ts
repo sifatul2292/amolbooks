@@ -480,6 +480,11 @@ export class PaymentService implements OnApplicationBootstrap {
 
   epsResultUrl(order: any, outcome: EpsOutcome): string {
     const id = encodeURIComponent(String(order?._id || ''));
+    if (order?.collectionCheckoutRequestId) {
+      return outcome === 'paid'
+        ? `${this.storefrontUrl()}/checkout/order-success/${id}?payment=paid&collection=abdullah-jahangir`
+        : `${this.storefrontUrl()}/product-list?collection=abdullah-jahangir&order=${id}&payment=${outcome}`;
+    }
     return outcome === 'paid'
       ? `${this.storefrontUrl()}/checkout/order-success/${id}?payment=paid`
       : `${this.storefrontUrl()}/payment/fail?order=${id}&state=${outcome}`;

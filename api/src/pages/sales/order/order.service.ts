@@ -1,5 +1,6 @@
 import { orderPhoneAliases, unbookedOrderFilter } from '../../guest-orders/guest-orders.policy';
-import { hasFreeDelivery } from '../../../shared/utils/package-free-delivery.util';
+import { hasFreeDelivery, JAHANGIR_COLLECTION_SLUGS } from '../../../shared/utils/package-free-delivery.util';
+import { CollectionQuoteDto, CollectionCheckoutDto } from '../../../dto/collection-checkout.dto';
 import { DeliveryZoneService } from '../../../shared/delivery-zone/delivery-zone.service';
 import { giftOrderDetails, giftFulfilmentNote } from '../../../shared/utils/gift-order.util';
 import {
@@ -576,9 +577,94 @@ export class OrderService {
     return this.addOrderAdmin(admin, manualOrderDto, staffOrigin);
   }
 
+  private collectionCheckouts = new Map<string, { fingerprint: string; result: Promise<ResponsePayload> }>();
+
+  private async prepareCollection(body: CollectionQuoteDto & Partial<CollectionCheckoutDto>) {
+    const slugs = body.bookSlugs;
+    if (!Array.isArray(slugs) || !slugs.length || slugs.length > 6 || new Set(slugs).size !== slugs.length || slugs.some((slug) => !JAHANGIR_COLLECTION_SLUGS.includes(slug))) {
+      throw new BadRequestException('Select books from this collection');
+    }
+    const products = await this.productModel.find({ slug: { $in: slugs } }).lean();
+    if (products.length !== slugs.length || products.some((book) => book.status !== 'publish' || (book.trackQuantity === true && !(Number(book.quantity) > 0)))) {
+      throw new BadRequestException('A selected book is no longer available. Please refresh the selection.');
+    }
+    const rows = slugs.map((slug) => ({ product: products.find((book) => book.slug === slug), selectedQty: 1, cartType: 0 }));
+    const total = rows.reduce((sum, row) => sum + this.utilsService.transform(row.product as Product, 'salePrice'), 0);
+    if (!Number.isFinite(total) || total < 0) throw new BadRequestException('Selected book prices are unavailable');
+    const charge = await this.deliveryZoneService.quoteCollection(body, rows, hasFreeDelivery(rows), total);
+    const input: any = {
+      name: body.name?.trim(), phoneNo: body.phoneNo, shippingAddress: body.shippingAddress.trim(),
+      paymentType: body.paymentType || 'cash_on_delivery', deliveryCharge: charge,
+      deliveryOptions: body.deliveryOptions, note: body.note?.trim(), country: 'Bangladesh',
+      orderFrom: 'Website', orderOrigin: 'website', attribution: body.attribution,
+      carts: products.map((book) => String(book._id)),
+      cartData: rows.map((row) => ({ product: String(row.product._id), selectedQty: 1, cartType: 0, collectionSource: 'abdullah-jahangir' })),
+    };
+    return { input, order: await this.newOrderMake(input) };
+  }
+
+  async quoteCollection(body: CollectionQuoteDto): Promise<ResponsePayload> {
+    const { order } = await this.prepareCollection(body);
+    return { success: true, message: 'Success', data: {
+      grandTotal: order.grandTotal, deliveryCharge: order.deliveryCharge,
+      bookTotal: order.grandTotal - order.deliveryCharge,
+      items: order.orderedItems.map((item) => ({ item_id: String(item._id), item_name: item.name, price: item.salePrice, quantity: item.quantity })),
+    } } as ResponsePayload;
+  }
+
+  private collectionResponse(order: any): ResponsePayload {
+    return { success: true, message: 'Order received', data: {
+      _id: order._id, orderId: order.orderId, grandTotal: order.grandTotal,
+      deliveryCharge: order.deliveryCharge, paymentType: order.paymentType,
+    } } as ResponsePayload;
+  }
+
+  async checkoutCollection(body: CollectionCheckoutDto, req?: any): Promise<ResponsePayload> {
+    await this.orderModel.init();
+    const phone = this.checkoutLocalPhone(body.phoneNo);
+    if (!/^01[3-9]\d{8}$/.test(phone) || !body.name?.trim() || !body.shippingAddress?.trim()) {
+      throw new BadRequestException('Enter your name, valid mobile number and full delivery address');
+    }
+    const fingerprint = crypto.createHash('sha256').update(JSON.stringify([
+      [...body.bookSlugs].sort(), phone, body.name.trim(), body.shippingAddress.trim(),
+      body.paymentType, body.deliveryOptions, body.note || '',
+    ])).digest('hex');
+    const saved = await this.orderModel.findOne({ collectionCheckoutRequestId: body.requestId }).select('+collectionCheckoutFingerprint');
+    const existingResponse = (order: any) => {
+      if (order.collectionCheckoutFingerprint !== fingerprint) throw new ConflictException('This request already belongs to a different order. Use the original details to retry.');
+      return this.collectionResponse(order);
+    };
+    if (saved) return existingResponse(saved);
+    const pending = this.collectionCheckouts.get(body.requestId);
+    if (pending) {
+      if (pending.fingerprint !== fingerprint) throw new ConflictException('The original order request is still processing');
+      return pending.result;
+    }
+    const result = (async () => {
+      const { input, order } = await this.prepareCollection({ ...body, phoneNo: phone });
+      if (Math.abs(order.grandTotal - body.expectedTotal) > 0.009) {
+        throw new ConflictException('The price or delivery charge changed. Review the refreshed total and submit again.');
+      }
+      const prepared = { ...order, collectionCheckoutRequestId: body.requestId, collectionCheckoutFingerprint: fingerprint };
+      try {
+        const response = await this.addOrder(input, req, prepared);
+        return { ...response, data: { ...response.data, grandTotal: order.grandTotal, deliveryCharge: order.deliveryCharge, paymentType: order.paymentType } };
+      } catch (error) {
+        // A second API process may have saved the same retry token first.
+        const duplicate = await this.orderModel.findOne({ collectionCheckoutRequestId: body.requestId }).select('+collectionCheckoutFingerprint');
+        if (duplicate) return existingResponse(duplicate);
+        throw error;
+      }
+    })();
+    this.collectionCheckouts.set(body.requestId, { fingerprint, result });
+    try { return await result; }
+    finally { this.collectionCheckouts.delete(body.requestId); }
+  }
+
   async addOrder(
     addOrderDto: AddOrderDto,
     req?: any,
+    preparedOrder?: any,
   ): Promise<ResponsePayload> {
     try {
       // Autofill can send +880/0088 forms: keep the local 01XXXXXXXXX number.
@@ -609,7 +695,8 @@ export class OrderService {
 
       // New Order Make
       // if (addOrderDto.user) {
-      newOrderMake = await this.newOrderMake(orderInput);
+      newOrderMake = preparedOrder || await this.newOrderMake(orderInput);
+      if (preparedOrder) newOrderMake.attribution = this.normalizeAttribution(orderInput.attribution);
       // console.log('newOrderMake data', newOrderMake);
       // } else {
       //   newOrderMake = await this.newOrderMake(addOrderDto);
@@ -697,6 +784,7 @@ export class OrderService {
       return response;
     } catch (error) {
       if (error instanceof BadRequestException) throw error;
+      if (preparedOrder && error?.code === 11000 && error?.keyPattern?.collectionCheckoutRequestId) throw error;
       console.log(error);
       throw new InternalServerErrorException(error.message);
     }

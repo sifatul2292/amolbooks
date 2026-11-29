@@ -61,6 +61,16 @@ export class DeliveryZoneService {
     return this.core;
   }
 
+  /** Direct checkout quotes never accept a browser-supplied delivery amount. */
+  async quoteCollection(orderData: any, items: any[], free: boolean, productTotal: number): Promise<number> {
+    if (free) return 0;
+    const place = this.describe(null, orderData.shippingAddress);
+    const zone = place?.zone || (orderData.deliveryOptions === '1' ? 'inside' : 'outside');
+    const charge = this.rules().chargeFor(zone, await this.cartWeight(items), await this.shippingCharge(), productTotal);
+    if (!Number.isFinite(charge) || charge < 0) throw new Error('Delivery charge is unavailable');
+    return charge;
+  }
+
   private async shippingCharge(): Promise<any> {
     if (this.shipping && Date.now() - this.shipping.at < SHIPPING_CACHE_MS) return this.shipping.doc;
     const doc = await this.shippingChargeModel.findOne({}).lean();

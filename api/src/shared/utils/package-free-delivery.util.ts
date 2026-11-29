@@ -9,6 +9,19 @@ export const FREE_DELIVERY_BOOK_SET_IDS = [
   '6ac36c234a5f9c4fe4453004', // দ্য বারাকাহ ইফেক্ট
 ];
 
+export const JAHANGIR_COLLECTION_SLUGS = [
+  'rahe-belayat', 'hadiser-name-jaliyati',
+  'quran-sunnahr-aloke-poshak-porda-o-deho-sojja',
+  'quran-sunnahr-aloke-islami-aqidah', 'ehyaus-sunan', 'al-fiqhul-akbar',
+];
+
+export function hasFreeDeliveryJahangirSet(items: any[]): boolean {
+  const slugs = (Array.isArray(items) ? items : [])
+    .filter((item) => item && item.cartType !== 1 && hasQuantity(item))
+    .map((item) => item.product?.slug);
+  return JAHANGIR_COLLECTION_SLUGS.every((slug) => slugs.includes(slug));
+}
+
 // Whole copies only, so a fractional quantity of a book cannot unlock the offer.
 function hasQuantity(item: any): boolean {
   return Number.isInteger(Number(item?.selectedQty)) && Number(item.selectedQty) > 0;
@@ -30,5 +43,5 @@ export function hasFreeDeliveryBookSet(items: any[]): boolean {
 }
 
 export function hasFreeDelivery(items: any[]): boolean {
-  return hasFreeDeliveryPackage(items) || hasFreeDeliveryBookSet(items);
+  return hasFreeDeliveryPackage(items) || hasFreeDeliveryBookSet(items) || hasFreeDeliveryJahangirSet(items);
 }

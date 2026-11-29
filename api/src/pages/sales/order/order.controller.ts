@@ -42,6 +42,7 @@ import {
 import { ResponsePayload } from '../../../interfaces/core/response-payload.interface';
 import { MongoIdValidationPipe } from '../../../pipes/mongo-id-validation.pipe';
 import { OrderService } from './order.service';
+import { CollectionQuoteDto, CollectionCheckoutDto } from '../../../dto/collection-checkout.dto';
 import { UserJwtAuthGuard } from '../../../guards/user-jwt-auth.guard';
 import { GetTokenUser } from '../../../decorator/get-token-user.decorator';
 import { User } from '../../../interfaces/user/user.interface';
@@ -204,6 +205,20 @@ export class OrderController {
     @Req() req: Request,
   ): Promise<ResponsePayload> {
     return await this.orderService.addOrderByUser(addOrderDto, user, req);
+  }
+
+  @Version(VERSION_NEUTRAL)
+  @Post('/collection-quote')
+  @UsePipes(new ValidationPipe({ whitelist: true, forbidNonWhitelisted: true }))
+  async collectionQuote(@Body() body: CollectionQuoteDto): Promise<ResponsePayload> {
+    return this.orderService.quoteCollection(body);
+  }
+
+  @Version(VERSION_NEUTRAL)
+  @Post('/collection-checkout')
+  @UsePipes(new ValidationPipe({ whitelist: true, forbidNonWhitelisted: true }))
+  async collectionCheckout(@Body() body: CollectionCheckoutDto, @Req() req: Request): Promise<ResponsePayload> {
+    return this.orderService.checkoutCollection(body, req);
   }
 
   @Post('/add-order-by-anonymous')

@@ -209,13 +209,14 @@ export const STOREFRONT_ATTRIBUTION_SCRIPT = String.raw`(function (root) {
       if (!payload.user_data.customer_id) payload.user_data.customer_id = trackingId;
       return JSON.stringify(payload);
     }
-    if (/\/api\/(?:v\d+\/)?order\/(?:add-order-by-(?:user|anonymous)|add|add-incomplete-order-by-(?:user|anonymous)|update-incomplete-order-by-id\/[^?]+)(?:\?|$)/.test(path)) {
+    if (/\/api\/(?:v\d+\/)?order\/(?:add-order-by-(?:user|anonymous)|collection-checkout|add|add-incomplete-order-by-(?:user|anonymous)|update-incomplete-order-by-id\/[^?]+)(?:\?|$)/.test(path)) {
       payload.attribution = attribution();
       return JSON.stringify(payload);
     }
     return body;
   }
 
+  root.addEventListener('amol-collection-order-placed', enrichPendingPurchase);
   attribution();
   enrichPendingPurchase();
 
@@ -227,7 +228,7 @@ export const STOREFRONT_ATTRIBUTION_SCRIPT = String.raw`(function (root) {
         init = Object.assign({}, init, { body: enrich(url, init.body) });
       }
       var request = originalFetch.call(this, input, init);
-      if (/\/api\/(?:v\d+\/)?order\/(?:add-order-by-(?:user|anonymous)|add)(?:\?|$)/.test(String(url || ''))) {
+      if (/\/api\/(?:v\d+\/)?order\/(?:add-order-by-(?:user|anonymous)|collection-checkout|add)(?:\?|$)/.test(String(url || ''))) {
         request.then(
           function () { root.setTimeout(enrichPendingPurchase, 0); },
           function () {}
@@ -245,7 +246,7 @@ export const STOREFRONT_ATTRIBUTION_SCRIPT = String.raw`(function (root) {
       return originalOpen.apply(this, arguments);
     };
     root.XMLHttpRequest.prototype.send = function (body) {
-      if (/\/api\/(?:v\d+\/)?order\/(?:add-order-by-(?:user|anonymous)|add)(?:\?|$)/.test(String(this.__amolRequestUrl || ''))) {
+      if (/\/api\/(?:v\d+\/)?order\/(?:add-order-by-(?:user|anonymous)|collection-checkout|add)(?:\?|$)/.test(String(this.__amolRequestUrl || ''))) {
         this.addEventListener('loadend', function () { root.setTimeout(enrichPendingPurchase, 0); }, { once: true });
       }
       return originalSend.call(this, enrich(this.__amolRequestUrl, body));

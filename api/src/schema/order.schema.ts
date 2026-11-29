@@ -9,6 +9,8 @@ export const OrderSchema = new mongoose.Schema(
       required: true,
       unique: true,
     },
+    collectionCheckoutRequestId: { type: String },
+    collectionCheckoutFingerprint: { type: String, select: false },
     name: {
       type: String,
       required: true,
@@ -632,3 +634,5 @@ OrderSchema.index({ customerCancelledAt: 1, customerRestockCompletedAt: 1 }, {
   name: 'customer_cancellation_recovery',
   partialFilterExpression: { customerCancelledAt: { $exists: true }, stockDecremented: true },
 });
+
+OrderSchema.index({ collectionCheckoutRequestId: 1 }, { unique: true, sparse: true, name: 'collection_checkout_request' });

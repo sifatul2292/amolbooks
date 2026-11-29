@@ -50,6 +50,17 @@ app.use('/api/guest-orders', (req,res) => {
     });
   request.on('error',()=>res.status(503).json({success:false,message:'পরীক্ষার অর্ডার API চালু নেই'}));request.end(body);
 });
+// Collection checkout goes only to an explicitly started disposable local API.
+app.all(['/api/order/collection-quote','/api/order/collection-checkout','/api/order/:id([a-f0-9]{24})','/api/payment/eps/config','/api/payment/eps/status/:id'], (req,res) => {
+  const port=Number(process.env.COLLECTION_CHECKOUT_PREVIEW_PORT);
+  if (!Number.isInteger(port)||port<1024||port>65535) return res.status(503).json({success:false,message:'স্থানীয় পরীক্ষার অর্ডার API চালু নেই'});
+  if (!['GET','POST'].includes(req.method)) return res.sendStatus(405);
+  const body=req.method==='POST'?JSON.stringify(req.body||{}):'';
+  const request=require('node:http').request({hostname:'127.0.0.1',port,path:req.path,method:req.method,headers:{'Content-Type':'application/json',...(body?{'Content-Length':Buffer.byteLength(body)}:{})}},upstream=>{
+    res.status(upstream.statusCode||502).set('Cache-Control','no-store').type('application/json');upstream.pipe(res);
+  });
+  request.on('error',()=>res.status(503).json({success:false,message:'স্থানীয় পরীক্ষার অর্ডার API চালু নেই'}));request.end(body);
+});
 // Opt-in thank-you demonstration on a separate port/origin; never forwards these fixtures.
 const giftSuccessPreview = process.env.GIFT_SUCCESS_PREVIEW === '1';
 const giftDemoId = '000000000000000000000030';
@@ -82,6 +93,9 @@ app.get('*', (req, res, next) => {
   let html = fs.readFileSync(path.join(ui, 'index.html'), 'utf8');
   html = html.replace(/<!-- amol-storefront-snippets:start -->[\s\S]*?<!-- amol-storefront-snippets:end -->/g, '');
   const snippets = snippetNames.map(name => fs.readFileSync(path.join(root, 'gtm-snippets', name), 'utf8')).join('\n');
+  if (process.env.COLLECTION_CHECKOUT_PREVIEW_PORT && (req.query.collection === 'abdullah-jahangir' || req.path.startsWith('/checkout/order-success/'))) {
+    html = html.replace('<body>', '<body><aside style="position:sticky;top:0;z-index:20000;padding:8px;text-align:center;background:#fff3cc;color:#654600;font:600 13px/1.5 sans-serif">LOCAL CHECKOUT PREVIEW · Test orders only · No real payment, courier or messages</aside>');
+  }
   if (giftSuccessPreview && req.path === '/checkout/order-success/' + giftDemoId) {
     html = html.replace('<body>', '<body><aside id="ab-gift-success-preview" style="position:sticky;top:0;z-index:20000;padding:12px;text-align:center;background:#fff3cc;color:#654600;font:600 14px/1.5 sans-serif">LOCAL GIFT DEMO · TEST-GIFT-001 · Sample paid confirmation · No real order or payment was made</aside>');
   }
