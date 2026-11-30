@@ -284,6 +284,8 @@ button answers also say "এখানেই লিখুন"), `handover` (point
 WHATSAPP_ENABLED=true
 WHATSAPP_ACCESS_TOKEN=<system user token>
 WHATSAPP_PHONE_NUMBER_ID=<phone number id>
+# Choose the messaging account owning the approved templates, not the empty default account.
+WHATSAPP_MESSAGING_ACCOUNT_ID=1647000126524022
 WHATSAPP_APP_SECRET=<app secret>
 WHATSAPP_WEBHOOK_VERIFY_TOKEN=<any long random text you choose>
 WHATSAPP_TEMPLATE_ORDER_PLACED=order_confirm_v2

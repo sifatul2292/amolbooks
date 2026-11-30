@@ -147,6 +147,7 @@ export class WhatsappService implements OnModuleInit, OnModuleDestroy {
       enabled: env.WHATSAPP_ENABLED === 'true',
       token: String(env.WHATSAPP_ACCESS_TOKEN || '').trim(),
       phoneNumberId: String(env.WHATSAPP_PHONE_NUMBER_ID || '').trim(),
+      messagingAccountId: String(env.WHATSAPP_MESSAGING_ACCOUNT_ID || '').trim(),
       apiVersion: String(env.WHATSAPP_API_VERSION || 'v26.0').trim(),
       graphBase: String(env.WHATSAPP_GRAPH_BASE || 'https://graph.facebook.com').replace(/\/+$/, ''),
       language: String(env.WHATSAPP_TEMPLATE_LANGUAGE || 'bn').trim(),
@@ -611,7 +612,10 @@ export class WhatsappService implements OnModuleInit, OnModuleDestroy {
 
   private async post(to: string, message: Record<string, any>): Promise<string> {
     const config = this.config();
-    const body = { messaging_product: 'whatsapp', to, ...message };
+    // Multiple messaging accounts can share the sender; choose the one owning our templates.
+    const body = { messaging_product: 'whatsapp', to, ...message,
+      ...(config.messagingAccountId ? { messaging_account_id: config.messagingAccountId } : {}),
+    };
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), SEND_TIMEOUT_MS);
     try {
@@ -628,7 +632,8 @@ export class WhatsappService implements OnModuleInit, OnModuleDestroy {
       const id = result?.messages?.[0]?.id;
       if (!response.ok || !id) {
         const error = result?.error || {};
-        throw new Error(`${error.code || response.status} ${error.message || 'WhatsApp send failed'}`.trim());
+        const details = String(error.error_data?.details || '').trim();
+        throw new Error(`${error.code || response.status} ${error.message || 'WhatsApp send failed'}${details ? ' · ' + details : ''}`.trim());
       }
       return String(id);
     } catch (error) {

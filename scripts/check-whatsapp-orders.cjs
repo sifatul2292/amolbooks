@@ -26,7 +26,7 @@ assert.match(uri, /^mongodb:\/\/127\.0\.0\.1:27017\/amol_whatsapp_test_[a-f0-9]+
 const silent = { error() {}, warn() {}, log() {} };
 const loose = () => new mongoose.Schema({}, { strict: false });
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
-const WA_ENV = ['WHATSAPP_ENABLED', 'WHATSAPP_ACCESS_TOKEN', 'WHATSAPP_PHONE_NUMBER_ID', 'WHATSAPP_API_VERSION', 'WHATSAPP_GRAPH_BASE',
+const WA_ENV = ['WHATSAPP_ENABLED', 'WHATSAPP_ACCESS_TOKEN', 'WHATSAPP_PHONE_NUMBER_ID', 'WHATSAPP_MESSAGING_ACCOUNT_ID', 'WHATSAPP_API_VERSION', 'WHATSAPP_GRAPH_BASE',
   'WHATSAPP_TEMPLATE_LANGUAGE', 'WHATSAPP_TEMPLATE_ORDER_PLACED', 'WHATSAPP_TEMPLATE_ORDER_SHIPPED', 'WHATSAPP_APP_SECRET', 'WHATSAPP_WEBHOOK_VERIFY_TOKEN',
   'WHATSAPP_CONFIRM_BUTTONS', 'WHATSAPP_SMS_WAIT_SECONDS', 'WHATSAPP_AUTO_REPLY'];
 let connection;
@@ -76,6 +76,10 @@ let server;
       if (reply === 'undeliverable') {
         res.statusCode = 400;
         return res.end(JSON.stringify({ error: { code: 131026, message: 'Message undeliverable' } }));
+      }
+      if (reply === 'missing-template') {
+        res.statusCode = 400;
+        return res.end(JSON.stringify({ error: { code: 132001, message: 'Template name does not exist in the translation', error_data: { details: 'template name (order_confirm_v2) does not exist in bn' } } }));
       }
       res.end(JSON.stringify({ messaging_product: 'whatsapp', messages: [{ id: 'wamid.TEST' + calls.length }] }));
     });
@@ -145,6 +149,20 @@ let server;
   const twice = await Promise.all([whatsapp.notifyOrder('order_placed', x), whatsapp.notifyOrder('order_placed', x)]);
   assert.deepEqual(twice.sort(), ['sent', 'skipped'], 'Two at once still send one');
   assert.equal(calls.length, 2);
+
+  // Keep an explicit account on templates and free-form replies; omit it for legacy setups.
+  process.env.WHATSAPP_MESSAGING_ACCOUNT_ID = ' 1647000126524022 ';
+  await whatsapp.sendTemplate('8801700000000', 'order_confirm_v2', ['Demo', 'TEST', 'Book', '850']);
+  assert.equal(calls.at(-1).body.messaging_account_id, '1647000126524022');
+  assert.equal(calls.at(-1).body.template.language.code, 'bn');
+  await whatsapp.sendText('8801700000000', 'Delivery fixture');
+  assert.equal(calls.at(-1).body.messaging_account_id, '1647000126524022');
+  delete process.env.WHATSAPP_MESSAGING_ACCOUNT_ID;
+  await whatsapp.sendText('8801700000000', 'Legacy fixture');
+  assert.equal(Object.hasOwn(calls.at(-1).body, 'messaging_account_id'), false);
+  reply = 'missing-template';
+  await assert.rejects(whatsapp.sendTemplate('8801700000000', 'order_confirm_v2', []), /132001.*order_confirm_v2.*bn/);
+  reply = 'ok';
 
   // 6. A template switched off, a non-BD number, and Meta refusing the message.
   delete process.env.WHATSAPP_TEMPLATE_ORDER_SHIPPED;
