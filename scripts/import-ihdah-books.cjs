@@ -53,7 +53,7 @@ function existingBook(book, products) {
 }
 
 function options(argv) {
-  const result = { apply: false, draft: false, quantity: 0 };
+  const result = { apply: false, draft: false, quantity: 20 };
   for (let index = 0; index < argv.length; index++) {
     const arg = argv[index];
     if (arg === '--apply') result.apply = true;
@@ -94,7 +94,7 @@ function saveAsset(apiDir, sourceId, kind, asset) {
   return { path: destination, url: `https://apisub.amolbooks.com/api/upload/${folder}/${filename}` };
 }
 
-async function importBooks({ connection, mongoose, apiDir, catalog, apply = false, draft = false, quantity = 0, log = console.log }) {
+async function importBooks({ connection, mongoose, apiDir, catalog, apply = false, draft = false, quantity = 20, log = console.log }) {
   const { ProductSchema } = require(path.join(apiDir, 'dist/schema/product.schema'));
   const { AuthorSchema } = require(path.join(apiDir, 'dist/schema/author.schema'));
   const Products = connection.model('Product', ProductSchema, 'products');
@@ -120,9 +120,8 @@ async function importBooks({ connection, mongoose, apiDir, catalog, apply = fals
   log(`${apply ? 'APPLY' : 'DRY RUN'}: ${missing.length} missing, ${plan.length - missing.length} already present.`);
   for (const row of plan) {
     const book = row.book;
-    const stock = book.sourceAvailable ? quantity : 0;
     log(row.existing ? `SKIP ${book.name} — ${row.existing.name}` :
-      `ADD ${book.name} | MRP ${book.salePrice} | price ${book.afterDiscountPrice} | ${draft ? 'draft' : 'publish'} | quantity ${stock} | PDF ${book.sample ? book.sample.pages + ' pages' : 'unavailable'}`);
+      `ADD ${book.name} | MRP ${book.salePrice} | price ${book.afterDiscountPrice} | ${draft ? 'draft' : 'publish'} | quantity ${quantity} | PDF ${book.sample ? book.sample.pages + ' pages' : 'unavailable'}`);
   }
   if (missing.some((row) => row.cost === undefined)) log('No publisher wholesale rule: new Cost Price fields will remain unset.');
   if (!apply || !missing.length) return { added: [], skipped: plan.filter((row) => row.existing).map((row) => row.book.name) };
@@ -171,7 +170,7 @@ async function importBooks({ connection, mongoose, apiDir, catalog, apply = fals
       images: [cover.url], ...(sample ? { pdfFile: sample.url } : {}),
       category: [{ _id: row.category._id, name: row.category.name, slug: row.category.slug }],
       publisher: { _id: publisher._id, name: publisher.name, slug: publisher.slug }, author: refs,
-      status: draft ? 'draft' : 'publish', quantity: book.sourceAvailable ? quantity : 0,
+      status: draft ? 'draft' : 'publish', quantity,
       trackQuantity: true, stock: null, totalSold: 0, isFacebookCatalog: false,
       seoTitle: book.name + ' | আমল বুকস', seoDescription: book.shortDescription,
     });

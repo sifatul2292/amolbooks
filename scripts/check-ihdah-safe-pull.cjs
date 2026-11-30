@@ -21,6 +21,7 @@ try {
   git('add', '.'); git('commit', '-m', 'fixture base');
   const base = git('rev-parse', 'HEAD');
   git('update-ref', 'refs/amolbooks/deployed', base);
+  git('update-ref', 'refs/heads/codex/rollback-sunday-fixture', base);
   write('api/src/existing.ts', 'new app from unrelated commit');
   fs.unlinkSync(path.join(repo, 'old-app-file'));
   write('api/upload/images/user.jpg', 'bad tracked replacement');
@@ -48,6 +49,8 @@ try {
   assert.equal(fs.readFileSync(path.join(repo, 'api/backup/db/user.bson'), 'utf8'), 'precious database backup');
   assert.equal(fs.readFileSync(path.join(repo, 'old-app-file'), 'utf8'), 'keep');
   assert.equal(git('rev-parse', 'refs/amolbooks/deployed'), base);
+  assert.equal(git('rev-parse', 'HEAD'), base, 'pulling artifacts never switches the deployed code revision');
+  assert.equal(git('rev-parse', 'refs/heads/codex/rollback-sunday-fixture'), base, 'rollback branches are unchanged');
   assert.ok(fs.readdirSync(path.join(work, 'upload-snapshots')).length);
   assert.notEqual(run({ AMOL_DEPLOY_SCOPE: 'typo' }).status, 0);
   assert.notEqual(run({}, ['--force']).status, 0);

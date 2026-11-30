@@ -1,5 +1,12 @@
 # CURRENT_WORK
 
+## Ihdah quantity 20 and Sunday rollback compatibility (2026-11-30)
+
+- Owner requested quantity 20 instead of zero. Both the CLI default and importer default now insert all nine missing titles with quantity 20, including পুরুষের ফরজ ইলম; retailer availability remains provenance rather than an Amolbooks inventory restriction. Explicit `--quantity` values, including zero, remain supported. Existing products are still skipped without stock changes, so this does not update a book already imported with the old script. Repacked the standalone file and checksums; cover/PDF bytes are unchanged.
+- Validated the complete isolated MongoDB import twice: with the current compiled schemas and with the Sunday rollback branch's compiled schemas extracted from `cf9da30ecdd839c4debd2250647b37fad4794e7f`. Both runs pass new-book quantity 20, existing product/upload preservation, prices, author aliases, wholesale costs, draft mode and idempotent reruns. The schema fixture uses only files under `tmp/ihdah-import/sunday-compatibility/`; the rollback worktree and branch are untouched.
+- Strengthened the package-only pull test to assert unchanged HEAD and rollback-branch refs as well as its existing release-marker/application/upload/backup protections. The safe-pull test, syntax/diff checks and API build pass. API lint remains blocked by the existing all-files-ignored configuration. Only the Ihdah branch is being updated; no production writes were performed.
+- Explained that Git branches and the shared MongoDB are independent: importing adds catalogue records/assets; subsequently deploying Sunday code does not undo those additions. API restart for cache refresh briefly restarts the process. The command remains a scoped package pull followed by `node output/ihdah-import/import-ihdah-books.cjs --apply --quantity 20`.
+
 ## Ihdah package Git release (2026-11-30)
 
 - Prepared the focused `codex/ihdah-book-import` branch containing the standalone importer, all six optimized PDFs and ZIP, provenance/checksums, validation scripts and only the Ihdah work-log entries. Other uncommitted work remains excluded. The branch retains the checkout's prior release history; it is not a full application deployment.

@@ -19,14 +19,16 @@ cd /home/amolbooks
 node output/ihdah-import/import-ihdah-books.cjs
 ```
 
-Add missing listings, published with quantity 0:
+Add missing listings, published with quantity 20:
 
 ```sh
-node output/ihdah-import/import-ihdah-books.cjs --apply
+node output/ihdah-import/import-ihdah-books.cjs --apply --quantity 20
 pm2 restart amolbooks-api
 ```
 
-If you have confirmed the available books can be ordered with the same quantity setting as the existing Ihdah books, use `--apply --quantity 30` instead. The unavailable পুরুষের ফরজ ইলম always stays at quantity 0. Use `--apply --draft` to create unpublished drafts instead. Existing products are never updated, including their prices, descriptions, stock and PDF links. Repeating the command skips titles already present.
+The owner requested quantity 20 for all nine new books, including পুরুষের ফরজ ইলম. Retailer availability is retained as source information and does not override Amolbooks stock. `--quantity` can explicitly select a different quantity, including zero. Use `--apply --draft` to create unpublished drafts instead. Existing products are never updated, including their prices, descriptions, stock and PDF links. Repeating the command skips titles already present; it does not change stock on books imported previously.
+
+The package-only pull leaves the current code revision, Sunday rollback branch and full-release marker unchanged. Importing writes new catalogue records and asset files to the shared production database/storage. A later code rollback does not undo those records: the imported books remain. Existing books, orders, users and settings are not rewritten by this importer. Restarting the API only refreshes catalogue caches; it briefly restarts that process.
 
 Alternatively, upload only the standalone file to the project root and run `node import-ihdah-books.cjs` there.
 

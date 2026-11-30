@@ -318,7 +318,7 @@
         "pages": 46,
         "originalBytes": 7726252,
         "compressedBytes": 2470184,
-        "savedPercent": 68.0,
+        "savedPercent": 68,
         "method": "300 DPI monochrome images for already outlined non-searchable pages; any color pages retained",
         "linearized": true,
         "originalSha256": "16e7c3e1c5b9b13f868c017c6ca1304c68bb413a814a38c06eeddc1ddf926917"
@@ -445,7 +445,7 @@
       "sourceAvailable": false,
       "sourceUrl": "https://www.rokomari.com/book/588148/purusher-foroj-ilm",
       "notes": [
-        "Not in supplied publisher sheet; Rokomari lists NOTAVAILABLEPERM. No sample found. Quantity must remain 0.",
+        "Not in supplied publisher sheet; Rokomari lists NOTAVAILABLEPERM. No sample found. Amolbooks quantity is 20 by owner instruction.",
         "No sample PDF found in publisher Drive, Rokomari, or Wafilife. No preview is fabricated."
       ],
       "cover": {
