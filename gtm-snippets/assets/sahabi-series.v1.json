@@ -1,0 +1,100 @@
+{
+  "key": "sahabi-series",
+  "title": "সাহাবিদের জীবন থেকে\nঈমান ও ত্যাগের পাঠ",
+  "description": "নির্যাতনের মুখে অবিচল থাকা, ইসলাম গ্রহণের অনন্য ঘটনা আর শাহাদাতের আত্মত্যাগ—সাহাবি ও নারী সাহাবিদের জীবন জানুন পাঁচটি বইয়ে।",
+  "bundlePrice": 1250,
+  "source": "https://ihdah.com/product/sahabi-sirij/",
+  "books": [
+    {
+      "slug": "majlum-sahabi-ihdah",
+      "name": "মজলুম সাহাবি",
+      "topic": "ঈমানের জন্য নির্যাতন",
+      "summary": "নির্যাতন ও প্রতিকূলতার মুখে সাহাবিদের অবিচল থাকার ঘটনা। তাঁদের ধৈর্য ও ত্যাগের জীবন থেকে ঈমানের দৃঢ়তা সম্পর্কে জানার পাঠ।",
+      "rating": {
+        "source": "Rokomari",
+        "url": "https://www.rokomari.com/book/469837/majlum-sahabi",
+        "value": 5,
+        "ratingCount": 31,
+        "reviewCount": 7,
+        "checkedAt": "2026-11-30"
+      },
+      "review": {
+        "author": "ama****com",
+        "date": "2025-08-15",
+        "excerpt": "মজলুম সাহাবি বইটা সবার বুকসেল্ফে জায়গা করে নিক এবং সবার পড়ার সৌভাগ্য হোক।"
+      }
+    },
+    {
+      "slug": "Majlum Nari Sahabi",
+      "name": "মজলুম নারী সাহাবি",
+      "topic": "নারী সাহাবিদের ত্যাগ",
+      "summary": "ইসলামের প্রথম যুগে নারী সাহাবিদের ওপর নেমে আসা নির্যাতন ও তাঁদের দৃঢ়তার কথা। সাহস ও ত্যাগের জীবনঘনিষ্ঠ পরিচয়।",
+      "rating": {
+        "source": "Rokomari",
+        "url": "https://www.rokomari.com/book/463667/majlum-nari-sahabi",
+        "value": 5,
+        "ratingCount": 33,
+        "reviewCount": 6,
+        "checkedAt": "2026-11-30"
+      },
+      "review": {
+        "author": "Zohir Bin Aiyub",
+        "date": "2025-12-01",
+        "excerpt": "বইটি আমার ভুল ভাঙিয়ে দিয়েছে। এমন বই পাতা ওল্টানোর জন্য পড়া যায় না। আত্মা পরিশুদ্ধ করার জন্য পড়তে হয়।"
+      }
+    },
+    {
+      "slug": "sahabider-islam-grohon-ihdah",
+      "name": "সাহাবিদের ইসলাম গ্রহণ",
+      "topic": "ইসলামের পথে আসা",
+      "summary": "সাহাবিদের ইসলাম গ্রহণের বিভিন্ন ঘটনা। সত্যের সন্ধান থেকে ঈমান আনার পথে তাঁদের অভিজ্ঞতা ও জীবনের পরিবর্তনের কথা।",
+      "rating": {
+        "source": "Rokomari",
+        "url": "https://www.rokomari.com/book/479162/sahabider-islam-grohon",
+        "value": 5,
+        "ratingCount": 29,
+        "reviewCount": 4,
+        "checkedAt": "2026-11-30"
+      },
+      "review": {
+        "author": "mustafizrahman mahir",
+        "date": "2025-08-14",
+        "excerpt": "অসাধারণ একটি বই। ধন্যবাদ রকমারি এবং ইহদা পাবলিকেশন-কে।"
+      }
+    },
+    {
+      "slug": "nari-sahabider-islam-grohon-29",
+      "name": "নারী সাহাবিদের ইসলাম গ্রহণ",
+      "topic": "নারী সাহাবিদের ঈমানের যাত্রা",
+      "summary": "নারী সাহাবিদের ইসলাম গ্রহণের ঘটনা নিয়ে এই বই। দ্বীনের পথে তাঁদের সিদ্ধান্ত, সাহস ও নতুন জীবনের সূচনার সঙ্গে পরিচয়।",
+      "rating": {
+        "source": "Rokomari",
+        "url": "https://www.rokomari.com/book/479163/nari-sahabider-islam-grohon",
+        "value": 4.97,
+        "ratingCount": 31,
+        "reviewCount": 4,
+        "checkedAt": "2026-11-30"
+      },
+      "review": {
+        "author": "Zohir Bin Aiyub",
+        "date": "2026-03-21",
+        "excerpt": "চমৎকার একটি বই। গড়ে প্রায় প্রতি পৃষ্ঠায় একজন করে সাহাবিয়ার ইসলাম গ্রহণের আলোচনা এসেছে। তবে আলোচনা খুবই সংক্ষিপ্ত।"
+      }
+    },
+    {
+      "slug": "sahabider-shahadat-boron-ihdah",
+      "name": "সাহাবিদের শাহাদাত বরণ",
+      "topic": "শাহাদাত ও আত্মত্যাগ",
+      "summary": "সাহাবিদের শাহাদাত বরণের ঘটনা এবং দ্বীনের জন্য তাঁদের আত্মত্যাগের কথা। ভালোবাসা ও দায়িত্ববোধে অনুপ্রাণিত জীবনের পাঠ।",
+      "rating": {
+        "source": "Rokomari",
+        "url": "https://www.rokomari.com/book/511432/sahabider-shahadat-boron",
+        "value": 5,
+        "ratingCount": 22,
+        "reviewCount": 0,
+        "checkedAt": "2026-11-30"
+      }
+    }
+  ],
+  "image": "https://apisub.amolbooks.com/api/upload/images/ihdah-469837-cover-e24211a70ee5a7d6.webp"
+}

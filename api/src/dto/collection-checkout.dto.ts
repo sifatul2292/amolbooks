@@ -3,13 +3,18 @@ import {
   IsNumber, IsObject, IsOptional, IsString, Matches, MaxLength, Min,
 } from 'class-validator';
 import { JAHANGIR_COLLECTION_SLUGS } from '../shared/utils/package-free-delivery.util';
+import { SAHABI_COLLECTION_SLUGS } from '../shared/utils/sahabi-collection.util';
 
 export class CollectionQuoteDto {
+  @IsOptional()
+  @IsIn(['abdullah-jahangir', 'sahabi-series'])
+  collection?: string;
+
   @IsArray()
   @ArrayMinSize(1)
   @ArrayMaxSize(6)
   @ArrayUnique()
-  @IsIn(JAHANGIR_COLLECTION_SLUGS, { each: true })
+  @IsIn([...JAHANGIR_COLLECTION_SLUGS, ...SAHABI_COLLECTION_SLUGS], { each: true })
   bookSlugs: string[];
 
   @IsString()

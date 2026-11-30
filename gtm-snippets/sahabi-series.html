@@ -1,0 +1,417 @@
+<!-- Five existing catalogue books; standard Angular header/footer and shared cart are retained. -->
+<style id="ab-sahabi-style">
+body.ab-sahabi-collection .ab-pdf-dialog { z-index:11050; }
+/* Hallmark · reference-matched book editorial · pre-emit critique: P5 H5 E5 S5 R5 V4 */
+html.ab-sahabi-collection app-product-list > :not(#ab-sahabi-books) { display:none!important; }
+#ab-sahabi-books { --sc-paper:#fff; --sc-warm:#faf7ef; --sc-ink:#1e3329; --sc-muted:#657268; --sc-green:#175c36; --sc-line:#dce5dc; --sc-gold:#865e2b; --sc-hover:#10472a; --sc-soft:#edf4ee; --sc-quote-font:Georgia,serif; --sc-font:var(--ab-product-heading,hind-siliguri,sans-serif); color:var(--sc-ink); background:var(--sc-paper); font:400 17px/1.65 var(--sc-font); }
+#ab-sahabi-books * { box-sizing:border-box; }
+#ab-sahabi-books .ab-cover-peek-badge { display:none!important; }
+#ab-sahabi-books :is(.sc-covers a,.sc-book-cover) { overflow:visible!important; }
+#ab-sahabi-books h1,#ab-sahabi-books h2,#ab-sahabi-books h3,#ab-sahabi-books p { margin:0; }
+#ab-sahabi-books a { color:inherit; text-decoration:none; }
+#ab-sahabi-books button,#ab-sahabi-books input { font:inherit; }
+#ab-sahabi-books :is(a,button,input):focus-visible { outline:2px solid var(--sc-green); outline-offset:4px; }
+.sc-shell { width:min(1200px,100% - 48px); margin-inline:auto; }
+.sc-hero { background:var(--sc-warm); border-bottom:1px solid var(--sc-line); }
+.sc-hero-inner { display:grid; grid-template-columns:1.05fr 1fr; align-items:center; gap:56px; padding-block:54px 48px; }
+.sc-eyebrow { display:flex; align-items:center; gap:10px; margin-bottom:16px!important; color:var(--sc-gold); font-size:14px; font-weight:600; letter-spacing:.04em; }
+.sc-eyebrow::before { content:''; width:28px; height:1px; background:currentColor; }
+.sc-author { margin-bottom:14px!important; color:var(--sc-green); font-size:21px; font-weight:500; }
+#ab-sahabi-books h1 { max-width:580px; font-size:clamp(30px,3.4vw,46px); line-height:1.32; font-weight:600; letter-spacing:-.02em; }
+.sc-intro { max-width:480px; margin-top:22px!important; color:var(--sc-muted); font-size:17px; }
+.sc-hero-action { display:flex; gap:18px; align-items:center; flex-wrap:wrap; margin-top:26px; }
+.sc-primary { display:inline-flex; justify-content:center; align-items:center; gap:10px; min-height:48px; padding:12px 22px; border:1px solid var(--sc-green); border-radius:6px; background:var(--sc-green); color:var(--sc-paper)!important; cursor:pointer; font-weight:600!important; line-height:1.4; }
+.sc-primary:hover { background:var(--sc-hover); }
+.sc-primary:active { transform:translateY(1px); }
+.sc-primary:disabled { opacity:.5; cursor:not-allowed; }
+.sc-book-meta { margin-top:10px!important; font-size:12px; color:var(--sc-muted); }
+#ab-sahabi-books .sc-preview { min-height:44px; margin-top:10px; padding:5px 0; border:0; border-bottom:1px solid var(--sc-line); background:transparent!important; color:var(--sc-green)!important; cursor:pointer; font-size:14px!important; font-weight:600!important; }
+#ab-sahabi-books .sc-preview:is(:hover,:focus,:active) { background:transparent!important; color:var(--sc-green)!important; }
+.sc-actions { display:grid; gap:10px; margin-top:18px; }
+.sc-actions .sc-primary { margin-top:0; background:#b34920; border-color:#b34920; }
+.sc-actions .sc-primary:hover { background:#913a19; border-color:#913a19; }
+.sc-secondary { background:transparent; color:var(--sc-green)!important; }
+.sc-secondary:hover { background:var(--sc-soft); }
+.sc-covers { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:22px 20px; align-items:end; padding:8px 16px 10px; }
+.sc-covers a { display:block; margin-inline:auto; width:100%; max-width:146px; }
+.sc-covers img { display:block; width:100%; height:auto; aspect-ratio:2/2.8; object-fit:contain; box-shadow:4px 7px 9px rgb(40 36 25 / 10%); }
+.sc-covers a:nth-child(3n + 2) { transform:translateY(-9px); }
+.sc-content { padding-block:42px 60px; }
+.sc-heading { display:flex; align-items:end; justify-content:space-between; gap:20px; margin-bottom:24px; padding-bottom:20px; border-bottom:1px solid var(--sc-line); }
+.sc-heading h2 { font-size:27px; line-height:1.4; font-weight:600; }
+.sc-heading p { margin-top:5px!important; color:var(--sc-muted); font-size:15px; }
+.sc-select-all { display:flex; align-items:center; gap:9px; flex-shrink:0; cursor:pointer; color:var(--sc-green); font-size:16px; }
+.sc-select-all input,.sc-choice input { width:20px; height:20px; margin:0; accent-color:var(--sc-green); cursor:pointer; flex-shrink:0; }
+.sc-layout { display:grid; grid-template-columns:minmax(0,1fr) 292px; gap:28px; align-items:start; }
+.sc-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:18px; }
+.sc-book { display:grid; grid-template-columns:88px minmax(0,1fr); grid-template-rows:1fr auto; gap:16px; padding:20px; border:1px solid var(--sc-line); border-radius:9px; background:var(--sc-paper); min-width:0; }
+.sc-book.is-selected { border-color:#73a887; }
+.sc-book.is-unavailable { background:#f5f5f2; }
+.sc-book-cover { display:block; align-self:start; grid-row:1; }
+.sc-book-cover img { display:block; width:88px; height:126px; object-fit:contain; }
+.sc-book-copy { min-width:0; }
+.sc-topic { color:var(--sc-gold); font-size:12px; font-weight:600; margin-bottom:7px!important; }
+.sc-book h3 { font-size:18px; line-height:1.45; font-weight:600; }
+.sc-book h3 a:hover { text-decoration:underline; text-underline-offset:3px; }
+.sc-description { margin-top:9px!important; color:var(--sc-muted); font-size:13px; line-height:1.65; }
+.sc-book-bottom { display:flex; align-items:center; justify-content:space-between; gap:8px; grid-column:1 / -1; padding-top:14px; border-top:1px solid var(--sc-line); }
+.sc-choice { display:flex; align-items:center; gap:8px; min-height:32px; font-size:14px; cursor:pointer; }
+.sc-price { display:flex; align-items:baseline; justify-content:end; gap:7px; flex-wrap:wrap; color:var(--sc-green); }
+.sc-price strong { font-size:20px; font-weight:600; }
+.sc-price s { color:var(--sc-muted); font-size:13px; }
+.sc-receipt { position:sticky; top:24px; padding:24px; border:1px solid var(--sc-line); border-top:3px solid var(--sc-green); border-radius:0 0 9px 9px; background:var(--sc-warm); }
+.sc-receipt h2 { font-size:23px; font-weight:600; }
+.sc-selected-list { list-style:none; padding:0; margin:18px 0; }
+.sc-selected-list li { display:flex; justify-content:space-between; align-items:start; gap:12px; padding:7px 0; font-size:13px; line-height:1.55; }
+.sc-selected-list span { min-width:0; }
+.sc-selected-list b { flex-shrink:0; font-weight:500; }
+.sc-receipt dl { margin:16px 0 0; border-top:1px solid var(--sc-line); padding-top:12px; }
+.sc-receipt dl > div { display:flex; justify-content:space-between; gap:10px; margin:8px 0; color:var(--sc-muted); font-size:15px; }
+.sc-receipt dt,.sc-receipt dd { margin:0; }
+.sc-receipt .sc-total { color:var(--sc-ink); font-weight:600; font-size:22px; border-top:1px solid var(--sc-line); padding-top:12px; margin-top:14px; }
+.sc-receipt .sc-primary { width:100%; margin-top:0; padding-inline:12px; font-size:16px; }
+.sc-delivery-note { margin-top:12px!important; color:var(--sc-muted); font-size:13px; }
+.sc-status { min-height:1.6em; color:#9b3127; font-size:14px; }
+.sc-status:empty { display:none; }
+.sc-status.is-success { margin-top:12px!important; padding:12px; border:1px solid var(--sc-line); border-radius:6px; color:var(--sc-green); background:#edf4ee; }
+.sc-empty { color:var(--sc-muted); font-size:14px; padding-block:14px; }
+.sc-loading { min-height:100svh; display:grid; place-items:center; color:var(--sc-muted); }
+.sc-error { padding:28px; border:1px solid var(--sc-line); background:var(--sc-warm); }
+.sc-error button { margin-top:14px; }
+.sc-mobile-buy { display:none; }
+.sc-full-label { margin-top:14px!important; color:var(--sc-muted); font-size:14px; }
+.sc-custom { display:inline-flex; align-items:center; min-height:44px; background:none; border:0; padding:8px 0; color:var(--sc-green); cursor:pointer; text-decoration:underline; text-underline-offset:4px; font-size:15px!important; }
+.sc-reassurance { display:flex; flex-wrap:wrap; gap:8px 18px; margin-top:14px!important; font-size:14px; color:var(--sc-muted); }
+.sc-reassurance a { color:var(--sc-green)!important; text-decoration:underline!important; }
+.sc-weight { margin-top:16px; padding-top:14px; border-top:1px solid var(--sc-line); font-size:13px; color:var(--sc-muted); }
+.sc-weight strong { color:var(--sc-ink); font-weight:600; }
+.sc-weight summary { cursor:pointer; color:var(--sc-green); }
+.sc-weight p { margin-top:5px!important; }
+@media(max-width:767px) { .sc-hero-action { align-items:stretch; flex-direction:column; } .sc-hero-action button { width:100%; white-space:nowrap; } }
+
+@media(max-width:1050px) { .sc-hero-inner { gap:28px; } .sc-layout { grid-template-columns:minmax(0,1fr) 260px; gap:20px; } .sc-grid { grid-template-columns:minmax(0,1fr); } .sc-book { grid-template-columns:92px minmax(0,1fr); } }
+@media(max-width:767px) {
+ .sc-shell { width:calc(100% - 32px); } .sc-hero-inner { grid-template-columns:minmax(0,1fr); gap:28px; padding-block:30px; }
+ .sc-author { font-size:18px; } .sc-intro { font-size:15px; margin-top:16px!important; } .sc-eyebrow { font-size:12px; margin-bottom:10px!important; }
+ .sc-hero-action { margin-top:20px; gap:12px; } .sc-hero-action .sc-primary { min-height:44px; font-size:15px; padding:10px 16px; }
+ .sc-covers { width:100%; max-width:520px; margin-inline:auto; gap:20px 12px; padding:12px 4px 0; } .sc-covers a { max-width:144px; }
+ .sc-content { padding-block:28px 28px; } .sc-heading { align-items:start; flex-direction:column; gap:14px; margin-bottom:18px; } .sc-heading h2 { font-size:23px; }
+ .sc-layout { grid-template-columns:minmax(0,1fr); gap:24px; } .sc-grid { gap:14px; } .sc-book { grid-template-columns:82px minmax(0,1fr); padding:16px; gap:14px; }
+ .sc-book-cover img { width:82px; height:116px; } .sc-book h3 { font-size:18px; } .sc-description { font-size:13px; }
+ .sc-receipt { position:static; padding:20px; }
+ .sc-mobile-buy { position:fixed; z-index:10040; left:0; right:0; bottom:0; display:grid; grid-template-columns:minmax(62px,1fr) auto auto; align-items:center; gap:4px 8px; padding:6px 10px calc(6px + env(safe-area-inset-bottom,0px)); background:#fff3d7; border-top:2px solid #d6ac60; }
+ .sc-mobile-buy small { display:block; color:#695737; font-size:10px; line-height:1.3; } .sc-mobile-buy strong { font-size:18px; line-height:1.3; } .sc-mobile-buy .sc-primary { min-height:44px; padding:8px 10px; }
+ .sc-mobile-buy .sc-status { grid-column:1 / -1; font-size:12px; }
+ .sc-mobile-buy .sc-primary { font-size:13px; }
+ #ab-sahabi-books .sc-mobile-offer { grid-column:1 / -1; padding:2px 0; border-radius:3px; background:#b91c1c; color:#fff; text-align:center; font-size:12px; font-weight:600; line-height:1.3; }
+ #ab-sahabi-books .sc-whatsapp { display:flex; align-items:center; justify-content:center; gap:6px; min-width:44px; min-height:44px; padding:8px; border:1px solid #175c36; border-radius:6px; color:#175c36; background:#edf6ef; font:600 13px/1.4 Arial,sans-serif; }
+ .sc-whatsapp svg { width:22px; height:22px; flex:none; }
+ .sc-whatsapp span { display:none; } .sc-mobile-buy .sc-status:empty { display:none; }
+}
+@media(min-width:400px) { .sc-whatsapp span { display:inline; } }
+@media(max-width:360px) { .sc-book { grid-template-columns:70px minmax(0,1fr); padding:13px; gap:12px; } .sc-book-cover img { width:70px; height:104px; } .sc-book h3 { font-size:16px; } .sc-choice { font-size:13px; } }
+</style>
+<style>
+html.ab-sahabi-collection #ab-header-ticker,
+html.ab-sahabi-collection app-header .bottom-nav { display:none!important; }
+/* Give ordering its own section, separate from the book cards. */
+.sc-checkout-section { padding-block:36px 48px; background:#edf4ef; border-block:1px solid #d3e2d7; }
+.sc-checkout { scroll-margin-top:20px; max-width:780px; margin-inline:auto; padding:28px; border:2px solid var(--sc-green); border-radius:12px; background:var(--sc-paper); box-shadow:0 8px 24px #173b2510; overflow:hidden; }
+.sc-checkout-heading { margin:-28px -28px 24px; padding:24px 28px; background:var(--sc-green); color:#fff; }
+.sc-checkout-heading .sc-eyebrow { color:#d3e8da; margin:0 0 6px!important; }
+.sc-checkout .sc-checkout-heading h2 { font-size:28px; color:#fff; }
+.sc-checkout-intro { margin:8px 0 0!important; color:#e2efe6; }
+.sc-checkout-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; margin-top:20px; }
+.sc-checkout label { display:block; font-size:16px; }
+.sc-checkout label > span { display:block; margin-bottom:6px; }
+.sc-checkout input:not([type=radio]),.sc-checkout textarea { width:100%; min-width:0; min-height:48px; padding:10px 12px; border:1px solid var(--sc-line); border-radius:5px; background:var(--sc-paper); color:var(--sc-ink); font:inherit; }
+.sc-checkout textarea { resize:vertical; min-height:95px; }
+.sc-checkout .sc-wide { grid-column:1 / -1; }
+.sc-checkout fieldset { margin:20px 0; padding:12px 16px; border:1px solid var(--sc-line); border-radius:5px; }
+.sc-checkout fieldset label { display:flex; gap:10px; align-items:center; margin:8px 0; min-height:48px; padding:10px; background:#f5f8f5; border:1px solid var(--sc-line); border-radius:5px; cursor:pointer; }
+.sc-checkout fieldset label:has(input:checked) { border-color:var(--sc-green); background:#edf6ef; }
+.sc-checkout fieldset label > span { margin:0; }
+.sc-checkout fieldset small { display:block; font-size:13px; color:var(--sc-muted); }
+.sc-checkout input[type=radio] { accent-color:var(--sc-green); }
+.sc-checkout-summary { margin:20px 0!important; padding:14px; border-radius:5px; background:#edf6ef; font-weight:600; }
+.sc-checkout-message { margin-top:14px!important; min-height:26px; color:var(--sc-green); }
+.sc-checkout-message.is-error { color:var(--sc-danger,#9c2525); }
+#ab-sahabi-books.has-sc-order .sc-mobile-buy { display:none; }
+.sc-checkout [hidden] { display:none!important; }
+.sc-checkout .sc-submit { width:100%; }
+.sc-free-delivery { margin-top:12px!important; color:var(--sc-green); font-weight:600; }
+.sc-full-offer { margin-top:14px; }
+.sc-full-offer > strong { display:block; color:var(--sc-green); font-size:25px; }
+#ab-sahabi-books .sc-delivery-highlight { margin-top:8px; padding:12px 14px; border:1px solid #991b1b; border-left:4px solid #991b1b; border-radius:6px; background:#b91c1c; color:#fff; font-size:18px; font-weight:600; line-height:1.5; }
+.sc-full-offer[hidden],.sc-mobile-offer[hidden] { display:none!important; }
+@media(max-width:600px) { .sc-checkout { padding:20px 16px; } .sc-checkout-heading { margin:-20px -16px 20px; padding:20px 16px; } .sc-checkout-grid { grid-template-columns:minmax(0,1fr); } }
+
+.sc-bundle-saving { margin-top:8px!important; color:var(--sc-muted); font-size:15px; }
+.sc-covers { grid-template-columns:repeat(6,minmax(0,1fr)); }
+.sc-covers a { grid-column:span 2; }
+.sc-covers a:nth-child(4) { grid-column:2 / span 2; }
+.sc-covers a:nth-child(5) { grid-column:4 / span 2; }
+@media(prefers-reduced-motion:reduce) { #ab-sahabi-books * { scroll-behavior:auto!important; } }
+
+/* Reuse the reference page's book review layout and established color tokens. */
+#ab-sahabi-books .sc-source-rating { display:flex; flex-wrap:wrap; align-items:center; gap:5px 8px; margin-top:10px; color:var(--sc-green); font-size:13px; line-height:1.6; text-decoration:underline; text-underline-offset:3px; }
+#ab-sahabi-books .sc-rating-score { text-decoration:none; }
+.sc-rating-star { color:var(--sc-gold); font-size:18px; }
+.sc-source-rating strong { font-weight:600; }
+.sc-reviews { padding-block:56px; border-top:1px solid var(--sc-line); background:var(--sc-warm); }
+.sc-reviews h2 { font-size:clamp(26px,3vw,36px); font-weight:600; line-height:1.4; }
+.sc-reviews-intro { margin-top:10px!important; color:var(--sc-muted); }
+.sc-review-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:20px; margin-top:28px; }
+.sc-review { display:flex; flex-direction:column; min-width:0; margin:0; padding:24px; border:1px solid var(--sc-line); border-radius:10px; background:var(--sc-paper); }
+.sc-review h3 { font-size:19px; line-height:1.5; }
+.sc-review blockquote { flex:1; margin:20px 0; font-size:18px; line-height:1.75; color:var(--sc-ink); }
+.sc-review figcaption { font-size:14px; font-weight:600; overflow-wrap:anywhere; }
+.sc-review time { display:block; margin-top:4px; color:var(--sc-muted); font-size:12px; font-weight:400; }
+.sc-no-review { flex:1; padding-block:20px; color:var(--sc-muted); }
+.sc-review-count { margin-top:18px!important; padding-top:14px; border-top:1px solid var(--sc-line); color:var(--sc-muted); font-size:12px; }
+.sc-review-note { max-width:860px; margin-top:24px!important; color:var(--sc-muted); font-size:13px; }
+@media(min-width:768px) and (max-width:1050px) { .sc-review-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media(max-width:767px) { .sc-reviews { padding-block:32px; } .sc-review-grid { grid-template-columns:minmax(0,1fr); gap:16px; margin-top:20px; } .sc-review { padding:20px; } }
+</style>
+<script>
+(function(){
+ 'use strict';
+ if(new URLSearchParams(location.search).get('collection')==='sahabi-series'&&location.pathname==='/product-list')document.documentElement.classList.add('ab-sahabi-collection');
+ if(window.__amolSahabiBooks)return;window.__amolSahabiBooks=true;
+ var local=/^(localhost|127\.0\.0\.1|\[?::1\]?)$/.test(location.hostname)||/^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(location.hostname)||/\.trycloudflare\.com$/.test(location.hostname);
+ var API=local?location.origin+'/api':'https://apisub.amolbooks.com/api';
+ var FREE_DELIVERY_TEXT='৫টি বই একসঙ্গে নিলে সারা দেশে ডেলিভারি ফ্রি';
+ var shipping=null,config,books=[],selected={},loading=false,failed=false,busy=false,notice='',syncing=false,restored=false,choiceVersion=0;
+ var inlineFunnel={},inlineQuote=null,inlineQuoteKey='',inlineQuoteSerial=0,inlineQuoteTimer=null,inlineQuoteError='',inlineSending=false,inlineOrder=null,inlineDraft={},inlineEpsEnabled=false;
+ try{inlineOrder=JSON.parse(sessionStorage.getItem('sc-inline-order-v1')||'null');inlineDraft=JSON.parse(sessionStorage.getItem('sc-inline-draft-v1')||'{}');}catch(_){}
+ var selectionKey='amol-sahabi-selection-v1',savedSelection=null;
+ try{var saved=JSON.parse(sessionStorage.getItem(selectionKey)||'null');if(Array.isArray(saved))savedSelection=saved.slice(0,5);}catch(_){}
+ function scope(){return books.map(function(b){return String(b._id);});}
+ function saveCartState(state){try{sessionStorage.setItem('amol-sahabi-cart-v1',state.signature);}catch(_){}}
+ function restoreCartSelection(){
+  if(!books.length||!bridge()||syncing||busy)return;syncing=true;var version=choiceVersion;update();
+  bridge().state(scope()).then(function(state){
+   var previous=null;try{previous=sessionStorage.getItem('amol-sahabi-cart-v1');}catch(_){}
+   if(active()&&choiceVersion===version&&previous!==null&&previous!==state.signature){books.forEach(function(b){selected[b.slug]=available(b)&&state.productIds.indexOf(String(b._id))!==-1;});remember();notice='';}
+   saveCartState(state);
+  }).catch(function(){notice='কার্টের তথ্য পড়া যায়নি। আবার চেষ্টা করুন।';}).finally(function(){syncing=false;update();});
+ }
+ function remember(){try{sessionStorage.setItem(selectionKey,JSON.stringify(books.filter(function(b){return selected[b.slug];}).map(function(b){return b.slug;})));}catch(_){}}
+ function active(){return location.pathname==='/product-list'&&new URLSearchParams(location.search).get('collection')==='sahabi-series';}
+ function esc(value){return String(value==null?'':value).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+ function bn(value){return String(value).replace(/\d/g,function(d){return '০১২৩৪৫৬৭৮৯'[d];});}
+ function money(value){return '৳'+bn(Math.round(value||0).toLocaleString('en-US'));}
+ function available(book){return book.status==='publish'&&(book.trackQuantity!==true||Number(book.quantity)>0);}
+ function bridge(){return window.AmolBookSelection;}
+ function price(book){return bridge()?bridge().price(book):0;}
+ function totalPrice(items){var total=items.reduce(function(sum,b){return sum+price(b);},0);return items.length===5?Math.min(config.bundlePrice,total):total;}
+ function chosen(){return books.filter(function(book){return selected[book.slug]&&available(book);});}
+ function href(book){return '/product-details/'+encodeURIComponent(book.slug);}
+ function get(path){return fetch(API+path,{credentials:'omit',cache:'no-store'}).then(function(r){if(!r.ok)throw Error('load');return r.json();});}
+ function load(){
+  if(loading)return;loading=true;failed=false;
+  get('/shipping-charge/get').then(function(result){shipping=result.data;update();}).catch(function(){});
+  if(!window.AbDeliveryZone&&!document.getElementById('sc-delivery-rules')){var script=document.createElement('script');script.id='sc-delivery-rules';script.src=API+'/storefront-assets/delivery-zone-core.js';script.onload=update;document.head.appendChild(script);}
+
+  get('/storefront-assets/sahabi-series.v1.json').then(function(data){
+   if(!data.books||data.books.length!==5)throw Error('config');config=data;
+   return Promise.all(config.books.map(function(item){return get('/product/get-by-slug/'+encodeURIComponent(item.slug)).then(function(result){var book=result.data;if(!book||!book._id||book.slug!==item.slug)throw Error('book');return Object.assign({},book,{topic:item.topic,summary:item.summary,rating:item.rating,readerReview:item.review});});}));
+  }).then(function(data){books=data;books.forEach(function(book){if(selected[book.slug]===undefined)selected[book.slug]=available(book)&&(savedSelection===null||savedSelection.indexOf(book.slug)!==-1);});}).catch(function(){failed=true;}).finally(function(){loading=false;var root=document.getElementById('ab-sahabi-books');if(root)root.remove();schedule();});
+ }
+ function weight(book){var n=Number(book.weight);return isFinite(n)&&n>0?(n<=20?Math.round(n*1000):Math.round(n)):0;}
+ function weightInfo(items){return {known:items.length>0&&items.every(function(b){return weight(b)>0;}),grams:items.reduce(function(sum,b){return sum+weight(b);},0)};}
+ function kg(grams){return bn((grams/1000).toLocaleString('en-US',{maximumFractionDigits:3}))+' কেজি';}
+ function deliveryHtml(items){
+  var info=weightInfo(items),Z=window.AbDeliveryZone;
+  if(!items.length)return '';
+  if(items.length===5)return '<p class="sc-delivery-highlight">'+FREE_DELIVERY_TEXT+'</p>';
+  if(!info.known)return '<p>ওজনের তথ্য সম্পূর্ণ পাওয়া যায়নি। সঠিক ডেলিভারি চার্জ চেকআউটে দেখুন।</p>';
+  var text='<p><strong>বইয়ের মোট ওজন '+kg(info.grams)+'</strong> · '+bn(Math.max(1,Math.ceil(info.grams/1000)))+' কেজির ডেলিভারি স্লাব</p>';
+  if(shipping&&Z){var total=items.reduce(function(sum,b){return sum+price(b);},0);text+='<p>ডেলিভারি: ঢাকায় '+money(Z.chargeFor('inside',info.grams,shipping,total))+' · বাইরে '+money(Z.chargeFor('outside',info.grams,shipping,total))+'</p>';}
+  return text+'<details><summary>ওজনের জন্য চার্জ কেন বাড়ে?</summary><p>প্রথম ১ কেজি: ঢাকায় ৳৬০, বাইরে ৳৭৫। পরবর্তী প্রতি কেজি বা তার অংশে ৳২০ যোগ হয়।</p><p>শুধু বইয়ের ওজন দেখানো হয়েছে। কার্টে অন্য বই বা পরিমাণ যোগ হলে চার্জ বদলাবে। ছোট অর্ডার বা প্রযোজ্য অফারে চেকআউটের চার্জ অনুসরণ করুন।</p></details>';
+ }
+ function ratingHtml(book){
+  var r=book.rating;if(!r||!Number.isFinite(Number(r.value))||Number(r.value)<0||Number(r.value)>5||!Number.isInteger(r.ratingCount)||r.ratingCount<1||!/^https:\/\/www\.rokomari\.com\/book\/\d+\//.test(r.url))return '';
+  var value=Number(r.value)===5?'5.0':String(r.value);
+  return '<p class="sc-source-rating sc-rating-score"><span class="sc-rating-star" aria-hidden="true">★</span><strong>'+bn(value)+'/৫</strong></p>';
+ }
+ function reviewsHtml(){
+  return '<section class="sc-reviews" aria-labelledby="sc-reviews-title"><div class="sc-shell"><p class="sc-eyebrow">বই নিয়ে পাঠকের মতামত</p><h2 id="sc-reviews-title">পাঠকরা কী বলছেন</h2><p class="sc-reviews-intro">রকমারিতে প্রকাশিত রেটিং ও নির্বাচিত সংক্ষিপ্ত রিভিউ।</p><div class="sc-review-grid">'+books.map(function(b){var r=b.readerReview;return '<figure class="sc-review"><h3>'+esc(b.name)+'</h3>'+ratingHtml(b)+(r?'<blockquote>'+esc(r.excerpt)+'</blockquote><figcaption>'+esc(r.author)+'<time datetime="'+esc(r.date)+'">'+bn(r.date)+'</time></figcaption>':'<p class="sc-no-review">রেটিং রয়েছে; লিখিত রিভিউ এখনো প্রকাশিত হয়নি।</p>')+'<p class="sc-review-count">'+bn(b.rating.reviewCount)+'টি লিখিত রিভিউ</p></figure>';}).join('')+'</div><p class="sc-review-note">তথ্য যাচাই: ৩০ নভেম্বর ২০২৬। এগুলো বই সম্পর্কে রকমারির পাঠকদের রেটিং ও মতামত; আমল বুকসের সেবা বা ডেলিভারির রিভিউ নয়। রেটিং পরে বদলাতে পারে এবং সংস্করণ আলাদা হতে পারে।</p></div></section>';
+ }
+ function bookHtml(book,index){
+  var ready=available(book),sale=Number(book.salePrice)||0,pay=price(book);
+  var details=[Number(book.totalPages)>0?bn(book.totalPages)+' পৃষ্ঠা':'',book.currentVersion||'',book.publisher&&book.publisher.name||''].filter(Boolean).join(' · ');
+  var preview=book.pdfFile?'<button type="button" class="sc-preview ab-book-action--preview" data-ab-pdf-file="'+esc(book.pdfFile)+'" data-ab-pdf-title="'+esc(book.name)+'" aria-label="'+esc(book.name)+' — একটু পড়ে দেখুন">একটু পড়ে দেখুন ↗</button>':'<p class="sc-book-meta">নমুনা পৃষ্ঠা এখন পাওয়া যাচ্ছে না</p>';
+  return '<article class="sc-book'+(selected[book.slug]&&ready?' is-selected':'')+(!ready?' is-unavailable':'')+'" data-sc-book="'+esc(book.slug)+'"><a class="sc-book-cover" href="'+href(book)+'" aria-label="'+esc(book.name)+' — বিস্তারিত"><img src="'+esc(book.images&&book.images[0]||'')+'" alt="'+esc(book.name)+'" width="88" height="126" loading="lazy"></a><div class="sc-book-copy"><p class="sc-topic">'+bn(index+1)+' / '+esc(book.topic)+'</p><h3><a href="'+href(book)+'">'+esc(book.name)+'</a></h3>'+ratingHtml(book)+'<p class="sc-description">'+esc(book.summary)+'</p><p class="sc-book-meta">'+esc(details)+'</p>'+preview+'</div><div class="sc-book-bottom"><label class="sc-choice"><input type="checkbox" data-sc-select="'+esc(book.slug)+'" aria-label="'+esc(book.name)+' নির্বাচন করুন" '+(selected[book.slug]&&ready?'checked ':'')+(!ready?'disabled ':'')+'><span>'+(ready?'এই বইটি নেব':'স্টকে নেই')+'</span></label><p class="sc-price"><strong>'+money(pay)+'</strong>'+(sale>pay?'<s>'+money(sale)+'</s>':'')+'</p></div></article>';
+ }
+ function render(host){
+  var availableCount=books.filter(available).length;
+  var root=document.createElement('main');root.id='ab-sahabi-books';
+  if(!config||!books.length||!bridge()){
+   root.innerHTML=failed?'<div class="sc-shell sc-content"><div class="sc-error"><h1>বইয়ের তথ্য লোড হয়নি</h1><p>আবার চেষ্টা করুন।</p><button class="sc-primary" type="button" data-sc-retry>আবার চেষ্টা করুন</button></div></div>':'<div class="sc-shell sc-loading" role="status">বইয়ের তথ্য লোড হচ্ছে…</div>';
+  }else{
+   root.innerHTML='<section class="sc-hero"><div class="sc-shell sc-hero-inner"><div><p class="sc-eyebrow">ইহদা পাবলিকেশন · সাহাবি সিরিজ</p><p class="sc-author">৫টি বইয়ের সম্পূর্ণ সংগ্রহ</p><h1>'+esc(config.title)+'</h1><p class="sc-intro">'+esc(config.description)+'</p><p class="sc-full-label">সম্পূর্ণ সংগ্রহ · ৫টি বই</p><div class="sc-full-offer" data-sc-full-offer><strong data-sc-full-price></strong><p class="sc-bundle-saving" data-sc-bundle-saving></p><p class="sc-delivery-highlight">'+FREE_DELIVERY_TEXT+'</p></div><div class="sc-hero-action"><button class="sc-primary" type="button" data-sc-full-buy>৫টি বই অর্ডার করুন →</button><button class="sc-custom" type="button" data-sc-custom>নিজের মতো বই বেছে নিন ↓</button></div><p class="sc-reassurance"><span>ক্যাশ অন ডেলিভারি বা অনলাইন পেমেন্ট</span><a href="tel:+8801893058682">সহায়তা: ০১৮৯৩-০৫৮৬৮২</a></p></div><div class="sc-covers" aria-label="সংগ্রহের পাঁচটি বই">'+books.map(function(b){return '<a href="'+href(b)+'" tabindex="-1" aria-hidden="true"><img src="'+esc(b.images&&b.images[0]||'')+'" alt="" width="126" height="176"></a>';}).join('')+'</div></div></section>'+'<section class="sc-shell sc-content" id="sc-choose"><div class="sc-heading"><div><h2>সাহাবি সিরিজের পাঁচটি বই</h2><p>পুরো সেটে বিশেষ মূল্য ও ফ্রি ডেলিভারি। চাইলে আলাদা বইও নিতে পারেন।</p></div><label class="sc-select-all"><input type="checkbox" data-sc-select-all><span>সবগুলো নির্বাচন করুন</span></label></div><div class="sc-layout"><div class="sc-grid">'+books.map(bookHtml).join('')+'</div><aside class="sc-receipt" aria-labelledby="sc-summary-title"><h2 id="sc-summary-title">আপনার সংগ্রহ</h2><ul class="sc-selected-list"></ul><dl><div><dt>বইয়ের মূল্য</dt><dd data-sc-regular></dd></div><div><dt>ছাড়</dt><dd data-sc-discount></dd></div><div class="sc-total"><dt>সর্বমোট</dt><dd data-sc-total></dd></div></dl><div class="sc-actions"><button class="sc-primary" data-sc-buy type="button">এখনই কিনুন →</button></div><div class="sc-weight" data-sc-selected-delivery aria-live="polite"></div><p class="sc-delivery-note">কম বই নিলে নিচে ডেলিভারি চার্জ দেখানো হবে। এই সংগ্রহে ফ্রি নোটবুক প্রযোজ্য নয়।</p><p class="sc-status" role="status" aria-live="polite"></p></aside></div></section>'+inlineCheckoutHtml()+reviewsHtml()+'<div class="sc-mobile-buy"><p class="sc-mobile-offer" data-sc-mobile-offer>'+FREE_DELIVERY_TEXT+'</p><div><small data-sc-count></small><strong data-sc-total></strong></div><button class="sc-primary" data-sc-buy type="button">বইগুলো কিনুন →</button><a class="sc-whatsapp" href="https://wa.me/8801893058682?text='+encodeURIComponent('ইহদা পাবলিকেশনের সাহাবি সিরিজ সম্পর্কে জানতে চাই। https://www.amolbooks.com/product-list?collection=sahabi-series')+'" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp-এ প্রশ্ন করুন"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-12.6 7.4L3 21l1.9-5.4A8.5 8.5 0 1 1 21 11.5Z"/><path d="M8 7.5c0 4.4 4.1 8.5 8.5 8.5l1-2.4-2.7-1.2-1 1c-1.5-.6-2.7-1.8-3.3-3.3l1-1-1.2-2.7Z"/></svg><span>WhatsApp</span></a><p class="sc-status" role="status" aria-live="polite"></p></div>';
+  }
+  host.appendChild(root);update();if(inlineOrder&&inlineOrder.saved)requestAnimationFrame(openInlineCheckout);
+ }
+ function update(){
+  var root=document.getElementById('ab-sahabi-books');if(!root||!books.length||!bridge())return;
+  var items=chosen(),total=totalPrice(items),regular=items.reduce(function(sum,b){return sum+Math.max(Number(b.salePrice)||0,price(b));},0);
+  var list=root.querySelector('.sc-selected-list');if(!list)return;
+  var full=books.filter(available);
+  root.querySelector('[data-sc-bundle-saving]').textContent='মুদ্রিত মূল্য '+money(full.reduce(function(sum,b){return sum+Number(b.salePrice||0);},0))+' · সাশ্রয় '+money(full.reduce(function(sum,b){return sum+Number(b.salePrice||0);},0)-totalPrice(full));
+  root.querySelector('[data-sc-full-offer]').hidden=full.length!==5;root.querySelector('[data-sc-mobile-offer]').hidden=full.length!==5;
+  root.querySelector('[data-sc-full-price]').textContent=money(totalPrice(full));
+  root.querySelector('.sc-full-label').textContent=full.length===5?'সম্পূর্ণ সংগ্রহ · ৫টি বই':'মজুত রয়েছে '+bn(full.length)+'টি বই';
+  root.querySelectorAll('[data-sc-selected-delivery]').forEach(function(el){var html=deliveryHtml(items);if(el.innerHTML!==html)el.innerHTML=html;});
+  var fullBuy=root.querySelector('[data-sc-full-buy]');fullBuy.disabled=busy||syncing||inlineLocked()||full.length!==5;fullBuy.textContent=busy?'কার্টে যোগ হচ্ছে…':full.length===5?'৫টি বই অর্ডার করুন →':'সম্পূর্ণ সংগ্রহ এখন স্টকে নেই';
+
+  list.innerHTML=items.length?items.map(function(b){return '<li><span>'+esc(b.name)+'</span><b>'+money(price(b))+'</b></li>';}).join('')+(items.length===5?'<li class="sc-bundle-saving"><span>পুরো সেটে অতিরিক্ত ছাড়</span><b>−'+money(Math.max(0,items.reduce(function(sum,b){return sum+price(b);},0)-total))+'</b></li>':''):'<li class="sc-empty">অন্তত একটি বই বেছে নিন।</li>';
+  root.querySelector('[data-sc-regular]').textContent=money(regular);root.querySelector('[data-sc-discount]').textContent='−'+money(regular-total);
+  root.querySelectorAll('[data-sc-total]').forEach(function(el){el.textContent=money(total);});root.querySelector('[data-sc-count]').textContent=bn(items.length)+'টি বই নির্বাচন করেছেন';
+  var all=root.querySelector('[data-sc-select-all]'),count=books.filter(available).length;all.checked=count>0&&items.length===count;all.indeterminate=items.length>0&&items.length<count;all.disabled=busy||syncing||inlineLocked()||count===0;
+  root.querySelectorAll('[data-sc-select]').forEach(function(input){var book=books.find(function(b){return b.slug===input.dataset.scSelect;});input.checked=!!selected[book.slug]&&available(book);input.disabled=busy||syncing||inlineLocked()||!available(book);input.closest('.sc-book').classList.toggle('is-selected',input.checked);});
+  root.querySelectorAll('[data-sc-buy]').forEach(function(button){button.disabled=syncing||inlineLocked()||items.length===0;button.textContent='এখনই কিনুন →';});
+  updateInlineCheckout();
+  root.querySelector('[data-sc-custom]').disabled=syncing||inlineLocked();root.querySelectorAll('.sc-status').forEach(function(el){el.textContent=notice;});
+ }
+ function inlineLocked(){return inlineSending||!!(inlineOrder&&(inlineOrder.pending||inlineOrder.saved));}
+ function saveInline(){try{sessionStorage.setItem('sc-inline-order-v1',JSON.stringify(inlineOrder));sessionStorage.setItem('sc-inline-draft-v1',JSON.stringify(inlineDraft));}catch(_){}}
+ function inlineCheckoutHtml(){
+  return '<section class="sc-checkout-section"><div class="sc-shell"><div class="sc-checkout" id="sc-checkout"><header class="sc-checkout-heading"><p class="sc-eyebrow">অর্ডার ফর্ম</p><h2>এখানেই অর্ডার করুন</h2><p class="sc-checkout-intro">নাম, মোবাইল নম্বর ও পূর্ণ ঠিকানা দিন। অর্ডার নিশ্চিত করার পর বিস্তারিত তথ্য পরের পেজে পাবেন।</p></header><form id="sc-checkout-form"><div class="sc-checkout-grid"><label><span>আপনার নাম</span><input name="name" autocomplete="name" required maxlength="100" value="'+esc(inlineDraft.name||'')+'"></label><label><span>মোবাইল নম্বর</span><input name="phoneNo" type="tel" inputmode="tel" autocomplete="tel" required maxlength="25" placeholder="01XXXXXXXXX" value="'+esc(inlineDraft.phoneNo||'')+'"></label><label class="sc-wide"><span>পূর্ণ ঠিকানা — এলাকা, উপজেলা ও জেলাসহ</span><textarea name="shippingAddress" autocomplete="street-address" required maxlength="1000">'+esc(inlineDraft.shippingAddress||'')+'</textarea></label><label class="sc-wide"><span>অতিরিক্ত নির্দেশনা (ঐচ্ছিক)</span><input name="note" maxlength="500" value="'+esc(inlineDraft.note||'')+'"></label></div><fieldset data-sc-delivery-options><legend>ডেলিভারি এলাকা</legend><label><input type="radio" name="deliveryOptions" value="1" '+(inlineDraft.deliveryOptions==='1'?'checked':'')+'>ঢাকা সিটির ভেতরে</label><label><input type="radio" name="deliveryOptions" value="2" '+(inlineDraft.deliveryOptions!=='1'?'checked':'')+'>ঢাকা সিটির বাইরে</label></fieldset><fieldset><legend>পেমেন্ট পদ্ধতি</legend><label><input type="radio" name="paymentType" value="cash_on_delivery" '+(inlineDraft.paymentType!=='online_payment'?'checked':'')+'>হাতে পেয়ে টাকা দিন</label><label data-sc-online-payment hidden><input type="radio" name="paymentType" value="online_payment" '+(inlineDraft.paymentType==='online_payment'?'checked':'')+'><span>বিকাশ / নগদ / রকেট<small>নিরাপদ অনলাইন পেমেন্ট</small></span></label></fieldset><p class="sc-checkout-summary" data-sc-checkout-total aria-live="polite"></p><button class="sc-primary sc-submit" type="submit" disabled>অর্ডার নিশ্চিত করুন</button><button class="sc-custom" type="button" data-sc-requote hidden>হিসাব আবার দেখুন</button></form><p class="sc-checkout-message" data-sc-checkout-message role="status" aria-live="polite"></p><button class="sc-primary" type="button" data-sc-pay hidden>পেমেন্ট করুন</button><button class="sc-primary sc-secondary" type="button" data-sc-check-payment hidden>পেমেন্টের অবস্থা দেখুন</button><a class="sc-custom" data-sc-order-link hidden>অর্ডারের বিস্তারিত দেখুন →</a></div></div></section>';
+ }
+ function inlineForm(){return document.getElementById('sc-checkout-form');}
+ function inlineFields(){var form=inlineForm(),data={};if(form)new FormData(form).forEach(function(value,key){data[key]=String(value);});return data;}
+ function inlineQuoteBody(){var fields=inlineFields();return {collection:'sahabi-series',bookSlugs:chosen().map(function(b){return b.slug;}),shippingAddress:(fields.shippingAddress||'').trim(),deliveryOptions:fields.deliveryOptions||'2'};}
+ function inlineMessage(text,error){var el=document.querySelector('[data-sc-checkout-message]');if(el){el.textContent=text;el.classList.toggle('is-error',!!error);}}
+ async function inlineRequest(path,body){
+  var response=await fetch(API+path,{method:body?'POST':'GET',headers:{'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined,credentials:'omit',cache:'no-store'});
+  var result=await response.json();if(!response.ok||result.success===false){var error=new Error(Array.isArray(result.message)?result.message.join(' · '):result.message||'অনুরোধ সম্পন্ন হয়নি');error.status=response.status;throw error;}return result.data;
+ }
+ function updateInlineCheckout(){
+  var form=inlineForm();if(!form)return;
+  var saved=inlineOrder&&inlineOrder.saved;form.hidden=!!saved;document.getElementById('ab-sahabi-books').classList.toggle('has-sc-order',!!saved);
+  var orderLink=document.querySelector('[data-sc-order-link]');orderLink.hidden=!saved;if(saved)orderLink.href=inlineSuccessUrl();
+  var online=form.querySelector('[data-sc-online-payment]');online.hidden=!inlineEpsEnabled;if(!inlineEpsEnabled)form.querySelector('[name=paymentType][value=cash_on_delivery]').checked=true;
+  var pay=document.querySelector('[data-sc-pay]');pay.hidden=!(saved&&saved.paymentType==='online_payment'&&!inlineOrder.paid&&!inlineOrder.paymentPending);pay.disabled=inlineSending;document.querySelector('[data-sc-check-payment]').disabled=inlineSending;document.querySelector('[data-sc-check-payment]').hidden=!(saved&&saved.paymentType==='online_payment'&&!inlineOrder.paid&&inlineOrder.paymentPending);
+  if(saved){inlineMessage('অর্ডার #'+saved.orderId+' গ্রহণ করা হয়েছে। মোট '+money(saved.grandTotal)+'। '+(saved.paymentType==='cash_on_delivery'?'পণ্য হাতে পেয়ে টাকা দিন।':inlineOrder.paid?'অনলাইন পেমেন্ট সম্পন্ন হয়েছে।':inlineOrder.paymentPending?'পেমেন্ট যাচাই চলছে। আবার টাকা দেবেন না; পেমেন্টের অবস্থা দেখুন।':'অনলাইন পেমেন্ট এখনও সম্পন্ন হয়নি।'),false);return;}
+  form.querySelectorAll('input,textarea').forEach(function(input){input.disabled=inlineLocked();});
+  var body=inlineQuoteBody(),key=JSON.stringify(body),items=chosen();
+  form.querySelector('[data-sc-delivery-options]').hidden=items.length===5;
+  if(!items.length){inlineQuote=null;inlineQuoteSerial++;inlineQuoteKey='';}
+  else if(key!==inlineQuoteKey&&!inlineLocked()){
+   inlineQuoteKey=key;inlineQuote=null;inlineQuoteError='';var serial=++inlineQuoteSerial;clearTimeout(inlineQuoteTimer);
+   inlineQuoteTimer=setTimeout(function(){inlineRequest('/order/collection-quote',body).then(function(data){if(serial!==inlineQuoteSerial)return;if(!data||!Number.isFinite(data.grandTotal))throw Error('হিসাব পাওয়া যায়নি');inlineQuote=data;updateInlineCheckout();if(document.activeElement&&document.activeElement.closest('#sc-checkout-form'))trackInlineFunnel('begin_checkout_stape');}).catch(function(error){if(serial!==inlineQuoteSerial)return;inlineQuoteError='হিসাব পাওয়া যায়নি। আবার চেষ্টা করুন।';updateInlineCheckout();});},250);
+  }
+  form.querySelector('[data-sc-checkout-total]').textContent=inlineQuote?'বই '+money(inlineQuote.bookTotal)+' + ডেলিভারি '+(inlineQuote.deliveryCharge===0?'ফ্রি':money(inlineQuote.deliveryCharge))+' = মোট '+money(inlineQuote.grandTotal):!items.length?'অন্তত একটি বই বেছে নিন।':inlineQuoteError||'বর্তমান মূল্য ও ডেলিভারি হিসাব করা হচ্ছে…';
+  form.querySelector('[data-sc-requote]').hidden=!inlineQuoteError;
+  var submit=form.querySelector('[type=submit]');submit.disabled=inlineSending||(!inlineQuote&&!(inlineOrder&&inlineOrder.pending))||!items.length;
+  updateInlineSticky();
+  submit.textContent=inlineSending?'অর্ডার পাঠানো হচ্ছে…':inlineOrder&&inlineOrder.pending?'আগের অর্ডারটি যাচাই করুন':inlineQuote?'অর্ডার করুন · '+money(inlineQuote.grandTotal):'অর্ডার নিশ্চিত করুন';
+ }
+ function updateInlineSticky(){
+  var form=inlineForm(),root=document.getElementById('ab-sahabi-books');if(!form||!root)return;
+  var button=root.querySelector('.sc-mobile-buy [data-sc-buy]');if(!button)return;
+  var rect=form.getBoundingClientRect(),inside=!form.hidden&&rect.top<innerHeight-150&&rect.bottom>0;
+  button.toggleAttribute('data-sc-submit-inline',inside);
+  if(inside){button.disabled=inlineSending||form.querySelector('[type=submit]').disabled;button.textContent=inlineSending?'অর্ডার পাঠানো হচ্ছে…':'অর্ডার নিশ্চিত করুন';root.querySelector('[data-sc-count]').textContent='ডেলিভারিসহ মোট';if(inlineQuote)root.querySelector('.sc-mobile-buy [data-sc-total]').textContent=money(inlineQuote.grandTotal);}
+  else{button.disabled=inlineLocked()||!chosen().length;button.textContent='এখনই কিনুন →';root.querySelector('[data-sc-count]').textContent=bn(chosen().length)+'টি বই নির্বাচন করেছেন';root.querySelector('.sc-mobile-buy [data-sc-total]').textContent=money(totalPrice(chosen()));}
+ }
+ window.addEventListener('scroll',updateInlineSticky,{passive:true});
+ function openInlineCheckout(){
+  var host=document.getElementById('sc-checkout');if(!host||!chosen().length)return;
+  host.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth',block:'start'});
+  trackInlineFunnel('begin_checkout_stape');
+  var input=host.querySelector('input[name=name]');if(input&&!inlineLocked())input.focus({preventScroll:true});
+ }
+ function trackInlineFunnel(event){
+  if(window.__amolAnalyticsDisabled||!inlineQuote||inlineFunnel[event]||inlineLocked())return;
+  inlineFunnel[event]=true;var fields=inlineFields(),ecommerce={currency:'BDT',value:inlineQuote.bookTotal,items:inlineQuote.items};
+  if(event==='add_shipping_info_stape')ecommerce.shipping_tier=inlineQuote.deliveryCharge===0?'Free delivery':fields.deliveryOptions==='1'?'Inside Dhaka':'Outside Dhaka';
+  if(event==='add_payment_info_stape')ecommerce.payment_type=fields.paymentType;
+  var message={event:event,ecommerce:ecommerce,event_id:'amol_inline_'+event+'_'+Date.now(),__stape:true};
+  var remembered=Promise.resolve();
+  if(event!=='begin_checkout_stape'&&typeof window.__amolRememberMetaCustomer==='function')remembered=window.__amolRememberMetaCustomer({name:fields.name,phone:fields.phoneNo}).catch(function(){});
+  remembered.then(function(){window.dataLayer=window.dataLayer||[];window.dataLayer.push({ecommerce:null});if(event==='add_payment_info_stape'&&typeof window.__amolPushWithCustomer==='function')window.__amolPushWithCustomer(message);else window.dataLayer.push(message);});
+ }
+ function trackInlinePurchase(saved){
+  if(window.__amolAnalyticsDisabled||!inlineOrder.quote)return;
+  var key='sc-purchase-'+saved._id;try{if(sessionStorage.getItem(key))return;
+   var customer=typeof window.__amolEnrichMetaUserData==='function'?window.__amolEnrichMetaUserData({}):{},userData={};
+   var fields={ph:'phone_number',fn:'first_name',ln:'last_name',ct:'city',country:'country',external_id:'customer_id',fbc:'fbc',fbp:'fbp'};
+   Object.keys(fields).forEach(function(field){if(customer[field])userData[fields[field]]=customer[field];});
+   sessionStorage.setItem('_pendingPurchase',JSON.stringify({event:'purchase_stape',event_id:'order_'+saved.orderId,ecommerce:{currency:'BDT',value:saved.grandTotal,shipping:saved.deliveryCharge,transaction_id:String(saved.orderId),items:inlineOrder.quote.items},user_data:userData,__stape:true}));
+   sessionStorage.setItem(key,'1');
+  }catch(_){}
+ }
+ function inlineSuccessUrl(){return '/checkout/order-success/'+encodeURIComponent(inlineOrder.saved._id)+'?collection=sahabi-series'+(inlineOrder.paid?'&payment=paid':'');}
+ function finishInlineOrder(){
+  trackInlinePurchase(inlineOrder.saved);
+  if(location.pathname!=='/checkout/order-success/'+inlineOrder.saved._id){location.assign(inlineSuccessUrl());return;}
+  window.dispatchEvent(new Event('amol-collection-order-placed'));
+  if(typeof window.__amolFlushPendingPurchase==='function')window.__amolFlushPendingPurchase();
+ }
+ if(active())get('/payment/eps/config').then(function(result){inlineEpsEnabled=!!(result.data&&result.data.enabled);updateInlineCheckout();}).catch(function(){});
+ async function payInlineOrder(){
+  if(inlineSending||!inlineOrder||!inlineOrder.saved)return;
+  inlineSending=true;updateInlineCheckout();inlineMessage('নিরাপদ পেমেন্ট পেজ খোলা হচ্ছে…',false);
+  try{if(!(await checkInlinePayment())||inlineOrder.paid||inlineOrder.paymentPending)return;var saved=inlineOrder.saved,body=inlineOrder.body;
+   var data=await inlineRequest('/payment/init-ssl',{tran_id:saved.orderId,cus_phone:body.phoneNo,cus_name:body.name,cus_add1:body.shippingAddress,cus_city:'Bangladesh',cus_country:'Bangladesh',currency:'BDT',total_amount:saved.grandTotal});
+   if(!data||!data.GatewayPageURL||new URL(data.GatewayPageURL).protocol!=='https:')throw Error('পেমেন্ট পেজ খোলা যায়নি');
+   inlineOrder.paymentPending=true;saveInline();location.assign(data.GatewayPageURL);
+  }catch(error){inlineMessage('অর্ডারটি সংরক্ষিত আছে। পেমেন্ট খোলা যায়নি; পেমেন্ট করুন বাটন দিয়ে আবার চেষ্টা করুন।',true);}
+  finally{inlineSending=false;var form=inlineForm();if(form){var pay=document.querySelector('[data-sc-pay]');pay.disabled=false;pay.hidden=!!inlineOrder.paymentPending||!!inlineOrder.paid;var check=document.querySelector('[data-sc-check-payment]');check.disabled=false;check.hidden=!inlineOrder.paymentPending||!!inlineOrder.paid;}}
+ }
+ async function submitInlineOrder(event){
+  event.preventDefault();if(inlineSending||inlineOrder&&inlineOrder.saved)return;
+  var form=inlineForm();if(!(inlineOrder&&inlineOrder.pending)&&!form.reportValidity())return;
+  if(!(inlineOrder&&inlineOrder.pending)){
+   if(!inlineQuote)return;
+   var fields=inlineFields(),digits=fields.phoneNo.replace(/[০-৯]/g,function(d){return String('০১২৩৪৫৬৭৮৯'.indexOf(d));}).replace(/\D/g,'');
+   if(digits.indexOf('0088')===0)digits=digits.slice(4);if(digits.indexOf('880')===0)digits='0'+digits.slice(3);if(/^1[3-9]\d{8}$/.test(digits))digits='0'+digits;
+   if(!/^01[3-9]\d{8}$/.test(digits)){inlineMessage('সঠিক ১১ সংখ্যার মোবাইল নম্বর দিন।',true);return;}
+   if(!fields.name.trim()||!fields.shippingAddress.trim()){inlineMessage('নাম ও পূর্ণ ডেলিভারি ঠিকানা দিন।',true);return;}
+   trackInlineFunnel('begin_checkout_stape');trackInlineFunnel('add_shipping_info_stape');trackInlineFunnel('add_payment_info_stape');
+   inlineOrder={pending:true,quote:inlineQuote,body:Object.assign(inlineQuoteBody(),{name:fields.name.trim(),phoneNo:digits,note:fields.note||'',paymentType:fields.paymentType,expectedTotal:inlineQuote.grandTotal,requestId:'collection_'+Array.from(crypto.getRandomValues(new Uint8Array(16)),function(value){return value.toString(16).padStart(2,'0');}).join('')})};saveInline();
+  }
+  inlineSending=true;inlineMessage('অর্ডার পাঠানো হচ্ছে…',false);update();
+  try{if(typeof window.__amolRememberMetaCustomer==='function')await window.__amolRememberMetaCustomer({name:inlineOrder.body.name,phone:inlineOrder.body.phoneNo}).catch(function(){});
+   var data=await inlineRequest('/order/collection-checkout',inlineOrder.body);if(!data||!data._id)throw Error('অর্ডারের উত্তর পাওয়া যায়নি');
+   inlineOrder.saved=data;inlineOrder.pending=false;saveInline();inlineSending=false;
+   if(data.paymentType==='cash_on_delivery'){finishInlineOrder();return;}update();openInlineCheckout();
+   if(data.paymentType==='online_payment')await payInlineOrder();
+  }catch(error){
+   inlineSending=false;
+   if(error.status===400||error.status===409&&/price or delivery/.test(error.message)){inlineOrder=null;saveInline();inlineQuoteKey='';inlineQuote=null;}
+   update();inlineMessage(error.status===409&&/price or delivery/.test(error.message)?'মূল্য বা ডেলিভারি বদলেছে। নতুন মোট দেখে আবার নিশ্চিত করুন।':error.status===400?error.message:'অর্ডার নিশ্চিত করা যায়নি। আবার চাপলে একই অনুরোধ যাচাই হবে, নতুন অর্ডার তৈরি হবে না।',true);
+  }
+ }
+ document.addEventListener('submit',function(event){if(event.target.id==='sc-checkout-form')submitInlineOrder(event);});
+ document.addEventListener('input',function(event){if(!event.target.closest||!event.target.closest('#sc-checkout-form'))return;inlineDraft=inlineFields();saveInline();if(event.target.name==='shippingAddress'){var Z=window.AbDeliveryZone,where=Z&&Z.detect(event.target.value),zone=where&&Z.zoneFor(where.district,where.area);if(zone){var radio=inlineForm().querySelector('[name=deliveryOptions][value="'+(zone==='inside'?'1':'2')+'"]');if(radio)radio.checked=true;}updateInlineCheckout();}});
+ document.addEventListener('change',function(event){if(event.target.closest&&event.target.closest('#sc-checkout-form')){inlineDraft=inlineFields();saveInline();updateInlineCheckout();}});
+ document.addEventListener('click',function(event){var target=event.target.closest&&event.target.closest('[data-sc-pay],[data-sc-requote],[data-sc-check-payment]');if(!target)return;if(target.hasAttribute('data-sc-pay'))payInlineOrder();else if(target.hasAttribute('data-sc-check-payment'))checkInlinePayment();else{inlineQuoteKey='';updateInlineCheckout();}});
+ async function checkInlinePayment(){
+  if(!inlineOrder||!inlineOrder.saved||inlineOrder.saved.paymentType!=='online_payment')return;
+  try{var data=await inlineRequest('/payment/eps/status/'+encodeURIComponent(inlineOrder.saved._id));
+   inlineOrder.paid=data.paymentStatus==='paid';inlineOrder.paymentPending=['initiated','pending','review'].indexOf(data.paymentGatewayStatus)!==-1;
+   saveInline();if(inlineOrder.paid)finishInlineOrder();update();return true;
+  }catch(_){inlineMessage('পেমেন্টের অবস্থা যাচাই করা যায়নি। কিছুক্ষণ পরে আবার দেখুন।',true);return false;}
+ }
+ if(inlineOrder&&inlineOrder.saved&&inlineOrder.saved.paymentType==='online_payment'&&(active()||location.pathname==='/checkout/order-success/'+inlineOrder.saved._id))checkInlinePayment();
+ function mount(){
+  var on=active();document.documentElement.classList.toggle('ab-sahabi-collection',on);if(document.body)document.body.classList.toggle('ab-sahabi-collection',on);
+  var root=document.getElementById('ab-sahabi-books');if(!on){restored=false;if(root)root.remove();return;}
+  var host=document.querySelector('app-product-list');if(!host)return;
+  if(!root)render(host);
+  if(!config&&!loading&&!failed)load();
+  if(root&&bridge()&&books.length&&!root.querySelector('.sc-grid')){root.remove();render(host);}
+  if(books.length&&bridge()&&!restored){restored=true;restoreCartSelection();}
+ }
+ var queued=false;function schedule(){if(queued)return;queued=true;requestAnimationFrame(function(){queued=false;mount();});}
+ document.addEventListener('change',function(event){if(!active())return;var target=event.target;if(target.matches('[data-sc-select]'))selected[target.dataset.scSelect]=target.checked;else if(target.matches('[data-sc-select-all]'))books.forEach(function(b){selected[b.slug]=target.checked&&available(b);});else return;choiceVersion++;notice='';remember();update();});
+ document.addEventListener('click',function(event){var target=event.target.closest&&event.target.closest('#ab-sahabi-books button');if(!target)return;if(target.hasAttribute('data-sc-buy')){if(target.hasAttribute('data-sc-submit-inline')&&inlineForm())inlineForm().requestSubmit();else openInlineCheckout();}else if(target.hasAttribute('data-sc-retry')){failed=false;load();target.disabled=true;}else if(target.hasAttribute('data-sc-full-buy')){if(books.filter(available).length!==5)return;books.forEach(function(b){selected[b.slug]=true;});choiceVersion++;notice='';remember();update();openInlineCheckout();}else if(target.hasAttribute('data-sc-custom')){document.getElementById('sc-choose').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth',block:'start'});}});
+ new MutationObserver(function(records){if(records.some(function(r){return !r.target.closest||!r.target.closest('#ab-sahabi-books');}))schedule();}).observe(document.documentElement,{childList:true,subtree:true});
+ window.addEventListener('pageshow',function(event){if(event.persisted&&active()){restoreCartSelection();if(inlineOrder&&inlineOrder.saved&&inlineOrder.saved.paymentType==='online_payment')checkInlinePayment();}});
+ ['popstate','ab-route','amol-book-selection-ready'].forEach(function(name){window.addEventListener(name,schedule);});mount();
+}());
+</script>

@@ -88,12 +88,17 @@ if (giftSuccessPreview) {
 app.use('/api', proxy);
 app.use('/storefront-catalog', proxy);
 const ui = path.join(root, 'ui/dist/angular-ui/browser');
-app.get('*', (req, res, next) => {
+app.get('*', async (req, res, next) => {
   if (/\.[a-z0-9]+$/i.test(req.path)) return next();
   let html = fs.readFileSync(path.join(ui, 'index.html'), 'utf8');
+  if (req.path === '/product-list' && ['abdullah-jahangir', 'sahabi-series'].includes(req.query.collection)) {
+    const { StorefrontDocumentService } = require('../api/dist/pages/sitemap/storefront-document.service');
+    const capture = { setHeader() {}, status() { return this; }, type() { return this; }, send(value) { html = value; } };
+    await new StorefrontDocumentService({}, {}, {}).send('product-list', capture, req.query);
+  }
   html = html.replace(/<!-- amol-storefront-snippets:start -->[\s\S]*?<!-- amol-storefront-snippets:end -->/g, '');
   const snippets = snippetNames.map(name => fs.readFileSync(path.join(root, 'gtm-snippets', name), 'utf8')).join('\n');
-  if (process.env.COLLECTION_CHECKOUT_PREVIEW_PORT && (req.query.collection === 'abdullah-jahangir' || req.path.startsWith('/checkout/order-success/'))) {
+  if (process.env.COLLECTION_CHECKOUT_PREVIEW_PORT && (['abdullah-jahangir', 'sahabi-series'].includes(req.query.collection) || req.path.startsWith('/checkout/order-success/'))) {
     html = html.replace('<body>', '<body><aside style="position:sticky;top:0;z-index:20000;padding:8px;text-align:center;background:#fff3cc;color:#654600;font:600 13px/1.5 sans-serif">LOCAL CHECKOUT PREVIEW · Test orders only · No real payment, courier or messages</aside>');
   }
   if (giftSuccessPreview && req.path === '/checkout/order-success/' + giftDemoId) {

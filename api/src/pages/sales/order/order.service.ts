@@ -1,3 +1,4 @@
+import { SAHABI_COLLECTION_SLUGS, applySahabiBundlePrice } from '../../../shared/utils/sahabi-collection.util';
 import { orderPhoneAliases, unbookedOrderFilter } from '../../guest-orders/guest-orders.policy';
 import { hasFreeDelivery, JAHANGIR_COLLECTION_SLUGS } from '../../../shared/utils/package-free-delivery.util';
 import { CollectionQuoteDto, CollectionCheckoutDto } from '../../../dto/collection-checkout.dto';
@@ -581,7 +582,9 @@ export class OrderService {
 
   private async prepareCollection(body: CollectionQuoteDto & Partial<CollectionCheckoutDto>) {
     const slugs = body.bookSlugs;
-    if (!Array.isArray(slugs) || !slugs.length || slugs.length > 6 || new Set(slugs).size !== slugs.length || slugs.some((slug) => !JAHANGIR_COLLECTION_SLUGS.includes(slug))) {
+    const collection = body.collection || 'abdullah-jahangir';
+    const allowedSlugs = collection === 'sahabi-series' ? SAHABI_COLLECTION_SLUGS : JAHANGIR_COLLECTION_SLUGS;
+    if (!Array.isArray(slugs) || !slugs.length || !['abdullah-jahangir', 'sahabi-series'].includes(collection) || slugs.length > allowedSlugs.length || new Set(slugs).size !== slugs.length || slugs.some((slug) => !allowedSlugs.includes(slug))) {
       throw new BadRequestException('Select books from this collection');
     }
     const products = await this.productModel.find({ slug: { $in: slugs } }).lean();
@@ -598,9 +601,11 @@ export class OrderService {
       deliveryOptions: body.deliveryOptions, note: body.note?.trim(), country: 'Bangladesh',
       orderFrom: 'Website', orderOrigin: 'website', attribution: body.attribution,
       carts: products.map((book) => String(book._id)),
-      cartData: rows.map((row) => ({ product: String(row.product._id), selectedQty: 1, cartType: 0, collectionSource: 'abdullah-jahangir' })),
+      cartData: rows.map((row) => ({ product: String(row.product._id), selectedQty: 1, cartType: 0, collectionSource: collection })),
     };
-    return { input, order: await this.newOrderMake(input) };
+    const order = await this.newOrderMake(input);
+    if (collection === 'sahabi-series') applySahabiBundlePrice(order);
+    return { input, order };
   }
 
   async quoteCollection(body: CollectionQuoteDto): Promise<ResponsePayload> {
@@ -5541,7 +5546,7 @@ export class OrderService {
       }
 
       const collectionSlugs = ['rahe-belayat', 'hadiser-name-jaliyati', 'quran-sunnahr-aloke-poshak-porda-o-deho-sojja', 'quran-sunnahr-aloke-islami-aqidah', 'ehyaus-sunan', 'al-fiqhul-akbar'];
-      const eligibleCart = finalData.filter((item) => !(item.collectionSource === 'abdullah-jahangir' && collectionSlugs.includes(item.product?.slug)));
+      const eligibleCart = finalData.filter((item) => !((item.collectionSource === 'abdullah-jahangir' && collectionSlugs.includes(item.product?.slug)) || (item.collectionSource === 'sahabi-series' && SAHABI_COLLECTION_SLUGS.includes(item.product?.slug))));
       const eligibleIds = new Set(eligibleCart.map((item) => String(item.product?._id)));
       const giftProducts = products.filter((product) => eligibleIds.has(String(product._id)));
       const giftEligibleSubTotal = eligibleCart.reduce((acc, t) => {

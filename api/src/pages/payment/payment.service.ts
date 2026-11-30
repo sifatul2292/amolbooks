@@ -1,3 +1,4 @@
+import { SAHABI_COLLECTION_SLUGS } from '../../shared/utils/sahabi-collection.util';
 import {
   BadRequestException,
   Injectable,
@@ -481,9 +482,11 @@ export class PaymentService implements OnApplicationBootstrap {
   epsResultUrl(order: any, outcome: EpsOutcome): string {
     const id = encodeURIComponent(String(order?._id || ''));
     if (order?.collectionCheckoutRequestId) {
+      const collection = order.orderedItems?.some((item) => SAHABI_COLLECTION_SLUGS.includes(item.slug))
+        ? 'sahabi-series' : 'abdullah-jahangir';
       return outcome === 'paid'
-        ? `${this.storefrontUrl()}/checkout/order-success/${id}?payment=paid&collection=abdullah-jahangir`
-        : `${this.storefrontUrl()}/product-list?collection=abdullah-jahangir&order=${id}&payment=${outcome}`;
+        ? `${this.storefrontUrl()}/checkout/order-success/${id}?payment=paid&collection=${collection}`
+        : `${this.storefrontUrl()}/product-list?collection=${collection}&order=${id}&payment=${outcome}`;
     }
     return outcome === 'paid'
       ? `${this.storefrontUrl()}/checkout/order-success/${id}?payment=paid`

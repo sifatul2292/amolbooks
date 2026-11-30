@@ -1,3 +1,5 @@
+import { hasFreeDeliverySahabiSet } from './sahabi-collection.util';
+
 // This bundle grants free delivery to the entire website order, with no expiry.
 export const FREE_DELIVERY_PACKAGE_ID = '6abe2123b1f44997b7ca5950';
 
@@ -43,5 +45,5 @@ export function hasFreeDeliveryBookSet(items: any[]): boolean {
 }
 
 export function hasFreeDelivery(items: any[]): boolean {
-  return hasFreeDeliveryPackage(items) || hasFreeDeliveryBookSet(items) || hasFreeDeliveryJahangirSet(items);
+  return hasFreeDeliveryPackage(items) || hasFreeDeliveryBookSet(items) || hasFreeDeliveryJahangirSet(items) || hasFreeDeliverySahabiSet(items);
 }

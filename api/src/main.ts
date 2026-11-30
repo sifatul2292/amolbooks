@@ -624,6 +624,7 @@ ${storefrontPurchaseExternalIdHelper}
     'cart-page-navigation.html',
     'gift-checkout.html',
     'abdullah-jahangir-books.html',
+    'sahabi-series.html',
     'product-detail-polish.html',
     'author-books-grid.html',
     'publisher-banner.html',
