@@ -58,6 +58,7 @@ function options(argv) {
     const arg = argv[index];
     if (arg === '--apply') result.apply = true;
     else if (arg === '--draft') result.draft = true;
+    else if (arg === '--attach-samples') result.attachSamples = true;
     else if (arg === '--quantity') {
       const value = argv[++index];
       if (!/^\d+$/.test(value || '') || !Number.isSafeInteger(Number(value))) throw new Error('--quantity needs a non-negative integer.');
@@ -194,6 +195,51 @@ async function importBooks({ connection, mongoose, apiDir, catalog, apply = fals
   return journal;
 }
 
+async function attachSamples({ connection, mongoose, apiDir, catalog, apply = false, log = console.log }) {
+  const products = connection.db.collection('products');
+  const publisher = findNamed(await connection.db.collection('publishers').find({}).toArray(), ['Ihdah Publication', 'ইহদা পাবলিকেশন']);
+  if (!publisher) throw new Error('Existing Ihdah Publication record was not found. Nothing was written.');
+  const plan = [];
+  // These are the two owner-supplied samples, pinned to verified live product IDs.
+  for (const sourceId of [571479, 573419]) {
+    const book = catalog.books.find((item) => item.sourceId === sourceId);
+    const sample = book?.sample;
+    if (!sample || !/^[a-f0-9]{24}$/.test(sample.targetProductId || '')) throw new Error('Missing verified sample target: ' + sourceId);
+    const _id = new mongoose.Types.ObjectId(sample.targetProductId);
+    const product = await products.findOne({ _id, 'publisher._id': publisher._id });
+    if (!product || !existingBook(book, [product])) throw new Error('Sample target does not match the expected Ihdah book: ' + book.name);
+    const url = `https://apisub.amolbooks.com/api/upload/files/ihdah-${sourceId}-sample-${sample.sha256.slice(0, 16)}.pdf`;
+    if (product.pdfFile && product.pdfFile !== url) throw new Error('A different sample is already attached; left untouched: ' + book.name);
+    plan.push({ book, product, url });
+  }
+  const pending = plan.filter((row) => row.product.pdfFile !== row.url);
+  for (const row of plan) log(`${row.product.pdfFile === row.url ? 'SKIP' : 'ATTACH'} ${row.book.name} | PDF ${row.book.sample.pages} pages`);
+  if (!apply || !pending.length) return { pdfUpdates: [], skipped: plan.filter((row) => row.product.pdfFile === row.url).map((row) => row.book.name) };
+  const journalDir = path.join(apiDir, 'backup', 'ihdah-import');
+  fs.mkdirSync(journalDir, { recursive: true });
+  const journalPath = path.join(journalDir, `samples-${Date.now()}-${crypto.randomBytes(4).toString('hex')}.json`);
+  const journal = { createdAt: new Date().toISOString(), pdfUpdates: [], assets: [] };
+  const writeJournal = () => fs.writeFileSync(journalPath, JSON.stringify(journal, null, 2), { mode: 0o600 });
+  writeJournal();
+  for (const { book, product, url } of pending) {
+    const file = saveAsset(apiDir, book.sourceId, 'sample', book.sample);
+    if (file.url !== url) throw new Error('Unexpected sample asset path.');
+    journal.assets.push(file.path); writeJournal();
+    const result = await products.updateOne(
+      { _id: product._id, 'publisher._id': publisher._id, pdfFile: { $in: [null, ''] } },
+      { $set: { pdfFile: url } },
+    );
+    const saved = await products.findOne({ _id: product._id });
+    if (saved?.pdfFile !== url) throw new Error('Sample changed during attachment; existing value was preserved: ' + book.name);
+    if (result.modifiedCount) {
+      journal.pdfUpdates.push({ _id: String(product._id), name: product.name, previousPdfFile: product.pdfFile ?? null, hadPdfField: Object.prototype.hasOwnProperty.call(product, 'pdfFile'), pdfFile: url });
+      writeJournal();
+    }
+  }
+  log(`Finished: ${journal.pdfUpdates.length} PDFs attached. Receipt: ${journalPath}`);
+  return journal;
+}
+
 async function main() {
   const args = options(process.argv.slice(2));
   const apiDir = path.resolve(process.cwd(), 'api');
@@ -210,11 +256,11 @@ async function main() {
   const uri = `mongodb://${username}:${password}@127.0.0.1:${port}/${encodeURIComponent(process.env.DB_NAME)}?authSource=${encodeURIComponent(process.env.AUTH_SOURCE || 'admin')}`;
   const catalog = readCatalog();
   const connection = await mongoose.createConnection(uri, { autoIndex: false, autoCreate: false, serverSelectionTimeoutMS: 10000 }).asPromise();
-  try { await importBooks({ connection, mongoose, apiDir, catalog, ...args }); }
+  try { await (args.attachSamples ? attachSamples : importBooks)({ connection, mongoose, apiDir, catalog, ...args }); }
   finally { await connection.close(); }
 }
 
-module.exports = { normalize, isbnKey, existingBook, options, costPrice, importBooks, readCatalog };
+module.exports = { normalize, isbnKey, existingBook, options, costPrice, importBooks, attachSamples, readCatalog };
 if (require.main === module) main().catch((error) => {
   // Never echo a MongoDB connection string, credentials, or embedded data.
   console.error('Import stopped:', String(error.message).replace(/mongodb(?:\+srv)?:\/\/\S+/g, '[database connection]'));

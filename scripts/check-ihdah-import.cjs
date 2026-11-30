@@ -13,7 +13,7 @@ const work = fs.mkdtempSync(path.join(os.tmpdir(), 'ihdah-import-check-'));
 const dbPath = path.join(work, 'mongo');
 fs.mkdirSync(dbPath);
 const mongo = spawn('mongod', ['--dbpath', dbPath, '--port', '27046', '--bind_ip', '127.0.0.1'], { stdio: ['ignore', 'pipe', 'pipe'] });
-let connection, draftConnection;
+let connection, draftConnection, sampleConnection;
 
 (async () => {
   await new Promise((resolve, reject) => {
@@ -27,7 +27,8 @@ let connection, draftConnection;
   connection = await mongoose.createConnection('mongodb://127.0.0.1:27046/ihdah_fixture', { autoIndex: false, autoCreate: false }).asPromise();
   const catalog = importer.readCatalog();
   assert.equal(catalog.books.length, 9);
-  assert.equal(catalog.books.filter((book) => book.sample).length, 6);
+  assert.equal(catalog.books.filter((book) => book.sample).length, 8);
+  for (const sourceId of [571479, 573419]) assert.equal(catalog.books.find((book) => book.sourceId === sourceId).sample.pages, 13);
   assert.equal(catalog.books.find((book) => book.sourceId === 512495).totalPages, 124);
   assert.equal(catalog.books.find((book) => book.sourceId === 511432).totalPages, 238);
   assert.equal(catalog.books.find((book) => book.sourceId === 571170).totalPages, 562);
@@ -42,6 +43,7 @@ let connection, draftConnection;
   assert.deepEqual(importer.options([]), { apply: false, draft: false, quantity: 20 });
   assert.equal(importer.options(['--quantity', '0']).quantity, 0);
   assert.equal(importer.options(['--quantity', '30']).quantity, 30);
+  assert.equal(importer.options(['--attach-samples']).attachSamples, true);
 
   const publishers = connection.db.collection('publishers');
   const publisherId = new mongoose.Types.ObjectId();
@@ -96,7 +98,7 @@ let connection, draftConnection;
       assert.equal(crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex'), expected.sha256);
     }
   }
-  assert.equal(added.filter((book) => book.pdfFile).length, 5, 'the skipped book never receives an overwrite');
+  assert.equal(added.filter((book) => book.pdfFile).length, 7, 'the skipped book never receives an overwrite');
   assert.equal(added.find((book) => book.name === 'পুরুষের ফরজ ইলম').quantity, 20, 'owner stock takes precedence over retailer availability');
   const filesBeforeRerun = fs.readdirSync(path.join(fixtureApi, 'upload/images')).sort();
   const rerun = await importer.importBooks({ ...args, apiDir: fixtureApi, apply: true, quantity: 999 });
@@ -127,11 +129,46 @@ let connection, draftConnection;
   const drafts = await draftConnection.db.collection('products').find().toArray();
   assert.ok(drafts.every((book) => book.status === 'draft' && book.quantity === 20));
   assert.ok(drafts.every((book) => book.costPrice === undefined), 'missing wholesale rules never become fabricated costs');
-  assert.equal(drafts.filter((book) => book.pdfFile).length, 6);
-  console.log('Ihdah import checks passed: dry run, all 9 products, existing data/uploads, assets, costs, author aliases, stock/draft modes, and idempotent rerun.');
+  assert.equal(drafts.filter((book) => book.pdfFile).length, 8);
+
+  sampleConnection = await mongoose.createConnection('mongodb://127.0.0.1:27046/ihdah_samples_fixture', { autoIndex: false, autoCreate: false }).asPromise();
+  await sampleConnection.db.collection('publishers').insertOne({ _id: publisherId, name: 'Ihdah Publication', slug: 'ihdah-publication' });
+  const samples = sampleConnection.db.collection('products');
+  const targets = catalog.books.filter((book) => [571479, 573419].includes(book.sourceId));
+  const targetRows = targets.map((book) => ({
+    _id: new mongoose.Types.ObjectId(book.sample.targetProductId), name: book.name, nameEn: book.nameEn, slug: book.slug,
+    publisher: { _id: publisherId }, quantity: 20, stock: 7, salePrice: 999, description: 'Owner description', customField: 'keep',
+  }));
+  const decoy = { _id: new mongoose.Types.ObjectId(), name: targets[0].name, publisher: { _id: new mongoose.Types.ObjectId() }, quantity: 37, pdfFile: 'keep-this.pdf' };
+  await samples.insertMany([...targetRows, decoy]);
+  const sampleArgs = { connection: sampleConnection, mongoose, apiDir: fixtureApi, catalog, log() {} };
+  const snapshot = await samples.find().sort({ _id: 1 }).toArray();
+  const previewSamples = await importer.attachSamples(sampleArgs);
+  assert.equal(previewSamples.pdfUpdates.length, 0);
+  assert.deepEqual(await samples.find().sort({ _id: 1 }).toArray(), snapshot);
+  const attached = await importer.attachSamples({ ...sampleArgs, apply: true });
+  assert.equal(attached.pdfUpdates.length, 2);
+  for (const original of targetRows) {
+    const saved = await samples.findOne({ _id: original._id });
+    assert.match(saved.pdfFile, /ihdah-\d+-sample-[a-f0-9]+\.pdf$/);
+    const { pdfFile, ...otherFields } = saved;
+    assert.deepEqual(otherFields, original, 'only pdfFile may change on an existing product');
+    const book = targets.find((item) => item.name === original.name);
+    const bytes = fs.readFileSync(path.join(fixtureApi, 'upload/files', pdfFile.split('/').pop()));
+    assert.equal(crypto.createHash('sha256').update(bytes).digest('hex'), book.sample.sha256);
+  }
+  assert.deepEqual(await samples.findOne({ _id: decoy._id }), decoy);
+  assert.equal((await importer.attachSamples({ ...sampleArgs, apply: true })).pdfUpdates.length, 0);
+  const preserveOther = targetRows[1];
+  await samples.updateOne({ _id: targetRows[0]._id }, { $set: { pdfFile: 'owner-added-sample.pdf' } });
+  await samples.updateOne({ _id: preserveOther._id }, { $unset: { pdfFile: '' } });
+  await assert.rejects(importer.attachSamples({ ...sampleArgs, apply: true }), /different sample/);
+  assert.equal((await samples.findOne({ _id: preserveOther._id })).pdfFile, undefined, 'a conflict prevents every PDF update before writes');
+  console.log('Ihdah checks passed: all 9 imports, 8 PDFs, preserved data/uploads, quantity 20, two PDF-only attachments, conflict guards, and idempotent reruns.');
 })().catch((error) => { console.error(error); process.exitCode = 1; }).finally(async () => {
   if (connection) await connection.close();
   if (draftConnection) await draftConnection.close();
+  if (sampleConnection) await sampleConnection.close();
   if (mongo.exitCode === null) await new Promise((resolve) => { mongo.once('exit', resolve); mongo.kill('SIGTERM'); });
   fs.rmSync(work, { recursive: true, force: true });
 });

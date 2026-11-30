@@ -1,0 +1,37 @@
+{
+  "totalOriginalBytes": 6148603,
+  "totalCompressedBytes": 1249768,
+  "files": [
+    {
+      "sourceId": 571479,
+      "file": "output/pdf/ihdah-samples/571479-sample.pdf",
+      "pages": 13,
+      "originalBytes": 3096775,
+      "compressedBytes": 614636,
+      "savedPercent": 80.2,
+      "method": "300 DPI monochrome images for already outlined non-searchable pages; any color pages retained",
+      "linearized": true,
+      "originalSha256": "55825dd21627ed6e657e6fd012ab181a4670a001e733d84d400d101cc1088f31",
+      "compressedSha256": "90c3748ad5e7ad02c4f380d3cd0fcf475bedf2b4a0628e62c6a18f4fcb0fb3b1",
+      "maxMeanPixelDifference": 0.046754977809763704,
+      "renderedPages": 13,
+      "maxUnmatchedInkRatioAt96Dpi": 0.0
+    },
+    {
+      "sourceId": 573419,
+      "file": "output/pdf/ihdah-samples/573419-sample.pdf",
+      "pages": 13,
+      "originalBytes": 3051828,
+      "compressedBytes": 635132,
+      "savedPercent": 79.2,
+      "method": "300 DPI monochrome images for already outlined non-searchable pages; any color pages retained",
+      "linearized": true,
+      "originalSha256": "d902a5bde4587dc855d4732e7990b0998bf8ca0bbcd1233e6dcf0499590cb191",
+      "compressedSha256": "1684ea4cd8674440fbf3216ee77a0861bf4a09a680bcca44851e3a6325eb283b",
+      "maxMeanPixelDifference": 0.04761679860861221,
+      "renderedPages": 13,
+      "maxUnmatchedInkRatioAt96Dpi": 4.9215020424233474e-05
+    }
+  ],
+  "savedPercent": 79.7
+}

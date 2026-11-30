@@ -354,12 +354,25 @@
       "sourceAvailable": true,
       "sourceUrl": "https://www.rokomari.com/book/571479/namaz-hridoyer-proshanti",
       "notes": [
-        "No sample PDF found in publisher Drive, Rokomari, or Wafilife. No preview is fabricated."
+        "Owner supplied a 13-page sample; compressed and pinned to the verified live Amolbooks product for PDF-only attachment."
       ],
       "cover": {
         "sha256": "bfbbe7f5ac0c9092105d486a6ace04f7fd512d9c4fcb2dbb0f07d5bef92dd009",
         "extension": "webp",
         "source": "https://rokbucket.rokomari.io/ProductNew20190903/260X372/Namaz_Hridoyer_Proshanti-Mawlana_Hafej_Ahamod_Saheb-148ce-571479.jpeg"
+      },
+      "sample": {
+        "sha256": "90c3748ad5e7ad02c4f380d3cd0fcf475bedf2b4a0628e62c6a18f4fcb0fb3b1",
+        "extension": "pdf",
+        "source": "Owner-supplied: নামাজ হৃদয়ের প্রশান্তি শর্ট পিডিএফ.pdf",
+        "pages": 13,
+        "originalBytes": 3096775,
+        "compressedBytes": 614636,
+        "savedPercent": 80.2,
+        "method": "300 DPI monochrome images for already outlined non-searchable pages; any color pages retained",
+        "linearized": true,
+        "originalSha256": "55825dd21627ed6e657e6fd012ab181a4670a001e733d84d400d101cc1088f31",
+        "targetProductId": "6b0d2e2170784f8d468d632d"
       }
     },
     {
@@ -409,12 +422,25 @@
       "sourceAvailable": true,
       "sourceUrl": "https://www.rokomari.com/book/573419/pothcholar-patheyo",
       "notes": [
-        "No sample PDF found in publisher Drive, Rokomari, or Wafilife. No preview is fabricated."
+        "Owner supplied a 13-page sample; compressed and pinned to the verified live Amolbooks product for PDF-only attachment."
       ],
       "cover": {
         "sha256": "d8f13ca4685c5cc9886ed291d291b61a022a4e613b0fa103b8c0878b3b381741",
         "extension": "webp",
         "source": "https://rokbucket.rokomari.io/ProductNew20190903/260X372/Pothcholar_Patheyo-Allama_Ibnul_Jawzee_RH-c4adf-573419.jpeg"
+      },
+      "sample": {
+        "sha256": "1684ea4cd8674440fbf3216ee77a0861bf4a09a680bcca44851e3a6325eb283b",
+        "extension": "pdf",
+        "source": "Owner-supplied: পথ চলার - শর্ট পিডিএফ.pdf",
+        "pages": 13,
+        "originalBytes": 3051828,
+        "compressedBytes": 635132,
+        "savedPercent": 79.2,
+        "method": "300 DPI monochrome images for already outlined non-searchable pages; any color pages retained",
+        "linearized": true,
+        "originalSha256": "d902a5bde4587dc855d4732e7990b0998bf8ca0bbcd1233e6dcf0499590cb191",
+        "targetProductId": "6b0d2e2170784f8d468d6334"
       }
     },
     {
