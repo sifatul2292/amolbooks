@@ -15,7 +15,12 @@
 set -euo pipefail
 
 BRANCH="${AMOL_DEPLOY_BRANCH:-main}"
-REPO_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+REPO_ROOT="${AMOL_REPO_ROOT:-$(cd "$(dirname "$0")/.." && pwd)}"
+DEPLOY_SCOPE="${AMOL_DEPLOY_SCOPE:-all}"
+case "$DEPLOY_SCOPE" in
+  all|ihdah-import) ;;
+  *) echo "[safe-pull] refusing unknown deployment scope '$DEPLOY_SCOPE'."; exit 1 ;;
+esac
 DEPLOYED_REF="refs/amolbooks/deployed"
 SNAPSHOT_ROOT="${AMOL_SNAPSHOT_ROOT:-/home/amolbooks}"
 cd "$REPO_ROOT"
@@ -42,6 +47,13 @@ DELETIONS_FILE="$(mktemp)"
 trap 'rm -f "$UPDATES_FILE" "$DELETIONS_FILE"' EXIT
 
 is_safe_path() {
+  if [ "$DEPLOY_SCOPE" = "ihdah-import" ]; then
+    case "$1" in
+      output/ihdah-import/*|output/pdf/ihdah-samples/*|output/pdf/ihdah-samples-compressed.zip|scripts/import-ihdah-books.cjs|scripts/check-ihdah-import.cjs)
+        return 0 ;;
+      *) return 1 ;;
+    esac
+  fi
   case "$1" in
     api/backup/db/*) return 1 ;;
     api/upload/static/*.html|api/upload/static/profit-dashboard-tokens.css) return 0 ;;
@@ -53,7 +65,7 @@ is_safe_path() {
 while IFS=$'\t' read -r STATUS FILE_PATH; do
   [ -n "$FILE_PATH" ] || continue
   if ! is_safe_path "$FILE_PATH"; then
-    echo "[safe-pull] SKIPPING runtime data: $FILE_PATH"
+    echo "[safe-pull] SKIPPING runtime data or files outside scope: $FILE_PATH"
     continue
   fi
   case "$STATUS" in
@@ -106,6 +118,13 @@ while IFS= read -r FILE_PATH; do
     rm -f -- "$FILE_PATH"
   fi
 done < "$DELETIONS_FILE"
+
+# A catalogue package must not restore application builds or advance the full
+# release marker: its other code has deliberately not been deployed.
+if [ "$DEPLOY_SCOPE" = "ihdah-import" ]; then
+  echo "[safe-pull] done. Ihdah package updated; application code and uploads untouched."
+  exit 0
+fi
 
 # A failed build can remove compiled files that did not change between releases,
 # so the revision diff above will not necessarily restore them during rollback.
