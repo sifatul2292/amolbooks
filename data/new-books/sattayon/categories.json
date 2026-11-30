@@ -1,0 +1,42 @@
+[
+  {
+    "name": "গল্প ও উপন্যাস",
+    "nameEn": "Stories and Novels",
+    "slug": "stories-and-novels"
+  },
+  {
+    "name": "প্যারেন্টিং",
+    "nameEn": "Parenting",
+    "slug": "parenting"
+  },
+  {
+    "name": "ইসলামি গবেষণা ও প্রবন্ধ",
+    "nameEn": "Islamic Research and Essays",
+    "slug": "islamic-research-and-essays"
+  },
+  {
+    "name": "স্বাস্থ্য ও জীবনযাপন",
+    "nameEn": "Health and Lifestyle",
+    "slug": "health-and-lifestyle"
+  },
+  {
+    "name": "ইসলামি বিধি-বিধান",
+    "nameEn": "Islamic Rulings",
+    "slug": "islamic-rulings"
+  },
+  {
+    "name": "বিজ্ঞান ও প্রযুক্তি",
+    "nameEn": "Science and Technology",
+    "slug": "science-and-technology"
+  },
+  {
+    "name": "রম্যরচনা",
+    "nameEn": "Humour",
+    "slug": "humour"
+  },
+  {
+    "name": "ইতিহাস ও যুদ্ধ",
+    "nameEn": "History and War",
+    "slug": "history-and-war"
+  }
+]

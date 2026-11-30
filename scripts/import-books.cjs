@@ -5,6 +5,7 @@
 // data/categories.json lists it (e.g. শিশু-কিশোর); any other category must exist. A book may name its
 // own publisher (an imprint, e.g. আতফাল); a publisher missing from the shop is created from its
 // entry in data/publisher-profiles (English name, logo, description).
+// Default status is draft; --publish explicitly makes complete new listings visible.
 // Uses the API's own mongoose schemas (api/dist, so run after `npm run build`).
 //
 // On the VPS, from /home/amolbooks:
@@ -28,13 +29,14 @@ const option = (name, fallback) => {
 };
 const SET = args.find((arg, index) => !arg.startsWith('--') && !(index > 0 && args[index - 1].startsWith('--')));
 const APPLY = args.includes('--apply');
+const PUBLISH = args.includes('--publish');
 const ENV_FILE = path.resolve(root, option('--env', 'api/.env'));
 const UPLOAD_DIR = path.resolve(root, option('--upload-dir', 'api/upload/images'));
 const IMAGE_BASE = option('--image-base', 'https://apisub.amolbooks.com/api/upload/images/').replace(/\/?$/, '/');
 const FILES_DIR = path.resolve(root, option('--files-dir', 'api/upload/files'));
 const FILE_BASE = option('--file-base', 'https://apisub.amolbooks.com/api/upload/files/').replace(/\/?$/, '/');
 if (!SET || !/^[a-z0-9-]+$/.test(SET)) {
-  console.error('usage: node scripts/import-books.cjs <set> [--apply]');
+  console.error('usage: node scripts/import-books.cjs <set> [--apply] [--publish]');
   process.exit(1);
 }
 const DATA_DIR = path.join(root, 'data/new-books', SET);
@@ -109,7 +111,10 @@ const same = (value) => String(value || '').normalize('NFD').replace(/\s+/g, ' '
   const Category = mongoose.model('Category', CategorySchema);
   const categories = await Category.find({}).select('name slug').lean();
   const categoryByName = new Map(categories.map((c) => [clean(c.name), c]));
-  const newCategoryList = JSON.parse(fs.readFileSync(path.join(root, 'data/categories.json'), 'utf8'));
+  const categoryFile = path.join(DATA_DIR, 'categories.json');
+  const newCategoryList = JSON.parse(fs.readFileSync(path.join(root, 'data/categories.json'), 'utf8')).concat(
+    fs.existsSync(categoryFile) ? JSON.parse(fs.readFileSync(categoryFile, 'utf8')) : [],
+  );
   const newCategories = new Map();
 
   const plan = { products: [], authors: new Map(), skipped: [] };
@@ -124,15 +129,23 @@ const same = (value) => String(value || '').normalize('NFD').replace(/\s+/g, ' '
   const profileOf = (name) => profiles.find((p) => same(p.name) === same(name)) || null;
   // Same check as the admin's add product: name or English name.
   const productByName = new Map();
-  for (const p of await Product.find({}).select('name nameEn status').lean()) {
+  const productBySlug = new Map();
+  const productBySku = new Map();
+  for (const p of await Product.find({}).select('name nameEn status slug sku').lean()) {
+    if (p.slug) productBySlug.set(p.slug, p);
+    if (p.sku) productBySku.set(p.sku, p);
     for (const n of [p.name, p.nameEn]) if (n && !productByName.has(same(n))) productByName.set(same(n), p);
   }
 
   for (const book of books) {
-    const existing = productByName.get(same(book.name)) || (book.nameEn ? productByName.get(same(book.nameEn)) : null);
+    const existing = productByName.get(same(book.name)) || (book.nameEn ? productByName.get(same(book.nameEn)) : null) ||
+      productBySlug.get(book.slug) || (book.sku && productBySku.get(book.sku));
     if (existing) {
       plan.skipped.push(`${book.name} (already in the shop as "${existing.name}", ${existing.status})`);
       continue;
+    }
+    if (!book.slug || !Number.isFinite(book.mrp) || book.mrp <= 0 || !Number.isInteger(book.quantity) || book.quantity < 0) {
+      throw new Error(`${book.name}: invalid slug, price or quantity`);
     }
     const category = (book.categories || []).map((name) => {
       let found = categoryByName.get(clean(name)) || newCategories.get(clean(name));
@@ -171,6 +184,13 @@ const same = (value) => String(value || '').normalize('NFD').replace(/\s+/g, ' '
     if (sample && !fs.existsSync(sample)) throw new Error(`${book.name}: sample PDF missing ${sample}`);
     // An exact Taka discount (e.g. to match another shop's price) wins over the percentage.
     const discountAmount = Number.isInteger(book.discountAmount) ? book.discountAmount : Math.round(book.mrp * book.discountPercent / 100);
+    if (!Number.isFinite(discountAmount) || discountAmount < 0 || discountAmount >= book.mrp) throw new Error(`${book.name}: invalid discount`);
+    if (PUBLISH && (!source || !book.description || !author.length || !category.length)) throw new Error(`${book.name}: cover, description, author and category required to publish`);
+    const planned = { name: book.name, status: PUBLISH ? 'publish' : 'draft' };
+    productByName.set(same(book.name), planned);
+    if (book.nameEn) productByName.set(same(book.nameEn), planned);
+    productBySlug.set(book.slug, planned);
+    if (book.sku) productBySku.set(book.sku, planned);
     plan.products.push({
       image: source ? { source, target: path.join(UPLOAD_DIR, book.image) } : null,
       pdf: sample ? { source: sample, target: path.join(FILES_DIR, book.pdf) } : null,
@@ -178,6 +198,7 @@ const same = (value) => String(value || '').normalize('NFD').replace(/\s+/g, ' '
         name: clean(book.name),
         nameEn: book.nameEn || null,
         slug: book.slug,
+        sku: book.sku || null,
         description: book.description || null,
         shortDescription: book.description || null,
         seoTitle: clean(book.name),
@@ -197,7 +218,7 @@ const same = (value) => String(value || '').normalize('NFD').replace(/\s+/g, ' '
         trackQuantity: true,
         isFacebookCatalog: false,
         isPreOrder: false,
-        status: 'draft',
+        status: PUBLISH ? 'publish' : 'draft',
         totalPages: book.pages || null,
         edition: book.edition || null,
         editionEn: book.edition || null,
@@ -220,6 +241,12 @@ const same = (value) => String(value || '').normalize('NFD').replace(/\s+/g, ' '
   for (const author of plan.authors.values()) console.log(`${APPLY ? 'add' : 'would add'} author  ${author.name}${author.nameEn ? ' (' + author.nameEn + ')' : ''}${author.image ? ', photo' : ''}${author.description ? ', bio' : ''}`);
   for (const item of plan.products) console.log(`${APPLY ? 'add' : 'would add'} book    ${item.doc.name} — ৳${item.doc.salePrice} - ${item.doc.discountAmount} = ৳${item.doc.afterDiscountPrice}${item.doc.costPrice ? ` (cost ৳${item.doc.costPrice})` : ''}, ${item.doc.quantity} in stock, ${item.doc.category.map((c) => c.name).join(' / ')}${item.image ? '' : ' (no cover yet)'}${item.pdf ? ', sample PDF' : ''}`);
   for (const line of plan.skipped) console.log(`skip         ${line}`);
+
+  const assetCopies = [...plan.products.flatMap((p) => [p.image, p.pdf]), ...Array.from(plan.authors.values(), (a) => a.photo), ...Array.from(newPublishers.values(), (p) => p.logo)].filter(Boolean);
+  const hash = (file) => require('node:crypto').createHash('sha256').update(fs.readFileSync(file)).digest('hex');
+  for (const asset of assetCopies) {
+    if (fs.existsSync(asset.target) && hash(asset.source) !== hash(asset.target)) throw new Error(`asset collision: ${path.basename(asset.target)}; existing file preserved`);
+  }
 
   if (APPLY) {
     fs.mkdirSync(UPLOAD_DIR, { recursive: true });
@@ -250,7 +277,7 @@ const same = (value) => String(value || '').normalize('NFD').replace(/\s+/g, ' '
       await new Product({ ...item.doc, slug }).save();
     }
   }
-  console.log(`\n${plan.products.length} book(s), ${plan.authors.size} author(s), ${newPublishers.size} publisher(s) and ${newCategories.size} categor${newCategories.size === 1 ? 'y' : 'ies'} ${APPLY ? 'added (as draft)' : 'would be added as draft (dry run; add --apply to write)'}; ${plan.skipped.length} skipped`);
+  console.log(`\n${plan.products.length} book(s), ${plan.authors.size} author(s), ${newPublishers.size} publisher(s) and ${newCategories.size} categor${newCategories.size === 1 ? 'y' : 'ies'} ${APPLY ? `added (as ${PUBLISH ? 'publish' : 'draft'})` : `would be added as ${PUBLISH ? 'publish' : 'draft'} (dry run; add --apply to write)`}; ${plan.skipped.length} skipped`);
   await mongoose.disconnect();
 })().catch(async (error) => {
   console.error(error.message || error);

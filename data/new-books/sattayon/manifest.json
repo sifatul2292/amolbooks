@@ -1,0 +1,2704 @@
+{
+  "checkedAt": "2026-11-30",
+  "catalogSource": "https://www.rokomari.com/book/publisher/11107/sattayon-prokashon",
+  "publisherAssets": "https://drive.google.com/drive/folders/1PeZROEyIre_Q1RYSOOegqrh0VbXV4_Qd",
+  "excluded": [
+    {
+      "sourceId": 449989,
+      "name": "এক নজরে কুরআন"
+    }
+  ],
+  "listingCount": 87,
+  "newAuthorCount": 20,
+  "verifiedAuthorPhotoCount": 6,
+  "verifiedAuthorImageCount": 7,
+  "verifiedTeamLogoCount": 1,
+  "missingAuthorPhotos": [
+    "আবিদ ইকবাল",
+    "হোসাইন-এ-তানভীর",
+    "জামিলা হো",
+    "মুহাম্মাদ জাভেদ কায়সার রাহিমাহুল্লাহ",
+    "শাইখ ওয়াজদি গুনাইম",
+    "মাওলানা সালেহ আজাদী",
+    "ফারায উদ্দীন ফারহান",
+    "আদিল মোর্শেদ",
+    "শাইখ ড. মুহাম্মাদ ইবনু ইবরাহীম নাঈম (রহিমাহুল্লাহ)",
+    "মাওলানা আফজাল ইসমাঈল",
+    "মুফতি মুজাহিদুল ইসলাম",
+    "হামিদ সিরাজী",
+    "আশরাফুল আলম সাকিফ"
+  ],
+  "standaloneSampleOriginalBytes": 112263074,
+  "standaloneSampleCompressedBytes": 53904915,
+  "standaloneSampleReductionPercent": 52.0,
+  "books": [
+    {
+      "sourceId": 388490,
+      "name": "মনে মনে প্রধানমন্ত্রী (১০ কপি)",
+      "sourceUrl": "https://www.rokomari.com/book/388490/mone-mone-prodhanmontri",
+      "mrp": 1770,
+      "customerPrice": 1019,
+      "costPrice": 1008.9,
+      "cover": {
+        "file": "sattayon-cover-3fa671cbd6073838.webp",
+        "source": "https://drive.google.com/file/d/1W48Usz5PzXEw4vLj2OGBSUeGIkqM40EI/view",
+        "originalBytes": 1598652,
+        "bytes": 24924,
+        "width": 733,
+        "height": 1100,
+        "sha256": "3fa671cbd60738389c669afcb565d44bc397b0e7368a2184afb83900eafd7fc0"
+      },
+      "sample": {
+        "file": "sattayon-sample-f6a288ad3481416a.pdf",
+        "source": "https://drive.google.com/file/d/1-F-BoFVMdBs6ALHVeDMb9CJeRCECpWQJ/view",
+        "originalBytes": 607068,
+        "bytes": 607068,
+        "pages": 42,
+        "sha256": "f6a288ad3481416a2c5cfc37090c1f97fd7c06e6c10e4022d17ca63a48081a84"
+      }
+    },
+    {
+      "sourceId": 388491,
+      "name": "মনে মনে প্রধানমন্ত্রী (৫ কপি)",
+      "sourceUrl": "https://www.rokomari.com/book/388491/mone-mone-prodhanmontri",
+      "mrp": 885,
+      "customerPrice": 589,
+      "costPrice": 504.45,
+      "cover": {
+        "file": "sattayon-cover-3fa671cbd6073838.webp",
+        "source": "https://drive.google.com/file/d/1W48Usz5PzXEw4vLj2OGBSUeGIkqM40EI/view",
+        "originalBytes": 1598652,
+        "bytes": 24924,
+        "width": 733,
+        "height": 1100,
+        "sha256": "3fa671cbd60738389c669afcb565d44bc397b0e7368a2184afb83900eafd7fc0"
+      },
+      "sample": {
+        "file": "sattayon-sample-f6a288ad3481416a.pdf",
+        "source": "https://drive.google.com/file/d/1-F-BoFVMdBs6ALHVeDMb9CJeRCECpWQJ/view",
+        "originalBytes": 607068,
+        "bytes": 607068,
+        "pages": 42,
+        "sha256": "f6a288ad3481416a2c5cfc37090c1f97fd7c06e6c10e4022d17ca63a48081a84"
+      }
+    },
+    {
+      "sourceId": 244655,
+      "name": "ছোটদের আখলাক সিরিজ",
+      "sourceUrl": "https://www.rokomari.com/book/244655/chotoder-akhlak-series",
+      "mrp": 850,
+      "customerPrice": 779,
+      "costPrice": 484.5,
+      "cover": {
+        "file": "sattayon-cover-3bdb3f687aadf4c3.webp",
+        "source": "https://drive.google.com/file/d/1cg6ivP-gJdX5IhltN2MwN2MDP108zhsF/view",
+        "originalBytes": 3126183,
+        "bytes": 56394,
+        "width": 800,
+        "height": 601,
+        "sha256": "3bdb3f687aadf4c3fb1b127670de6d3e91e71e3f6a70bbbe980d7a14f867d5ae"
+      },
+      "sample": {
+        "file": "sattayon-sample-9d9fabe2ae21adaf.pdf",
+        "source": "https://drive.google.com/file/d/1p6VAfONM4OHnrQ03sbE0ARTrYCCePcWL/view",
+        "originalBytes": 6900219,
+        "bytes": 4127656,
+        "pages": 36,
+        "sha256": "9d9fabe2ae21adafb3e1bd1c495ba376dc836cb0c0225188495883b50843f1a6"
+      }
+    },
+    {
+      "sourceId": 237070,
+      "name": "প্রদীপ্ত কুটির",
+      "sourceUrl": "https://www.rokomari.com/book/237070/prodipto-kutir",
+      "mrp": 192,
+      "customerPrice": 154,
+      "costPrice": 109.44,
+      "cover": {
+        "file": "sattayon-cover-802825d26177c936.webp",
+        "source": "https://drive.google.com/file/d/1jrwdNST9OGjYX-Ungg2OSbgKosAwD_ld/view",
+        "originalBytes": 373986,
+        "bytes": 19748,
+        "width": 687,
+        "height": 1100,
+        "sha256": "802825d26177c9365e04824fd98f59698ee6acb5722d13590ca0db02f73a263a"
+      },
+      "sample": {
+        "file": "sattayon-sample-7e600ffc658b4105.pdf",
+        "source": "https://drive.google.com/file/d/1ZQ72bi-e4Qwe4rZtgvjS0R_F56DmGDL8/view",
+        "originalBytes": 172449,
+        "bytes": 172449,
+        "pages": 11,
+        "sha256": "7e600ffc658b41053911ddb92535945a9185830e90e421198f18cc0f122999de"
+      }
+    },
+    {
+      "sourceId": 279506,
+      "name": "কুরআন থেকে নেওয়া জীবনের পাঠ",
+      "sourceUrl": "https://www.rokomari.com/book/279506/quran-theke-newa-jiboner-path",
+      "mrp": 330,
+      "customerPrice": 264,
+      "costPrice": 188.1,
+      "cover": {
+        "file": "sattayon-cover-26c7c9f15375b1ff.webp",
+        "source": "https://drive.google.com/file/d/12K613oeQB8LnndwPeQgj4r1w4xngBJuv/view",
+        "originalBytes": 11416990,
+        "bytes": 86948,
+        "width": 712,
+        "height": 1100,
+        "sha256": "26c7c9f15375b1ff186c44282d521f6d3d39180304a53cfb388e42f180254619"
+      },
+      "sample": {
+        "file": "sattayon-sample-0c7ac147b03db73a.pdf",
+        "source": "https://drive.google.com/file/d/1zCmmB2czEDb8udMHjyAOAqljGLI9bWZ6/view",
+        "originalBytes": 272231,
+        "bytes": 272231,
+        "pages": 16,
+        "sha256": "0c7ac147b03db73a7c2b431fe671bd317cd6900fca4769e5eedcfe76f637446a"
+      }
+    },
+    {
+      "sourceId": 372019,
+      "name": "হায়াতের দিন ফুরোলে",
+      "sourceUrl": "https://www.rokomari.com/book/372019/hayater-din-furole",
+      "mrp": 330,
+      "customerPrice": 264,
+      "costPrice": 188.1,
+      "cover": {
+        "file": "sattayon-cover-c2c70f47c246681c.webp",
+        "source": "https://drive.google.com/file/d/1h8GfmmAPek6708K8fnJcOY8BPzdB5EYr/view",
+        "originalBytes": 8706121,
+        "bytes": 30418,
+        "width": 734,
+        "height": 1100,
+        "sha256": "c2c70f47c246681c63fa2e372fdb7b1542008fbfc22b88352e11591333bd677b"
+      },
+      "sample": {
+        "file": "sattayon-sample-6951eeee55730a9e.pdf",
+        "source": "https://drive.google.com/file/d/19QWzROioWR52s_dDvLl32MJg8TazR0mp/view",
+        "originalBytes": 371027,
+        "bytes": 371027,
+        "pages": 16,
+        "sha256": "6951eeee55730a9e4c6af8bffa6b496b0190915fb6da09ea2b697ad9295b1110"
+      }
+    },
+    {
+      "sourceId": 376013,
+      "name": "জেগে ওঠো আবার",
+      "sourceUrl": "https://www.rokomari.com/book/376013/jege-otho-abar",
+      "mrp": 370,
+      "customerPrice": 299,
+      "costPrice": 210.9,
+      "cover": {
+        "file": "sattayon-cover-f1f44ad7266993b0.webp",
+        "source": "https://drive.google.com/file/d/147nHH0PTZUd1V94rxfiCq_NKqATSap1W/view",
+        "originalBytes": 3998532,
+        "bytes": 32308,
+        "width": 712,
+        "height": 1100,
+        "sha256": "f1f44ad7266993b09ed337788b3bd43d1c168ec5d09db40df7a4dede6b9e246c"
+      },
+      "sample": {
+        "file": "sattayon-sample-bfb1abe56fc86cab.pdf",
+        "source": "https://drive.google.com/file/d/1p5zXPw-aNaBWJUAqh3ZUecJrLlj0V14e/view",
+        "originalBytes": 478244,
+        "bytes": 478244,
+        "pages": 17,
+        "sha256": "bfb1abe56fc86cabae3b194ca872cb88eca081a4e60d2caefa0b56eccf8177ae"
+      }
+    },
+    {
+      "sourceId": 244656,
+      "name": "ছোটদের আদব সিরিজ",
+      "sourceUrl": "https://www.rokomari.com/book/244656/chotoder-adob-series",
+      "mrp": 850,
+      "customerPrice": 779,
+      "costPrice": 484.5,
+      "cover": {
+        "file": "sattayon-cover-c12859823ce49a8e.webp",
+        "source": "https://drive.google.com/file/d/1PnDy_EROsilQmvn2oWRLtdAe82Q18Sqk/view",
+        "originalBytes": 3324383,
+        "bytes": 65466,
+        "width": 800,
+        "height": 698,
+        "sha256": "c12859823ce49a8e3cf93da006dbe30d42aed1b656e94d67e1cf5f8c110f7eed"
+      },
+      "sample": {
+        "file": "sattayon-sample-e703816171a744c7.pdf",
+        "source": "https://drive.google.com/file/d/1lgkFrC3J7rFDrWePKUh0jli3N9HblxLJ/view",
+        "originalBytes": 6622741,
+        "bytes": 4077470,
+        "pages": 36,
+        "sha256": "e703816171a744c72ce6787620c36df47636b1214a7bd5f3d09d375cd3b26100"
+      }
+    },
+    {
+      "sourceId": 194723,
+      "name": "ছোটদের ঈমান সিরিজ",
+      "sourceUrl": "https://www.rokomari.com/book/194723/chotoder-iman-series",
+      "mrp": 850,
+      "customerPrice": 779,
+      "costPrice": 484.5,
+      "cover": {
+        "file": "sattayon-cover-7895926cc02c8f69.webp",
+        "source": "https://drive.google.com/file/d/1p2XZ1gSy4Qf9tnlnsfI366-lINgl2wW8/view",
+        "originalBytes": 1821515,
+        "bytes": 114618,
+        "width": 800,
+        "height": 711,
+        "sha256": "7895926cc02c8f693d65c0b9ad752eb9fb92e8493ac4e5f4d3f2a5dfecbab014"
+      },
+      "sample": {
+        "file": "sattayon-sample-9ab9541a00f79211.pdf",
+        "source": "https://drive.google.com/file/d/1bO898-CEH3-x9KEZNwFyiGZvilVUmtEn/view",
+        "originalBytes": 3836211,
+        "bytes": 1932034,
+        "pages": 8,
+        "sha256": "9ab9541a00f79211b2d8bc343ab6edded158fb46d1c210f32a70c330a80bd28b"
+      }
+    },
+    {
+      "sourceId": 230574,
+      "name": "আমি কি তোমাদের জানিয়ে দেবো না ?",
+      "sourceUrl": "https://www.rokomari.com/book/230574/ami-ki-tomader-janiye-debo-na",
+      "mrp": 250,
+      "customerPrice": 200,
+      "costPrice": 142.5,
+      "cover": {
+        "file": "sattayon-cover-09d11d9c52c6c6dd.webp",
+        "source": "https://drive.google.com/file/d/1sRXUr4Yh7BrJ2r1b7rtghYmIVWkozIoQ/view",
+        "originalBytes": 3113394,
+        "bytes": 118846,
+        "width": 688,
+        "height": 1100,
+        "sha256": "09d11d9c52c6c6ddc5c08f2c16100550f3c3a73224a6f637be9492d5232d1948"
+      },
+      "sample": {
+        "file": "sattayon-sample-d3ae8279924daf65.pdf",
+        "source": "https://drive.google.com/file/d/1-KgfD9i6qR-bZoCus91YB2ST4p-Cd6LS/view",
+        "originalBytes": 838835,
+        "bytes": 838835,
+        "pages": 26,
+        "sha256": "d3ae8279924daf65bd3eba52e690c9303a4612e5191ccd831c8c39ef06ab40f5"
+      }
+    },
+    {
+      "sourceId": 376032,
+      "name": "ছোটদের নবি-রাসূল সিরিজ খন্ড : ৬",
+      "sourceUrl": "https://www.rokomari.com/book/376032/chotoder-nobi-rasul-series-khondo-6",
+      "mrp": 850,
+      "customerPrice": 779,
+      "costPrice": 484.5,
+      "cover": {
+        "file": "sattayon-cover-6de418c04573c1a4.webp",
+        "source": "https://drive.google.com/file/d/1stBn5mM3O5u9MFgC6IDdYtZ5SOgGnDcV/view",
+        "originalBytes": 11109491,
+        "bytes": 160098,
+        "width": 800,
+        "height": 711,
+        "sha256": "6de418c04573c1a46b835a061f1da64d3022e7fe1fd93941428c2e5e579f2288"
+      },
+      "sample": {
+        "file": "sattayon-sample-ea27669d04cba234.pdf",
+        "source": "https://drive.google.com/file/d/1rp3_XVk4WoY7D9N_nbEv-Cc1UzbMWm4e/view",
+        "originalBytes": 36435882,
+        "bytes": 5243611,
+        "pages": 30,
+        "sha256": "ea27669d04cba234d3114e8e76f81c19d9b6fda3017f0b37f1037650606cba70"
+      }
+    },
+    {
+      "sourceId": 283140,
+      "name": "থামুন! পথ দেখাবে কুরআন",
+      "sourceUrl": "https://www.rokomari.com/book/283140/thamun-poth-dekhabe-quran",
+      "mrp": 330,
+      "customerPrice": 264,
+      "costPrice": 188.1,
+      "cover": {
+        "file": "sattayon-cover-85171a25ecbcb17f.webp",
+        "source": "https://drive.google.com/file/d/1Q3lQYHFA6df1kJT7bv7DV3PhWYUaIQK1/view",
+        "originalBytes": 700508,
+        "bytes": 33778,
+        "width": 712,
+        "height": 1100,
+        "sha256": "85171a25ecbcb17f104c9bc5776afe55ed6a94a3949b1dd083f3be2179bdf52e"
+      },
+      "sample": {
+        "file": "sattayon-sample-7b8cf3087614cace.pdf",
+        "source": "https://drive.google.com/file/d/13xCsX_2e-LgRMhqq_d2nk1QKwxz1AveA/view",
+        "originalBytes": 467078,
+        "bytes": 467078,
+        "pages": 35,
+        "sha256": "7b8cf3087614cace6651e06797aed9f8348a36cb41d57f533b376edd5c6f7121"
+      }
+    },
+    {
+      "sourceId": 218641,
+      "name": "ছোটদের প্রিয় রাসূল",
+      "sourceUrl": "https://www.rokomari.com/book/218641/chotoder-priyo-rasul",
+      "mrp": 850,
+      "customerPrice": 779,
+      "costPrice": 484.5,
+      "cover": {
+        "file": "sattayon-cover-c2b3b9d08ab6bbbc.webp",
+        "source": "https://drive.google.com/file/d/1kZte-8LPL35QeHteQ-9nwn0ub8r5rfc3/view",
+        "originalBytes": 2668163,
+        "bytes": 95790,
+        "width": 800,
+        "height": 711,
+        "sha256": "c2b3b9d08ab6bbbc738535273ee5c454c8a4bddac97ad7593ce530dfa9f0e83d"
+      },
+      "sample": {
+        "file": "sattayon-sample-25ded610ab750a91.pdf",
+        "source": "https://drive.google.com/file/d/1i_tQixxq1uRAGsKrd-Op5OKfz_3BAbha/view",
+        "originalBytes": 5578410,
+        "bytes": 4034798,
+        "pages": 36,
+        "sha256": "25ded610ab750a91af1f1a342f7b7272fbe8e21b05539e31f961092fffe269aa"
+      }
+    },
+    {
+      "sourceId": 221942,
+      "name": "সন্তান গড়ার কৌশল",
+      "sourceUrl": "https://www.rokomari.com/book/221942/sontan-gorar-koushol",
+      "mrp": 150,
+      "customerPrice": 129,
+      "costPrice": 85.5,
+      "cover": {
+        "file": "sattayon-cover-e26b582621ec382e.webp",
+        "source": "https://drive.google.com/file/d/15ZIqY3TjyNgKYFyb5riFjV-CcTBbhbft/view",
+        "originalBytes": 5123975,
+        "bytes": 107974,
+        "width": 687,
+        "height": 1100,
+        "sha256": "e26b582621ec382e06c75dd4eba9a372c67007ace8be97b9bee5b49b5655b539"
+      },
+      "sample": {
+        "file": "sattayon-sample-375373ad71e0fe2b.pdf",
+        "source": "https://drive.google.com/file/d/1FC_pmXEQEN9qFiSVISPgfSqHU_dgxRUo/view",
+        "originalBytes": 568180,
+        "bytes": 568180,
+        "pages": 26,
+        "sha256": "375373ad71e0fe2bbd9185ae8b9335c3e4fae953feea79311083c3eabda6510d"
+      }
+    },
+    {
+      "sourceId": 375965,
+      "name": "জীবনের আয়নায়",
+      "sourceUrl": "https://www.rokomari.com/book/375965/jiboner-aynay",
+      "mrp": 330,
+      "customerPrice": 264,
+      "costPrice": 188.1,
+      "cover": {
+        "file": "sattayon-cover-b1612beb83134c78.webp",
+        "source": "https://drive.google.com/file/d/1zYWDkDACSf_SoZJwHteeiqs5ft9Hzi5A/view",
+        "originalBytes": 6541850,
+        "bytes": 85604,
+        "width": 712,
+        "height": 1100,
+        "sha256": "b1612beb83134c783f26370cbe341722ac01a3f36c4d1773eae416569ce03634"
+      },
+      "sample": {
+        "file": "sattayon-sample-86026e5754bed654.pdf",
+        "source": "https://drive.google.com/file/d/12rK9k3xwCsHooQ8NsF3AvxeZPOTmRzo_/view",
+        "originalBytes": 943002,
+        "bytes": 943002,
+        "pages": 16,
+        "sha256": "86026e5754bed6540694f2efad4d76565948e4646ea35b454e78e9ba3a3c59bf"
+      }
+    },
+    {
+      "sourceId": 220810,
+      "name": "আমার সারাদিন সিরিজ - ২",
+      "sourceUrl": "https://www.rokomari.com/book/220810/amar-saradin-series-2",
+      "mrp": 150,
+      "customerPrice": 120,
+      "costPrice": 85.5,
+      "cover": {
+        "file": "sattayon-cover-05b1ede927b6d1c1.webp",
+        "source": "https://drive.google.com/file/d/1b1C8lHHOflXdx8pTYTLRxLd9jZ7oVTJj/view",
+        "originalBytes": 6352354,
+        "bytes": 36060,
+        "width": 800,
+        "height": 721,
+        "sha256": "05b1ede927b6d1c1853046397c4098ae111ad277ee263c8265d6bdbe4521223f"
+      },
+      "sample": {
+        "file": "sattayon-sample-a623ba155cc473cb.pdf",
+        "source": "https://drive.google.com/file/d/1tw3mQen6z8eEHxu4QcifqrQ4wcE96aXw/view",
+        "originalBytes": 782262,
+        "bytes": 782262,
+        "pages": 6,
+        "sha256": "a623ba155cc473cb594b387c75a5c209b8cebe961c0e12f73d47b27b39db7b83"
+      }
+    },
+    {
+      "sourceId": 344570,
+      "name": "যে গল্প রাসূল (সা.) শুনিয়েছেন",
+      "sourceUrl": "https://www.rokomari.com/book/344570/je-golpo-rasul-sa-shuniyechen",
+      "mrp": 118,
+      "customerPrice": 118,
+      "costPrice": 67.26,
+      "cover": {
+        "file": "sattayon-cover-4647eec2cd552042.webp",
+        "source": "https://drive.google.com/file/d/1Lit1b4BYKvrymO1JwrNEO-E0dGcF6P77/view",
+        "originalBytes": 637662,
+        "bytes": 35356,
+        "width": 535,
+        "height": 1100,
+        "sha256": "4647eec2cd552042093247e44b11894e24a8b2a97446f66e747f43ef381ad683"
+      },
+      "sample": {
+        "file": "sattayon-sample-487774a0a45715d2.pdf",
+        "source": "https://drive.google.com/file/d/1ir1lw3ycpDq1dnVjKwqoheAGDzBTYqXQ/view",
+        "originalBytes": 424385,
+        "bytes": 331596,
+        "pages": 15,
+        "sha256": "487774a0a45715d26a2e4b289948600a23ce9b821f418fbdbadb5f1d18786e37"
+      }
+    },
+    {
+      "sourceId": 221943,
+      "name": "টাইম মেশিন",
+      "sourceUrl": "https://www.rokomari.com/book/221943/time-mechine",
+      "mrp": 117,
+      "customerPrice": 94,
+      "costPrice": 66.69,
+      "cover": {
+        "file": "sattayon-cover-40100f582b6a8f4e.webp",
+        "source": "https://drive.google.com/file/d/1EI0Twh-aj7-ZxyADoIwPEd3PN_E4A5XD/view",
+        "originalBytes": 2630124,
+        "bytes": 68680,
+        "width": 687,
+        "height": 1100,
+        "sha256": "40100f582b6a8f4eb171df5d81e37ad5e6fb5a2cf75becb048da5feb6541e7c8"
+      },
+      "sample": {
+        "file": "sattayon-sample-1005c778af4b5be9.pdf",
+        "source": "https://drive.google.com/file/d/1U1IRMCE8dNpFOa5SeOHTBvR_vFnnbHeI/view",
+        "originalBytes": 157920,
+        "bytes": 157920,
+        "pages": 15,
+        "sha256": "1005c778af4b5be92a70e3195b06f383e806ba663109a02946dff3cdb07e3f5b"
+      }
+    },
+    {
+      "sourceId": 224602,
+      "name": "খোঁপার বাঁধন",
+      "sourceUrl": "https://www.rokomari.com/book/224602/khopar-badhon",
+      "mrp": 205,
+      "customerPrice": 169,
+      "costPrice": 116.85,
+      "cover": {
+        "file": "sattayon-cover-75299e251b9e9f6a.webp",
+        "source": "https://drive.google.com/file/d/1h-2HrjB9zrWiryKwi2A66267uhdrEgAz/view",
+        "originalBytes": 3439401,
+        "bytes": 73116,
+        "width": 725,
+        "height": 1100,
+        "sha256": "75299e251b9e9f6a25e1b6b691787d41bb3749b3b38340e1286ef8e51b8a3014"
+      },
+      "sample": {
+        "file": "sattayon-sample-e3f714194392c5cc.pdf",
+        "source": "https://drive.google.com/file/d/103CziS-esF7cPdyOnygYwdVJGJCv491H/view",
+        "originalBytes": 512583,
+        "bytes": 512583,
+        "pages": 16,
+        "sha256": "e3f714194392c5cc0087d92e57e7511168107a59c7030ade67dc76e05d737aa3"
+      }
+    },
+    {
+      "sourceId": 219114,
+      "name": "শিশুমনে ঈমানের পরিচর্যা",
+      "sourceUrl": "https://www.rokomari.com/book/219114/shishumone-imaner-porichorja",
+      "mrp": 300,
+      "customerPrice": 240,
+      "costPrice": 171.0,
+      "cover": {
+        "file": "sattayon-cover-98cbf2c9b84a88ae.webp",
+        "source": "https://drive.google.com/file/d/1y-l68AH3PhW3o5Q8acrfVVG22vNhSv1S/view",
+        "originalBytes": 282706,
+        "bytes": 25912,
+        "width": 687,
+        "height": 1100,
+        "sha256": "98cbf2c9b84a88ae0666b1d762001b4e396b8aba59be15aa99fac45ff8901d17"
+      },
+      "sample": {
+        "file": "sattayon-sample-4b00d8396e01a0a4.pdf",
+        "source": "https://drive.google.com/file/d/1x6t3VhV3l9Gg2ukR-pECeKjSXM6Q-0oS/view",
+        "originalBytes": 655773,
+        "bytes": 655773,
+        "pages": 35,
+        "sha256": "4b00d8396e01a0a4f3e0752ccb263346f67456ab1e8ba9dda86b60b7132a6d32"
+      }
+    },
+    {
+      "sourceId": 220809,
+      "name": "আমার সারাদিন সিরিজ-১",
+      "sourceUrl": "https://www.rokomari.com/book/220809/amar-saradin-series-1",
+      "mrp": 150,
+      "customerPrice": 120,
+      "costPrice": 85.5,
+      "cover": {
+        "file": "sattayon-cover-e0b7de0bdf66568a.webp",
+        "source": "https://drive.google.com/file/d/1T_tDgRiag6YFzf1V06LEvx7ZekWUzUjJ/view",
+        "originalBytes": 7241358,
+        "bytes": 38256,
+        "width": 800,
+        "height": 721,
+        "sha256": "e0b7de0bdf66568abf661a6e2acad311aadaf8c8b00f64f82835aaf1823ab9e9"
+      },
+      "sample": {
+        "file": "sattayon-sample-6d5c65445805af56.pdf",
+        "source": "https://drive.google.com/file/d/1nOrzazBINxBE2gjO0B-zoJ5yNQjz079j/view",
+        "originalBytes": 892590,
+        "bytes": 892590,
+        "pages": 6,
+        "sha256": "6d5c65445805af561a24da16d18db52f0a4afa4ca05309a5c6a88ea58584ccef"
+      }
+    },
+    {
+      "sourceId": 237019,
+      "name": "অনেক আঁধার পেরিয়ে",
+      "sourceUrl": "https://www.rokomari.com/book/237019/oner-adhar-periye",
+      "mrp": 275,
+      "customerPrice": 209,
+      "costPrice": 156.75,
+      "cover": {
+        "file": "sattayon-cover-bc03dd236f41e0b9.webp",
+        "source": "https://drive.google.com/file/d/1SWe9PrNRQBV9tlxQ6nWKmVWSIgreR1Pp/view",
+        "originalBytes": 1763492,
+        "bytes": 65028,
+        "width": 687,
+        "height": 1100,
+        "sha256": "bc03dd236f41e0b924f2177a16c28ac828918b0537df3b428a1b00f2f667bb19"
+      },
+      "sample": {
+        "file": "sattayon-sample-6bca4a79335d1fe0.pdf",
+        "source": "https://drive.google.com/file/d/1ENi7NEdJOkTOp49esuguVVRV5BN6Hp73/view",
+        "originalBytes": 124103,
+        "bytes": 124103,
+        "pages": 9,
+        "sha256": "6bca4a79335d1fe0ee87a4be88641d33ffdf20229cac39d83b44e822cf8b3752"
+      }
+    },
+    {
+      "sourceId": 221947,
+      "name": "ঈমান ধ্বংসের কারণ",
+      "sourceUrl": "https://www.rokomari.com/book/221947/iman-dhonser-karon",
+      "mrp": 192,
+      "customerPrice": 154,
+      "costPrice": 109.44,
+      "cover": {
+        "file": "sattayon-cover-e5025ebf592f3e90.webp",
+        "source": "https://drive.google.com/file/d/1fHitQDq0GKUqWQQzTfOPZ0xs9z2C0DGk/view",
+        "originalBytes": 1809490,
+        "bytes": 144908,
+        "width": 687,
+        "height": 1100,
+        "sha256": "e5025ebf592f3e90942c4f757f718ac096a5962d1af09115b5959aa6d25f7b75"
+      },
+      "sample": {
+        "file": "sattayon-sample-9cf61c0fd5fac1d6.pdf",
+        "source": "https://drive.google.com/file/d/1eXfZYGbx3Wtvv18d6m6V77bGxJfqGTPO/view",
+        "originalBytes": 685734,
+        "bytes": 685734,
+        "pages": 20,
+        "sha256": "9cf61c0fd5fac1d6594d736e747ae34a9501c3fa4e9bbf6cc9078f30ac64f3b1"
+      }
+    },
+    {
+      "sourceId": 220812,
+      "name": "সন্তানের ভবিষ্যৎ",
+      "sourceUrl": "https://www.rokomari.com/book/220812/sontaner-bhobishyot",
+      "mrp": 250,
+      "customerPrice": 200,
+      "costPrice": 142.5,
+      "cover": {
+        "file": "sattayon-cover-e5aeb19a017a4797.webp",
+        "source": "https://drive.google.com/file/d/1QOwMpQjBPyJOaulBi32nuPh990I5bXh-/view",
+        "originalBytes": 955309,
+        "bytes": 64290,
+        "width": 725,
+        "height": 1100,
+        "sha256": "e5aeb19a017a4797019fa984362b08a002c2cadc9349daa5cb1dd28bea79647c"
+      },
+      "sample": {
+        "file": "sattayon-sample-368f68c89ca3a1f0.pdf",
+        "source": "https://drive.google.com/file/d/1hwVbPCPYtH6jAo7PwUFiAanpjmqcfkB_/view",
+        "originalBytes": 504803,
+        "bytes": 504803,
+        "pages": 21,
+        "sha256": "368f68c89ca3a1f0b04ebb99e10c1c89ba7db08744f728da696eb99adaa726b8"
+      }
+    },
+    {
+      "sourceId": 435871,
+      "name": "উম্মতের তালিকায় নাম কাটা যাদের",
+      "sourceUrl": "https://www.rokomari.com/book/435871/ummoter-talikay-nam-kata-jader",
+      "mrp": 200,
+      "customerPrice": 160,
+      "costPrice": 114.0,
+      "cover": {
+        "file": "sattayon-cover-3ba4b123656d14b9.webp",
+        "source": "https://drive.google.com/file/d/1SrCeu3HSNVsi3NvGKIWTqoKqfKjhwMag/view",
+        "originalBytes": 596496,
+        "bytes": 33234,
+        "width": 707,
+        "height": 1100,
+        "sha256": "3ba4b123656d14b932783126691d4e73c9b9cddb5226f83126cee773a59e77a2"
+      },
+      "sample": {
+        "file": "sattayon-sample-28381b1c5eac8c12.pdf",
+        "source": "https://drive.google.com/file/d/1cLDFRXDD4BzItsBg6jiPi8SlHcL4DKfL/view",
+        "originalBytes": 247293,
+        "bytes": 247293,
+        "pages": 16,
+        "sha256": "28381b1c5eac8c12d30e18b82c5ebff84cd65b8e15ef5c61287d7311af0b653a"
+      }
+    },
+    {
+      "sourceId": 221940,
+      "name": "সুবোধ",
+      "sourceUrl": "https://www.rokomari.com/book/221940/subodh",
+      "mrp": 220,
+      "customerPrice": 176,
+      "costPrice": 125.4,
+      "cover": {
+        "file": "sattayon-cover-af579398d31fc6cc.webp",
+        "source": "https://drive.google.com/file/d/1S8whaMdZvKBDIOOyeN_roKcd-WdlFh05/view",
+        "originalBytes": 5578040,
+        "bytes": 152808,
+        "width": 687,
+        "height": 1100,
+        "sha256": "af579398d31fc6cc0156e45b7a44bb552c2969e924d4f4623faefb932409a969"
+      },
+      "sample": {
+        "file": "sattayon-sample-f1a7f1f49a983a44.pdf",
+        "source": "https://drive.google.com/file/d/19V3h40FhaHpqaIxvYKg_CUJCJqG_VbDu/view",
+        "originalBytes": 209837,
+        "bytes": 209837,
+        "pages": 17,
+        "sha256": "f1a7f1f49a983a447819aadf02fbddbfac4d539350d05798617c6c1176eacf16"
+      }
+    },
+    {
+      "sourceId": 224603,
+      "name": "মুসলমানের ঘর",
+      "sourceUrl": "https://www.rokomari.com/book/224603/musolmaner-ghor",
+      "mrp": 75,
+      "customerPrice": 59,
+      "costPrice": 42.75,
+      "cover": {
+        "file": "sattayon-cover-c8226fa6b5d5ae84.webp",
+        "source": "https://drive.google.com/file/d/1laCjxEmVoPAlnqd557L4Gdw8Vb4UnDG5/view",
+        "originalBytes": 434242,
+        "bytes": 29200,
+        "width": 712,
+        "height": 1100,
+        "sha256": "c8226fa6b5d5ae84255dedaef75a7e41d3d3e943b016ff6c4018c9103dc3c1ff"
+      },
+      "sample": {
+        "file": "sattayon-sample-d88fc85a8367f1d0.pdf",
+        "source": "https://drive.google.com/file/d/16OV4LbLzIHYOrt0RjFSWm81KFIQNl4im/view",
+        "originalBytes": 432890,
+        "bytes": 432890,
+        "pages": 11,
+        "sha256": "d88fc85a8367f1d09bad9994b726122ddfa3b98fcabc43e51dc6d5ec17b7b82a"
+      }
+    },
+    {
+      "sourceId": 224605,
+      "name": "রঞ্জু মামার টেলিস্কোপ",
+      "sourceUrl": "https://www.rokomari.com/book/224605/ronju-mamar-teliskop",
+      "mrp": 184,
+      "customerPrice": 159,
+      "costPrice": 104.88,
+      "cover": {
+        "file": "sattayon-cover-32ee51ba31b06e48.webp",
+        "source": "https://drive.google.com/file/d/1crIzEE3OJ2BEKbqKDJtiyLGxJh8fvfiT/view",
+        "originalBytes": 264072,
+        "bytes": 23922,
+        "width": 712,
+        "height": 1100,
+        "sha256": "32ee51ba31b06e48557439e5b6c1393afebe207cd85202f3b48c220d673044af"
+      },
+      "sample": {
+        "file": "sattayon-sample-d5c2927fa945b1db.pdf",
+        "source": "https://drive.google.com/file/d/14klL6591nrvrxoe5886gBlkprzJHsU6l/view",
+        "originalBytes": 491605,
+        "bytes": 344093,
+        "pages": 15,
+        "sha256": "d5c2927fa945b1db773988094a80c1c7cf360f304a9529b58b4077133e195283"
+      }
+    },
+    {
+      "sourceId": 244657,
+      "name": "আমার দুআ আমার যিকর",
+      "sourceUrl": "https://www.rokomari.com/book/244657/amar-dua-amar-zikr",
+      "mrp": 160,
+      "customerPrice": 149,
+      "costPrice": 91.2,
+      "cover": {
+        "file": "sattayon-cover-638c968dc912135d.webp",
+        "source": "https://drive.google.com/file/d/1SAxKs0FCz-_qhhztL4TA9JvDQB_NI-7D/view",
+        "originalBytes": 354053,
+        "bytes": 45932,
+        "width": 676,
+        "height": 1100,
+        "sha256": "638c968dc912135dc6f6b84893f89efc52c6e0a413e6253409a23e4623e11c94"
+      },
+      "sample": {
+        "file": "sattayon-sample-457373a269dfe3a7.pdf",
+        "source": "https://drive.google.com/file/d/17um8aH2t2g7fK-Q7Yyav-92oGyBtf0h2/view",
+        "originalBytes": 1533346,
+        "bytes": 615002,
+        "pages": 10,
+        "sha256": "457373a269dfe3a74442ab3b44c18c438038dd00d589d5ba5c138ee7645a967b"
+      }
+    },
+    {
+      "sourceId": 279762,
+      "name": "ইসলামি জীবনব্যবস্থার মূলনীতি",
+      "sourceUrl": "https://www.rokomari.com/book/279762/islami-jibonbebosthar-mulniti",
+      "mrp": 380,
+      "customerPrice": 304,
+      "costPrice": 216.6,
+      "cover": {
+        "file": "sattayon-cover-4b83dab267f39320.webp",
+        "source": "https://drive.google.com/file/d/1tzuHFXpjW33Jlrqy3kRy9SnrJulJD7z0/view",
+        "originalBytes": 1154493,
+        "bytes": 51002,
+        "width": 712,
+        "height": 1100,
+        "sha256": "4b83dab267f393201a767c67420d83f1946d519c6f017f58769cfab297af61e8"
+      },
+      "sample": {
+        "file": "sattayon-sample-b7f02b2ca6eda8f6.pdf",
+        "source": "https://drive.google.com/file/d/1sTtdMKyAuZNYDVzEexdDTZz1cI49VX5N/view",
+        "originalBytes": 319614,
+        "bytes": 319614,
+        "pages": 21,
+        "sha256": "b7f02b2ca6eda8f6a203bdb38a02dd5ed39543435e18ec1d52a394a0620fe6a2"
+      }
+    },
+    {
+      "sourceId": 237072,
+      "name": "চার বন্ধুর সমুদ্র অভিযান",
+      "sourceUrl": "https://www.rokomari.com/book/237072/char-bondhur-shomudro-ovizan",
+      "mrp": 200,
+      "customerPrice": 160,
+      "costPrice": 114.0,
+      "cover": {
+        "file": "sattayon-cover-80d4c719444deb86.webp",
+        "source": "https://drive.google.com/file/d/1_KL9wrJ2qoNfExsjFSfGvILmWSSanvJE/view",
+        "originalBytes": 907764,
+        "bytes": 51690,
+        "width": 687,
+        "height": 1100,
+        "sha256": "80d4c719444deb860b949c47e248d14bc5945f6400188e92c9444317614fca7c"
+      },
+      "sample": {
+        "file": "sattayon-sample-b2e8a0e47700c8df.pdf",
+        "source": "https://drive.google.com/file/d/1wV5AQKUmkVYyBSh-Vcwy-i2ICLONat5N/view",
+        "originalBytes": 202793,
+        "bytes": 167831,
+        "pages": 13,
+        "sha256": "b2e8a0e47700c8dfb28351fc1d8c818cdb8ed5b045daf5e2dbd37ede25473594"
+      }
+    },
+    {
+      "sourceId": 237067,
+      "name": "ওয়াসওয়াসা : শয়তানের কুমন্ত্রণা",
+      "sourceUrl": "https://www.rokomari.com/book/237067/waswasa-shoytaner-kumontrona",
+      "mrp": 167,
+      "customerPrice": 129,
+      "costPrice": 95.19,
+      "cover": {
+        "file": "sattayon-cover-cdd8901efe2ca01c.webp",
+        "source": "https://drive.google.com/file/d/1MxBNp2WWI-F-dRS4L5jWEmzlPb0OSq_f/view",
+        "originalBytes": 4771420,
+        "bytes": 60924,
+        "width": 687,
+        "height": 1100,
+        "sha256": "cdd8901efe2ca01cdd81d8e53438695e4118b337dd2a470c4d8cc0b010acade2"
+      },
+      "sample": {
+        "file": "sattayon-sample-939503c4f25b6cdf.pdf",
+        "source": "https://drive.google.com/file/d/10mF5lQdIv4lFFnGbS8WNYHCdbWhfNNPM/view",
+        "originalBytes": 366642,
+        "bytes": 366642,
+        "pages": 28,
+        "sha256": "939503c4f25b6cdf195333b8514062484b6e2422325eb02db31e98024134f876"
+      }
+    },
+    {
+      "sourceId": 279766,
+      "name": "পরিমিত খাবার গ্রহণ",
+      "sourceUrl": "https://www.rokomari.com/book/279766/porimito-khabar-grohon",
+      "mrp": 170,
+      "customerPrice": 136,
+      "costPrice": 96.9,
+      "cover": {
+        "file": "sattayon-cover-e56e033bd34509ae.webp",
+        "source": "https://drive.google.com/file/d/1lqxiAg8y1JFLDT2cZwFdqSOV0gYzlTeQ/view",
+        "originalBytes": 739164,
+        "bytes": 15564,
+        "width": 800,
+        "height": 667,
+        "sha256": "e56e033bd34509ae62855837ed5bd33ae2f92272411f82f7402f737bf67d4466"
+      },
+      "sample": {
+        "file": "sattayon-sample-30516459a58199e1.pdf",
+        "source": "https://drive.google.com/file/d/1w0egy6J9Cjc0EjrePFKVqhqFA1wf5UIV/view",
+        "originalBytes": 324367,
+        "bytes": 324367,
+        "pages": 17,
+        "sha256": "30516459a58199e15f6f2eb23652d2806c000916f56fe8ab616628af7ccc5389"
+      }
+    },
+    {
+      "sourceId": 432551,
+      "name": "ইনকাম অ্যান্ড মাইন্ডসেট",
+      "sourceUrl": "https://www.rokomari.com/book/432551/income-and-mindset",
+      "mrp": 267,
+      "customerPrice": 214,
+      "costPrice": 152.19,
+      "cover": {
+        "file": "sattayon-cover-4b35e333e4adf1f7.webp",
+        "source": "https://drive.google.com/file/d/1KLtaeJDpKT973_3WFXNznZ2NBH1U2eQ2/view",
+        "originalBytes": 428667,
+        "bytes": 47028,
+        "width": 744,
+        "height": 1100,
+        "sha256": "4b35e333e4adf1f76984e7d8f42d66cd036365e1b0ada52836b74bce94f9047e"
+      },
+      "sample": {
+        "file": "sattayon-sample-2a21c93095ffc914.pdf",
+        "source": "https://drive.google.com/file/d/14_52vaYrD9IknNxA7R6RrLD71VfwBe8Y/view",
+        "originalBytes": 601538,
+        "bytes": 549901,
+        "pages": 17,
+        "sha256": "2a21c93095ffc91468eccdad339550845f5fc5356aa43e93965767f8cdffd1b2"
+      }
+    },
+    {
+      "sourceId": 236977,
+      "name": "সুবোধ এবং এই নগরী",
+      "sourceUrl": "https://www.rokomari.com/book/236977/subodh-ebong-ei-nogori",
+      "mrp": 210,
+      "customerPrice": 168,
+      "costPrice": 119.7,
+      "cover": {
+        "file": "sattayon-cover-1c6792117f85ec1c.webp",
+        "source": "https://drive.google.com/file/d/1mVzD58LBIbNSxGjz1z1gdwaO_EGUBxTf/view",
+        "originalBytes": 1360982,
+        "bytes": 76410,
+        "width": 687,
+        "height": 1100,
+        "sha256": "1c6792117f85ec1cb3e1a7894b33e343eaa6e77f5412e3bb92b59017b1273e27"
+      },
+      "sample": {
+        "file": "sattayon-sample-f13d98272901df77.pdf",
+        "source": "https://drive.google.com/file/d/1nDrUUxwmprgYDP4F1X5c1X97vX_afc70/view",
+        "originalBytes": 133199,
+        "bytes": 133199,
+        "pages": 12,
+        "sha256": "f13d98272901df7791f58a6199ed61c751ed23e0b813a7b3df6b4b6a6e90c832"
+      }
+    },
+    {
+      "sourceId": 385908,
+      "name": "মনে মনে প্রধানমন্ত্রী (১ কপি)",
+      "sourceUrl": "https://www.rokomari.com/book/385908/mone-mone-prodhanmontri",
+      "mrp": 177,
+      "customerPrice": 177,
+      "costPrice": 100.89,
+      "cover": {
+        "file": "sattayon-cover-3fa671cbd6073838.webp",
+        "source": "https://drive.google.com/file/d/1W48Usz5PzXEw4vLj2OGBSUeGIkqM40EI/view",
+        "originalBytes": 1598652,
+        "bytes": 24924,
+        "width": 733,
+        "height": 1100,
+        "sha256": "3fa671cbd60738389c669afcb565d44bc397b0e7368a2184afb83900eafd7fc0"
+      },
+      "sample": {
+        "file": "sattayon-sample-f6a288ad3481416a.pdf",
+        "source": "https://drive.google.com/file/d/1-F-BoFVMdBs6ALHVeDMb9CJeRCECpWQJ/view",
+        "originalBytes": 607068,
+        "bytes": 607068,
+        "pages": 42,
+        "sha256": "f6a288ad3481416a2c5cfc37090c1f97fd7c06e6c10e4022d17ca63a48081a84"
+      }
+    },
+    {
+      "sourceId": 237071,
+      "name": "সবর ও শোকর",
+      "sourceUrl": "https://www.rokomari.com/book/237071/sobor-o-shokor",
+      "mrp": 192,
+      "customerPrice": 154,
+      "costPrice": 109.44,
+      "cover": {
+        "file": "sattayon-cover-e0615cc4f2d4e6cf.webp",
+        "source": "https://drive.google.com/file/d/1nGfblyCLFpz6QRe3tfjXs0IhvQDtCHMW/view",
+        "originalBytes": 3087391,
+        "bytes": 70172,
+        "width": 687,
+        "height": 1100,
+        "sha256": "e0615cc4f2d4e6cf3aa1d5133244c3afd2447351565ef9bac1589abf2ee2b8f4"
+      },
+      "sample": {
+        "file": "sattayon-sample-00db513a8bb26aa1.pdf",
+        "source": "https://drive.google.com/file/d/1EriNLpWIHL5ogrdqdOknw1LrMzKzegas/view",
+        "originalBytes": 238481,
+        "bytes": 238481,
+        "pages": 13,
+        "sha256": "00db513a8bb26aa12f6f964db258881b60aef30649e3b718c52aadcde7b0129f"
+      }
+    },
+    {
+      "sourceId": 237066,
+      "name": "রবের আশ্রয়ে",
+      "sourceUrl": "https://www.rokomari.com/book/237066/rober-asroye",
+      "mrp": 284,
+      "customerPrice": 227,
+      "costPrice": 161.88,
+      "cover": {
+        "file": "sattayon-cover-287b8290a7a30ee3.webp",
+        "source": "https://drive.google.com/file/d/16zZ9pCCTiJCdsvE7gRs-IxbXCdE5-hze/view",
+        "originalBytes": 873368,
+        "bytes": 38692,
+        "width": 687,
+        "height": 1100,
+        "sha256": "287b8290a7a30ee3e735ddb53ff5ae4a997f3920560ff776bb04469962117df8"
+      },
+      "sample": {
+        "file": "sattayon-sample-626c6bdc9bc68f22.pdf",
+        "source": "https://drive.google.com/file/d/13BLP27PnyYRhMJD4AutCIKF7fVUbwYoB/view",
+        "originalBytes": 448690,
+        "bytes": 448690,
+        "pages": 20,
+        "sha256": "626c6bdc9bc68f22368793708d7bfd90381b9d9efc1d5a1851f87db398afa073"
+      }
+    },
+    {
+      "sourceId": 221941,
+      "name": "কারাগারে সুবোধ",
+      "sourceUrl": "https://www.rokomari.com/book/221941/karagare-subodh",
+      "mrp": 200,
+      "customerPrice": 160,
+      "costPrice": 114.0,
+      "cover": {
+        "file": "sattayon-cover-e06bfe2eb0aab47f.webp",
+        "source": "https://drive.google.com/file/d/1W0h_J4Yw5pT5c4TY8Xym1M2xA_qeS7R_/view",
+        "originalBytes": 883580,
+        "bytes": 52420,
+        "width": 687,
+        "height": 1100,
+        "sha256": "e06bfe2eb0aab47f1702f9deba6b288b70afb82849fc544db2200ca80203f653"
+      },
+      "sample": {
+        "file": "sattayon-sample-b8842ea0f151fdb2.pdf",
+        "source": "https://drive.google.com/file/d/1kPeSNMEjO3BRmn8-S4hB2_9aU3HPuMlX/view",
+        "originalBytes": 300396,
+        "bytes": 300396,
+        "pages": 18,
+        "sha256": "b8842ea0f151fdb2df4946ff0ba7e98bc2c3e4cfa8dc317c7c23ac1cedcdae8e"
+      }
+    },
+    {
+      "sourceId": 269274,
+      "name": "নিজেকে এগিয়ে নিন",
+      "sourceUrl": "https://www.rokomari.com/book/269274/nijeke-egiye-nin",
+      "mrp": 165,
+      "customerPrice": 129,
+      "costPrice": 94.05,
+      "cover": {
+        "file": "sattayon-cover-8ed72705fc9548c9.webp",
+        "source": "https://drive.google.com/file/d/1gz96DdnQSu1MGbvRux9dG-hgv62AHOQT/view",
+        "originalBytes": 77051,
+        "bytes": 13524,
+        "width": 403,
+        "height": 612,
+        "sha256": "8ed72705fc9548c9328428289fd7ff3ed2fbf9d3eeafa4ef3472c64a9904f372"
+      },
+      "sample": {
+        "file": "sattayon-sample-f5a936094da02d95.pdf",
+        "source": "https://drive.google.com/file/d/11C44jr32Mtm5OvmuChyaQudhbAUwTOua/view",
+        "originalBytes": 449016,
+        "bytes": 449016,
+        "pages": 19,
+        "sha256": "f5a936094da02d955bb98637fa604360e0100fff8e9773a6a3accae47a41249c"
+      }
+    },
+    {
+      "sourceId": 237069,
+      "name": "হুজুর হয়ে হাসো কেন?",
+      "sourceUrl": "https://www.rokomari.com/book/237069/hujur-hoye-hasho-keno",
+      "mrp": 175,
+      "customerPrice": 140,
+      "costPrice": 99.75,
+      "cover": {
+        "file": "sattayon-cover-f704a1e737e1d608.webp",
+        "source": "https://drive.google.com/file/d/1Ijhn7A6AyA20p8SsyyTgNXqIi1qUamf-/view",
+        "originalBytes": 897867,
+        "bytes": 38258,
+        "width": 687,
+        "height": 1100,
+        "sha256": "f704a1e737e1d608359057d55de23dbaace8f845100190c4585042b1b2d98e7b"
+      },
+      "sample": {
+        "file": "sattayon-sample-96e4558261b8c953.pdf",
+        "source": "https://drive.google.com/file/d/1C-9z3bq0kcgkJ-kzE2-FzH2m39KMuwiU/view",
+        "originalBytes": 161895,
+        "bytes": 161895,
+        "pages": 8,
+        "sha256": "96e4558261b8c9534f77d0c4b7f0007af1e0b0223efbc94b7be331195e3b2317"
+      }
+    },
+    {
+      "sourceId": 454198,
+      "name": "প্রচেষ্টা",
+      "sourceUrl": "https://www.rokomari.com/book/454198/procheshta",
+      "mrp": 340,
+      "customerPrice": 279,
+      "costPrice": 193.8,
+      "cover": {
+        "file": "sattayon-cover-843962adf1abfe52.webp",
+        "source": "https://drive.google.com/file/d/1BmnKxdn8U0k0JH1GybGRw3VX34xQxxx6/view",
+        "originalBytes": 2873887,
+        "bytes": 61710,
+        "width": 734,
+        "height": 1100,
+        "sha256": "843962adf1abfe52276e0edf1bf6d3376bed9cc8f38fa3ef83bbdc21e97d6c27"
+      },
+      "sample": {
+        "file": "sattayon-sample-77ecc8f01ac0975f.pdf",
+        "source": "https://www.wafilife.com/procheshta/pd/62235",
+        "originalBytes": 5083940,
+        "bytes": 1959059,
+        "pages": 11,
+        "sha256": "77ecc8f01ac0975f80248870236445fb30640aa78a961f4d28f448e83b4fa525"
+      }
+    },
+    {
+      "sourceId": 372606,
+      "name": "সায়েন্স ফিকশনস",
+      "sourceUrl": "https://www.rokomari.com/book/372606/science-fictions",
+      "mrp": 380,
+      "customerPrice": 309,
+      "costPrice": 216.6,
+      "cover": {
+        "file": "sattayon-cover-0d5325a31e2601ea.webp",
+        "source": "https://drive.google.com/file/d/1h1alknD9C7IeXQUutAx8uzJRdt87qOhS/view",
+        "originalBytes": 2857889,
+        "bytes": 59522,
+        "width": 712,
+        "height": 1100,
+        "sha256": "0d5325a31e2601ea92d7ade9f2fe3abe6bf5dd837e5e31efd1c7a38b4236e1c6"
+      },
+      "sample": {
+        "file": "sattayon-sample-4c2dc5034075461b.pdf",
+        "source": "https://drive.google.com/file/d/1MdqVIcrCzor7y1_KvdB2y50l1Xk7bofY/view",
+        "originalBytes": 246590,
+        "bytes": 242836,
+        "pages": 25,
+        "sha256": "4c2dc5034075461ba6be4d873ecd33fcbe2f188dd7c51bc9489de3ac5a9e2cec"
+      }
+    },
+    {
+      "sourceId": 230575,
+      "name": "হিজাবের বিধি - বিধান",
+      "sourceUrl": "https://www.rokomari.com/book/230575/hijaber-bidhi-bidhan",
+      "mrp": 270,
+      "customerPrice": 216,
+      "costPrice": 153.9,
+      "cover": {
+        "file": "sattayon-cover-621ca8d6bf102f14.webp",
+        "source": "https://drive.google.com/file/d/1frWr37qIDkpMFIwir_69sUZUuacaV3sA/view",
+        "originalBytes": 449006,
+        "bytes": 135422,
+        "width": 711,
+        "height": 1100,
+        "sha256": "621ca8d6bf102f14efaf59d7aaff32d3a9b38d236394b917738f2e1fd121d5ce"
+      },
+      "sample": {
+        "file": "sattayon-sample-2649931fc6cf1e25.pdf",
+        "source": "https://drive.google.com/file/d/1UNDDP0rfh7XfYKrRzotVVUYfu15eJXtT/view",
+        "originalBytes": 334497,
+        "bytes": 334497,
+        "pages": 22,
+        "sha256": "2649931fc6cf1e25d5cf253376e40b545095ede76ca2b2987856195b4a12a545"
+      }
+    },
+    {
+      "sourceId": 237062,
+      "name": "সিসাঢালা প্রাচীর",
+      "sourceUrl": "https://www.rokomari.com/book/237062/shisha-dhala-prachir",
+      "mrp": 120,
+      "customerPrice": 96,
+      "costPrice": 68.4,
+      "cover": {
+        "file": "sattayon-cover-223918105cbdbbf0.webp",
+        "source": "https://drive.google.com/file/d/17Rljx_gfy_QXYWtay_d9qZMcAEvYBVsj/view",
+        "originalBytes": 3454034,
+        "bytes": 88706,
+        "width": 687,
+        "height": 1100,
+        "sha256": "223918105cbdbbf0c94378dc7fc481d41e67328d7c462a064ca608954d5e2f7d"
+      },
+      "sample": {
+        "file": "sattayon-sample-9c7da14df2186eab.pdf",
+        "source": "https://drive.google.com/file/d/1b5LzsdN8j9gKcR06NEDhk6LsIIhBib9H/view",
+        "originalBytes": 566564,
+        "bytes": 474218,
+        "pages": 23,
+        "sha256": "9c7da14df2186eab41cb0d21fd4e482e96253ddc64afc06f553d33b4ba957213"
+      }
+    },
+    {
+      "sourceId": 272079,
+      "name": "আধুনিক কালের খেলাধুলা ও বিনোদন : ঈমান ধ্বংসের প্রাচীন ফাঁদ",
+      "sourceUrl": "https://www.rokomari.com/book/272079/adhunik-kaler-kheladhula-o-binodon",
+      "mrp": 140,
+      "customerPrice": 112,
+      "costPrice": 79.8,
+      "cover": {
+        "file": "sattayon-cover-2b75cfeedd5c6eb4.webp",
+        "source": "https://drive.google.com/file/d/1iVM5bHyg8dIEKTXDkUuv6uTKPnP_Sacq/view",
+        "originalBytes": 321572,
+        "bytes": 36618,
+        "width": 420,
+        "height": 650,
+        "sha256": "2b75cfeedd5c6eb4ea0d75ead55112973398495c51a29404e0d0e4907449fd70"
+      },
+      "sample": {
+        "file": "sattayon-sample-0fa0f64387ee2985.pdf",
+        "source": "https://drive.google.com/file/d/1wFcRczuJuU_FtxHWeu3XJRx1M1h6pUhI/view",
+        "originalBytes": 376800,
+        "bytes": 376800,
+        "pages": 19,
+        "sha256": "0fa0f64387ee2985930362740018d4debe41c612cae2305ff966ec2b7f0daa7f"
+      }
+    },
+    {
+      "sourceId": 221938,
+      "name": "অনুসন্ধান",
+      "sourceUrl": "https://www.rokomari.com/book/221938/onushondhan",
+      "mrp": 220,
+      "customerPrice": 176,
+      "costPrice": 125.4,
+      "cover": {
+        "file": "sattayon-cover-0cf95741858eefb9.webp",
+        "source": "https://drive.google.com/file/d/1R2bI1WBCqUJt5Q24E0HnpVE6yVBcH82u/view",
+        "originalBytes": 1759053,
+        "bytes": 104950,
+        "width": 687,
+        "height": 1100,
+        "sha256": "0cf95741858eefb97e5f722d5619d587e03042b8371ad69e0544ad759a4ca580"
+      },
+      "sample": {
+        "file": "sattayon-sample-9b5a6c9605b14623.pdf",
+        "source": "https://drive.google.com/file/d/1Byhfgrz1jx5nG2FlWvs6yZxOOjYLkIA_/view",
+        "originalBytes": 253156,
+        "bytes": 253156,
+        "pages": 15,
+        "sha256": "9b5a6c9605b1462368004843819d2d66a95850921ca7232f3e0df0ce8ceff866"
+      }
+    },
+    {
+      "sourceId": 432549,
+      "name": "ঘ্যাচাং",
+      "sourceUrl": "https://www.rokomari.com/book/432549/ghechang",
+      "mrp": 118,
+      "customerPrice": 118,
+      "costPrice": 67.26,
+      "cover": {
+        "file": "sattayon-cover-e2f7e2f9f4b9ee6b.webp",
+        "source": "https://drive.google.com/file/d/1dMF9ZqqJo62ijJjZmAn29jR1tgFbmE6p/view",
+        "originalBytes": 2269119,
+        "bytes": 62938,
+        "width": 533,
+        "height": 1100,
+        "sha256": "e2f7e2f9f4b9ee6b39eaed336bf438870700ad0519bf3f70098a9b7ed2d4c29c"
+      },
+      "sample": {
+        "file": "sattayon-sample-94890567fa382e73.pdf",
+        "source": "https://drive.google.com/file/d/1Oo_9c48WG3Pyh7XIxb3m7CRa6gg_c74T/view",
+        "originalBytes": 236284,
+        "bytes": 236284,
+        "pages": 12,
+        "sha256": "94890567fa382e7344bcc97ccc5f5c5fc29da2dea5896edb6e9631a288b592ad"
+      }
+    },
+    {
+      "sourceId": 221939,
+      "name": "যে আফসোস রয়েই যাবে",
+      "sourceUrl": "https://www.rokomari.com/book/221939/je-afsos-royei-jabe",
+      "mrp": 288,
+      "customerPrice": 230,
+      "costPrice": 164.16,
+      "cover": {
+        "file": "sattayon-cover-22cce41f615cb357.webp",
+        "source": "https://drive.google.com/file/d/169T4Ly0VgVnoDyqyn6Z5_TmJfRgIr1XR/view",
+        "originalBytes": 1006855,
+        "bytes": 53296,
+        "width": 687,
+        "height": 1100,
+        "sha256": "22cce41f615cb35742c17b62e23dad7148de4cf96b266a7bdc848726c57367e2"
+      },
+      "sample": {
+        "file": "sattayon-sample-a1af8e567c73d399.pdf",
+        "source": "https://drive.google.com/file/d/1DKilc6rGhPP7Q1wXj8ANZyiyrQsKjClH/view",
+        "originalBytes": 663160,
+        "bytes": 663160,
+        "pages": 25,
+        "sha256": "a1af8e567c73d3992a912ffbedcf1e686d273f3987587ba93d54b846ab6ec2eb"
+      }
+    },
+    {
+      "sourceId": 555696,
+      "name": "ঘ্যাচাং ২",
+      "sourceUrl": "https://www.rokomari.com/book/555696/ghechang-2",
+      "mrp": 118,
+      "customerPrice": 112,
+      "costPrice": 67.26,
+      "cover": {
+        "file": "sattayon-cover-e018d3df2503eddb.webp",
+        "source": "https://drive.google.com/file/d/1t9tcgEW0t9ond7Lb3oWrr7oVdM0SOi9M/view",
+        "originalBytes": 2233339,
+        "bytes": 68928,
+        "width": 534,
+        "height": 1100,
+        "sha256": "e018d3df2503eddb049301a495672ab31bed9a7fbe0d4d22b9a348895ae091ba"
+      },
+      "sample": {
+        "file": "sattayon-sample-f94d007747866186.pdf",
+        "source": "https://drive.google.com/file/d/15B6imcLka0joCTJJp7Zkt3GT6yk7J7pd/view",
+        "originalBytes": 202982,
+        "bytes": 202982,
+        "pages": 14,
+        "sha256": "f94d00774786618685bfdc61d685c0c6ae320e49fef5a8000d8d4a47ca94eb54"
+      }
+    },
+    {
+      "sourceId": 555697,
+      "name": "ঘ্যাচাং ৩",
+      "sourceUrl": "https://www.rokomari.com/book/555697/ghechang-3",
+      "mrp": 118,
+      "customerPrice": 112,
+      "costPrice": 67.26,
+      "cover": {
+        "file": "sattayon-cover-4644e38d8d4b2c96.webp",
+        "source": "https://drive.google.com/file/d/1HZiQ3lnmHz-8pHdEax60O17I-S5dQSYi/view",
+        "originalBytes": 2727019,
+        "bytes": 100444,
+        "width": 534,
+        "height": 1100,
+        "sha256": "4644e38d8d4b2c963b8145ddf1dee6d596920833bf04b28c09eb544750e609ec"
+      },
+      "sample": {
+        "file": "sattayon-sample-5e607b6cc47bf203.pdf",
+        "source": "https://drive.google.com/file/d/1jAQ4ylcZ9RgRDfJdP3RF5RPEl6TD3lsA/view",
+        "originalBytes": 210760,
+        "bytes": 204034,
+        "pages": 14,
+        "sha256": "5e607b6cc47bf20315f8dee31c7e0fca7a08d118e82dcf29826a56ef5c306202"
+      }
+    },
+    {
+      "sourceId": 220811,
+      "name": "পারিবারিক সংকটে নবীজির উপদেশ",
+      "sourceUrl": "https://www.rokomari.com/book/220811/paribarik-songkote-nobijir-upodesh",
+      "mrp": 100,
+      "customerPrice": 80,
+      "costPrice": 57.0,
+      "cover": {
+        "file": "sattayon-cover-f869e74dc27d7125.webp",
+        "source": "https://drive.google.com/file/d/1rIkeIGfLFsmI7V_X0SIx2hh5aY9rGmbe/view",
+        "originalBytes": 1732661,
+        "bytes": 95242,
+        "width": 711,
+        "height": 1100,
+        "sha256": "f869e74dc27d71259b399ca248d3f9563e32b86f751b11525513e6a672af65be"
+      },
+      "sample": {
+        "file": "sattayon-sample-201f2e649ec1b4bc.pdf",
+        "source": "https://drive.google.com/file/d/1R8ncz4G56TqEZgPi_2GtkzHKF6DBG0H9/view",
+        "originalBytes": 188996,
+        "bytes": 188996,
+        "pages": 16,
+        "sha256": "201f2e649ec1b4bcc5848945c12af8641c29eaa6ad7efe9156e2832ff67df447"
+      }
+    },
+    {
+      "sourceId": 330622,
+      "name": "আমল ধ্বংসের কারণ",
+      "sourceUrl": "https://www.rokomari.com/book/330622/amol-dhongsher-karon",
+      "mrp": 200,
+      "customerPrice": 160,
+      "costPrice": 114.0,
+      "cover": {
+        "file": "sattayon-cover-12798878682d2676.webp",
+        "source": "https://drive.google.com/file/d/1TWe4DD7QZtyvzXL8icapO2rIkVXKk9Q1/view",
+        "originalBytes": 3097754,
+        "bytes": 96672,
+        "width": 712,
+        "height": 1100,
+        "sha256": "12798878682d26769cbf15e5d5df3fa6fdda5e7df71c5214909739188124985e"
+      },
+      "sample": {
+        "file": "sattayon-sample-6915dd34dd80cef4.pdf",
+        "source": "https://drive.google.com/file/d/1OOV952LUBqMcLcrIAu6f-mhaC4HgWSUF/view",
+        "originalBytes": 833584,
+        "bytes": 833584,
+        "pages": 31,
+        "sha256": "6915dd34dd80cef4838be880308112e23bff4a613abefe583d622ceb04260868"
+      }
+    },
+    {
+      "sourceId": 344571,
+      "name": "নারীর পরিচয়",
+      "sourceUrl": "https://www.rokomari.com/book/344571/narir-porichoy",
+      "mrp": 170,
+      "customerPrice": 136,
+      "costPrice": 96.9,
+      "cover": {
+        "file": "sattayon-cover-1452647882aededa.webp",
+        "source": "https://drive.google.com/file/d/1amM5cSgpqFnWDN3wtfBUqgMvjZq7tkK4/view",
+        "originalBytes": 1463167,
+        "bytes": 36162,
+        "width": 733,
+        "height": 1100,
+        "sha256": "1452647882aededa755c11acb9349d73d3dc9174d093cb75260598b7d136f19c"
+      },
+      "sample": {
+        "file": "sattayon-sample-7c166b42275d40b4.pdf",
+        "source": "https://drive.google.com/file/d/1-8eU4fG7Uor_uSRb2tj80RmaDUT8z7aF/view",
+        "originalBytes": 889044,
+        "bytes": 719301,
+        "pages": 16,
+        "sha256": "7c166b42275d40b4c0228b7cfda9e92ff1005975e4ac744e4ec53e1b66735872"
+      }
+    },
+    {
+      "sourceId": 330625,
+      "name": "দরজা খুলুন আসমানের",
+      "sourceUrl": "https://www.rokomari.com/book/330625/dorja-khulun-asmaner",
+      "mrp": 350,
+      "customerPrice": 280,
+      "costPrice": 199.5,
+      "cover": {
+        "file": "sattayon-cover-0b30d945b894b310.webp",
+        "source": "https://drive.google.com/file/d/1TZBdDIvvBnb_7svPRhIoXkHZ2iA5PCSS/view",
+        "originalBytes": 5372647,
+        "bytes": 61482,
+        "width": 712,
+        "height": 1100,
+        "sha256": "0b30d945b894b310542aa59def3a00e7747b6a83afef8749145d918760479a93"
+      },
+      "sample": {
+        "file": "sattayon-sample-7ac1d4c120e31eb5.pdf",
+        "source": "https://drive.google.com/file/d/17Q6qKNllOA58bqaVj2ZPZCWUqUYRSPj5/view",
+        "originalBytes": 1050759,
+        "bytes": 1050759,
+        "pages": 31,
+        "sha256": "7ac1d4c120e31eb5a1198ef547b46d6a81c9bf18e3084e201165889cbfebd497"
+      }
+    },
+    {
+      "sourceId": 279769,
+      "name": "মুচকি হাসা সুন্নাহ",
+      "sourceUrl": "https://www.rokomari.com/book/279769/mocki-hasa-sunnah",
+      "mrp": 315,
+      "customerPrice": 252,
+      "costPrice": 179.55,
+      "cover": {
+        "file": "sattayon-cover-5a646a45810b197f.webp",
+        "source": "https://drive.google.com/file/d/1J_sMveWFitid-rX7xi_064_jAjQWNolt/view",
+        "originalBytes": 5701208,
+        "bytes": 51766,
+        "width": 712,
+        "height": 1100,
+        "sha256": "5a646a45810b197ffaa1c116f762676b1f16060bc124c203ed1238446473342c"
+      },
+      "sample": {
+        "file": "sattayon-sample-95542f1fddd95bd7.pdf",
+        "source": "https://drive.google.com/file/d/1DUSfvTxwPsRtSMiIJJw3Uo_Ft7NcFbln/view",
+        "originalBytes": 584569,
+        "bytes": 584569,
+        "pages": 16,
+        "sha256": "95542f1fddd95bd7ea1618ce2b90a9bd5e36f67bba7d69971cf5a8d187b7c3f8"
+      }
+    },
+    {
+      "sourceId": 406345,
+      "name": "সন্ধান",
+      "sourceUrl": "https://www.rokomari.com/book/406345/sondhan",
+      "mrp": 235,
+      "customerPrice": 189,
+      "costPrice": 133.95,
+      "cover": {
+        "file": "sattayon-cover-c7f4b7b688abe8ac.webp",
+        "source": "https://drive.google.com/file/d/1b0wVvTEOFHyo7Z4oRee_vtHGxiHxmLyt/view",
+        "originalBytes": 1090402,
+        "bytes": 28664,
+        "width": 687,
+        "height": 1100,
+        "sha256": "c7f4b7b688abe8ac724df03af053ee6452f00213b65190b3391866561af55b4f"
+      },
+      "sample": {
+        "file": "sattayon-sample-1acfac53919771ce.pdf",
+        "source": "https://drive.google.com/file/d/185b5geeRnsUnYwReAYlAPh7dXX6JDJNE/view",
+        "originalBytes": 323992,
+        "bytes": 291938,
+        "pages": 15,
+        "sha256": "1acfac53919771ce58361877be037d3cf5d322f6a9e6186e0f33734659176bf4"
+      }
+    },
+    {
+      "sourceId": 372607,
+      "name": "বিজয়ের দিনে",
+      "sourceUrl": "https://www.rokomari.com/book/372607/bijoyer-dine",
+      "mrp": 94,
+      "customerPrice": 75,
+      "costPrice": 53.58,
+      "cover": {
+        "file": "sattayon-cover-867b57d83ba8fcd5.webp",
+        "source": "https://drive.google.com/file/d/1ANCsZQDyR9mLjhefYuolKJ8t9llH57y4/view",
+        "originalBytes": 3405335,
+        "bytes": 49970,
+        "width": 712,
+        "height": 1100,
+        "sha256": "867b57d83ba8fcd58e3e38064cde1de00e3aa4f9f51370cd4fc6f312ae454116"
+      },
+      "sample": {
+        "file": "sattayon-sample-fe40928edefdd5e8.pdf",
+        "source": "https://drive.google.com/file/d/1rBFaEPDzW2Dglk15viUBBhS13oa0G1lO/view",
+        "originalBytes": 385841,
+        "bytes": 385841,
+        "pages": 16,
+        "sha256": "fe40928edefdd5e800ded6141401b72cdaf6acd87281efa1e622a4147dbda5bc"
+      }
+    },
+    {
+      "sourceId": 237063,
+      "name": "নবিজির পরশে",
+      "sourceUrl": "https://www.rokomari.com/book/237063/nobojir-poroshe",
+      "mrp": 242,
+      "customerPrice": 194,
+      "costPrice": 137.94,
+      "cover": {
+        "file": "sattayon-cover-b814fd8290a88617.webp",
+        "source": "https://drive.google.com/file/d/1CgKrZMhXS8iuL18MF-dnThvER8Sk5wMQ/view",
+        "originalBytes": 1600981,
+        "bytes": 52500,
+        "width": 712,
+        "height": 1100,
+        "sha256": "b814fd8290a88617e330637043681ba8868719b27cd7ad9e3e700018fc8d0f9c"
+      },
+      "sample": {
+        "file": "sattayon-sample-a041a3382f62e3fd.pdf",
+        "source": "https://drive.google.com/file/d/1RIjiCjatSy-Ii_HO1jZYeWwlp9TMsAZ_/view",
+        "originalBytes": 270402,
+        "bytes": 270402,
+        "pages": 11,
+        "sha256": "a041a3382f62e3fdba7ea1a914e57732b52fec8457427e23b76cb394586ace16"
+      }
+    },
+    {
+      "sourceId": 475076,
+      "name": "দুর্বার",
+      "sourceUrl": "https://www.rokomari.com/book/475076/durbar",
+      "mrp": 118,
+      "customerPrice": 118,
+      "costPrice": 67.26,
+      "cover": {
+        "file": "sattayon-cover-2b02a69fbb56847a.webp",
+        "source": "https://drive.google.com/file/d/1sNjeeNKK5fRDoplw-X1mITeSutKqHeQh/view",
+        "originalBytes": 2705456,
+        "bytes": 116544,
+        "width": 534,
+        "height": 1100,
+        "sha256": "2b02a69fbb56847abfc03fc62cf456a15a210128e16e552e16277b4dd9ee88b9"
+      },
+      "sample": {
+        "file": "sattayon-sample-5145043eb9177363.pdf",
+        "source": "https://drive.google.com/file/d/1v9Xmyi6kAjM7PAsuyhX0uOwvSp30adSR/view",
+        "originalBytes": 154910,
+        "bytes": 153278,
+        "pages": 11,
+        "sha256": "5145043eb91773636bd27956e147f11967b044dcb432698761acd7aa7ed2321f"
+      }
+    },
+    {
+      "sourceId": 388489,
+      "name": "মনে মনে প্রধানমন্ত্রী (২ কপি)",
+      "sourceUrl": "https://www.rokomari.com/book/388489/mone-mone-prodhanmontri",
+      "mrp": 354,
+      "customerPrice": 279,
+      "costPrice": 201.78,
+      "cover": {
+        "file": "sattayon-cover-3fa671cbd6073838.webp",
+        "source": "https://drive.google.com/file/d/1W48Usz5PzXEw4vLj2OGBSUeGIkqM40EI/view",
+        "originalBytes": 1598652,
+        "bytes": 24924,
+        "width": 733,
+        "height": 1100,
+        "sha256": "3fa671cbd60738389c669afcb565d44bc397b0e7368a2184afb83900eafd7fc0"
+      },
+      "sample": {
+        "file": "sattayon-sample-f6a288ad3481416a.pdf",
+        "source": "https://drive.google.com/file/d/1-F-BoFVMdBs6ALHVeDMb9CJeRCECpWQJ/view",
+        "originalBytes": 607068,
+        "bytes": 607068,
+        "pages": 42,
+        "sha256": "f6a288ad3481416a2c5cfc37090c1f97fd7c06e6c10e4022d17ca63a48081a84"
+      }
+    },
+    {
+      "sourceId": 556792,
+      "name": "স্টর্ম অব স্টিল",
+      "sourceUrl": "https://www.rokomari.com/book/556792/storm-of-steel",
+      "mrp": 409,
+      "customerPrice": 329,
+      "costPrice": 233.13,
+      "cover": {
+        "file": "sattayon-cover-be4eb50505eab6d7.webp",
+        "source": "https://drive.google.com/file/d/1-P1NTBA0Zqb-17wrwEDNWXro74bWFKkC/view",
+        "originalBytes": 1296975,
+        "bytes": 142546,
+        "width": 712,
+        "height": 1100,
+        "sha256": "be4eb50505eab6d7e6cb11b64bb9e617a91aa0f46a91cc8bbd52a8d5a2c92de0"
+      },
+      "sample": {
+        "file": "sattayon-sample-a9cec3fb06ca5ce6.pdf",
+        "source": "https://drive.google.com/file/d/1sAoj4G2E_h-JAiU1Nx2uIlm9IvPQ28Wb/view",
+        "originalBytes": 1598546,
+        "bytes": 764220,
+        "pages": 21,
+        "sha256": "a9cec3fb06ca5ce6ef11c011e6d42fbf3c455f56336a79487899b3584bf5c171"
+      }
+    },
+    {
+      "sourceId": 565696,
+      "name": "নলেজ অ্যান্ড মাইন্ডসেট",
+      "sourceUrl": "https://www.rokomari.com/book/565696/nolej-and-mindset",
+      "mrp": 267,
+      "customerPrice": 200,
+      "costPrice": 152.19,
+      "cover": {
+        "file": "sattayon-cover-11c4c06993f61835.webp",
+        "source": "https://drive.google.com/file/d/1rfmo-ns8-f_hf2PibBZ3kywBWKZL_ENM/view",
+        "originalBytes": 1429556,
+        "bytes": 30750,
+        "width": 800,
+        "height": 1048,
+        "sha256": "11c4c06993f61835f38cf97e6ae38c9819d6071b49fd6b3b65c133afd8703784"
+      },
+      "sample": {
+        "file": "sattayon-sample-70dd831fc29565aa.pdf",
+        "source": "https://drive.google.com/file/d/1sl8EYylaN-BdVHxPibmyDCrgJrwJYLtR/view",
+        "originalBytes": 249922,
+        "bytes": 246547,
+        "pages": 12,
+        "sha256": "70dd831fc29565aa769f14a12aaa5d813030edfbcfbaa22381dc7fc2ec5308a8"
+      }
+    },
+    {
+      "sourceId": 253537,
+      "name": "ছোটদের আদব ও আখলাক সিরিজ কালেকশন",
+      "sourceUrl": "https://www.rokomari.com/book/253537/chotoder-adob-o-akhlak-series-ekotre",
+      "mrp": 1700,
+      "customerPrice": 1558,
+      "costPrice": 969.0,
+      "cover": {
+        "file": "sattayon-cover-91fb2e0446671e83.webp",
+        "components": [
+          244655,
+          244656
+        ],
+        "bytes": 40792,
+        "width": 800,
+        "height": 600,
+        "sha256": "91fb2e0446671e83a0b4d2d068dbd7d11ed188bd65d34043d2d6a908671656f9"
+      },
+      "sample": {
+        "file": "sattayon-sample-01e0d0e981287ea3.pdf",
+        "components": [
+          244655,
+          244656
+        ],
+        "originalBytes": 13522960,
+        "bytes": 8203847,
+        "pages": 72,
+        "sha256": "01e0d0e981287ea3c1c4e5f1f3841d4d88fef048f382b226a116d0ab82b635a7"
+      }
+    },
+    {
+      "sourceId": 376077,
+      "name": "ড. মিজানুর রহমান আজহারির নতুন ২টি বইয়ের কালেকশন",
+      "sourceUrl": "https://www.rokomari.com/book/376077/dr-mizanur-rahman-azharir-noton-2ti-boier-collection",
+      "mrp": 1220,
+      "customerPrice": 1078,
+      "costPrice": 695.4,
+      "cover": {
+        "file": "sattayon-cover-125a3fad53243db7.webp",
+        "components": [
+          376013,
+          376032
+        ],
+        "bytes": 60304,
+        "width": 800,
+        "height": 600,
+        "sha256": "125a3fad53243db7a013f8dffd5ac97cf6688c76a0e928c9817ac6e4f54235cc"
+      },
+      "sample": {
+        "file": "sattayon-sample-19f56a36bca45d2a.pdf",
+        "components": [
+          376013,
+          376032
+        ],
+        "originalBytes": 36914126,
+        "bytes": 5707848,
+        "pages": 47,
+        "sha256": "19f56a36bca45d2abecca1651ec7685869fd4a0e454858e106e09ea54c321cff"
+      }
+    },
+    {
+      "sourceId": 330686,
+      "name": "ইসলামি আমল সহায়ক দুটি বই",
+      "sourceUrl": "https://www.rokomari.com/book/330686/islami-amal-sohayik-2ti-boi",
+      "mrp": 550,
+      "customerPrice": 440,
+      "costPrice": 313.5,
+      "cover": {
+        "file": "sattayon-cover-0fe7556eff7ae500.webp",
+        "components": [
+          330622,
+          330625
+        ],
+        "bytes": 45790,
+        "width": 800,
+        "height": 600,
+        "sha256": "0fe7556eff7ae500f5ee25a4332c8f31c9524a180309743949b674c6d860a4e2"
+      },
+      "sample": {
+        "file": "sattayon-sample-689be1bbf2b79156.pdf",
+        "components": [
+          330622,
+          330625
+        ],
+        "originalBytes": 1884343,
+        "bytes": 1829888,
+        "pages": 62,
+        "sha256": "689be1bbf2b791562b9ee62e0ea6d86298eab4a50280253cddce4d2365919eaf"
+      }
+    },
+    {
+      "sourceId": 393299,
+      "name": "ছোটদের প্রিয় নবি-রাসূল প্যাকেজ",
+      "sourceUrl": "https://www.rokomari.com/book/393299/chotoder-priyo-nobi-rasul-package",
+      "mrp": 1700,
+      "customerPrice": 1558,
+      "costPrice": 969.0,
+      "cover": {
+        "file": "sattayon-cover-88c840a269f2e156.webp",
+        "components": [
+          376032,
+          218641
+        ],
+        "bytes": 70894,
+        "width": 800,
+        "height": 600,
+        "sha256": "88c840a269f2e156d5daf62caf9601c4b586f4f1e8d465969dc81c96e1e681d4"
+      },
+      "sample": {
+        "file": "sattayon-sample-31da6668624cb79b.pdf",
+        "components": [
+          376032,
+          218641
+        ],
+        "originalBytes": 42014292,
+        "bytes": 9277128,
+        "pages": 66,
+        "sha256": "31da6668624cb79b54679c0263d732e1096e9369ae67ffd8d595ba785c85b09d"
+      }
+    },
+    {
+      "sourceId": 344609,
+      "name": "নারীর পরিচয় ও যে গল্প রাসূল (সা.) শুনিয়েছেন",
+      "sourceUrl": "https://www.rokomari.com/book/344609/narir-porichoy-o-je-golpo-rasul-sa-shuniyechen",
+      "mrp": 288,
+      "customerPrice": 254,
+      "costPrice": 164.16,
+      "cover": {
+        "file": "sattayon-cover-e022711ff5926b9b.webp",
+        "components": [
+          344571,
+          344570
+        ],
+        "bytes": 30568,
+        "width": 800,
+        "height": 600,
+        "sha256": "e022711ff5926b9b0875389df48f563794fcd03fd6411aa52071370739bff8de"
+      },
+      "sample": {
+        "file": "sattayon-sample-2b1a95cec9227f85.pdf",
+        "components": [
+          344571,
+          344570
+        ],
+        "originalBytes": 1313429,
+        "bytes": 1562771,
+        "pages": 31,
+        "sha256": "2b1a95cec9227f85967556515081fc48912c72dba103a996bb380cdf69646650"
+      }
+    },
+    {
+      "sourceId": 269276,
+      "name": "বিশ্বাসের স্বাধীনতা",
+      "sourceUrl": "https://www.rokomari.com/book/269276/bisshasher-shadhinota",
+      "mrp": 205,
+      "customerPrice": 169,
+      "costPrice": 116.85,
+      "cover": {
+        "file": "sattayon-cover-7ea5fa5c8294081b.webp",
+        "source": "https://wafilife-media-v2.wafilife.com/uploads/2022/10/BS-3-250x390.png",
+        "originalBytes": 128788,
+        "bytes": 12340,
+        "width": 250,
+        "height": 390,
+        "sha256": "7ea5fa5c8294081b121a693023ea9b9d1b949774ff4627cadf0f83d9e74fc092"
+      },
+      "sample": {
+        "file": "sattayon-sample-1ab5edf210f98dec.pdf",
+        "source": "https://www.wafilife.com/bisshaser-sadhinota/pd/22227",
+        "originalBytes": 9162249,
+        "bytes": 3717429,
+        "pages": 26,
+        "sha256": "1ab5edf210f98decc2eae7df8b1dbe6195aec48cac3661925aefc6361c3382cf"
+      }
+    },
+    {
+      "sourceId": "publisher-churi-korun-shilpir-moto",
+      "name": "চুরি করুন শিল্পীর মতো",
+      "sourceUrl": "https://sottayon.com/books/churi-korun-shilpir-moto",
+      "mrp": 187,
+      "customerPrice": 140,
+      "costPrice": 106.59,
+      "cover": {
+        "file": "sattayon-cover-7fdabfc4b4f689aa.webp",
+        "source": "https://db.sottayon.com/storage/v1/object/public/book-covers/9f3c29e1-20c5-4dcb-be4d-68cecdcf1ec2-churi-korun-shilpir-moto-cover.webp",
+        "originalBytes": 94432,
+        "bytes": 34548,
+        "width": 744,
+        "height": 1100,
+        "sha256": "7fdabfc4b4f689aa5259f8ecb64b25586d1e08d1812b38896962682de098c031"
+      },
+      "sample": {
+        "file": "sattayon-sample-f4d47ccfecdc7966.pdf",
+        "source": "https://drive.google.com/file/d/1CPeQcas_I_rRJHDT-R63CqFWJPs98Syz/view",
+        "originalBytes": 434571,
+        "bytes": 168187,
+        "pages": 10,
+        "sha256": "f4d47ccfecdc7966c486abb322a7cc484ea50e941092ee99ccb59366d820d7ed"
+      }
+    },
+    {
+      "sourceId": "publisher-nijer-dhol-nije-petan",
+      "name": "নিজের ঢোল পেটান",
+      "sourceUrl": "https://sottayon.com/books/nijer-dhol-nije-petan",
+      "mrp": 207,
+      "customerPrice": 155,
+      "costPrice": 117.99,
+      "cover": {
+        "file": "sattayon-cover-49f7e584867c80d1.webp",
+        "source": "https://db.sottayon.com/storage/v1/object/public/book-covers/a0fb44aa-88df-41d4-8069-254ac2b8346a-nijer-dhol-nije-petan-cover.webp",
+        "originalBytes": 77078,
+        "bytes": 30010,
+        "width": 744,
+        "height": 1100,
+        "sha256": "49f7e584867c80d1c1a1a4e6906972fcc1f010e6658bde7dcc33275b4b9d37b1"
+      },
+      "sample": {
+        "file": "sattayon-sample-6fa9c02b6f80f232.pdf",
+        "source": "https://drive.google.com/file/d/1oWk8c-F0CxR_ZR1RdT_dT5mf_M2HH3Q_/view",
+        "originalBytes": 246097,
+        "bytes": 146163,
+        "pages": 10,
+        "sha256": "6fa9c02b6f80f232c3d16b138bfdb8d086232ba3b5f3a82f1ca6d260176ca7ae"
+      }
+    },
+    {
+      "sourceId": "publisher-lege-thakun",
+      "name": "লেগে থাকুন",
+      "sourceUrl": "https://sottayon.com/books/lege-thakun",
+      "mrp": 214,
+      "customerPrice": 160,
+      "costPrice": 121.98,
+      "cover": {
+        "file": "sattayon-cover-6a49cc1736301746.webp",
+        "source": "https://db.sottayon.com/storage/v1/object/public/book-covers/a12b1539-5fcd-435f-8004-17d8dd0c98ab-lege-thakun-cover.webp",
+        "originalBytes": 90932,
+        "bytes": 28646,
+        "width": 745,
+        "height": 1100,
+        "sha256": "6a49cc17363017462d692775cc842a236543f8976ee086671b476a754ae78bf9"
+      },
+      "sample": {
+        "file": "sattayon-sample-141e7f7e991cf468.pdf",
+        "source": "https://drive.google.com/file/d/1iQ_wOlS_ITeZjUI5RnU9_trdrNwfh5OD/view",
+        "originalBytes": 629480,
+        "bytes": 213876,
+        "pages": 10,
+        "sha256": "141e7f7e991cf468ed901e67032e07490848edee1a391ded7e301bd46f138e2f"
+      }
+    },
+    {
+      "sourceId": "publisher-fi-amanillah",
+      "name": "ফী আমানিল্লাহ (রুকইয়াহ পকেট হ্যান্ড নোট)",
+      "sourceUrl": "https://www.wafilife.com/fi-amanillah-ruqiah-pocket-hand-note/pd/4074",
+      "mrp": 42,
+      "customerPrice": 33,
+      "costPrice": 23.94,
+      "cover": {
+        "file": "sattayon-cover-8985ca7d14999a44.webp",
+        "source": "https://drive.google.com/file/d/1ObuqisEL1e5uDO_uGCttdzm67S0u-wOY/view",
+        "originalBytes": 83534,
+        "bytes": 18088,
+        "width": 474,
+        "height": 615,
+        "sha256": "8985ca7d14999a4472bad9a8c4dc401ff5f72e19c80881327acb47951788ffa1"
+      },
+      "sample": {
+        "file": "sattayon-sample-2a514e3bd3633095.pdf",
+        "source": "https://drive.google.com/file/d/1YBbIgA-8Bki4ZiesSgtLxPJa03f4ICyw/view",
+        "originalBytes": 160719,
+        "bytes": 146176,
+        "pages": 11,
+        "sha256": "2a514e3bd3633095f775fb37bcc706c7513cf7bf3f84d96ee1d79adf1b07e77d"
+      }
+    },
+    {
+      "sourceId": "publisher-karagarer-chiti",
+      "name": "কারাগারের চিঠি",
+      "sourceUrl": "https://sottayon.com/books/karagarer-chiti",
+      "mrp": 210,
+      "customerPrice": 168,
+      "costPrice": 119.7,
+      "cover": {
+        "file": "sattayon-cover-2f21f3e0e2b69832.webp",
+        "source": "https://drive.google.com/file/d/1D0VSjfC0Wsg1z3wEq94Wy7fWzDYOqXgQ/view",
+        "originalBytes": 1557733,
+        "bytes": 68452,
+        "width": 687,
+        "height": 1100,
+        "sha256": "2f21f3e0e2b69832fa94154631cf97c47b23fdabd82cbfaa1fc6b73cd190a2ec"
+      },
+      "sample": {
+        "file": "sattayon-sample-299ce6ef23886305.pdf",
+        "source": "https://drive.google.com/file/d/1P7D3vJy6hmK8M6D-4aBuY_-xvBw88hbs/view",
+        "originalBytes": 466400,
+        "bytes": 371344,
+        "pages": 19,
+        "sha256": "299ce6ef23886305b18d141b98944b2974d6b1386c1e1294d93a689c654a4a1b"
+      }
+    },
+    {
+      "sourceId": "publisher-qiyamul-layl",
+      "name": "কিয়ামুল লাইল",
+      "sourceUrl": "https://sottayon.com/books/qiyamul-layl",
+      "mrp": 47,
+      "customerPrice": 35,
+      "costPrice": 26.79,
+      "cover": {
+        "file": "sattayon-cover-b0c925539d48736b.webp",
+        "source": "https://drive.google.com/file/d/1NuoRidItEVwMAQ1RJWVwIiTyMcMdJ7X-/view",
+        "originalBytes": 2787703,
+        "bytes": 154860,
+        "width": 687,
+        "height": 1100,
+        "sha256": "b0c925539d48736b693201a11d11a20dc547b12579213029156bb053aecb733a"
+      },
+      "sample": {
+        "file": "sattayon-sample-ead900d514ddcb42.pdf",
+        "source": "https://drive.google.com/file/d/1rXYpvnFDuMb8rEYWxi4ZyR5rfugNC8nq/view",
+        "originalBytes": 261863,
+        "bytes": 238660,
+        "pages": 13,
+        "sha256": "ead900d514ddcb426e2ba71f1987e61559ea4d82ff48c826917a267c28a22512"
+      }
+    },
+    {
+      "sourceId": "publisher-music-shoytaner-sur",
+      "name": "মিউজিক-শয়তানের সুর",
+      "sourceUrl": "https://sottayon.com/books/music-shoytaner-sur",
+      "mrp": 47,
+      "customerPrice": 35,
+      "costPrice": 26.79,
+      "cover": {
+        "file": "sattayon-cover-7391db694a8636ae.webp",
+        "source": "https://drive.google.com/file/d/1zQdmu41jR1XTYTxmbmo0BTDsJ1MHZd3V/view",
+        "originalBytes": 834574,
+        "bytes": 47104,
+        "width": 687,
+        "height": 1100,
+        "sha256": "7391db694a8636aec965da4a5f8cee8fc49326ef2406fceb3954347babb7f397"
+      },
+      "sample": {
+        "file": "sattayon-sample-c22a1988742116b8.pdf",
+        "source": "https://drive.google.com/file/d/1RIXyfG9CEUIEru2lcyq4lkHZE5bjE7zj/view",
+        "originalBytes": 370851,
+        "bytes": 370851,
+        "pages": 15,
+        "sha256": "c22a1988742116b8e609f3b4f29df1eab6b205903a7df5bf7bee09e5f0b76c20"
+      }
+    },
+    {
+      "sourceId": "publisher-salat-nobijir-shesh-adesh",
+      "name": "সালাত নবীজির শেষ আদেশ",
+      "sourceUrl": "https://sottayon.com/books/salat-nobijir-shesh-adesh",
+      "mrp": 125,
+      "customerPrice": 94,
+      "costPrice": 71.25,
+      "cover": {
+        "file": "sattayon-cover-b2d7ccb4e814a466.webp",
+        "source": "https://drive.google.com/file/d/1hwFszJE-ZsYtyEu4CuC-pqzHwoXtnwZw/view",
+        "originalBytes": 1937962,
+        "bytes": 135612,
+        "width": 687,
+        "height": 1100,
+        "sha256": "b2d7ccb4e814a466b075db97da85ad2c4df1ecfc52426b3909d6396272d52466"
+      },
+      "sample": {
+        "file": "sattayon-sample-cddcebeb8367fd55.pdf",
+        "source": "https://drive.google.com/file/d/1gbQMLqAHYwyHY288LN_OuXQ-H2PxbWSE/view",
+        "originalBytes": 397201,
+        "bytes": 397201,
+        "pages": 18,
+        "sha256": "cddcebeb8367fd552e904b1633ad19587a769dcd8b7302161a532e5a7a5c67f0"
+      }
+    },
+    {
+      "sourceId": "publisher-productive-muslim-daily-planner",
+      "name": "প্রোডাক্টিভ মুসলিম ডেইলি প্ল্যানার",
+      "sourceUrl": "https://sottayon.com/product/daily-planner/",
+      "mrp": 157,
+      "customerPrice": 118,
+      "costPrice": 89.49,
+      "cover": {
+        "file": "sattayon-cover-31544b770983fd6a.webp",
+        "source": "https://drive.google.com/file/d/1dg0skYPMOyNdQrVr24RrLWZt-cCRs02I/view",
+        "originalBytes": 4253650,
+        "bytes": 107546,
+        "width": 741,
+        "height": 1100,
+        "sha256": "31544b770983fd6a174bace7b14648d1ccd01d6f83174154b4b837524ace304a"
+      },
+      "sample": {
+        "file": "sattayon-sample-3c7d0be6ff36c6c5.pdf",
+        "source": "Publisher-provided planner preview images in shared Drive folder 1YgIKOdwBzKnWd2fpMShhtlWXdriiRCuc",
+        "originalBytes": 7193263,
+        "bytes": 1726799,
+        "pages": 9,
+        "sha256": "3c7d0be6ff36c6c5420a39b9bf6abeca703d207753052973c6fbad1646f98e89"
+      }
+    },
+    {
+      "sourceId": "wafilife-82011",
+      "name": "সত্যায়ন কিশোর গল্প সিরিজ",
+      "sourceUrl": "https://www.wafilife.com/shottayon-kishor-golpo-series/pd/82011",
+      "mrp": 501,
+      "customerPrice": 401,
+      "costPrice": 285.57,
+      "cover": {
+        "file": "sattayon-cover-363c44fa62d7a30b.webp",
+        "components": [
+          221943,
+          237072,
+          224605
+        ],
+        "bytes": 42050,
+        "width": 900,
+        "height": 500,
+        "sha256": "363c44fa62d7a30baaf30d531aa6497a6130e7696ef8c21bb38856dc150b1cb8"
+      },
+      "sample": {
+        "file": "sattayon-sample-9504ec0d59fd3698.pdf",
+        "components": [
+          221943,
+          237072,
+          224605
+        ],
+        "originalBytes": 852318,
+        "bytes": 1049872,
+        "pages": 43,
+        "sha256": "9504ec0d59fd3698b7652dcd970f06661e6b2f692ca0fc0ad0c60c908a405d89"
+      }
+    },
+    {
+      "sourceId": "wafilife-81961",
+      "name": "সুবোধ সিরিজ (কিশোর উপন্যাস)",
+      "sourceUrl": "https://www.wafilife.com/shubodh-series-kishor-uponnas/pd/81961",
+      "mrp": 630,
+      "customerPrice": 504,
+      "costPrice": 359.1,
+      "cover": {
+        "file": "sattayon-cover-dd191078880bebd9.webp",
+        "components": [
+          221940,
+          221941,
+          236977
+        ],
+        "bytes": 65178,
+        "width": 900,
+        "height": 500,
+        "sha256": "dd191078880bebd957d5f0c68e093bb5fa25c8c42d56a4a34b86a933c5e0ee67"
+      },
+      "sample": {
+        "file": "sattayon-sample-1462a86d7e2039c1.pdf",
+        "components": [
+          221940,
+          221941,
+          236977
+        ],
+        "originalBytes": 643432,
+        "bytes": 616455,
+        "pages": 47,
+        "sha256": "1462a86d7e2039c1b0905a4fd1e463a062b8c695508f412b1e11f5dbfa2db9ee"
+      }
+    },
+    {
+      "sourceId": "wafilife-78012",
+      "name": "ঘ্যাচাং ১-৩ (উহুদ ট্রিলজি)",
+      "sourceUrl": "https://www.wafilife.com/ghechang-1-3/pd/78012",
+      "mrp": 354,
+      "customerPrice": 318,
+      "costPrice": 201.78,
+      "cover": {
+        "file": "sattayon-cover-610003609f41646f.webp",
+        "components": [
+          432549,
+          555696,
+          555697
+        ],
+        "bytes": 52168,
+        "width": 900,
+        "height": 500,
+        "sha256": "610003609f41646fbea79b1ecd08425ddf630232ef19a7dab81f6000e3d7e028"
+      },
+      "sample": {
+        "file": "sattayon-sample-1c919b6d470c4ec4.pdf",
+        "components": [
+          432549,
+          555696,
+          555697
+        ],
+        "originalBytes": 650026,
+        "bytes": 796707,
+        "pages": 40,
+        "sha256": "1c919b6d470c4ec495b2c2ce9a6f3104ef80bb87b1c5de09134254186f6e99ff"
+      }
+    },
+    {
+      "sourceId": "wafilife-77527",
+      "name": "সৃজনশীলতার সিক্রেট",
+      "sourceUrl": "https://www.wafilife.com/srijonshilotar-secret/pd/77527",
+      "mrp": 608,
+      "customerPrice": 444,
+      "costPrice": 346.56,
+      "cover": {
+        "file": "sattayon-cover-b246c34d905ce6f2.webp",
+        "components": [
+          "publisher-churi-korun-shilpir-moto",
+          "publisher-nijer-dhol-nije-petan",
+          "publisher-lege-thakun"
+        ],
+        "bytes": 28834,
+        "width": 900,
+        "height": 500,
+        "sha256": "b246c34d905ce6f2c0c6ccdecf6d1b8166f9db3f4ac7aca42595708a5c5c92bb"
+      },
+      "sample": {
+        "file": "sattayon-sample-efca5e6f8454316d.pdf",
+        "components": [
+          "publisher-churi-korun-shilpir-moto",
+          "publisher-nijer-dhol-nije-petan",
+          "publisher-lege-thakun"
+        ],
+        "originalBytes": 1310148,
+        "bytes": 802962,
+        "pages": 30,
+        "sha256": "efca5e6f8454316d69c1f6e6eb482d784519d8efabbafa7380710fe85fc6d6c5"
+      }
+    },
+    {
+      "sourceId": "wafilife-30165",
+      "name": "সত্যায়ন প্রকাশনের নতুন ৩টি বই (বইমেলা ২০২৪)",
+      "sourceUrl": "https://www.wafilife.com/sottayon-prokashoner-notun-3ti-boi-boimela-2024/pd/30165",
+      "mrp": 804,
+      "customerPrice": 643,
+      "costPrice": 458.28,
+      "cover": {
+        "file": "sattayon-cover-cd1d771fb1ff0c48.webp",
+        "components": [
+          372019,
+          372606,
+          372607
+        ],
+        "bytes": 34634,
+        "width": 900,
+        "height": 500,
+        "sha256": "cd1d771fb1ff0c480383a4a13aedc857294addff6cc00350d560ba0db0bdf2f6"
+      },
+      "sample": {
+        "file": "sattayon-sample-a98c8aa1930f7365.pdf",
+        "components": [
+          372019,
+          372606,
+          372607
+        ],
+        "originalBytes": 1003458,
+        "bytes": 1103206,
+        "pages": 57,
+        "sha256": "a98c8aa1930f7365149deff93daa96bd8cd7bef13c3e8b65b27e63dbac5e89e7"
+      }
+    },
+    {
+      "sourceId": "wafilife-26204",
+      "name": "আমার সারাদিন প্যাকেজ",
+      "sourceUrl": "https://www.wafilife.com/amar-saradin-package/pd/26204",
+      "mrp": 300,
+      "customerPrice": 240,
+      "costPrice": 171.0,
+      "cover": {
+        "file": "sattayon-cover-9864bcd9ae8bd1c6.webp",
+        "components": [
+          220809,
+          220810
+        ],
+        "bytes": 17242,
+        "width": 600,
+        "height": 500,
+        "sha256": "9864bcd9ae8bd1c6067267d69c94f4ddf8a4dbf621d9c9fa9341372154a26484"
+      },
+      "sample": {
+        "file": "sattayon-sample-2dc75e21f56e1c14.pdf",
+        "components": [
+          220809,
+          220810
+        ],
+        "originalBytes": 1674852,
+        "bytes": 1675057,
+        "pages": 12,
+        "sha256": "2dc75e21f56e1c1434a7c3c6fd989c32aa516b774ad15fbb3f7215690a21dd24"
+      }
+    },
+    {
+      "sourceId": "wafilife-23616",
+      "name": "সত্যায়ন বইমেলা প্যাকেজ ২০২৩",
+      "sourceUrl": "https://www.wafilife.com/সত্যায়ন-বইমেলা-প্যাকেজ-২০২৩/pd/23616",
+      "mrp": 1195,
+      "customerPrice": 956,
+      "costPrice": 681.15,
+      "cover": {
+        "file": "sattayon-cover-401182c30077b82f.webp",
+        "components": [
+          279506,
+          279766,
+          279769,
+          279762
+        ],
+        "bytes": 46052,
+        "width": 1200,
+        "height": 500,
+        "sha256": "401182c30077b82f40b829ddb57d9f0844783e9fc94d4945b219f7e82a1d4f2e"
+      },
+      "sample": {
+        "file": "sattayon-sample-c217c4b4970adc3f.pdf",
+        "components": [
+          279506,
+          279766,
+          279769,
+          279762
+        ],
+        "originalBytes": 1500781,
+        "bytes": 1452132,
+        "pages": 70,
+        "sha256": "c217c4b4970adc3fee3efb27891c69c8e46e4f78ccbc24e25998dadd44a5565b"
+      }
+    },
+    {
+      "sourceId": "wafilife-59963",
+      "name": "প্রদীপ্ত কুটির ১,২ (প্যাকেজ)",
+      "sourceUrl": "https://www.wafilife.com/prodipto-kutir-package/pd/59963",
+      "mrp": 397,
+      "customerPrice": 318,
+      "costPrice": 226.29,
+      "cover": {
+        "file": "sattayon-cover-e3d785cf13a25e7b.webp",
+        "components": [
+          237070,
+          224602
+        ],
+        "bytes": 19870,
+        "width": 600,
+        "height": 500,
+        "sha256": "e3d785cf13a25e7b806515ddb66bafb0bb3bda1c5edcef9b04b332601febb918"
+      },
+      "sample": {
+        "file": "sattayon-sample-cf07ee674d8bb279.pdf",
+        "components": [
+          237070,
+          224602
+        ],
+        "originalBytes": 685032,
+        "bytes": 661653,
+        "pages": 27,
+        "sha256": "cf07ee674d8bb2796a2b97902bdef9edc23c0a39223a383dc8e0df14008cb57a"
+      }
+    },
+    {
+      "sourceId": "wafilife-3482",
+      "name": "অ্যান্টিডোট",
+      "sourceUrl": "https://www.wafilife.com/antidote/pd/3482",
+      "mrp": 284,
+      "customerPrice": 227,
+      "costPrice": 161.88,
+      "cover": {
+        "file": "sattayon-cover-63fa288d6061792f.webp",
+        "source": "https://wafilife-media.wafilife.com/uploads/2018/02/received_1826067000759732-1.jpeg",
+        "originalBytes": 15360,
+        "bytes": 13510,
+        "width": 246,
+        "height": 411,
+        "sha256": "63fa288d6061792f6194b34749d6e2e103bab184ed2af7c53b23a0c6a5f6da71"
+      },
+      "sample": {
+        "file": "sattayon-sample-eaab5d4d2a39ebeb.pdf",
+        "source": "https://www.wafilife.com/antidote/pd/3482",
+        "originalBytes": 2941750,
+        "bytes": 1881574,
+        "pages": 11,
+        "sha256": "eaab5d4d2a39ebeb0fbba6969f96d0e969ede15cb876b3495e16ee376d4cbce5"
+      }
+    }
+  ],
+  "officialPublisherCoverage": [
+    {
+      "title": "নলেজ অ্যান্ড মাইন্ডসেট",
+      "url": "https://sottayon.com/books/knowledge-and-mindset",
+      "status": "included",
+      "sourceId": 565696
+    },
+    {
+      "title": "আমার দুআ আমার যিকর [ফ্লাশকার্ড]",
+      "url": "https://sottayon.com/books/amar-dua-amar-zikr",
+      "status": "included",
+      "sourceId": 244657
+    },
+    {
+      "title": "উম্মতের তালিকায় নাম কাটা যাদের",
+      "url": "https://sottayon.com/books/ummoter-talikay-jader-nam-kata",
+      "status": "included",
+      "sourceId": 435871
+    },
+    {
+      "title": "নিজের ঢোল পেটান",
+      "url": "https://sottayon.com/books/nijer-dhol-nije-petan",
+      "status": "included",
+      "sourceId": "publisher-nijer-dhol-nije-petan"
+    },
+    {
+      "title": "ওয়াসওয়াসা-শয়তানের কুমন্ত্রণা",
+      "url": "https://sottayon.com/books/waswasa-shoytaner-kumontrona",
+      "status": "included",
+      "sourceId": 237067
+    },
+    {
+      "title": "কুরআন থেকে নেওয়া জীবনের পাঠ",
+      "url": "https://sottayon.com/books/quran-theke-newa-jiboner-path",
+      "status": "included",
+      "sourceId": 279506
+    },
+    {
+      "title": "ইনকাম অ্যান্ড মাইন্ডসেট",
+      "url": "https://sottayon.com/books/income-and-mindset",
+      "status": "included",
+      "sourceId": 432551
+    },
+    {
+      "title": "আমি কি তোমাদের জানিয়ে দেবো না?",
+      "url": "https://sottayon.com/books/ami-ki-tomader-janiye-debo-na",
+      "status": "included",
+      "sourceId": 230574
+    },
+    {
+      "title": "কারাগারে সুবোধ",
+      "url": "https://sottayon.com/books/karagare-shubodh",
+      "status": "included",
+      "sourceId": 221941
+    },
+    {
+      "title": "ছোটদের নবি-রাসূল সিরিজ",
+      "url": "https://sottayon.com/books/chotoder-nobi-rasul-series",
+      "status": "included",
+      "sourceId": 376032
+    },
+    {
+      "title": "অনুসন্ধান",
+      "url": "https://sottayon.com/books/onushondhan",
+      "status": "included",
+      "sourceId": 221938
+    },
+    {
+      "title": "ঈমান ধ্বংসের কারণ",
+      "url": "https://sottayon.com/books/iman-dhongsher-karon",
+      "status": "included",
+      "sourceId": 221947
+    },
+    {
+      "title": "ছোটদের প্রিয় রাসূল",
+      "url": "https://sottayon.com/books/chotoder-prio-rasul",
+      "status": "included",
+      "sourceId": 218641
+    },
+    {
+      "title": "যে গল্প রাসূল (সা.) শুনিয়েছেন",
+      "url": "https://sottayon.com/books/je-golpo-rasul-sa-shuniyechen",
+      "status": "included",
+      "sourceId": 344570
+    },
+    {
+      "title": "যে আফসোস রয়েই যাবে",
+      "url": "https://sottayon.com/books/je-afsos-royei-jabe",
+      "status": "included",
+      "sourceId": 221939
+    },
+    {
+      "title": "অনেক আঁধার পেরিয়ে",
+      "url": "https://sottayon.com/books/onek-adhar-periye",
+      "status": "included",
+      "sourceId": 237019
+    },
+    {
+      "title": "কারাগারের চিঠি",
+      "url": "https://sottayon.com/books/karagarer-chiti",
+      "status": "included",
+      "sourceId": "publisher-karagarer-chiti"
+    },
+    {
+      "title": "খোঁপার বাঁধন",
+      "url": "https://sottayon.com/books/khopar-badhon",
+      "status": "included",
+      "sourceId": 224602
+    },
+    {
+      "title": "সবর ও শোকর",
+      "url": "https://sottayon.com/books/sobor-o-shokor",
+      "status": "included",
+      "sourceId": 237071
+    },
+    {
+      "title": "নিজেকে এগিয়ে নিন",
+      "url": "https://sottayon.com/books/nijeke-egiye-nin",
+      "status": "included",
+      "sourceId": 269274
+    },
+    {
+      "title": "ঘ্যাচাং",
+      "url": "https://sottayon.com/books/ghechang",
+      "status": "included",
+      "sourceId": 432549
+    },
+    {
+      "title": "সুবোধ এবং এই নগরী",
+      "url": "https://sottayon.com/books/subodh-ebong-ei-nogori",
+      "status": "included",
+      "sourceId": 236977
+    },
+    {
+      "title": "দুর্বার",
+      "url": "https://sottayon.com/books/durbar",
+      "status": "included",
+      "sourceId": 475076
+    },
+    {
+      "title": "থামুন! পথ দেখাবে কুরআন",
+      "url": "https://sottayon.com/books/thamun-poth-dekhabe-quran",
+      "status": "included",
+      "sourceId": 283140
+    },
+    {
+      "title": "আমার সারাদিন (ছেলে)",
+      "url": "https://sottayon.com/books/amar-saradin-chele",
+      "status": "included",
+      "sourceId": 220809
+    },
+    {
+      "title": "ছোটদের আখলাক সিরিজ",
+      "url": "https://sottayon.com/books/chotoder-akhlak-serise",
+      "status": "included",
+      "sourceId": 244655
+    },
+    {
+      "title": "আমার সারাদিন (মেয়ে)",
+      "url": "https://sottayon.com/books/amar-saradin-meye",
+      "status": "included",
+      "sourceId": 220810
+    },
+    {
+      "title": "সায়েন্স ফিকশনস",
+      "url": "https://sottayon.com/books/science-fictions",
+      "status": "included",
+      "sourceId": 372606
+    },
+    {
+      "title": "বিজয়ের দিনে",
+      "url": "https://sottayon.com/books/bijoyer-dine",
+      "status": "included",
+      "sourceId": 372607
+    },
+    {
+      "title": "জীবনের আয়নায়",
+      "url": "https://sottayon.com/books/jiboner-aynay",
+      "status": "included",
+      "sourceId": 375965
+    },
+    {
+      "title": "সিসাঢালা প্রাচীর",
+      "url": "https://sottayon.com/books/shisha-dhala-prachir",
+      "status": "included",
+      "sourceId": 237062
+    },
+    {
+      "title": "জেগে ওঠো আবার",
+      "url": "https://sottayon.com/books/jege-otho-abar",
+      "status": "included",
+      "sourceId": 376013
+    },
+    {
+      "title": "মনে মনে প্রধানমন্ত্রী",
+      "url": "https://sottayon.com/books/mone-mone-prodhanmontri",
+      "status": "included",
+      "sourceId": 388491
+    },
+    {
+      "title": "কিয়ামুল লাইল",
+      "url": "https://sottayon.com/books/qiyamul-layl",
+      "status": "included",
+      "sourceId": "publisher-qiyamul-layl"
+    },
+    {
+      "title": "প্রদীপ্ত কুটির",
+      "url": "https://sottayon.com/books/prodipto-kutir",
+      "status": "included",
+      "sourceId": 237070
+    },
+    {
+      "title": "ঘ্যাচাং ৩",
+      "url": "https://sottayon.com/books/ghanchang-3",
+      "status": "included",
+      "sourceId": 555697
+    },
+    {
+      "title": "মুসলমানের ঘর",
+      "url": "https://sottayon.com/books/musolmaner-ghor",
+      "status": "included",
+      "sourceId": 224603
+    },
+    {
+      "title": "আমল ধ্বংসের কারণ",
+      "url": "https://sottayon.com/books/amal-dhonser-karon",
+      "status": "included",
+      "sourceId": 330622
+    },
+    {
+      "title": "দরজা খুলুন আসমানের",
+      "url": "https://sottayon.com/books/dorja-khulun-asmaner",
+      "status": "included",
+      "sourceId": 330625
+    },
+    {
+      "title": "সন্তানের ভবিষ্যৎ",
+      "url": "https://sottayon.com/books/sontaner-vobisshot",
+      "status": "included",
+      "sourceId": 220812
+    },
+    {
+      "title": "ছোটদের আদব সিরিজ",
+      "url": "https://sottayon.com/books/chotoder-adob-serise",
+      "status": "included",
+      "sourceId": 244656
+    },
+    {
+      "title": "ফী আমানিল্লাহ (রুকইয়াহ পকেট হ্যান্ড নোট)",
+      "url": "https://sottayon.com/books/fi-amanillah",
+      "status": "included",
+      "sourceId": "publisher-fi-amanillah"
+    },
+    {
+      "title": "পরিমিত খাবার গ্রহণ",
+      "url": "https://sottayon.com/books/porimito-khabar-grohon",
+      "status": "included",
+      "sourceId": 279766
+    },
+    {
+      "title": "চুরি করুন শিল্পীর মতো",
+      "url": "https://sottayon.com/books/churi-korun-shilpir-moto",
+      "status": "included",
+      "sourceId": "publisher-churi-korun-shilpir-moto"
+    },
+    {
+      "title": "চার বন্ধুর সমুদ্র অভিযান",
+      "url": "https://sottayon.com/books/char-bondhu-shomuddro-ovijan",
+      "status": "included",
+      "sourceId": 237072
+    },
+    {
+      "title": "পারিবারিক সংকটে নবিজির উপদেশ",
+      "url": "https://sottayon.com/books/paribarik-songkote-nobijir-upodesh",
+      "status": "included",
+      "sourceId": 220811
+    },
+    {
+      "title": "এক নজরে কুরআন",
+      "url": "https://sottayon.com/books/ek-nojore-quran",
+      "status": "excluded by owner"
+    },
+    {
+      "title": "রবের আশ্রয়ে",
+      "url": "https://sottayon.com/books/rober-assroye",
+      "status": "included",
+      "sourceId": 237066
+    },
+    {
+      "title": "ঘ্যাচাং ২",
+      "url": "https://sottayon.com/books/ghachang-2",
+      "status": "included",
+      "sourceId": 555696
+    },
+    {
+      "title": "রঞ্জু মামার টেলিস্কোপ",
+      "url": "https://sottayon.com/books/ronju-mamar-telescope",
+      "status": "included",
+      "sourceId": 224605
+    },
+    {
+      "title": "ছোটদের ঈমান সিরিজ",
+      "url": "https://sottayon.com/books/chotoder-iman-series",
+      "status": "included",
+      "sourceId": 194723
+    },
+    {
+      "title": "টাইম মেশিন",
+      "url": "https://sottayon.com/books/time-machine",
+      "status": "included",
+      "sourceId": 221943
+    },
+    {
+      "title": "নবিজির পরশে",
+      "url": "https://sottayon.com/books/nobijir-poroshe",
+      "status": "included",
+      "sourceId": 237063
+    },
+    {
+      "title": "হায়াতের দিন ফুরোলে",
+      "url": "https://sottayon.com/books/hayater-din-furole",
+      "status": "included",
+      "sourceId": 372019
+    },
+    {
+      "title": "হিজাবের বিধিবিধান",
+      "url": "https://sottayon.com/books/hijaber-bidhibidhan",
+      "status": "included",
+      "sourceId": 230575
+    },
+    {
+      "title": "হুজুর হয়ে হাসো কেন",
+      "url": "https://sottayon.com/books/hujur-hoye-hasho-keno",
+      "status": "included",
+      "sourceId": 237069
+    },
+    {
+      "title": "সালাত নবীজির শেষ আদেশ",
+      "url": "https://sottayon.com/books/salat-nobijir-shesh-adesh",
+      "status": "included",
+      "sourceId": "publisher-salat-nobijir-shesh-adesh"
+    },
+    {
+      "title": "সন্ধান",
+      "url": "https://sottayon.com/books/shondhan",
+      "status": "included",
+      "sourceId": 406345
+    },
+    {
+      "title": "সন্তান গড়ার কৌশল",
+      "url": "https://sottayon.com/books/sontan-gorar-kowshol",
+      "status": "included",
+      "sourceId": 221942
+    },
+    {
+      "title": "মুচকি হাসা সুন্নাহ",
+      "url": "https://sottayon.com/books/muchki-hasa-sunnah",
+      "status": "included",
+      "sourceId": 279769
+    },
+    {
+      "title": "শিশুমনে ঈমানের পরিচর্যা",
+      "url": "https://sottayon.com/books/shishumone-imaner-porichorja",
+      "status": "included",
+      "sourceId": 219114
+    },
+    {
+      "title": "সুবোধ",
+      "url": "https://sottayon.com/books/shubodh",
+      "status": "included",
+      "sourceId": 221940
+    },
+    {
+      "title": "লেগে থাকুন",
+      "url": "https://sottayon.com/books/lege-thakun",
+      "status": "included",
+      "sourceId": "publisher-lege-thakun"
+    },
+    {
+      "title": "স্টর্ম অব স্টিল",
+      "url": "https://sottayon.com/books/storm-of-steel",
+      "status": "included",
+      "sourceId": 556792
+    },
+    {
+      "title": "নারীর পরিচয় : নানান চোখে নানান আয়নায়",
+      "url": "https://sottayon.com/books/narir-porichoy-nanan-chokhe-nanan-aynay",
+      "status": "included",
+      "sourceId": 344571
+    },
+    {
+      "title": "প্রচেষ্টা",
+      "url": "https://sottayon.com/books/procheshta",
+      "status": "included",
+      "sourceId": 454198
+    },
+    {
+      "title": "মিউজিক শয়তানের সুর",
+      "url": "https://sottayon.com/books/music-shoytaner-sur",
+      "status": "included",
+      "sourceId": "publisher-music-shoytaner-sur"
+    }
+  ],
+  "catalogSources": [
+    "https://www.rokomari.com/book/publisher/11107/sattayon-prokashon",
+    "https://www.wafilife.com/cat/books/publisher/sottayon-prokashon",
+    "https://sottayon.com/books"
+  ],
+  "skippedExisting": [
+    {
+      "name": "ডাবল স্ট্যান্ডার্ড ২.০",
+      "existingProductId": "6a1efbaff058f72902499113"
+    }
+  ]
+}
