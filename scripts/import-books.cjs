@@ -201,7 +201,8 @@ const same = (value) => String(value || '').normalize('NFD').replace(/\s+/g, ' '
         sku: book.sku || null,
         description: book.description || null,
         shortDescription: book.description || null,
-        seoTitle: clean(book.name),
+        seoTitle: clean(book.seoTitle) || clean(book.name),
+        seoKeywords: clean(book.seoKeywords) || null,
         // A hand-written search snippet (books.json seoDescription) wins over the start of the description.
         seoDescription: clean(book.seoDescription) || String(book.description || '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 300) || null,
         // ISBN-13/10 when known: shown on the product page and in the Book structured data.

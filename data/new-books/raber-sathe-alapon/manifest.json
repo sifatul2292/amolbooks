@@ -1,0 +1,49 @@
+{
+  "prepared": "2026-12-01",
+  "sourcePdf": {
+    "name": "communicating-with-allah.pdf",
+    "pages": 295,
+    "bytes": 2479525,
+    "sha256": "f26649fdac696cc4f19d3f9b73ea2b65750e75675c039a547b6bfc8eaef7fe76"
+  },
+  "sample": {
+    "sourcePdfPages": [
+      14,
+      30
+    ],
+    "inclusive": true,
+    "pages": 17,
+    "extractedBytes": 375906,
+    "compression": "Lossless Flate recompression, unused resources removed, object streams and linearization for progressive loading; embedded fonts retained. Ghostscript version rejected because it changed text extraction.",
+    "textVerified": "All 17 pages match the source after whitespace normalization; page geometry unchanged."
+  },
+  "coverSource": {
+    "name": "Screenshot 2026-12-01 at 4.32.42 PM.png",
+    "bytes": 317225,
+    "titlePrecedence": "Owner-supplied new cover"
+  },
+  "authorBioSource": "https://bassamsaeh.wordpress.com/%D8%B9%D9%86/",
+  "authorImageSourcePage": "https://alsamaa-school.co.uk/%D8%A7%D9%84%D9%85%D8%A4%D9%84%D9%81/%D8%AF-%D8%A3%D8%AD%D9%85%D8%AF-%D8%A8%D8%B3%D8%A7%D9%85-%D8%B3%D8%A7%D8%B9%D9%8A/",
+  "authorImageSource": "https://alsamaa-school.co.uk/wp-content/uploads/2026/05/%D8%AF.-%D8%A3%D8%AD%D9%85%D8%AF-%D8%A8%D8%B3%D8%A7%D9%85-%D8%B3%D8%A7%D8%B9%D9%8A.jpg",
+  "publicCatalogueCheck": {
+    "publishedProducts": 514,
+    "authors": 284,
+    "duplicateBookFound": false,
+    "duplicateAuthorFound": false,
+    "note": "Importer rechecks all statuses against the target database before writing."
+  },
+  "assets": {
+    "images/book-raber-sathe-alapon.webp": {
+      "bytes": 29206,
+      "sha256": "fef50b830ec772c1c5ff3ad6c58a157a49768a8d56f8adb6a2c967cece96932e"
+    },
+    "author-images/author-bassam-saeh.webp": {
+      "bytes": 4836,
+      "sha256": "ddf0906c959b853c4a96095b7d96ba31f98bece9ff19a42d6098d568c0543b58"
+    },
+    "pdfs/raber-sathe-alapon-sample-14-30.pdf": {
+      "bytes": 363075,
+      "sha256": "1aff78c135d04ebbf34487acb8ff222db9eecdbb9a3da8f620c9348af39aba62"
+    }
+  }
+}

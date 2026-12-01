@@ -1,0 +1,26 @@
+{
+  "publisher": "আমল বুকস",
+  "note": "Owner-supplied Bengali cover and PDF, 2026-12-01. The new cover title takes precedence over working titles inside the manuscript. MRP 800, customer price 430 and cost 120 are explicit owner instructions; the manuscript's older MRP 650 is not used. Sample contains exactly source PDF pages 14-30 inclusive. Stock defaults to the owner's previously requested quantity 20. No ISBN or binding inferred from another edition.",
+  "books": [
+    {
+      "name": "রবের সাথে আলাপন — যে সালাতে হৃদয় জাগে",
+      "nameEn": "Raber Sathe Alapon: Je Salate Hridoy Jage (Communicating with Allah)",
+      "slug": "raber-sathe-alapon",
+      "sku": "AMOL-RABER-SATHE-ALAPON",
+      "mrp": 800,
+      "discountAmount": 370,
+      "costPrice": 120,
+      "quantity": 20,
+      "pages": 295,
+      "translators": ["এ. এম. মাহির ফয়সাল"],
+      "authors": [{"name": "ড. বাসসাম সাঈহ", "nameEn": "Dr. Bassam Saeh"}],
+      "categories": ["ইসলামি আমল ও আমলের সহায়িকা", "আত্মশুদ্ধি ও অনুপ্রেরণা"],
+      "image": "book-raber-sathe-alapon.webp",
+      "pdf": "raber-sathe-alapon-sample-14-30.pdf",
+      "seoTitle": "রবের সাথে আলাপন: যে সালাতে হৃদয় জাগে | Amolbooks",
+      "seoDescription": "ড. বাসসাম সাঈহের রবের সাথে আলাপন—সালাতের অর্থ, খুশু ও আল্লাহর সঙ্গে সম্পর্ক নিয়ে বাংলা বই। আমল বুকসে ৮০০ টাকার বই ৪৩০ টাকায়। নমুনা পড়ুন ও অর্ডার করুন।",
+      "seoKeywords": "রবের সাথে আলাপন, যে সালাতে হৃদয় জাগে, বাসসাম সাঈহ, Communicating with Allah, সালাতে খুশু, নামাজের অর্থ",
+      "description": "<p><strong>সালাতে দাঁড়াই প্রতিদিন। কিন্তু আমাদের হৃদয়ও কি সেই সাক্ষাতে উপস্থিত থাকে?</strong></p><p><strong>রবের সাথে আলাপন — যে সালাতে হৃদয় জাগে</strong> সালাতকে অর্থ ও অনুভবের সঙ্গে নতুন করে বোঝার আহ্বান। ড. বাসসাম সাঈহ এই বইয়ে পরিচিত ইবাদতের ভেতরের তাৎপর্য তুলে ধরেছেন—আমরা কী বলছি, কেন বলছি এবং সেই কথাগুলো আমাদের চিন্তা ও দৈনন্দিন জীবনে কীভাবে জায়গা পেতে পারে।</p><p>কখনো অভ্যাসের কারণে নামাজ হয়ে ওঠে দ্রুত শেষ করার একটি কাজ। বইটি সেই অভ্যাসের মধ্যে থেমে ভাবতে শেখায়: আল্লাহর সামনে দাঁড়ানোকে আমরা কীভাবে দেখি? আজান, অজু, তিলাওয়াত, রুকু ও সিজদার অর্থ কতটা উপলব্ধি করি? সালাতের সময়টুকু কীভাবে আরও সচেতনভাবে কাটাতে পারি?</p><p><strong>বইয়ের আলোচনায় রয়েছে:</strong></p><ul><li>আল্লাহর সঙ্গে সাক্ষাতের উপলব্ধি এবং সালাতের প্রতি দৃষ্টিভঙ্গি</li><li>সালাতের উদ্দেশ্য, ধৈর্য ও জীবনের ছন্দের সঙ্গে তার সম্পর্ক</li><li>আজান, অজু, জামাতে সালাত ও জুমার খুতবার তাৎপর্য</li><li>তাকবির, সূরা ফাতিহা, রুকু, সিজদা ও তাশাহহুদের অর্থ নিয়ে ভাবনা</li><li>দুআ, নির্জন ইবাদত এবং জীবনের কাজগুলোকে ইবাদতের উদ্দেশ্যের সঙ্গে যুক্ত করা</li></ul><p>পরিচিত উদাহরণ, প্রশ্ন এবং কুরআন-হাদিসের আলোচনার মাধ্যমে লেখক সালাতের শব্দ ও কাজগুলোর সঙ্গে হৃদয়ের সংযোগ নিয়ে ভাবার সুযোগ তৈরি করেছেন। যাঁরা নামাজের অর্থ বুঝতে, মনোযোগের ঘাটতি নিয়ে ভাবতে এবং ইবাদতকে জীবনের সঙ্গে আরও গভীরভাবে যুক্ত করতে চান, তাঁদের জন্য বইটি একটি চিন্তার সঙ্গী হতে পারে।</p><p><strong>লেখক:</strong> ড. বাসসাম সাঈহ<br><strong>অনুবাদ:</strong> এ. এম. মাহির ফয়সাল<br><strong>প্রকাশনী:</strong> আমল বুকস<br><strong>ভাষা:</strong> বাংলা</p><p>অর্ডারের আগে নমুনা পিডিএফে সূচিপত্র ও শুরুর আলোচনা পড়ে বইটির সঙ্গে পরিচিত হতে পারেন।</p>"
+    }
+  ]
+}
