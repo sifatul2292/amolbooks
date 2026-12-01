@@ -67,6 +67,15 @@ assert.deepEqual(
 );
 assert.equal(productsForShelf(Array.from({ length: 20 }, (_, index) => ({ name: 'বই ' + index, slug: 'pick-' + index, publisher: otherPublisher, category: businessTopic })), businessShelf).length, 12, 'Shelves show 12 books, so every row is full (6 or 4 across, 2 rows on phones)');
 const historyShelf = shelvesConfig.find((shelf) => shelf.id === 'history');
+const prayerShelf = shelvesConfig.find((shelf) => shelf.id === 'prayer');
+const ownPrayer = JSON.parse(fs.readFileSync(path.join(root, 'data/new-books/raber-sathe-alapon/books.json'))).books[0];
+assert.deepEqual(productsForShelf([
+  { ...ownPrayer, publisher: ownPublisher, category: ownPrayer.categories.map(name => ({ name: name.normalize('NFC') })), createdAt: '2026-12-01T10:46:17Z', totalSold: 0 },
+  { name: 'দ্য পাওয়ার অব দুআ', slug: 'the-power-of-dua', publisher: ownPublisher, createdAt: '2026-11-16T00:00:00Z', totalSold: 999 },
+  { name: 'আমল বিশ্বকোষ', slug: 'amolbissokosh', publisher: otherPublisher, totalSold: 9999 }
+], prayerShelf).map(product => product.slug), ['raber-sathe-alapon', 'the-power-of-dua', 'amolbissokosh'], 'A new Amol Books title joins its topic automatically and leads older picks despite zero sales');
+assert.equal(productsForShelf([{ ...ownPrayer, publisher: { name: 'Amol Books', slug: 'amol-books' }, category: ownPrayer.categories.map(name => ({ name })) }], prayerShelf)[0].slug, ownPrayer.slug, 'English publisher labels identify the same own books');
+assert.match(html, /var CATALOGUE_SELECT = [^\n]*createdAt: 1/, 'Own-title chronology must be requested from the API');
 const historyBooks = historyShelf.picks.map((slug, index) => ({ name: 'ইতিহাস ' + index, slug, publisher: otherPublisher, category: [] }));
 assert.equal(productsForShelf(historyBooks, historyShelf).length, 24, 'The history shelf shows up to 24 books (full rows)');
 shelvesConfig.forEach((shelf) => {
@@ -278,6 +287,23 @@ assert.match(html, /html\.ab-home-pending app-home \{\s*visibility: hidden;\s*an
 assert.match(html, /\/\/ Set while the head parses[^\n]*\n\s*if \(wantsRedesign\(\)\) setPending\(true\);/);
 assert.match(html, /function cleanup\(\) \{[\s\S]*?setPending\(false\);[\s\S]*?\n  \}/);
 assert.match(html, /cataloguePromise = withRetries\(requestCatalogue, \[700, 2000\]\)/);
+// A session cache must not hide newly published own books for the whole session.
+(async () => {
+  const source = script.slice(script.indexOf('function fetchProducts()'), script.indexOf('// Runs after the shelves'));
+  const loader = new Function('sessionStorage', 'requestCatalogue', 'Date',
+    'var cataloguePromise = null, catalogueExpires = 0, shelfPicksPromise = null;' +
+    'var withRetries = function(load) { return load(); };' + source + '; return fetchProducts;');
+  let now = 2000000000, requests = 0;
+  const storage = new Map([['ab-home-catalogue-v6', JSON.stringify({ data: [{ slug: 'old' }], cachedAt: now - 300001 })]]);
+  const session = { getItem: key => storage.get(key), setItem: (key, value) => storage.set(key, value) };
+  const load = loader(session, async () => { requests++; return { data: [{ slug: 'raber-sathe-alapon' }] }; }, { now: () => now });
+  assert.equal((await load()).data[0].slug, 'raber-sathe-alapon');
+  await load(); assert.equal(requests, 1, 'Fresh cache avoids repeat requests');
+  now += 300001;
+  await load(); assert.equal(requests, 2, 'Expired in-memory cache refetches new products');
+  const fresh = loader(session, async () => { throw new Error('Fresh session cache must be reused'); }, { now: () => now });
+  assert.equal((await fresh()).data[0].slug, 'raber-sathe-alapon');
+})().catch(error => { console.error(error); process.exitCode = 1; });
 assert.match(html, /shelfPicksPromise = withRetries\(function \(\) \{ return addShelfPicks\(result\); \}, \[700, 2000\]\)/);
 assert.match(html, /render\(products\);\s*if \(!result\.shelfPicks\) \{\s*loadShelfPicks\(result\)\.then[\s\S]*?upgradeShelves\(full\.data\)/, 'Late picks never hold up the first render');
 // One rating row per book card: where the text-star row is added, the card's own icon stars are hidden.

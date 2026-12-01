@@ -47,4 +47,4 @@ This data-only import does not require an API restart. Any other pending source 
 - Real importer and compiled schemas exercised in a disposable loopback MongoDB database: draft/published dry runs, exact price/cost/stock, author/image/PDF linkage, published apply, duplicate-safe rerun and preservation of existing products/publisher.
 - Actual storefront SEO renderer checked for the custom title, canonical, search description, social cover, Book/Product data and ৳430 in-stock BDT offer; no unverified ISBN/rating emitted.
 - API build and product SEO regression checks passed. Repository lint remains blocked before linting by its existing all-files-ignored configuration.
-- Live production import is pending VPS execution; local verification does not create a live product.
+- Live publication subsequently verified read-only on 1 December 2026: the expected slug is published with quantity 20, the Amol Books publisher and both categories. The duplicate-safe import commands remain above for reference; local checks did not create the live product.

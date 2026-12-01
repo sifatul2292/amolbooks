@@ -1430,6 +1430,7 @@ ${storefrontPurchaseExternalIdHelper}
               _id: 1,
               name: 1,
               slug: 1,
+              createdAt: 1,
               images: 1,
               salePrice: 1,
               afterDiscountPrice: 1,

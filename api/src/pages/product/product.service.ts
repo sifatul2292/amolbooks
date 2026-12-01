@@ -10,6 +10,7 @@ import {
 } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { renderProductSeo } from './product-seo.utils';
+import { AMOL_BOOKS_SORT_FIELDS } from '../../storefront-list-sort';
 import { prepareCandidates, rankSearch, relatedSearch } from './product-search.util';
 import { Model, Types } from 'mongoose';
 import { ConfigService } from '@nestjs/config';
@@ -801,6 +802,10 @@ export class ProductService {
       aggregateStages.push({
         $addFields: { __searchRank: { $indexOfArray: [searchOrder, '$_id'] } },
       });
+    }
+
+    if (!searchOrder && (mSort as any).__amolBooksFirst === -1) {
+      aggregateStages.push({ $addFields: AMOL_BOOKS_SORT_FIELDS });
     }
 
     if (Object.keys(mSort).length) {

@@ -311,6 +311,7 @@ app-product-card-one .heart.active {
   var productsBySlug = {};
   var pendingCarts = {};
   var cataloguePromise = null;
+  var catalogueExpires = 0;
   var shelfPicksPromise = null;
   var shelfPackages = [];
   var packagesPromise = null;
@@ -587,18 +588,22 @@ app-product-card-one .heart.active {
     (shelf.picks || []).forEach(function (slug) { add(bySlug[slug]); });
     topic.filter(isOwnBook).forEach(add);
     topic.forEach(add);
-    return chosen.filter(isOwnBook).concat(chosen.filter(function (product) { return !isOwnBook(product); })).slice(0, shelf.size || 12);
+    var own = chosen.filter(isOwnBook).sort(function (a, b) {
+      return (Date.parse(b.createdAt) || 0) - (Date.parse(a.createdAt) || 0);
+    });
+    return own.concat(chosen.filter(function (product) { return !isOwnBook(product); })).slice(0, shelf.size || 12);
   }
   function isOwnBook(product) {
     var publishers = Array.isArray(product && product.publisher) ? product.publisher : [product && product.publisher];
     return publishers.some(function (publisher) {
-      return !!publisher && (publisher.slug === OWN_PUBLISHER_SLUG || publisher.name === 'আমল বুকস');
+      return !!publisher && ([OWN_PUBLISHER_SLUG, 'amol-books', 'amolbooks'].indexOf(String(publisher.slug || '').toLowerCase()) !== -1 ||
+        ['আমল বুকস', 'amol books', 'amolbooks'].indexOf(String(publisher.name || '').toLowerCase()) !== -1);
     });
   }
   function inShelfTopic(product, shelf) {
     if (shelf.words) return shelf.words.some(function (word) { return String(product.name || '').indexOf(word) !== -1; });
-    var names = categoryNames(product);
-    return (shelf.categories || []).some(function (category) { return names.indexOf(category) !== -1; });
+    var names = categoryNames(product).map(function (name) { return name.normalize('NFC'); });
+    return (shelf.categories || []).some(function (category) { return names.indexOf(category.normalize('NFC')) !== -1; });
   }
   // Sets and bundles stay in the combo shelf.
   function isBundle(product) {
@@ -822,7 +827,7 @@ app-product-card-one .heart.active {
       });
     });
   }
-  var CATALOGUE_SELECT = { _id: 1, name: 1, slug: 1, images: 1, salePrice: 1, afterDiscountPrice: 1, discountAmount: 1, discountType: 1, totalSold: 1, author: 1, publisher: 1, category: 1, ratingCount: 1, ratingTotal: 1, reviewTotal: 1 };
+  var CATALOGUE_SELECT = { _id: 1, name: 1, slug: 1, createdAt: 1, images: 1, salePrice: 1, afterDiscountPrice: 1, discountAmount: 1, discountType: 1, totalSold: 1, author: 1, publisher: 1, category: 1, ratingCount: 1, ratingTotal: 1, reviewTotal: 1 };
   function requestCatalogue() {
     var request = sameOriginCatalogue ? fetch(API_BASE + '/library', { credentials: 'omit' }) : fetch(API_BASE + '/product/get-all', {
       method: 'POST', credentials: 'omit', headers: { 'Content-Type': 'application/json' },
@@ -855,7 +860,7 @@ app-product-card-one .heart.active {
       body: JSON.stringify({
         filter: { status: 'publish', quantity: { $gt: 0 }, 'publisher.name': 'আমল বুকস' },
         pagination: { pageSize: 60, currentPage: 0 },
-        sort: { totalSold: -1 },
+        sort: { createdAt: -1 },
         select: CATALOGUE_SELECT
       })
     }).then(function (response) {
@@ -906,16 +911,20 @@ app-product-card-one .heart.active {
     });
   }
   function fetchProducts() {
-    if (cataloguePromise) return cataloguePromise;
+    if (cataloguePromise && Date.now() < catalogueExpires) return cataloguePromise;
+    shelfPicksPromise = null;
     try {
-      var cached = JSON.parse(sessionStorage.getItem('ab-home-catalogue-v5') || 'null');
-      if (cached && Array.isArray(cached.data) && cached.data.length) {
+      var cached = JSON.parse(sessionStorage.getItem('ab-home-catalogue-v6') || 'null');
+      if (cached && cached.cachedAt && Date.now() - cached.cachedAt < 300000 && Array.isArray(cached.data) && cached.data.length) {
+        catalogueExpires = cached.cachedAt + 300000;
         cataloguePromise = Promise.resolve(cached);
         return cataloguePromise;
       }
     } catch (error) { /* Fetch when storage is unavailable. */ }
+    catalogueExpires = Date.now() + 300000;
     cataloguePromise = withRetries(requestCatalogue, [700, 2000]).then(function (result) {
-      try { sessionStorage.setItem('ab-home-catalogue-v5', JSON.stringify(result)); } catch (error) { /* Cache is optional. */ }
+      result = Object.assign({}, result, { cachedAt: Date.now() });
+      try { sessionStorage.setItem('ab-home-catalogue-v6', JSON.stringify(result)); } catch (error) { /* Cache is optional. */ }
       return result;
     }).catch(function (error) {
       cataloguePromise = null;
@@ -928,7 +937,7 @@ app-product-card-one .heart.active {
     if (result && result.shelfPicks) return Promise.resolve(result);
     if (shelfPicksPromise) return shelfPicksPromise;
     shelfPicksPromise = withRetries(function () { return addShelfPicks(result); }, [700, 2000]).then(function (full) {
-      try { sessionStorage.setItem('ab-home-catalogue-v5', JSON.stringify(full)); } catch (error) { /* Cache is optional. */ }
+      try { sessionStorage.setItem('ab-home-catalogue-v6', JSON.stringify(full)); } catch (error) { /* Cache is optional. */ }
       cataloguePromise = Promise.resolve(full);
       return full;
     }).catch(function () {
