@@ -486,7 +486,7 @@ export class PaymentService implements OnApplicationBootstrap {
         ? 'sahabi-series' : 'abdullah-jahangir';
       return outcome === 'paid'
         ? `${this.storefrontUrl()}/checkout/order-success/${id}?payment=paid&collection=${collection}`
-        : `${this.storefrontUrl()}/product-list?collection=${collection}&order=${id}&payment=${outcome}`;
+        : `${this.storefrontUrl()}${collection === 'sahabi-series' ? '/sahabi-series?' : `/product-list?collection=${collection}&`}order=${id}&payment=${outcome}`;
     }
     return outcome === 'paid'
       ? `${this.storefrontUrl()}/checkout/order-success/${id}?payment=paid`

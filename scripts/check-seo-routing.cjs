@@ -14,7 +14,7 @@ async function main() {
   app.use((req, res) => res.type('html').send(storefrontSeoHtml(req,
     '<html><head><link rel="canonical" href="https://amolbooks.com/"></head><body>Storefront</body></html>')));
   const get = (url, host = 'www.amolbooks.com') => request(app).get(url).set('Host', host);
-  for (const url of ['/', '/product-list?tags=books', '/product-details/book%20name', '/product-details/book.v2', '/author-list/author-details/writer', '/pages/about-us', '/blogs/blog-details/123', '/special-package-details/123']) {
+  for (const url of ['/', '/sahabi-series', '/sahabi-series/?utm_source=test', '/product-list?tags=books', '/product-details/book%20name', '/product-details/book.v2', '/author-list/author-details/writer', '/pages/about-us', '/blogs/blog-details/123', '/special-package-details/123']) {
     const response = await get(url, 'apisub.amolbooks.com');
     assert.equal(response.status, 301, url);
     assert.equal(response.headers.location, 'https://www.amolbooks.com' + url);

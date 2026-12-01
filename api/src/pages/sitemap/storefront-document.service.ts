@@ -94,7 +94,7 @@ export const STOREFRONT_SEO_NAVIGATION = `<script>
     document.querySelectorAll('script[type="application/ld+json"]').forEach(function(node){node.remove();});
     var canonical=document.querySelector('link[rel="canonical"]');
     if(canonical)canonical.href='https://www.amolbooks.com'+key;
-    if(!/^\\/(?:$|product-list$|category-list$|author-list$|publisher-list$|blogs$|offers$|contact-us$|product-details\\/|special-package-details\\/|author-list\\/author-details\\/)/.test(path))return;
+    if(!/^\\/(?:$|product-list$|sahabi-series\\/?$|category-list$|author-list$|publisher-list$|blogs$|offers$|contact-us$|product-details\\/|special-package-details\\/|author-list\\/author-details\\/)/.test(path))return;
     state.ready=fetch('/api/storefront-document'+key).then(function(response){
       if(!response.ok)throw new Error('SEO document unavailable');
       return response.text();
@@ -174,12 +174,12 @@ export class StorefrontDocumentService {
         return capture;
       },
     };
-    if (path === 'product-list' && ['abdullah-jahangir', 'sahabi-series'].includes(query.collection)) {
-      const sahabi = query.collection === 'sahabi-series';
+    if (/^sahabi-series\/?$/.test(path) || (path === 'product-list' && ['abdullah-jahangir', 'sahabi-series'].includes(query.collection))) {
+      const sahabi = /^sahabi-series\/?$/.test(path) || query.collection === 'sahabi-series';
       const asset = sahabi ? 'sahabi-series.v1.json' : 'abdullah-jahangir-books.v1.json';
       const collection = JSON.parse(readFileSync(join(__dirname, '../../../..', 'gtm-snippets/assets', asset), 'utf8'));
       const title = sahabi ? 'সাহাবি সিরিজ — ৫টি বই ও ফ্রি ডেলিভারি' : `${collection.author} — নির্বাচিত ৬টি বই`;
-      const canonical = `${ORIGIN}/product-list?collection=${query.collection}`;
+      const canonical = sahabi ? `${ORIGIN}/sahabi-series` : `${ORIGIN}/product-list?collection=${query.collection}`;
       const links = collection.books.map((book: any) => `<li><a href="${ORIGIN}/product-details/${routePart(book.slug)}">${escapeHtml(book.name)}</a></li>`).join('');
       page = `<html><head><title>${escapeHtml(title)} | Amolbooks</title><meta name="description" content="${escapeHtml(collection.description)}"><link rel="canonical" href="${canonical}"><meta property="og:title" content="${escapeHtml(title)}"><meta property="og:url" content="${canonical}">${sahabi ? `<meta property="og:description" content="${escapeHtml(collection.description)}"><meta property="og:image" content="${escapeHtml(collection.image)}">` : ''}<meta name="robots" content="index, follow"></head><body><main><h1>${escapeHtml(title)}</h1><p>${escapeHtml(collection.description)}</p><ul>${links}</ul></main></body></html>`;
     } else if (path.startsWith('product-details/')) {

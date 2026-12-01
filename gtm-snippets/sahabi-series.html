@@ -176,8 +176,23 @@ html.ab-sahabi-collection app-header .bottom-nav { display:none!important; }
 <script>
 (function(){
  'use strict';
- if(new URLSearchParams(location.search).get('collection')==='sahabi-series'&&location.pathname==='/product-list')document.documentElement.classList.add('ab-sahabi-collection');
  if(window.__amolSahabiBooks)return;window.__amolSahabiBooks=true;
+ // The compiled Angular app knows product-list; expose the clean URL after its host mounts.
+ function publicRoute(){return /^\/sahabi-series\/?$/.test(location.pathname);}
+ function legacyRoute(){return location.pathname==='/product-list'&&new URLSearchParams(location.search).get('collection')==='sahabi-series';}
+ function prepareNativeRoute(){
+  if(!publicRoute())return;
+  var url=new URL(location.href);url.pathname='/product-list';url.searchParams.set('collection','sahabi-series');
+  history.replaceState(history.state,'',url.pathname+url.search+url.hash);
+ }
+ function restorePublicRoute(){
+  if(!legacyRoute()||!document.querySelector('app-product-list'))return;
+  var url=new URL(location.href);url.pathname='/sahabi-series';url.searchParams.delete('collection');
+  history.replaceState(history.state,'',url.pathname+url.search+url.hash);
+ }
+ prepareNativeRoute();
+ window.addEventListener('popstate',prepareNativeRoute,true);
+ if(publicRoute()||legacyRoute())document.documentElement.classList.add('ab-sahabi-collection');
  var local=/^(localhost|127\.0\.0\.1|\[?::1\]?)$/.test(location.hostname)||/^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(location.hostname)||/\.trycloudflare\.com$/.test(location.hostname);
  var API=local?location.origin+'/api':'https://apisub.amolbooks.com/api';
  var FREE_DELIVERY_TEXT='৫টি বই একসঙ্গে নিলে সারা দেশে ডেলিভারি ফ্রি';
@@ -197,7 +212,7 @@ html.ab-sahabi-collection app-header .bottom-nav { display:none!important; }
   }).catch(function(){notice='কার্টের তথ্য পড়া যায়নি। আবার চেষ্টা করুন।';}).finally(function(){syncing=false;update();});
  }
  function remember(){try{sessionStorage.setItem(selectionKey,JSON.stringify(books.filter(function(b){return selected[b.slug];}).map(function(b){return b.slug;})));}catch(_){}}
- function active(){return location.pathname==='/product-list'&&new URLSearchParams(location.search).get('collection')==='sahabi-series';}
+ function active(){return publicRoute()||legacyRoute();}
  function esc(value){return String(value==null?'':value).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
  function bn(value){return String(value).replace(/\d/g,function(d){return '০১২৩৪৫৬৭৮৯'[d];});}
  function money(value){return '৳'+bn(Math.round(value||0).toLocaleString('en-US'));}
@@ -250,7 +265,7 @@ html.ab-sahabi-collection app-header .bottom-nav { display:none!important; }
   if(!config||!books.length||!bridge()){
    root.innerHTML=failed?'<div class="sc-shell sc-content"><div class="sc-error"><h1>বইয়ের তথ্য লোড হয়নি</h1><p>আবার চেষ্টা করুন।</p><button class="sc-primary" type="button" data-sc-retry>আবার চেষ্টা করুন</button></div></div>':'<div class="sc-shell sc-loading" role="status">বইয়ের তথ্য লোড হচ্ছে…</div>';
   }else{
-   root.innerHTML='<section class="sc-hero"><div class="sc-shell sc-hero-inner"><div><p class="sc-eyebrow">ইহদা পাবলিকেশন · সাহাবি সিরিজ</p><p class="sc-author">৫টি বইয়ের সম্পূর্ণ সংগ্রহ</p><h1>'+esc(config.title)+'</h1><p class="sc-intro">'+esc(config.description)+'</p><p class="sc-full-label">সম্পূর্ণ সংগ্রহ · ৫টি বই</p><div class="sc-full-offer" data-sc-full-offer><strong data-sc-full-price></strong><p class="sc-bundle-saving" data-sc-bundle-saving></p><p class="sc-delivery-highlight">'+FREE_DELIVERY_TEXT+'</p></div><div class="sc-hero-action"><button class="sc-primary" type="button" data-sc-full-buy>৫টি বই অর্ডার করুন →</button><button class="sc-custom" type="button" data-sc-custom>নিজের মতো বই বেছে নিন ↓</button></div><p class="sc-reassurance"><span>ক্যাশ অন ডেলিভারি বা অনলাইন পেমেন্ট</span><a href="tel:+8801893058682">সহায়তা: ০১৮৯৩-০৫৮৬৮২</a></p></div><div class="sc-covers" aria-label="সংগ্রহের পাঁচটি বই">'+books.map(function(b){return '<a href="'+href(b)+'" tabindex="-1" aria-hidden="true"><img src="'+esc(b.images&&b.images[0]||'')+'" alt="" width="126" height="176"></a>';}).join('')+'</div></div></section>'+'<section class="sc-shell sc-content" id="sc-choose"><div class="sc-heading"><div><h2>সাহাবি সিরিজের পাঁচটি বই</h2><p>পুরো সেটে বিশেষ মূল্য ও ফ্রি ডেলিভারি। চাইলে আলাদা বইও নিতে পারেন।</p></div><label class="sc-select-all"><input type="checkbox" data-sc-select-all><span>সবগুলো নির্বাচন করুন</span></label></div><div class="sc-layout"><div class="sc-grid">'+books.map(bookHtml).join('')+'</div><aside class="sc-receipt" aria-labelledby="sc-summary-title"><h2 id="sc-summary-title">আপনার সংগ্রহ</h2><ul class="sc-selected-list"></ul><dl><div><dt>বইয়ের মূল্য</dt><dd data-sc-regular></dd></div><div><dt>ছাড়</dt><dd data-sc-discount></dd></div><div class="sc-total"><dt>সর্বমোট</dt><dd data-sc-total></dd></div></dl><div class="sc-actions"><button class="sc-primary" data-sc-buy type="button">এখনই কিনুন →</button></div><div class="sc-weight" data-sc-selected-delivery aria-live="polite"></div><p class="sc-delivery-note">কম বই নিলে নিচে ডেলিভারি চার্জ দেখানো হবে। এই সংগ্রহে ফ্রি নোটবুক প্রযোজ্য নয়।</p><p class="sc-status" role="status" aria-live="polite"></p></aside></div></section>'+inlineCheckoutHtml()+reviewsHtml()+'<div class="sc-mobile-buy"><p class="sc-mobile-offer" data-sc-mobile-offer>'+FREE_DELIVERY_TEXT+'</p><div><small data-sc-count></small><strong data-sc-total></strong></div><button class="sc-primary" data-sc-buy type="button">বইগুলো কিনুন →</button><a class="sc-whatsapp" href="https://wa.me/8801893058682?text='+encodeURIComponent('ইহদা পাবলিকেশনের সাহাবি সিরিজ সম্পর্কে জানতে চাই। https://www.amolbooks.com/product-list?collection=sahabi-series')+'" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp-এ প্রশ্ন করুন"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-12.6 7.4L3 21l1.9-5.4A8.5 8.5 0 1 1 21 11.5Z"/><path d="M8 7.5c0 4.4 4.1 8.5 8.5 8.5l1-2.4-2.7-1.2-1 1c-1.5-.6-2.7-1.8-3.3-3.3l1-1-1.2-2.7Z"/></svg><span>WhatsApp</span></a><p class="sc-status" role="status" aria-live="polite"></p></div>';
+   root.innerHTML='<section class="sc-hero"><div class="sc-shell sc-hero-inner"><div><p class="sc-eyebrow">ইহদা পাবলিকেশন · সাহাবি সিরিজ</p><p class="sc-author">৫টি বইয়ের সম্পূর্ণ সংগ্রহ</p><h1>'+esc(config.title)+'</h1><p class="sc-intro">'+esc(config.description)+'</p><p class="sc-full-label">সম্পূর্ণ সংগ্রহ · ৫টি বই</p><div class="sc-full-offer" data-sc-full-offer><strong data-sc-full-price></strong><p class="sc-bundle-saving" data-sc-bundle-saving></p><p class="sc-delivery-highlight">'+FREE_DELIVERY_TEXT+'</p></div><div class="sc-hero-action"><button class="sc-primary" type="button" data-sc-full-buy>৫টি বই অর্ডার করুন →</button><button class="sc-custom" type="button" data-sc-custom>নিজের মতো বই বেছে নিন ↓</button></div><p class="sc-reassurance"><span>ক্যাশ অন ডেলিভারি বা অনলাইন পেমেন্ট</span><a href="tel:+8801893058682">সহায়তা: ০১৮৯৩-০৫৮৬৮২</a></p></div><div class="sc-covers" aria-label="সংগ্রহের পাঁচটি বই">'+books.map(function(b){return '<a href="'+href(b)+'" tabindex="-1" aria-hidden="true"><img src="'+esc(b.images&&b.images[0]||'')+'" alt="" width="126" height="176"></a>';}).join('')+'</div></div></section>'+'<section class="sc-shell sc-content" id="sc-choose"><div class="sc-heading"><div><h2>সাহাবি সিরিজের পাঁচটি বই</h2><p>পুরো সেটে বিশেষ মূল্য ও ফ্রি ডেলিভারি। চাইলে আলাদা বইও নিতে পারেন।</p></div><label class="sc-select-all"><input type="checkbox" data-sc-select-all><span>সবগুলো নির্বাচন করুন</span></label></div><div class="sc-layout"><div class="sc-grid">'+books.map(bookHtml).join('')+'</div><aside class="sc-receipt" aria-labelledby="sc-summary-title"><h2 id="sc-summary-title">আপনার সংগ্রহ</h2><ul class="sc-selected-list"></ul><dl><div><dt>বইয়ের মূল্য</dt><dd data-sc-regular></dd></div><div><dt>ছাড়</dt><dd data-sc-discount></dd></div><div class="sc-total"><dt>সর্বমোট</dt><dd data-sc-total></dd></div></dl><div class="sc-actions"><button class="sc-primary" data-sc-buy type="button">এখনই কিনুন →</button></div><div class="sc-weight" data-sc-selected-delivery aria-live="polite"></div><p class="sc-delivery-note">কম বই নিলে নিচে ডেলিভারি চার্জ দেখানো হবে। এই সংগ্রহে ফ্রি নোটবুক প্রযোজ্য নয়।</p><p class="sc-status" role="status" aria-live="polite"></p></aside></div></section>'+inlineCheckoutHtml()+reviewsHtml()+'<div class="sc-mobile-buy"><p class="sc-mobile-offer" data-sc-mobile-offer>'+FREE_DELIVERY_TEXT+'</p><div><small data-sc-count></small><strong data-sc-total></strong></div><button class="sc-primary" data-sc-buy type="button">বইগুলো কিনুন →</button><a class="sc-whatsapp" href="https://wa.me/8801893058682?text='+encodeURIComponent('ইহদা পাবলিকেশনের সাহাবি সিরিজ সম্পর্কে জানতে চাই। https://www.amolbooks.com/sahabi-series')+'" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp-এ প্রশ্ন করুন"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-12.6 7.4L3 21l1.9-5.4A8.5 8.5 0 1 1 21 11.5Z"/><path d="M8 7.5c0 4.4 4.1 8.5 8.5 8.5l1-2.4-2.7-1.2-1 1c-1.5-.6-2.7-1.8-3.3-3.3l1-1-1.2-2.7Z"/></svg><span>WhatsApp</span></a><p class="sc-status" role="status" aria-live="polite"></p></div>';
   }
   host.appendChild(root);update();if(inlineOrder&&inlineOrder.saved)requestAnimationFrame(openInlineCheckout);
  }
@@ -401,7 +416,7 @@ html.ab-sahabi-collection app-header .bottom-nav { display:none!important; }
  function mount(){
   var on=active();document.documentElement.classList.toggle('ab-sahabi-collection',on);if(document.body)document.body.classList.toggle('ab-sahabi-collection',on);
   var root=document.getElementById('ab-sahabi-books');if(!on){restored=false;if(root)root.remove();return;}
-  var host=document.querySelector('app-product-list');if(!host)return;
+  var host=document.querySelector('app-product-list');if(!host)return;restorePublicRoute();
   if(!root)render(host);
   if(!config&&!loading&&!failed)load();
   if(root&&bridge()&&books.length&&!root.querySelector('.sc-grid')){root.remove();render(host);}

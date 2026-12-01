@@ -1131,6 +1131,10 @@ ${storefrontPurchaseExternalIdHelper}
       ) {
         return next();
       }
+      if (/^\/sahabi-series\/?$/.test(path)) {
+        storefrontDocuments = storefrontDocuments || app.get(StorefrontDocumentService);
+        return storefrontDocuments.send('sahabi-series', res, req.query).catch(next);
+      }
       const author = path.match(/^\/author-list\/author-details\/([^/]+)\/?$/);
       if (author) return sendAuthorDocument(req, res, author[1]);
       return sendStorefrontIndex(req, res);

@@ -12,7 +12,7 @@ const STOREFRONT_HOSTS = new Set([
 const PRIVATE_PATH =
   /^\/(account|cart|checkout|login|registration|complete-registration|reset-password|order-details|order-track|payment)(\/|$)/;
 const PAGE_PATH =
-  /^\/(product-list|category-list|author-list|publisher-list|blogs|contact-us|offers|activities|all-video|coming-soon|compare|find-book-location|manuscript-submission|sitemap|special-package)\/?$/;
+  /^\/(product-list|sahabi-series|category-list|author-list|publisher-list|blogs|contact-us|offers|activities|all-video|coming-soon|compare|find-book-location|manuscript-submission|sitemap|special-package)\/?$/;
 const DETAIL_PATH =
   /^\/(product-details\/[^/]+|special-package-details\/[^/]+|author-list\/author-details\/[^/]+|blogs\/blog-details\/[^/]+|activities\/activities-details\/[^/]+|pages\/[^/]+)\/?$/;
 

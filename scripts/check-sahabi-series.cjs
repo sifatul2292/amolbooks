@@ -29,6 +29,30 @@ let connection, child, server;
   assert.equal(config.bundlePrice,1250);
   assert.deepEqual(config.books.map(b=>[b.rating.value,b.rating.ratingCount,b.rating.reviewCount]),[[5,31,7],[5,33,6],[5,29,4],[4.97,31,4],[5,22,0]]);
   const snippet=fs.readFileSync(path.join(root,'gtm-snippets/sahabi-series.html'),'utf8');
+  const { JSDOM: RouteDOM } = deps('jsdom');
+  const adapter=snippet.slice(snippet.indexOf(' if(window.__amolSahabiBooks)'),snippet.indexOf(' var local='));
+  const routeScript='(function(){'+adapter+'window.routeTest={prepare:prepareNativeRoute,restore:restorePublicRoute};}())';
+  for (const entry of ['/sahabi-series','/sahabi-series/','/product-list?collection=sahabi-series']) {
+    const separator=entry.includes('?')?'&':'?';
+    const dom=new RouteDOM('<body></body>',{url:'https://www.amolbooks.com'+entry+separator+'utm_source=campaign&order=abc&payment=failed#sc-checkout',runScripts:'outside-only'});
+    const w=dom.window;w.history.replaceState({navigationId:9},'',w.location.href);w.eval(routeScript);
+    assert.equal(w.location.pathname,'/product-list','Angular boots on its existing native route');
+    assert.equal(new w.URLSearchParams(w.location.search).get('collection'),'sahabi-series');
+    w.routeTest.restore();assert.equal(w.location.pathname,'/product-list','Wait for the native host');
+    w.document.body.innerHTML='<app-product-list></app-product-list>';w.routeTest.restore();
+    assert.equal(w.location.pathname,'/sahabi-series');
+    assert.equal(new w.URLSearchParams(w.location.search).has('collection'),false);
+    assert.equal(new w.URLSearchParams(w.location.search).get('utm_source'),'campaign');
+    assert.equal(new w.URLSearchParams(w.location.search).get('order'),'abc');
+    assert.equal(new w.URLSearchParams(w.location.search).get('payment'),'failed');
+    assert.equal(w.location.hash,'#sc-checkout');assert.equal(w.history.state.navigationId,9);
+    let observed='';w.addEventListener('popstate',()=>{observed=w.location.pathname;});
+    w.dispatchEvent(new w.PopStateEvent('popstate'));assert.equal(observed,'/product-list','Back navigation reaches Angular as a known route');
+    w.routeTest.restore();assert.equal(w.location.pathname,'/sahabi-series');
+    w.history.replaceState({},'','/product-list?publisher=other');w.routeTest.prepare();w.routeTest.restore();
+    assert.equal(w.location.pathname+w.location.search,'/product-list?publisher=other','Ordinary lists are unchanged');
+    dom.window.close();
+  }
   const rendering=snippet.slice(snippet.indexOf(' function ratingHtml('),snippet.indexOf(' function bookHtml('));
   const context={books:config.books.map(b=>({...b,readerReview:b.review})),bn:String,esc:v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))};
   vm.createContext(context);vm.runInContext(rendering,context);
@@ -105,15 +129,22 @@ let connection, child, server;
   assert.ok(saved.orderedItems.every(i=>Number.isInteger(i.salePrice)), 'Whole-taka confirmation lines add up');
   const { PaymentService } = require('../api/dist/pages/payment/payment.service');
   const payment=Object.create(PaymentService.prototype);payment.storefrontUrl=()=> 'https://www.amolbooks.com';
-  for(const outcome of ['failed','pending','cancelled']) assert.match(payment.epsResultUrl(saved,outcome),/collection=sahabi-series&order=/);
+  for(const outcome of ['failed','pending','cancelled']) assert.match(payment.epsResultUrl(saved,outcome),/\/sahabi-series\?order=/);
   assert.match(payment.epsResultUrl(saved,'paid'),/payment=paid&collection=sahabi-series/);
   assert.match(payment.epsResultUrl({...saved,orderedItems:[{slug:JAHANGIR_COLLECTION_SLUGS[0]}]},'paid'),/collection=abdullah-jahangir/);
   const { StorefrontDocumentService } = require('../api/dist/pages/sitemap/storefront-document.service');
   let html='';const capture={setHeader(){},status(){return this;},type(){return this;},send(value){html=value;}};
   await new StorefrontDocumentService({}, {}, {}).send('product-list',capture,{collection:'sahabi-series'});
   assert.match(html,/<title>সাহাবি সিরিজ/);
-  assert.ok(html.includes('href="https://www.amolbooks.com/product-list?collection=sahabi-series"'));
+  assert.ok(html.includes('href="https://www.amolbooks.com/sahabi-series"'));
   assert.ok(html.includes('/product-details/Majlum%20Nari%20Sahabi'));
+  for(const path of ['sahabi-series','sahabi-series/']) {
+    await new StorefrontDocumentService({}, {}, {}).send(path,capture,{utm_source:'campaign'});
+    assert.match(html,/<title>সাহাবি সিরিজ/);
+    assert.ok(html.includes('href="https://www.amolbooks.com/sahabi-series"'));
+    assert.ok(html.includes('property="og:url" content="https://www.amolbooks.com/sahabi-series"'));
+  }
+
   assert.equal(saved.orderOrigin,'website');assert.equal(saved.paymentStatus,'unpaid');
   await assert.rejects(service.checkoutCollection({...request,phoneNo:'01811123456'}),/different order/);
   await Products.updateOne({slug:SAHABI_COLLECTION_SLUGS[0]},{$set:{quantity:0}});
@@ -134,13 +165,14 @@ let connection, child, server;
       await Products.collection.replaceOne({_id:new mongoose.Types.ObjectId(item._id)},{...data,_id:new mongoose.Types.ObjectId(item._id)});
     }
     const express=deps('express'),app=express();app.use(express.json());
+    app.get('/api/product/get-by-slug/:slug',async(req,res)=>{const data=await Products.findOne({slug:req.params.slug}).lean();res.status(data?200:404).json({success:!!data,data});});
     app.post('/api/order/collection-quote',async(req,res)=>{try{res.json(await service.quoteCollection(req.body));}catch(e){res.status(e.status||500).json({success:false,message:e.message});}});
     app.post('/api/order/collection-checkout',async(req,res)=>{try{res.json(await service.checkoutCollection(req.body));}catch(e){res.status(e.status||500).json({success:false,message:e.message});}});
     app.get('/api/order/:id',async(req,res)=>{const data=await Orders.findById(req.params.id).lean();res.json({success:!!data,data});});
     app.get('/api/payment/eps/config',(_req,res)=>res.json({success:true,data:{enabled:false}}));
     server=await new Promise(resolve=>{const s=app.listen(0,'127.0.0.1',()=>resolve(s));});
     child=require('node:child_process').spawn(process.execPath,['scripts/dev-storefront.cjs'],{cwd:root,stdio:'inherit',env:{...process.env,PORT:process.env.PORT||'3004',AMOL_DISABLE_TRACKING:'1',COLLECTION_CHECKOUT_PREVIEW_PORT:String(server.address().port)}});
-    console.log('Preview: http://localhost:'+(process.env.PORT||'3004')+'/product-list?collection=sahabi-series');
+    console.log('Preview: http://localhost:'+(process.env.PORT||'3004')+'/sahabi-series');
     await new Promise(resolve=>{process.once('SIGINT',resolve);process.once('SIGTERM',resolve);child.once('exit',resolve);});
   }
 })().catch(e=>{console.error(e);process.exitCode=1;}).finally(async()=>{if(child)child.kill('SIGTERM');if(server)server.close();if(connection){await connection.dropDatabase();await connection.close();}});
