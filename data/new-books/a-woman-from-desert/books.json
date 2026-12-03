@@ -1,0 +1,33 @@
+{
+  "publisher": "আস-সুন্নাহ পাবলিকেশন্স",
+  "note": "Owner requested this title from Rokomari on 2026-12-03 and confirmed matching its price: list 40 BDT, customer 28 BDT. Supplier cost follows the owner's As Sunnah rule: 40 x 48% = 19.20 BDT. Quantity 20 follows the existing import default. English edition; metadata cross-checked with the publisher. Existing author, publisher and category are reused.",
+  "books": [
+    {
+      "name": "A Woman From Desert",
+      "nameEn": "A Woman From Desert",
+      "slug": "a-woman-from-desert",
+      "sku": "ASSUNNAH-AWFD040",
+      "mrp": 40,
+      "discountAmount": 12,
+      "costPrice": 19.2,
+      "quantity": 20,
+      "pages": 32,
+      "isbn": "9789849328278",
+      "edition": "1st Published, 2021",
+      "binding": "পেপারব্যাক",
+      "language": "English",
+      "authors": [
+        {
+          "name": "ড. খোন্দকার আব্দুল্লাহ জাহাঙ্গীর (রহ.)",
+          "nameEn": "Dr. Khondaker Abdullah Jahangir"
+        }
+      ],
+      "categories": ["ইসলামে নারী"],
+      "image": "book-a-woman-from-desert.webp",
+      "seoTitle": "A Woman From Desert — Abdullah Jahangir | Amolbooks",
+      "seoDescription": "ড. খোন্দকার আব্দুল্লাহ জাহাঙ্গীরের A Woman From Desert: উম্মু সুলাইম (রা.)-এর জীবন নিয়ে ৩২ পৃষ্ঠার ইংরেজি বই। আস-সুন্নাহ পাবলিকেশন্সের বইটি কিনুন আমল বুকসে।",
+      "seoKeywords": "A Woman From Desert, Abdullah Jahangir, উম্মু সুলাইম, আস-সুন্নাহ পাবলিকেশন্স, ইংরেজি ইসলামি বই, Umm Sulaim",
+      "description": "<p><strong>A Woman From Desert</strong> ড. খোন্দকার আব্দুল্লাহ জাহাঙ্গীর (রহ.) রচিত একটি সংক্ষিপ্ত ইংরেজি বই। সাহাবিয়া উম্মু সুলাইম (রা.)-এর জীবনের আলোচনার মাধ্যমে ঈমান, ধৈর্য ও দৃঢ়তার পরিচয় তুলে ধরা হয়েছে।</p><p>ইসলামের ইতিহাসের একজন মহীয়সী নারীর সঙ্গে পরিচিত হতে এবং ইংরেজিতে ইসলামি জীবনী পড়তে আগ্রহী পাঠকেরা বইটি বেছে নিতে পারেন।</p><p><strong>লেখক:</strong> ড. খোন্দকার আব্দুল্লাহ জাহাঙ্গীর (রহ.)<br><strong>প্রকাশনী:</strong> আস-সুন্নাহ পাবলিকেশন্স<br><strong>ভাষা:</strong> ইংরেজি<br><strong>পৃষ্ঠা:</strong> ৩২<br><strong>বাঁধাই:</strong> পেপারব্যাক<br><strong>ISBN:</strong> 9789849328278</p>"
+    }
+  ]
+}

@@ -225,7 +225,7 @@ const same = (value) => String(value || '').normalize('NFD').replace(/\s+/g, ' '
         editionEn: book.edition || null,
         currentVersion: book.binding || null,
         currentVersionEn: book.binding === 'হার্ডকভার' ? 'hardcover' : book.binding === 'পেপারব্যাক' ? 'paperback' : null,
-        language: ['Bangla'],
+        language: [book.language || 'Bangla'],
         country: 'Bangladesh',
         translatorName: book.translators && book.translators.length ? book.translators : [''],
         translatorNameEn: [''],

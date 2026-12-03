@@ -1,0 +1,35 @@
+{
+  "prepared": "2026-12-03",
+  "metadataSource": "https://www.rokomari.com/book/223035/a-woman-from-desert",
+  "publisherSource": "https://assunnahtrust.org/publication/product/a-woman-from-desert/",
+  "coverSource": "https://assunnahtrust.org/publication/wp-content/uploads/2022/09/32-A-Woman-From-Desert-Front.jpg",
+  "pricing": {
+    "listPrice": 40,
+    "customerPrice": 28,
+    "costPrice": 19.2,
+    "costRule": "Owner As Sunnah discount: list price x 48%",
+    "customerPriceAuthorization": "Owner confirmed matching Rokomari on 2026-12-03"
+  },
+  "stock": {
+    "quantity": 20,
+    "basis": "Existing owner import default; not copied from another shop"
+  },
+  "publicCatalogueCheck": {
+    "publishedCount": 515,
+    "duplicatePublishedTitle": false,
+    "allStatusDuplicateCount": 0,
+    "existingAuthor": "6af586ca7c9ee7a9c7e699de",
+    "existingPublisher": "6af586ca7c9ee7a9c7e699d2",
+    "existingCategory": "6a229420f058f729024bcca5",
+    "note": "Importer rechecks target database before writes"
+  },
+  "cover": {
+    "file": "images/book-a-woman-from-desert.webp",
+    "width": 721,
+    "height": 1041,
+    "bytes": 63824,
+    "sha256": "39a8d945b98b32813395f72152fb265e9c397a1b7d18b71cba4ac6be36d91e19",
+    "processing": "Complete publisher cover converted to WebP; no crop or enlargement"
+  },
+  "samplePdf": null
+}
