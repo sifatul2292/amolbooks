@@ -1,0 +1,120 @@
+#!/usr/bin/env bash
+# Run on the production VPS as root after the Sunday safe pull.
+set -euo pipefail
+umask 077
+
+if [ "${EUID}" -ne 0 ]; then
+  echo 'Run: sudo bash scripts/install-backups.sh' >&2
+  exit 1
+fi
+if [ ! -d /run/systemd/system ] || ! command -v apt-get >/dev/null; then
+  echo 'This installer requires an Ubuntu/Debian VPS running systemd.' >&2
+  exit 1
+fi
+if [ ! -t 0 ]; then
+  echo 'Run from an interactive terminal; credential prompts must remain private.' >&2
+  exit 1
+fi
+if systemctl is-enabled --quiet amolbooks-backup.timer; then
+  echo 'Backups are already installed; retaining the running setup and its encryption password.'
+  /usr/bin/python3 /usr/local/lib/amolbooks-backup/amolbooks-backup.py status
+  exit 0
+fi
+if [ ! -x /usr/bin/python3 ] || ! command -v mongodump >/dev/null; then
+  echo 'Install Python 3.9+ and the official MongoDB Database Tools before continuing.' >&2
+  exit 1
+fi
+/usr/bin/python3 -c 'import sys; assert sys.version_info >= (3, 9), "Python 3.9+ required"'
+if ! command -v restic >/dev/null; then
+  apt-get update
+  apt-get install -y --no-install-recommends restic ca-certificates
+fi
+
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+install -d -o root -g root -m 700 /etc/amolbooks-backup /var/lib/amolbooks-backup /usr/local/lib/amolbooks-backup
+install -o root -g root -m 700 "$SCRIPT_DIR/amolbooks-backup.py" /usr/local/lib/amolbooks-backup/amolbooks-backup.py
+BACKUP=/usr/local/lib/amolbooks-backup/amolbooks-backup.py
+
+echo 'Setting up encrypted backups for amolbooks-backups-shohan-2026.'
+echo 'Keep the encryption password outside the VPS; losing it prevents recovery.'
+echo 'The live logical MongoDB dump does not stop the site. Writes during export can span different times.'
+/usr/bin/python3 "$BACKUP" configure
+/usr/bin/python3 "$BACKUP" init
+
+# Do not enable timers until an actual upload and database-file read-back succeed.
+/usr/bin/python3 "$BACKUP" run
+/usr/bin/python3 "$BACKUP" verify
+
+cat > /etc/systemd/system/amolbooks-backup.service <<'UNIT'
+[Unit]
+Description=Encrypted off-server Amolbooks backup
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=root
+UMask=0077
+ExecStart=/usr/bin/python3 /usr/local/lib/amolbooks-backup/amolbooks-backup.py run
+TimeoutStartSec=6h
+Nice=10
+IOSchedulingClass=best-effort
+IOSchedulingPriority=7
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+UNIT
+
+cat > /etc/systemd/system/amolbooks-backup.timer <<'UNIT'
+[Unit]
+Description=Hourly Amolbooks backups
+
+[Timer]
+OnCalendar=hourly
+Persistent=true
+RandomizedDelaySec=300
+Unit=amolbooks-backup.service
+
+[Install]
+WantedBy=timers.target
+UNIT
+
+cat > /etc/systemd/system/amolbooks-backup-maintenance.service <<'UNIT'
+[Unit]
+Description=Amolbooks backup cleanup and integrity checks
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=root
+UMask=0077
+ExecStart=/usr/bin/python3 /usr/local/lib/amolbooks-backup/amolbooks-backup.py maintain
+TimeoutStartSec=6h
+Nice=15
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+UNIT
+
+cat > /etc/systemd/system/amolbooks-backup-maintenance.timer <<'UNIT'
+[Unit]
+Description=Weekly Amolbooks backup maintenance
+
+[Timer]
+OnCalendar=Sun *-*-* 04:30:00 Asia/Dhaka
+Persistent=true
+RandomizedDelaySec=600
+Unit=amolbooks-backup-maintenance.service
+
+[Install]
+WantedBy=timers.target
+UNIT
+
+systemd-analyze verify /etc/systemd/system/amolbooks-backup.service /etc/systemd/system/amolbooks-backup.timer /etc/systemd/system/amolbooks-backup-maintenance.service /etc/systemd/system/amolbooks-backup-maintenance.timer
+systemctl daemon-reload
+systemctl enable --now amolbooks-backup.timer amolbooks-backup-maintenance.timer
+systemctl list-timers 'amolbooks-backup*' --no-pager
+/usr/bin/python3 "$BACKUP" status
+echo 'Installed: first upload/read-back passed; hourly backups and weekly maintenance are enabled.'
+echo 'Optional external alerts require a Healthchecks URL. Status above states whether it is configured.'
