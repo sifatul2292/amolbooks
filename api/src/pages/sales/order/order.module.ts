@@ -1,4 +1,7 @@
 import { Module } from '@nestjs/common';
+import { PublicationReportController } from './publication-report.controller';
+import { PublicationReportService } from './publication-report.service';
+import { PublisherSchema } from '../../../schema/publisher.schema';
 import { OrderController } from './order.controller';
 import { OrderService } from './order.service';
 import { MongooseModule } from '@nestjs/mongoose';
@@ -24,6 +27,7 @@ import { DeliveryZoneModule } from '../../../shared/delivery-zone/delivery-zone.
     DeliveryZoneModule,
     MongooseModule.forFeature([
       { name: 'Order', schema: OrderSchema },
+      { name: 'Publisher', schema: PublisherSchema },
       { name: 'IncompleteOrder', schema: IncompleteOrderSchema },
       { name: 'Product', schema: ProductSchema },
       { name: 'UniqueId', schema: UniqueIdSchema },
@@ -38,8 +42,8 @@ import { DeliveryZoneModule } from '../../../shared/delivery-zone/delivery-zone.
       { name: 'StockMovement', schema: StockMovementSchema },
     ]),
   ],
-  controllers: [OrderController],
-  providers: [OrderService],
+  controllers: [OrderController, PublicationReportController],
+  providers: [OrderService, PublicationReportService],
   exports: [OrderService],
 })
 export class OrderModule {}

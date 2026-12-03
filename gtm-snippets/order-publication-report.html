@@ -1,0 +1,234 @@
+<style>
+  #publicationReport { margin: 18px 0; padding: 20px; background: white; border: 1px solid #ddd6fe; border-radius: 14px; color: #334155; }
+  #publicationReport[hidden] { display: none; }
+  #publicationReport h3 { margin: 0 0 8px; font-size: 18px; }
+  #publicationReport p { margin: 8px 0; font-size: 13px; line-height: 1.6; }
+  #publicationReport .pr-toolbar, #publicationReport .pr-totals { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin: 12px 0; }
+  #publicationReport button, #publicationReport input, #publicationReport select { min-height: 42px; padding: 8px 12px; border: 1px solid #cbd5e1; border-radius: 8px; font: inherit; background: white; color: #334155; max-width: 100%; }
+  #pr-date-field[hidden] { display: none !important; }
+  #publicationReport button { cursor: pointer; }
+  #publicationReport button:disabled { opacity: .5; cursor: default; }
+  #publicationReport button:focus-visible, #publicationReport input:focus-visible { outline: 2px solid #7c3aed; outline-offset: 2px; }
+  #publicationReport .pr-totals > div { flex: 1 1 130px; padding: 12px; background: #f5f3ff; border-radius: 8px; font-size: 12px; }
+  #publicationReport .pr-totals strong { display: block; margin-top: 5px; font-size: 20px; color: #5b21b6; }
+  #publicationReport textarea { width: 100%; min-height: 300px; padding: 12px; border: 1px solid #cbd5e1; border-radius: 8px; font: 14px/1.7 system-ui,sans-serif; resize: vertical; box-sizing: border-box; }
+  #publicationReport .pr-warning { color: #92400e; white-space: pre-line; }
+  #publicationReport .pr-table { overflow-x: auto; }
+  #publicationReport table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  #publicationReport th, #publicationReport td { display: table-cell !important; text-align: left; padding: 10px; border-bottom: 1px solid #e2e8f0; white-space: normal; vertical-align: top; }
+  #publicationReport th { background: #f8fafc; color: #475569; }
+  #publicationReport td:first-child { min-width: 130px; }
+  #publicationReport .pr-order-number { display: block; font-size: 15px; color: #334155; }
+  #publicationReport .pr-courier-label { display: block; margin-top: 6px; font-size: 11px; color: #64748b; }
+  #publicationReport .pr-courier-id { display: block; margin-top: 2px; font-size: 14px; font-variant-numeric: tabular-nums; }
+  #publicationReport .pr-book-list { margin: 0; padding-left: 20px; }
+  #publicationReport .pr-book-list li { padding-left: 2px; margin-bottom: 12px; }
+  #publicationReport .pr-book-list li:last-child { margin-bottom: 0; }
+  #publicationReport .pr-book-name { display: block; font-weight: 600; line-height: 1.6; overflow-wrap: anywhere; }
+  #publicationReport .pr-book-meta { display: block; margin-top: 3px; font-size: 12px; line-height: 1.5; color: #64748b; }
+  #publicationReport .pr-metric-label { display: none; }
+  #publicationReport .pr-metric-value { font-variant-numeric: tabular-nums; }
+  #publicationReport .pr-compact-profit, #publicationReport .pr-details-toggle { display: none; }
+  #pr-copy { min-width: 100px; }
+  #publicationReport #pr-copy.pr-copied { background: #dcfce7; border-color: #86efac; color: #166534; animation: pr-copy-success .35s ease-out; }
+  @keyframes pr-copy-success { 0%,100% { transform: scale(1); } 40% { transform: scale(1.07); } }
+  @media (prefers-reduced-motion: reduce) { #publicationReport #pr-copy.pr-copied { animation: none; } }
+  #publicationReport .pr-primary { background: #6d28d9; border-color: #6d28d9; color: white; }
+  @media (max-width: 600px) { #publicationReport { padding: 14px; } #publicationReport .pr-toolbar > * { max-width: 100%; } }
+  @media (max-width: 767px) {
+    #publicationReport .pr-table { overflow: visible; }
+    #publicationReport .pr-table table, #publicationReport #pr-orders { display: block; width: 100%; }
+    #publicationReport .pr-table thead { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip: rect(0,0,0,0); clip-path: inset(50%); white-space: nowrap; }
+    #publicationReport #pr-orders tr { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; padding: 12px; margin: 0 0 10px; border: 1px solid #ddd6fe; border-radius: 10px; background: white; }
+    #publicationReport #pr-orders td { display: block !important; width: auto !important; min-width: 0; max-width: none; padding: 0; border: 0; overflow: visible; white-space: normal; text-overflow: clip; }
+    #publicationReport #pr-orders .pr-order-cell, #publicationReport #pr-orders .pr-books-cell { grid-column: 1 / -1; }
+    #publicationReport #pr-orders .pr-order-cell { display: grid !important; grid-template-columns: minmax(0,1fr) auto; gap: 4px 10px; align-items: start; }
+    #publicationReport .pr-order-number { font-size: 16px; }
+    #publicationReport .pr-courier-group { grid-column: 1; display: flex; flex-wrap: wrap; gap: 4px; align-items: baseline; }
+    #publicationReport .pr-courier-label, #publicationReport .pr-courier-id { margin: 0; font-size: 12px; }
+    #publicationReport .pr-courier-id { font-weight: 650; }
+    #publicationReport .pr-compact-profit { display: block; grid-column: 2; grid-row: 1 / 3; text-align: right; }
+    #publicationReport .pr-compact-profit small { display: block; color: #64748b; font-size: 11px; }
+    #publicationReport .pr-compact-profit strong { display: block; margin-top: 3px; color: #5b21b6; font-size: 17px; font-variant-numeric: tabular-nums; }
+    #publicationReport .pr-details-toggle { display: block; grid-column: 1 / -1; width: 100%; min-height: 36px; padding: 6px 0; border: 0; background: transparent; text-align: left; color: #6d28d9; font-size: 12px; }
+    #publicationReport #pr-orders tr:not([data-expanded="true"]) .pr-books-cell, #publicationReport #pr-orders tr:not([data-expanded="true"]) .pr-metric { display: none !important; }
+    #publicationReport #pr-orders tr[data-expanded="true"] .pr-order-cell { padding-bottom: 8px; border-bottom: 1px solid #e2e8f0; }
+    #publicationReport #pr-orders .pr-books-cell { padding: 4px 0 6px; }
+    #publicationReport .pr-book-name { font-size: 15px; }
+    #publicationReport .pr-book-meta { font-size: 12.5px; }
+    #publicationReport #pr-orders .pr-metric { padding: 10px; border-radius: 8px; background: #f8fafc; }
+    #publicationReport .pr-metric-label { display: block; margin-bottom: 5px; color: #64748b; font-size: 12px; line-height: 1.4; }
+    #publicationReport .pr-metric-value { display: block; color: #334155; font-size: 16px; line-height: 1.4; overflow-wrap: anywhere; }
+    #publicationReport #pr-orders .pr-profit { background: #f5f3ff; }
+    #publicationReport .pr-profit .pr-metric-value { color: #5b21b6; }
+  }
+</style>
+<script>
+(function () {
+  'use strict';
+  var publication = document.getElementById('orderPublication');
+  if (!publication || document.getElementById('publicationReport')) return;
+  var API_BASE = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? location.origin + '/api' : 'https://apisub.amolbooks.com/api';
+  var panel = document.createElement('section'); panel.id = 'publicationReport'; panel.hidden = true;
+  panel.setAttribute('aria-label', 'Publication supplier report');
+  panel.innerHTML = '<h3>Publication supplier report</h3>' +
+    '<p>All currently In Review orders for this publication, across every page and all dates by default. Choose Single day for a daily report. The order list’s date, search, payment and delivery filters do not limit this report.</p>' +
+    '<div class="pr-toolbar"><label>Report scope <select id="pr-scope"><option value="all">All In Review — all dates</option><option value="day">Single day</option></select></label><label id="pr-date-field" hidden>Report date <input id="pr-date" type="date"></label><button id="pr-reload" type="button">Refresh report</button></div>' +
+    '<p id="pr-status" role="status" aria-live="polite"></p><div class="pr-totals" id="pr-totals"></div>' +
+    '<p id="pr-formula"></p><p id="pr-warnings" class="pr-warning"></p>' +
+    '<label for="pr-text">Supplier message — book names, quantities and Steadfast IDs</label><textarea id="pr-text" readonly></textarea>' +
+    '<div class="pr-toolbar"><button id="pr-copy" type="button" aria-live="polite">Copy text</button><button id="pr-pdf" type="button">Download PDF</button>' +
+    '<button id="pr-whatsapp" type="button" class="pr-primary">Open WhatsApp</button></div>' +
+    '<p id="pr-whatsapp-note"></p><div class="pr-table"><table role="table" aria-label="Per-order publication costs and profit"><thead><tr><th scope="col">Order / Steadfast ID</th><th scope="col">Books</th><th scope="col">Book sales</th><th scope="col">Sale Price total</th><th scope="col">Supplier cost</th><th scope="col">Gross profit</th></tr></thead><tbody id="pr-orders"></tbody></table></div>';
+  var anchor = document.getElementById('ordersBody');
+  if (!anchor || !anchor.closest('table')) return;
+  anchor.closest('table').parentElement.before(panel);
+  var byId = function (id) { return document.getElementById(id); };
+  var today = function () { return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Dhaka', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date()); };
+  var cash = function (value) { return value === null ? 'Unavailable' : '৳' + Number(value).toLocaleString('en-BD', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); };
+  var report = null, sequence = 0, timer, filterKey = '', copyResetTimer;
+  var expandedOrders = new Set();
+  byId('pr-date').value = today();
+  function actions(enabled) {
+    ['pr-copy', 'pr-pdf', 'pr-whatsapp'].forEach(function (id) { byId(id).disabled = !enabled; });
+    if (enabled) {
+      byId('pr-whatsapp').disabled = !report.recipient;
+    }
+  }
+  function invalidate() {
+    clearTimeout(copyResetTimer); byId('pr-copy').textContent = 'Copy text'; byId('pr-copy').classList.remove('pr-copied');
+    sequence++; report = null; actions(false); byId('pr-totals').replaceChildren(); byId('pr-orders').replaceChildren();
+    byId('pr-text').value = ''; byId('pr-warnings').textContent = ''; byId('pr-formula').textContent = ''; byId('pr-whatsapp-note').textContent = '';
+  }
+  async function request(path, body) {
+    var response = await fetch(API_BASE + '/order/publication-report' + path, {
+      method: 'POST', headers: { 'Content-Type': 'application/json', administrator: localStorage.getItem('co_admin_token') || '' }, body: JSON.stringify(body),
+    });
+    var result = await response.json();
+    if (!response.ok || result.success === false) throw new Error(response.status === 401 ? 'Sign in as an administrator to view this report.' : result.message || 'Report request failed.');
+    return result;
+  }
+  function render(data) {
+    report = data;
+    byId('pr-status').textContent = data.publisherName + ' · ' + (data.date || 'All dates') + ' · ' + data.orderCount + ' orders · ' + data.units + ' books';
+    [['Book sales', cash(data.revenue)], ['Sale Price total', cash(data.baseSaleTotal)], ['Supplier cost', cash(data.cost)], ['Estimated gross profit', cash(data.profit)]].forEach(function (metric) {
+      var tile = document.createElement('div'); tile.textContent = metric[0]; var value = document.createElement('strong'); value.textContent = metric[1]; tile.append(value); byId('pr-totals').append(tile);
+    });
+    byId('pr-formula').textContent = 'Supplier cost = product Sale Price (before customer discount) × ' + (data.discountPercent === null ? '(set a wholesale discount in Publication Costs)' : (100 - data.discountPercent) + '% (' + data.discountPercent + '% discount)') + '. Gross profit = allocated book sales − supplier cost. Pending orders only; excludes shipping, packaging, payment fees, ads and returns.';
+    byId('pr-warnings').textContent = data.warnings.join('\n'); byId('pr-text').value = data.text;
+    data.rows.forEach(function (order, orderIndex) {
+      var row = document.createElement('tr');
+      var key = String(order.orderId), open = expandedOrders.has(key);
+      row.dataset.expanded = String(open);
+      var identity = document.createElement('td'); identity.className = 'pr-order-cell';
+      var number = document.createElement('strong'); number.className = 'pr-order-number'; number.textContent = '#' + order.orderId;
+      var idLabel = document.createElement('span'); idLabel.className = 'pr-courier-label'; idLabel.textContent = 'Steadfast ID';
+      var courier = document.createElement('span'); courier.className = 'pr-courier-id'; courier.textContent = order.steadfastId || 'Missing';
+      var courierGroup = document.createElement('div'); courierGroup.className = 'pr-courier-group'; courierGroup.append(idLabel, courier);
+      var compactProfit = document.createElement('div'); compactProfit.className = 'pr-compact-profit';
+      var profitLabel = document.createElement('small'); profitLabel.textContent = 'Gross profit';
+      var profitValue = document.createElement('strong'); profitValue.textContent = cash(order.profit); compactProfit.append(profitLabel, profitValue);
+      var bookCount = order.items.reduce(function (total, item) { return total + (item.quantity || 0); }, 0);
+      var toggle = document.createElement('button'); toggle.type = 'button'; toggle.className = 'pr-details-toggle';
+      toggle.setAttribute('aria-expanded', String(open)); toggle.setAttribute('aria-controls', 'pr-order-books-' + orderIndex);
+      toggle.textContent = bookCount + (bookCount === 1 ? ' book · ' : ' books · ') + (open ? 'Hide details ▴' : 'View details ▾');
+      toggle.addEventListener('click', function () {
+        var expanded = row.dataset.expanded !== 'true'; row.dataset.expanded = String(expanded);
+        if (expanded) expandedOrders.add(key); else expandedOrders.delete(key);
+        toggle.setAttribute('aria-expanded', String(expanded));
+        toggle.textContent = bookCount + (bookCount === 1 ? ' book · ' : ' books · ') + (expanded ? 'Hide details ▴' : 'View details ▾');
+      });
+      identity.append(number, compactProfit, courierGroup, toggle); row.append(identity);
+      var books = document.createElement('td'); books.className = 'pr-books-cell'; books.id = 'pr-order-books-' + orderIndex;
+      var list = document.createElement('ol'); list.className = 'pr-book-list';
+      order.items.forEach(function (item) {
+        var book = document.createElement('li');
+        var name = document.createElement('span'); name.className = 'pr-book-name'; name.textContent = (item.bundle ? item.bundle + ' — ' : '') + item.name;
+        var meta = document.createElement('span'); meta.className = 'pr-book-meta'; meta.textContent = 'Qty: ' + (item.quantity === null ? '?' : item.quantity) + ' · Sale Price ' + cash(item.baseSalePrice);
+        book.append(name, meta); list.append(book);
+      });
+      books.append(list); row.append(books);
+      [['Book sales', order.revenue], ['Sale Price total', order.baseSaleTotal], ['Supplier cost', order.cost], ['Gross profit', order.profit]].forEach(function (metric, index) {
+        var cell = document.createElement('td'); cell.className = 'pr-metric' + (index === 3 ? ' pr-profit' : '');
+        var label = document.createElement('span'); label.className = 'pr-metric-label'; label.textContent = metric[0];
+        var value = document.createElement('strong'); value.className = 'pr-metric-value'; value.textContent = cash(metric[1]);
+        cell.append(label, value); row.append(cell);
+      });
+      byId('pr-orders').append(row);
+    });
+    byId('pr-whatsapp-note').textContent = !data.recipient ? 'Copy text or PDF for this publication. WhatsApp destination is set only for As Sunnah Publications.' :
+      'Recipient: +880 1730-747001. Open WhatsApp prepares the message; press Send in WhatsApp.';
+    actions(data.shareable);
+  }
+  async function load() {
+    clearTimeout(timer); invalidate();
+    if (panel.hidden || !publication.value) return;
+    var current = sequence;
+    byId('pr-status').textContent = 'Loading supplier report…';
+    try {
+      var body = { publisherId: publication.value };
+      if (byId('pr-scope').value === 'day') body.date = byId('pr-date').value;
+      var result = await request('', body);
+      if (current === sequence) render(result.data);
+    } catch (error) { if (current === sequence) byId('pr-status').textContent = error.message; }
+  }
+  window.addEventListener('amol:order-filters', function (event) {
+    var body = event.detail, active = !!body.publisherId && body.filter && body.filter['courierStatus.status'] === 'in_review';
+    panel.hidden = !active;
+    if (!active) { clearTimeout(timer); invalidate(); filterKey = ''; return; }
+    var dates = body.filter.createdAt || {}, nextKey = body.publisherId + '|' + (dates.$gte || '') + '|' + (dates.$lte || '');
+    if (nextKey !== filterKey) {
+      filterKey = nextKey; byId('pr-date').value = dates.$gte || dates.$lte || today();
+    }
+    invalidate(); byId('pr-status').textContent = 'Loading supplier report…'; clearTimeout(timer); timer = setTimeout(load, 200);
+  });
+  byId('pr-scope').addEventListener('change', function () {
+    byId('pr-date-field').hidden = this.value !== 'day';
+    load();
+  });
+  byId('pr-date').addEventListener('change', load); byId('pr-reload').addEventListener('click', load);
+  byId('pr-copy').addEventListener('click', async function () {
+    if (!report || !report.shareable) return;
+    var current = sequence, button = byId('pr-copy');
+    clearTimeout(copyResetTimer); button.classList.remove('pr-copied');
+    try {
+      await navigator.clipboard.writeText(report.text);
+      if (current !== sequence) return;
+      button.textContent = 'Copied ✓'; void button.offsetWidth; button.classList.add('pr-copied');
+      byId('pr-status').textContent = 'Supplier message copied.';
+      copyResetTimer = setTimeout(function () { button.textContent = 'Copy text'; button.classList.remove('pr-copied'); }, 2200);
+    } catch (_error) {
+      if (current !== sequence) return;
+      button.textContent = 'Select & copy';
+      byId('pr-text').focus(); byId('pr-text').select(); byId('pr-status').textContent = 'Select and copy the message above.';
+    }
+  });
+  byId('pr-pdf').addEventListener('click', async function () {
+    if (!report || !report.shareable) return;
+    var snapshot = report, current = sequence; byId('pr-pdf').disabled = true;
+    byId('pr-status').textContent = 'Preparing supplier PDF…';
+    try {
+      var response = await fetch(API_BASE + '/order/publication-report/pdf', {
+        method: 'POST', headers: { 'Content-Type': 'application/json', administrator: localStorage.getItem('co_admin_token') || '' },
+        body: JSON.stringify(Object.assign({ publisherId: snapshot.publisherId }, snapshot.date ? { date: snapshot.date } : {})),
+      });
+      if (!response.ok) {
+        var error = await response.json(); throw new Error(error.message || 'Could not create the supplier PDF.');
+      }
+      var blob = await response.blob();
+      if (blob.type.indexOf('application/pdf') !== 0) throw new Error('The server did not return a PDF. Please retry.');
+      var url = URL.createObjectURL(blob), link = document.createElement('a');
+      link.href = url; link.download = 'supplier-orders-' + (snapshot.date || 'all-in-review') + '.pdf';
+      document.body.append(link); link.click(); link.remove();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 60000);
+      if (current === sequence) byId('pr-status').textContent = 'PDF downloaded. Open it to print or share.';
+    } catch (error) { if (current === sequence) byId('pr-status').textContent = error.message; }
+    finally { if (current === sequence && report) byId('pr-pdf').disabled = !report.shareable; }
+  });
+  byId('pr-whatsapp').addEventListener('click', function () {
+    if (!report || !report.shareable || !report.recipient) return;
+    window.open('https://wa.me/' + report.recipient + '?text=' + encodeURIComponent(report.text), '_blank', 'noopener,noreferrer');
+  });
+  actions(false);
+})();
+</script>

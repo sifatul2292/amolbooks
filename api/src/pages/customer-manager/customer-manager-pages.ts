@@ -81,11 +81,13 @@ export function customerManagerPages(root: string) {
           /(function buildRequestBody\(\) \{[\s\S]*?)    return body;/,
           `$1    var publication = document.getElementById('orderPublication');
     if (!isIncompleteView && publication && publication.value) body.publisherId = publication.value;
+    window.dispatchEvent(new CustomEvent('amol:order-filters', { detail: body }));
     return body;`,
         );
         page = page.replace(
           /<\/body>\s*<\/html>\s*$/i,
-          () => readFileSync(join(root, 'gtm-snippets/order-publication-filter.html'), 'utf8') + '</body></html>',
+          () => readFileSync(join(root, 'gtm-snippets/order-publication-filter.html'), 'utf8') +
+          readFileSync(join(root, 'gtm-snippets/order-publication-report.html'), 'utf8') + '</body></html>',
         );
         // Gift orders use the same order list, with their saved fulfilment details.
         const giftDetails = readFileSync(join(root, 'gtm-snippets', 'gift-order-admin.html'), 'utf8');
