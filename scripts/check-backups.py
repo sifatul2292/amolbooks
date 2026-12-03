@@ -97,6 +97,7 @@ class BackupChecks(unittest.TestCase):
         self.assertNotIn("reset --hard", script)
         self.assertNotIn("pm2 restart", script)
         self.assertNotIn("fsyncLock", script)
+        self.assertIn("NEEDRESTART_MODE=l DEBIAN_FRONTEND=noninteractive apt-get install", script, 'Package installation must defer service restarts')
 
     def test_low_disk_stops_before_starting_dump(self):
         with patch.object(backup.shutil, "disk_usage", return_value=shutil._ntuple_diskusage(100, 99, 1)), patch.object(backup.subprocess, "Popen") as process:

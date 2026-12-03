@@ -51,7 +51,8 @@ fi
 /usr/bin/python3 -c 'import sys; assert sys.version_info >= (3, 9), "Python 3.9+ required"'
 if ! command -v restic >/dev/null; then
   apt-get update
-  apt-get install -y --no-install-recommends restic ca-certificates
+  # Defer needrestart service restarts during this package install only.
+  NEEDRESTART_MODE=l DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends restic ca-certificates
 fi
 
 install -d -o root -g root -m 700 /etc/amolbooks-backup /var/lib/amolbooks-backup /usr/local/lib/amolbooks-backup

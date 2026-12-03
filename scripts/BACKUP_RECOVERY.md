@@ -17,7 +17,7 @@ Sources: [Backblaze S3 application keys](https://www.backblaze.com/docs/cloud-st
 
 ## Install on the VPS
 
-Requires a systemd-based Ubuntu/Debian server, Python 3.9+ and the official MongoDB Database Tools (`mongodump`). The installer uses the OS package repository to install Restic if missing. It does not replace Node/MongoDB, restart the site, change MongoDB settings, stop orders or run an application migration.
+Requires a systemd-based Ubuntu/Debian server, Python 3.9+ and the official MongoDB Database Tools (`mongodump`). The installer uses the OS package repository to install Restic if missing. That one package command sets NEEDRESTART_MODE=l and DEBIAN_FRONTEND=noninteractive, deferring service restarts without changing the server-wide update policy. If an older installer displays “Which services should be restarted?”, clear every selected service (including MongoDB/nginx), then choose OK. Review pending library restarts during a maintenance window after verifying backups. It does not replace Node/MongoDB, restart the site, change MongoDB settings, stop orders or run an application migration.
 
 ```bash
 cd /home/amolbooks

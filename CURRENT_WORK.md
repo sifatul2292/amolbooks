@@ -1,3 +1,9 @@
+## Defer package-triggered restarts during backup setup (2026-12-03)
+
+- Owner encountered Ubuntu's needrestart checklist with MongoDB/nginx selected while installing Restic. Advised clearing all selected services and choosing OK to defer restarts until a maintenance window after backup verification.
+- Scoped NEEDRESTART_MODE=l and DEBIAN_FRONTEND=noninteractive to the installer's single apt-get install command. This defers needrestart prompts/automatic service restarts for that operation without changing global update policy. Added a regression guard and documented the current-screen recovery. Backup schedule, seven-day retention and credentials are unchanged.
+- Backup regression/shell syntax and API build pass; lint retains its existing all-files-ignored failure. This does not alter the already-running remote installer; the owner must dismiss the current prompt as instructed. No services were restarted locally or remotely by this change.
+
 ## Seven-day-only backup retention (2026-12-03)
 
 - Owner requested backups only for the last seven days. Changed retention to a rolling seven-day window after each successful fresh backup, removing the daily-count/monthly archival rules. Pruning now follows that retention operation immediately; current snapshots retain any shared data they still need. The daily 03:30 Asia/Dhaka schedule is unchanged.
