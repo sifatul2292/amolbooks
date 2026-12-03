@@ -99,6 +99,67 @@ class BackupChecks(unittest.TestCase):
         self.assertNotIn("fsyncLock", script)
         self.assertIn("NEEDRESTART_MODE=l DEBIAN_FRONTEND=noninteractive apt-get install", script, 'Package installation must defer service restarts')
 
+    def test_retention_error_preserves_uploaded_snapshot_and_reports_redacted_cause(self):
+        snapshot = "a" * 64
+        def restic(*args):
+            if args[0] == "backup":
+                return json.dumps(dict(message_type="summary", snapshot_id=snapshot))
+            raise RuntimeError("retention provider error")
+        with patch.object(self.job, "dump_database"), patch.object(self.job, "restic", side_effect=restic), contextlib.redirect_stdout(io.StringIO()) as output:
+            with self.assertRaisesRegex(RuntimeError, "retention provider error"):
+                self.job.run()
+        state = json.loads((self.job.state / "status.json").read_text())
+        self.assertEqual(state["snapshot"], snapshot)
+        self.assertTrue(state["last_backup_at"])
+        self.assertEqual(state["phase"], "retention")
+        self.assertIn("Backup completed and uploaded", output.getvalue())
+        self.config.update(key_id="private-key-id", application_key="private-application-key")
+        secrets = [self.config[k] for k in ("password", "key_id", "application_key")] + ["secret# $literal"]
+        result = subprocess.CompletedProcess([], 1, "", "AccessDenied: " + " ".join(secrets))
+        with patch.object(backup.subprocess, "run", return_value=result):
+            with self.assertRaises(RuntimeError) as raised:
+                self.job.execute(["restic", "forget"])
+        text = str(raised.exception)
+        self.assertIn("Upload completed, but retention did not finish", text)
+        self.assertIn("AccessDenied", text)
+        self.assertNotIn("No retention is run", text)
+        self.assertTrue(all(secret not in text for secret in secrets))
+
+    def test_resume_requires_fresh_existing_snapshot_and_never_repeats_upload(self):
+        snapshot = "b" * 64
+        self.job.status(snapshot=snapshot[:8], last_backup_at=backup.now(), phase="retention")
+        def restic(*args):
+            if args[0] == "snapshots":
+                return json.dumps([dict(id=snapshot, time=backup.now())])
+            self.assertEqual(args[0], "forget")
+            self.assertIn("7d", args)
+            return ""
+        with patch.object(self.job, "restic", side_effect=restic) as command, patch.object(self.job, "dump_database") as dump:
+            self.job.retry_retention()
+        dump.assert_not_called()
+        self.assertEqual([call.args[0] for call in command.call_args_list], ["snapshots", "forget"])
+        self.assertTrue(json.loads((self.job.state / "status.json").read_text())["last_retention_at"])
+        for rows in ([], [dict(id=snapshot, time="2000-01-01T00:00:00Z")], [dict(id="c" * 64, time=backup.now())]):
+            with patch.object(self.job, "restic", return_value=json.dumps(rows)) as command:
+                with self.assertRaisesRegex(RuntimeError, "missing or older"):
+                    self.job.retry_retention()
+                self.assertEqual(command.call_count, 1)
+        self.job.status(phase="encrypted upload")
+        with patch.object(self.job, "restic") as command:
+            with self.assertRaisesRegex(RuntimeError, "did not reach a completed upload"):
+                self.job.retry_retention()
+            command.assert_not_called()
+
+    def test_forget_pruning_is_disk_monitored_and_stage_clears_stale_error(self):
+        with patch.object(self.job, "execute", return_value="") as execute:
+            self.job.restic("forget", "--prune")
+        self.assertTrue(execute.call_args.kwargs["watch_disk"])
+        self.job.status(error="previous failure", phase="starting")
+        self.job.set_stage("encrypted upload")
+        state = json.loads((self.job.state / "status.json").read_text())
+        self.assertEqual(state["phase"], "encrypted upload")
+        self.assertIsNone(state["error"])
+
     def test_low_disk_stops_before_starting_dump(self):
         with patch.object(backup.shutil, "disk_usage", return_value=shutil._ntuple_diskusage(100, 99, 1)), patch.object(backup.subprocess, "Popen") as process:
             with self.assertRaisesRegex(RuntimeError, "1 GiB"):
@@ -120,7 +181,7 @@ class BackupChecks(unittest.TestCase):
         harness = '''set -euo pipefail
 systemctl() { printf '%s\\n' "$*" >> "$CALL_LOG"; }
 systemd-analyze() { :; }
-python_stub() { printf '%s\\n' "$*" >> "$CALL_LOG"; [[ "$2" == run || "$2" == status ]]; }
+python_stub() { printf '%s\\n' "$*" >> "$CALL_LOG"; [[ "$2" == run || "$2" == status || "$2" == retry-retention || "$2" == verify ]]; }
 install() { local previous='' last=''; for arg in "$@"; do previous="$last"; last="$arg"; done; cp "$previous" "$last"; }
 '''
         log = self.root / "calls"
@@ -132,6 +193,26 @@ install() { local previous='' last=''; for arg in "$@"; do previous="$last"; las
         self.assertNotIn("restart amolbooks-backup.service", log.read_text())
         self.assertNotIn("configure", log.read_text())
         self.assertLess(log.read_text().index("amolbooks-backup.py run"), log.read_text().index("amolbooks-backup.py status"), 'An existing installation applies retention only through a fresh successful backup')
+        log.write_text("")
+        subprocess.run(["bash", "-c", harness + code, "resume-fixture", "--resume"], env=dict(os.environ, SCRIPT_DIR=str(ROOT / "scripts"), CALL_LOG=str(log)), capture_output=True, check=True)
+        calls = log.read_text()
+        self.assertNotIn("amolbooks-backup.py run", calls)
+        self.assertLess(calls.index("amolbooks-backup.py retry-retention"), calls.index("amolbooks-backup.py verify"))
+        self.assertEqual(credentials.read_bytes(), before)
+
+    def test_fresh_setup_resume_branch_never_uploads_and_verifies_after_retention(self):
+        script = (ROOT / "scripts/install-backups.sh").read_text()
+        branch = re.search(r'if \[ "\$\{1:-\}" = "--resume" \]; then\n  /usr/bin/python3 "\$BACKUP" retry-retention[\s\S]*?\nfi\n/usr/bin/python3 "\$BACKUP" verify', script)[0]
+        branch = branch.replace('/usr/bin/python3', 'python_stub')
+        for fail in (False, True):
+            log = self.root / ('resume-failure' if fail else 'resume-success')
+            harness = '''set -euo pipefail
+BACKUP=fixture-backup
+python_stub() { printf '%s\\n' "$2" >> "$CALL_LOG"; if [[ "$FAIL_RETENTION" == 1 && "$2" == retry-retention ]]; then return 1; fi; }
+'''
+            result = subprocess.run(['bash', '-c', harness + branch, 'fixture', '--resume'], env=dict(os.environ, CALL_LOG=str(log), FAIL_RETENTION='1' if fail else '0'), capture_output=True)
+            self.assertEqual(log.read_text().splitlines(), ['retry-retention'] if fail else ['retry-retention', 'verify'])
+            self.assertEqual(result.returncode, 1 if fail else 0)
 
     def test_cli_records_failure_without_secret_output(self):
         self.env.write_text(self.env.read_text().replace("PRODUCTION_BUILD=true", "PRODUCTION_BUILD=false"))
@@ -200,6 +281,7 @@ const p = JSON.parse(fs.readFileSync(0, 'utf8'));
                 timestamp = (dt.datetime.now() - dt.timedelta(days=days)).strftime("%Y-%m-%d %H:%M:%S")
                 self.job.restic("backup", "--host", backup.HOST, "--tag", tag, "--time", timestamp, str(self.app))
             self.job.run()
+            self.job.retry_retention()
             snapshots = json.loads(self.job.restic("snapshots", "--json"))
             own = [row for row in snapshots if backup.TAG in row.get("tags", [])]
             self.assertEqual(len(own), 2, 'Only recent and fresh recovery points remain; 8/30-day snapshots expire even with missed days')

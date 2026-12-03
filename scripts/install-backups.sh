@@ -2,6 +2,14 @@
 # Run on the production VPS as root after the Sunday safe pull.
 set -euo pipefail
 umask 077
+case "${1:-}" in
+  ""|--resume) ;;
+  *) echo 'Usage: sudo bash scripts/install-backups.sh [--resume]' >&2; exit 2 ;;
+esac
+if [ "$#" -gt 1 ]; then
+  echo 'Usage: sudo bash scripts/install-backups.sh [--resume]' >&2
+  exit 2
+fi
 
 if [ "${EUID}" -ne 0 ]; then
   echo 'Run: sudo bash scripts/install-backups.sh' >&2
@@ -39,8 +47,13 @@ if systemctl is-enabled --quiet amolbooks-backup.timer 2>/dev/null; then
   echo 'Updated to daily backups at 03:30 Asia/Dhaka; credentials/password retained and any running backup continues.'
   echo 'If external monitoring is configured, set its expected period to 24 hours.'
   systemctl list-timers 'amolbooks-backup*' --no-pager
-  echo 'Taking one fresh backup before applying the seven-day-only retention policy.'
-  /usr/bin/python3 /usr/local/lib/amolbooks-backup/amolbooks-backup.py run
+  if [ "${1:-}" = "--resume" ]; then
+    /usr/bin/python3 /usr/local/lib/amolbooks-backup/amolbooks-backup.py retry-retention
+    /usr/bin/python3 /usr/local/lib/amolbooks-backup/amolbooks-backup.py verify
+  else
+    echo 'Taking one fresh backup before applying the seven-day-only retention policy.'
+    /usr/bin/python3 /usr/local/lib/amolbooks-backup/amolbooks-backup.py run
+  fi
   /usr/bin/python3 /usr/local/lib/amolbooks-backup/amolbooks-backup.py status
   exit 0
 fi
@@ -63,10 +76,14 @@ echo 'Setting up encrypted backups for amolbooks-backups-shohan-2026.'
 echo 'Keep the encryption password outside the VPS; losing it prevents recovery.'
 echo 'The live logical MongoDB dump does not stop the site. Writes during export can span different times.'
 /usr/bin/python3 "$BACKUP" configure
-/usr/bin/python3 "$BACKUP" init
 
 # Do not enable timers until an actual upload and database-file read-back succeed.
-/usr/bin/python3 "$BACKUP" run
+if [ "${1:-}" = "--resume" ]; then
+  /usr/bin/python3 "$BACKUP" retry-retention
+else
+  /usr/bin/python3 "$BACKUP" init
+  /usr/bin/python3 "$BACKUP" run
+fi
 /usr/bin/python3 "$BACKUP" verify
 
 cat > /etc/systemd/system/amolbooks-backup.service <<'UNIT'

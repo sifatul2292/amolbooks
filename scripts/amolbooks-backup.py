@@ -143,9 +143,23 @@ class Backup:
         else:
             result = subprocess.run(command, env=env, capture_output=True, text=True, timeout=7200)
         if result.returncode:
-            # Command output may include credentials; retain only the executable/exit code.
-            raise RuntimeError("{} failed (exit {}); phase {}. No retention is run after a failed backup.".format(
-                Path(command[0]).name, result.returncode, self.stage))
+            name = Path(command[0]).name
+            action = name + (" " + command[1] if name == "restic" and len(command) > 1 else "")
+            message = "{} failed (exit {}); phase {}.".format(action, result.returncode, self.stage)
+            if self.stage == "retention":
+                message += " Upload completed, but retention did not finish; restore verification is still required."
+            if name == "restic":
+                # Provider errors are useful, but never expose saved credentials or DB passwords.
+                secrets = [self.config.get(key, "") for key in ("password", "key_id", "application_key")]
+                try:
+                    secrets.append(mongo_settings(self.app)[0]["password"])
+                except Exception:
+                    pass
+                detail = (result.stdout or "") + (result.stderr or "")
+                for secret in sorted(filter(None, secrets), key=len, reverse=True):
+                    detail = detail.replace(secret, "[REDACTED]")
+                message += "\n" + detail[-2000:]
+            raise RuntimeError(message)
         return result.stdout
 
     def restic(self, *arguments):
@@ -156,13 +170,19 @@ class Backup:
         if self.config.get("key_id"):
             env["AWS_ACCESS_KEY_ID"] = self.config["key_id"]
             env["AWS_SECRET_ACCESS_KEY"] = self.config["application_key"]
-        return self.execute(["restic", *arguments], env=env, watch_disk=arguments[0] in ("backup", "restore", "prune", "check"))
+        watched = arguments[0] in ("backup", "restore", "prune", "check") or (arguments[0] == "forget" and "--prune" in arguments)
+        return self.execute(["restic", *arguments], env=env, watch_disk=watched)
 
     def status(self, **updates):
         path = self.state / "status.json"
         previous = json.loads(path.read_text()) if path.exists() else {}
         previous.update(updates)
         write_json(path, previous)
+
+    def set_stage(self, stage):
+        self.stage = stage
+        self.status(phase=stage, last_run_at=now(), error=None)
+        print(stage + "...", flush=True)
 
     def notify(self, suffix=""):
         url = self.config.get("healthcheck_url", "")
@@ -179,7 +199,7 @@ class Backup:
         return True
 
     def dump_database(self):
-        self.stage = "MongoDB dump"
+        self.set_stage("MongoDB dump")
         settings, database = mongo_settings(self.app)
         self.staging.mkdir(parents=True, exist_ok=True, mode=0o700)
         destination = self.staging / "mongodb"
@@ -237,7 +257,7 @@ class Backup:
         self.paths_and_excludes()
         self.dump_database()
         paths, excludes = self.paths_and_excludes()
-        self.stage = "encrypted upload"
+        self.set_stage("encrypted upload")
         args = ["backup", "--json", "--host", HOST, "--tag", TAG]
         for path in excludes:
             args += ["--exclude", path]
@@ -248,18 +268,44 @@ class Backup:
         if not snapshot:
             raise RuntimeError("No completed snapshot id returned; backup is not marked successful")
         self.status(last_backup_at=now(), snapshot=snapshot)
-        self.stage = "retention"
-        self.restic("forget", "--host", HOST, "--tag", TAG, "--group-by", "host,tags",
-                    "--keep-within", "7d", "--prune")
+        print("Backup completed and uploaded. Snapshot:", snapshot, flush=True)
+        self.apply_retention()
         notified = self.notify()
         self.status(ok=True, last_run_at=now(), error=None, phase="complete",
                     monitoring_enabled=bool(self.config.get("healthcheck_url")), monitoring_ok=notified)
-        print("Backup completed and uploaded. Snapshot:", snapshot)
+
+    def apply_retention(self):
+        self.set_stage("retention")
+        self.restic("forget", "--host", HOST, "--tag", TAG, "--group-by", "host,tags",
+                    "--keep-within", "7d", "--prune")
+        self.status(last_retention_at=now())
+        print("Seven-day retention completed.", flush=True)
+
+    def retry_retention(self):
+        path = self.state / "status.json"
+        if not path.exists():
+            raise RuntimeError("No uploaded snapshot recorded; run the installer without --resume")
+        status = json.loads(path.read_text())
+        allowed_phases = ("retention", "retention complete", "complete", "locating uploaded snapshot",
+                          "repository integrity check", "read-back verification", "verification complete")
+        if status.get("phase") not in allowed_phases:
+            raise RuntimeError("Last operation did not reach a completed upload; run the installer without --resume")
+        recorded = status.get("snapshot", "")
+        if not re.fullmatch(r"[0-9a-f]{8,64}", recorded):
+            raise RuntimeError("No recorded uploaded snapshot; run the installer without --resume")
+        self.set_stage("locating uploaded snapshot")
+        rows = json.loads(self.restic("snapshots", "--json", "--host", HOST, "--tag", TAG))
+        matches = [row for row in rows if row["id"].startswith(recorded)]
+        if len(matches) != 1 or (dt.datetime.now(dt.timezone.utc) - snapshot_time(matches[0]["time"])).total_seconds() > 172800:
+            raise RuntimeError("Uploaded snapshot missing or older than 48 hours; run the installer without --resume")
+        print("Resuming from uploaded snapshot:", matches[0]["id"], flush=True)
+        self.apply_retention()
+        self.status(ok=True, last_run_at=now(), error=None, phase="retention complete")
 
     def verify(self):
-        self.stage = "repository integrity check"
+        self.set_stage("repository integrity check")
         self.restic("check")
-        self.stage = "read-back verification"
+        self.set_stage("read-back verification")
         rows = json.loads(self.restic("snapshots", "--json", "--host", HOST, "--tag", TAG, "--latest", "1"))
         if not rows:
             raise RuntimeError("No completed Amolbooks snapshot exists")
@@ -272,8 +318,8 @@ class Backup:
                 path = restored / "mongodb" / relative
                 if not path.resolve().is_relative_to(restored.resolve()) or checksum(path) != expected:
                     raise RuntimeError("Restored MongoDB dump checksum mismatch")
-        self.status(last_verified_at=now(), verified_snapshot=snapshot)
-        print("Read-back verified: encrypted repository and all MongoDB dump checksums. Snapshot:", snapshot)
+        self.status(last_verified_at=now(), verified_snapshot=snapshot, phase="verification complete")
+        print("Read-back verified: encrypted repository and all MongoDB dump checksums. Snapshot:", snapshot, flush=True)
 
     def maintain(self):
         status = json.loads((self.state / "status.json").read_text())
@@ -322,7 +368,7 @@ def configure(path):
 def main():
     os.umask(0o077)
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("command", choices=["configure", "init", "run", "verify", "maintain", "status"])
+    parser.add_argument("command", choices=["configure", "init", "run", "verify", "maintain", "status", "retry-retention"])
     parser.add_argument("--config", type=Path, default=CONFIG)
     args = parser.parse_args()
     if args.command == "configure":
@@ -336,6 +382,7 @@ def main():
     with backup.lock():
         try:
             if args.command == "init":
+                backup.set_stage("opening encrypted repository")
                 # Initialization never replaces an existing repository/password.
                 try:
                     backup.restic("cat", "config")
@@ -344,7 +391,7 @@ def main():
                     backup.restic("init")
                     print("Encrypted repository initialized")
             else:
-                getattr(backup, args.command)()
+                getattr(backup, args.command.replace("-", "_"))()
         except Exception as error:
             backup.status(ok=False, last_run_at=now(), error=str(error), phase=backup.stage)
             try:
