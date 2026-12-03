@@ -148,7 +148,7 @@ let connection;
   courierFails = false;
   order = await get(C);
   assert.equal(order.courierSchedule.status, 'failed');
-  assert.match(order.courierSchedule.error, /courier did not accept/);
+  assert.match(order.courierSchedule.error, /booking could not be confirmed/);
   const callsAfterFailure = courierCalls;
   await schedule.sendDue();
   assert.equal(courierCalls, callsAfterFailure, 'Failed orders wait for staff');

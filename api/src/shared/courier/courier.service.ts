@@ -122,10 +122,18 @@ export class CourierService {
     switch (providerName) {
       case 'Steadfast Courier':
         const steadfastApiUrl = 'https://portal.packzy.com/api/v1';
+        // Only the courier copy is shortened; the order and printed invoice keep every title.
+        const description = Array.from(payload.item_description || '');
+        const steadfastPayload = {
+          ...payload,
+          item_description: description.length > 255
+            ? description.slice(0, 252).join('') + '...'
+            : payload.item_description,
+        };
         try {
           const response = this.httpService.post(
             `${steadfastApiUrl}/create_order`,
-            payload,
+            steadfastPayload,
             {
               headers: {
                 'Content-Type': 'application/json',
@@ -136,19 +144,14 @@ export class CourierService {
             },
           );
           const res = await firstValueFrom(response);
-          return res.data;
+          return this.steadfastBookingResult(res.data, res.status);
         } catch (error) {
-          console.error(
-            'Steadfast Courier API Error:',
-            error.response?.data || error.message,
+          const result = this.steadfastBookingResult(
+            error.response?.data || { message: error.message },
+            error.response?.status,
           );
-          return {
-            success: false,
-            message: `Failed to create order with Steadfast Courier: ${
-              error.response?.data || error.message
-            }`,
-            statusCode: error.response?.status || 500,
-          };
+          this.logger.warn(`Steadfast booking failed: ${result.message}`);
+          return result;
         }
 
       case 'Pathao Courier':
@@ -216,6 +219,29 @@ export class CourierService {
           message: 'Courier provider not supported',
         };
     }
+  }
+  private steadfastBookingResult(data: any, httpStatus?: number) {
+    if (httpStatus === 200 && data?.status === 200 && data?.consignment?.consignment_id) return data;
+    const errors = data?.errors;
+    const fields = errors && typeof errors === 'object' && !Array.isArray(errors)
+      ? Object.keys(errors) : [];
+    const validationFields = ['recipient_name', 'recipient_phone', 'recipient_address',
+      'recipient_email', 'cod_amount', 'item_description', 'note'];
+    const details = fields.flatMap((field) =>
+      (Array.isArray(errors[field]) ? errors[field] : [errors[field]])
+        .filter((value) => typeof value === 'string' && value.trim())
+        .map((value) => `${field}: ${value}`),
+    ).join('; ');
+    return {
+      success: false,
+      message: (details || (typeof data?.message === 'string' && data.message) ||
+        'The courier did not accept this order.').slice(0, 1000),
+      // Invoice conflicts, server errors and timeouts may represent an existing parcel.
+      bookingRejected: [200, 400, 422].includes(httpStatus) &&
+        [400, 422].includes(Number(data?.status || httpStatus)) &&
+        !data?.consignment && fields.length > 0 &&
+        fields.every((field) => validationFields.includes(field)) && Boolean(details),
+    };
   }
   async createPathaoOrder(
     order: any,

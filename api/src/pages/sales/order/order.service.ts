@@ -4347,7 +4347,7 @@ export class OrderService {
         // });
 
         // Courier Manage
-        this.addSingleOrderToCourier({
+        await this.addSingleOrderToCourier({
           orderStatus: orderStatus,
           courierMethod: courierMethod,
           id: id,
@@ -4359,7 +4359,7 @@ export class OrderService {
         message: 'Order updated successfully',
       } as ResponsePayload;
     } catch (err) {
-      throw new InternalServerErrorException();
+      throw new InternalServerErrorException(err.message);
     }
   }
 
@@ -4480,7 +4480,7 @@ export class OrderService {
 
       // if (hasOrderStatus) {
       // Courier Manage
-      this.addMultipleOrderToCourier({
+      await this.addMultipleOrderToCourier({
         orderStatus: orderStatus,
         courierMethod: courierMethod,
         mIds: mIds,
@@ -4541,6 +4541,29 @@ export class OrderService {
    * addSingleOrderToCourier()
    * addMultipleOrderToCourier()
    */
+
+  private async createSteadfastOrder(
+    order: any,
+    config: CourierApiConfig,
+    payload: SteadfastCourierPayload,
+  ) {
+    const response = await this.courierService.createOrderWithProvider(config, payload);
+    if (response?.status === 200 && response?.consignment?.consignment_id) return response;
+    if (response?.bookingRejected === true) {
+      // Release only our claim after explicit field validation; uncertain outcomes stay locked.
+      await this.orderModel.updateOne({
+        _id: order._id,
+        ...unbookedOrderFilter(),
+        courierBookingStartedAt: order.courierBookingStartedAt,
+      }, { $unset: { courierBookingStartedAt: 1 } });
+      throw new BadRequestException(`Steadfast rejected the order: ${response.message}`);
+    }
+    throw new ConflictException(
+      `Steadfast booking could not be confirmed for invoice ${order.orderId}. ` +
+      'Check this invoice in Steadfast before retrying. ' +
+      (response?.message || ''),
+    );
+  }
 
   private async addSingleOrderToCourier(data: {
     orderStatus: any;
@@ -4611,7 +4634,8 @@ export class OrderService {
           // console.log('payload', payload);
 
           const courierResponse =
-            await this.courierService.createOrderWithProvider(
+            await this.createSteadfastOrder(
+              fOrder,
               courierApiConfig,
               payload,
             );
@@ -4829,7 +4853,8 @@ export class OrderService {
             // console.log('payload', payload);
 
             const courierResponse =
-              await this.courierService.createOrderWithProvider(
+              await this.createSteadfastOrder(
+                fOrder,
                 courierApiConfig,
                 payload,
               );
