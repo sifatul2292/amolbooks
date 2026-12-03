@@ -250,7 +250,7 @@ class Backup:
         self.status(last_backup_at=now(), snapshot=snapshot)
         self.stage = "retention"
         self.restic("forget", "--host", HOST, "--tag", TAG, "--group-by", "host,tags",
-                    "--keep-hourly", "24", "--keep-daily", "30", "--keep-monthly", "12")
+                    "--keep-daily", "30", "--keep-monthly", "12")
         notified = self.notify()
         self.status(ok=True, last_run_at=now(), error=None, phase="complete",
                     monitoring_enabled=bool(self.config.get("healthcheck_url")), monitoring_ok=notified)

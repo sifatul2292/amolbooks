@@ -15,8 +15,30 @@ if [ ! -t 0 ]; then
   echo 'Run from an interactive terminal; credential prompts must remain private.' >&2
   exit 1
 fi
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+write_backup_timer() {
+  cat > /etc/systemd/system/amolbooks-backup.timer <<'UNIT'
+[Unit]
+Description=Daily Amolbooks backups
+
+[Timer]
+OnCalendar=*-*-* 03:30:00 Asia/Dhaka
+Persistent=true
+Unit=amolbooks-backup.service
+
+[Install]
+WantedBy=timers.target
+UNIT
+}
 if systemctl is-enabled --quiet amolbooks-backup.timer; then
-  echo 'Backups are already installed; retaining the running setup and its encryption password.'
+  install -o root -g root -m 700 "$SCRIPT_DIR/amolbooks-backup.py" /usr/local/lib/amolbooks-backup/amolbooks-backup.py
+  write_backup_timer
+  systemd-analyze verify /etc/systemd/system/amolbooks-backup.timer
+  systemctl daemon-reload
+  systemctl restart amolbooks-backup.timer
+  echo 'Updated to daily backups at 03:30 Asia/Dhaka; credentials/password retained and any running backup continues.'
+  echo 'If external monitoring is configured, set its expected period to 24 hours.'
+  systemctl list-timers 'amolbooks-backup*' --no-pager
   /usr/bin/python3 /usr/local/lib/amolbooks-backup/amolbooks-backup.py status
   exit 0
 fi
@@ -30,7 +52,6 @@ if ! command -v restic >/dev/null; then
   apt-get install -y --no-install-recommends restic ca-certificates
 fi
 
-SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 install -d -o root -g root -m 700 /etc/amolbooks-backup /var/lib/amolbooks-backup /usr/local/lib/amolbooks-backup
 install -o root -g root -m 700 "$SCRIPT_DIR/amolbooks-backup.py" /usr/local/lib/amolbooks-backup/amolbooks-backup.py
 BACKUP=/usr/local/lib/amolbooks-backup/amolbooks-backup.py
@@ -65,19 +86,7 @@ PrivateTmp=true
 ProtectSystem=full
 UNIT
 
-cat > /etc/systemd/system/amolbooks-backup.timer <<'UNIT'
-[Unit]
-Description=Hourly Amolbooks backups
-
-[Timer]
-OnCalendar=hourly
-Persistent=true
-RandomizedDelaySec=300
-Unit=amolbooks-backup.service
-
-[Install]
-WantedBy=timers.target
-UNIT
+write_backup_timer
 
 cat > /etc/systemd/system/amolbooks-backup-maintenance.service <<'UNIT'
 [Unit]
@@ -116,5 +125,5 @@ systemctl daemon-reload
 systemctl enable --now amolbooks-backup.timer amolbooks-backup-maintenance.timer
 systemctl list-timers 'amolbooks-backup*' --no-pager
 /usr/bin/python3 "$BACKUP" status
-echo 'Installed: first upload/read-back passed; hourly backups and weekly maintenance are enabled.'
+echo 'Installed: first upload/read-back passed; daily backups at 03:30 Asia/Dhaka and weekly maintenance are enabled.'
 echo 'Optional external alerts require a Healthchecks URL. Status above states whether it is configured.'

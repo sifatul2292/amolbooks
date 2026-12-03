@@ -29,14 +29,14 @@ The interactive installer asks for the two B2 credentials and your new encryptio
 
 The first run initializes the repository, makes a real off-server backup, checks the repository and restores the exported MongoDB files into a disposable local directory to compare all checksums. Only after those pass are the timers enabled. This read-back does **not** write to the live database, and is not a complete fresh-server disaster-recovery drill.
 
-Rerunning the installer while the hourly timer is enabled retains the existing installation/password and shows status. It never silently generates a different encryption key. To deploy a future runner update, review it and copy it explicitly using `sudo install -m 700 scripts/amolbooks-backup.py /usr/local/lib/amolbooks-backup/amolbooks-backup.py`.
+Rerunning the installer while the timer is enabled updates the runner and daily schedule, preserves the existing configuration/password and restarts only the timer. Any running backup continues. It never silently generates a different encryption key. If previously using hourly monitoring, update the external check to expect one backup every 24 hours.
 
 ## Coverage and schedule
 
-- **Hourly, with up to five minutes of jitter:** a database-specific logical BSON dump, all `api/upload` content (including custom static pages), deployed application/source files and compiled UI/admin, `.env`, nginx/TLS/MongoDB/service/cron configuration and saved PM2 process dumps where present. Symlinked uploads/build targets are included explicitly.
+- **Daily at 03:30 Asia/Dhaka (Bangladesh time):** a database-specific logical BSON dump, all `api/upload` content (including custom static pages), deployed application/source files and compiled UI/admin, `.env`, nginx/TLS/MongoDB/service/cron configuration and saved PM2 process dumps where present. Symlinked uploads/build targets are included explicitly. A missed run is caught up when the server returns. Data created since the last successful backup is not yet protected; a daily schedule can leave roughly a day's changes at risk.
 - Metadata records database name, collection-file hashes, tool versions, app path and available Git HEAD. Actual deployed files are backed up even when different from Git HEAD.
 - Dependencies, Git internals, npm/Node caches, temporary/output directories, old backup/snapshot copies, logs, shell history and personal SSH/AWS credentials are excluded. Install the matching runtime/dependencies again during recovery; never copy Mac `node_modules` to the VPS.
-- Keep up to **24 hourly**, **30 daily** and **12 monthly** recovery points. Restic reuses identical data; these policies do not mean full duplicate copies every hour. Storage cost still depends on changed data and B2 hidden versions.
+- Keep up to **30 daily** and **12 monthly** recovery points. Restic reuses identical data; these policies do not mean full duplicate copies every day. Storage cost still depends on changed data and B2 hidden versions.
 - **Sunday 04:30 Asia/Dhaka:** prune data no retained snapshot needs, followed by a rotating quarter-of-repository data check. Pruning is skipped when no backup succeeded in the previous 48 hours. Runs share a local lock. Failed/partial uploads never trigger retention.
 - Last-run/last-success/verification status is stored in `/var/lib/amolbooks-backup/status.json`. Errors are nonzero exits; sensitive tool output is not copied into logs.
 - A free-space monitor stops dump/upload/read-back/maintenance processes below a 1 GiB reserve to reduce the risk of filling the live server's disk. Database exports use one collection worker to limit load. The first run needs space for both a logical dump and its read-back copy.
@@ -49,7 +49,7 @@ Strict point-in-time guarantees need a topology/permissions review and an oplog-
 
 ## Optional external failure alerts
 
-Local logs cannot alert you if the entire VPS disappears. For independent alerts, create a Healthchecks.io check named `Amolbooks backup`, with a one-hour period and a two-hour grace period, and configure its email notification integration. Enter its secret `https://hc-ping.com/...` URL in the installer's optional hidden prompt. Only start/success/failure signals are sent; no files, logs, customer details or credentials are transmitted to the monitoring service. [Healthchecks documentation](https://healthchecks.io/docs/)
+Local logs cannot alert you if the entire VPS disappears. For independent alerts, create a Healthchecks.io check named `Amolbooks backup`, with a 24-hour period and a two-hour grace period, and configure its email notification integration. Enter its secret `https://hc-ping.com/...` URL in the installer's optional hidden prompt. Only start/success/failure signals are sent; no files, logs, customer details or credentials are transmitted to the monitoring service. [Healthchecks documentation](https://healthchecks.io/docs/)
 
 Skipping the URL still enables backups, but **external alerts are not configured**. To add it later, use `sudoedit /etc/amolbooks-backup/config.json` and set `healthcheck_url` to the check's HTTPS ping URL, then run a manual backup. Monitoring outages do not prevent backups.
 

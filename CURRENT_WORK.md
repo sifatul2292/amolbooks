@@ -1,3 +1,9 @@
+## Daily Backblaze schedule (2026-12-03)
+
+- Owner changed the requested frequency from hourly to daily. The backup timer now runs once per day at 03:30 Asia/Dhaka, with persistent catch-up after downtime. Retention keeps 30 daily and 12 monthly recovery points; the hourly retention rule is removed. Weekly maintenance remains separate.
+- The installer now updates an already-enabled hourly installation: it copies the reviewed runner, rewrites/reloads/restarts only the backup timer and preserves the existing credential/encryption configuration. Any running backup service continues. Fresh installations retain first-upload/read-back gating. Existing Healthchecks checks should be changed to a 24-hour expected period; docs now reflect that and the daily recovery window.
+- Verification: backup tests include executing the existing-install Bash update path against isolated command/filesystem fixtures, preserving an existing password and checking the actual daily timer text/new runner without restarting a backup or requesting credentials. Full encrypted Restic/MongoDB/file restore regression, script syntax and API build pass; lint retains its existing ignored-glob failure. Live VPS schedule activation still requires safe pull and rerunning sudo bash scripts/install-backups.sh. Unrelated report work remains unstaged.
+
 ## Automated Backblaze backups (2026-12-03)
 
 - Prepared the owner's private Backblaze destination amolbooks-backups-shohan-2026 / s3.us-east-005.backblazeb2.com using Restic's S3-compatible backend under amolbooks/. No credentials were requested in chat, no Backblaze upload was made locally and no live database/site process was changed.

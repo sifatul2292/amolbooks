@@ -6,6 +6,7 @@ import io
 import json
 import os
 from pathlib import Path
+import re
 import shutil
 import subprocess
 import tempfile
@@ -85,7 +86,12 @@ class BackupChecks(unittest.TestCase):
     def test_installer_enables_only_after_verified_upload(self):
         script = (ROOT / "scripts/install-backups.sh").read_text()
         self.assertLess(script.index('python3 "$BACKUP" verify'), script.index("systemctl enable --now"))
-        self.assertIn("OnCalendar=hourly", script)
+        self.assertIn("OnCalendar=*-*-* 03:30:00 Asia/Dhaka", script)
+        self.assertNotIn("OnCalendar=hourly", script)
+        self.assertEqual(script.count("\n  write_backup_timer\n") + script.count("\nwrite_backup_timer\n"), 2, 'Both installed and fresh setups receive the daily timer')
+        self.assertIn("systemctl restart amolbooks-backup.timer", script)
+        self.assertNotIn("systemctl restart amolbooks-backup.service", script)
+        self.assertNotIn("--keep-hourly", (ROOT / "scripts/amolbooks-backup.py").read_text())
         self.assertIn("Persistent=true", script)
         self.assertNotIn("reset --hard", script)
         self.assertNotIn("pm2 restart", script)
@@ -96,6 +102,33 @@ class BackupChecks(unittest.TestCase):
             with self.assertRaisesRegex(RuntimeError, "1 GiB"):
                 self.job.execute(["mongodump"], watch_disk=True)
             process.assert_not_called()
+
+    def test_existing_hourly_installation_is_updated_without_new_secrets(self):
+        script = (ROOT / "scripts/install-backups.sh").read_text()
+        function = re.search(r"write_backup_timer\(\) \{[\s\S]*?\n\}", script)[0]
+        branch = re.search(r"if systemctl is-enabled[\s\S]*?\nfi", script)[0]
+        units, installed = self.root / "units", self.root / "installed"
+        units.mkdir(); installed.mkdir()
+        (units / "amolbooks-backup.timer").write_text("OnCalendar=hourly\n")
+        credentials = self.root / "existing-config.json"
+        backup.write_json(credentials, {"password": "keep-existing-encryption-password"})
+        before = credentials.read_bytes()
+        code = function + "\n" + branch
+        code = code.replace("/etc/systemd/system", str(units)).replace("/usr/local/lib/amolbooks-backup", str(installed)).replace("/usr/bin/python3", "python_stub")
+        harness = '''set -euo pipefail
+systemctl() { printf '%s\\n' "$*" >> "$CALL_LOG"; }
+systemd-analyze() { :; }
+python_stub() { printf '%s\\n' "$*" >> "$CALL_LOG"; [[ "$2" == status ]]; }
+install() { local previous='' last=''; for arg in "$@"; do previous="$last"; last="$arg"; done; cp "$previous" "$last"; }
+'''
+        log = self.root / "calls"
+        subprocess.run(["bash", "-c", harness + code], env=dict(os.environ, SCRIPT_DIR=str(ROOT / "scripts"), CALL_LOG=str(log)), capture_output=True, check=True)
+        self.assertEqual(credentials.read_bytes(), before)
+        self.assertIn("OnCalendar=*-*-* 03:30:00 Asia/Dhaka", (units / "amolbooks-backup.timer").read_text())
+        self.assertEqual((installed / "amolbooks-backup.py").read_bytes(), (ROOT / "scripts/amolbooks-backup.py").read_bytes())
+        self.assertIn("restart amolbooks-backup.timer", log.read_text())
+        self.assertNotIn("restart amolbooks-backup.service", log.read_text())
+        self.assertNotIn("configure", log.read_text())
 
     def test_cli_records_failure_without_secret_output(self):
         self.env.write_text(self.env.read_text().replace("PRODUCTION_BUILD=true", "PRODUCTION_BUILD=false"))
