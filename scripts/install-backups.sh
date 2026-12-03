@@ -30,7 +30,7 @@ Unit=amolbooks-backup.service
 WantedBy=timers.target
 UNIT
 }
-if systemctl is-enabled --quiet amolbooks-backup.timer; then
+if systemctl is-enabled --quiet amolbooks-backup.timer 2>/dev/null; then
   install -o root -g root -m 700 "$SCRIPT_DIR/amolbooks-backup.py" /usr/local/lib/amolbooks-backup/amolbooks-backup.py
   write_backup_timer
   systemd-analyze verify /etc/systemd/system/amolbooks-backup.timer
