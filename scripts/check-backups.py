@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Local backup/restore proof. Requires restic, MongoDB tools, local mongod and API dependencies."""
 import contextlib
+import datetime as dt
 import importlib.util
 import io
 import json
@@ -118,7 +119,7 @@ class BackupChecks(unittest.TestCase):
         harness = '''set -euo pipefail
 systemctl() { printf '%s\\n' "$*" >> "$CALL_LOG"; }
 systemd-analyze() { :; }
-python_stub() { printf '%s\\n' "$*" >> "$CALL_LOG"; [[ "$2" == status ]]; }
+python_stub() { printf '%s\\n' "$*" >> "$CALL_LOG"; [[ "$2" == run || "$2" == status ]]; }
 install() { local previous='' last=''; for arg in "$@"; do previous="$last"; last="$arg"; done; cp "$previous" "$last"; }
 '''
         log = self.root / "calls"
@@ -129,6 +130,7 @@ install() { local previous='' last=''; for arg in "$@"; do previous="$last"; las
         self.assertIn("restart amolbooks-backup.timer", log.read_text())
         self.assertNotIn("restart amolbooks-backup.service", log.read_text())
         self.assertNotIn("configure", log.read_text())
+        self.assertLess(log.read_text().index("amolbooks-backup.py run"), log.read_text().index("amolbooks-backup.py status"), 'An existing installation applies retention only through a fresh successful backup')
 
     def test_cli_records_failure_without_secret_output(self):
         self.env.write_text(self.env.read_text().replace("PRODUCTION_BUILD=true", "PRODUCTION_BUILD=false"))
@@ -192,7 +194,15 @@ const p = JSON.parse(fs.readFileSync(0, 'utf8'));
         try:
             self.env.write_text("PRODUCTION_BUILD=true\nDB_USERNAME=backup_fixture\nDB_PASSWORD=fixture-password\nDB_PORT=27017\nDB_NAME="+source+"\nAUTH_SOURCE="+source+"\n")
             self.job.restic("init")
+            # Synthetic history proves an age window, including gaps between backup days.
+            for days, tag in ((30, backup.TAG), (8, backup.TAG), (2, backup.TAG), (30, "other-backup")):
+                timestamp = (dt.datetime.now() - dt.timedelta(days=days)).strftime("%Y-%m-%d %H:%M:%S")
+                self.job.restic("backup", "--host", backup.HOST, "--tag", tag, "--time", timestamp, str(self.app))
             self.job.run()
+            snapshots = json.loads(self.job.restic("snapshots", "--json"))
+            own = [row for row in snapshots if backup.TAG in row.get("tags", [])]
+            self.assertEqual(len(own), 2, 'Only recent and fresh recovery points remain; 8/30-day snapshots expire even with missed days')
+            self.assertTrue(any("other-backup" in row.get("tags", []) for row in snapshots), 'Other backup sets are preserved')
             self.job.verify()
             status = json.loads((self.job.state / "status.json").read_text())
             self.assertTrue(status["ok"])

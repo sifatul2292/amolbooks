@@ -39,6 +39,8 @@ if systemctl is-enabled --quiet amolbooks-backup.timer; then
   echo 'Updated to daily backups at 03:30 Asia/Dhaka; credentials/password retained and any running backup continues.'
   echo 'If external monitoring is configured, set its expected period to 24 hours.'
   systemctl list-timers 'amolbooks-backup*' --no-pager
+  echo 'Taking one fresh backup before applying the seven-day-only retention policy.'
+  /usr/bin/python3 /usr/local/lib/amolbooks-backup/amolbooks-backup.py run
   /usr/bin/python3 /usr/local/lib/amolbooks-backup/amolbooks-backup.py status
   exit 0
 fi
@@ -125,5 +127,5 @@ systemctl daemon-reload
 systemctl enable --now amolbooks-backup.timer amolbooks-backup-maintenance.timer
 systemctl list-timers 'amolbooks-backup*' --no-pager
 /usr/bin/python3 "$BACKUP" status
-echo 'Installed: first upload/read-back passed; daily backups at 03:30 Asia/Dhaka and weekly maintenance are enabled.'
+echo 'Installed: first upload/read-back passed; daily backups at 03:30 Asia/Dhaka retain only the last seven days.'
 echo 'Optional external alerts require a Healthchecks URL. Status above states whether it is configured.'

@@ -1,3 +1,9 @@
+## Seven-day-only backup retention (2026-12-03)
+
+- Owner requested backups only for the last seven days. Changed retention to a rolling seven-day window after each successful fresh backup, removing the daily-count/monthly archival rules. Pruning now follows that retention operation immediately; current snapshots retain any shared data they still need. The daily 03:30 Asia/Dhaka schedule is unchanged.
+- Updating an installed setup now takes one fresh backup before applying the tighter retention, while preserving encryption credentials and any already-running backup. Failed/partial uploads still never expire older recovery points. Backblaze hidden versions remain subject to the separate bucket lifecycle policy, documented in the recovery guide.
+- Verification: actual encrypted Restic history with synthetic 30-day, 8-day and 2-day points proves old copies expire even when fewer than seven backup days exist, recent copies survive and other backup sets remain untouched. All nine backup checks, actual MongoDB/file restore, installer-update fixtures, syntax and API build pass; lint retains its pre-existing ignored-glob failure. VPS activation requires the Sunday safe pull and rerunning the backup installer; no live storage was modified locally.
+
 ## Daily Backblaze schedule (2026-12-03)
 
 - Owner changed the requested frequency from hourly to daily. The backup timer now runs once per day at 03:30 Asia/Dhaka, with persistent catch-up after downtime. Retention keeps 30 daily and 12 monthly recovery points; the hourly retention rule is removed. Weekly maintenance remains separate.
