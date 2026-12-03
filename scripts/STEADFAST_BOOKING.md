@@ -45,6 +45,15 @@ If the script refuses, check #17125 in the Steadfast panel. A found parcel needs
 its existing consignment reconciled; do not clear the marker or create another order.
 Unexpected missing-invoice response formats deliberately require review.
 
+If the previous script printed `Steadfast lookup failed or timed out`, the old
+lock was retained and Send to Courier will continue to refuse it. The updated
+script inspects Axios HTTP error responses as well as successful HTTP responses.
+It accepts HTTP 200 or 404 only with the explicit JSON missing-invoice result;
+HTML/route 404, authentication/server errors and network failures remain blocked.
+Failures show the HTTP/API status and a credential-redacted message, or a network
+error code such as `ECONNABORTED`. Return that output if recovery still refuses.
+This script-only follow-up needs a safe pull, without an API rebuild or restart.
+
 ## Local verification
 
 ```bash

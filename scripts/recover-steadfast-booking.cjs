@@ -28,14 +28,24 @@ async function recoverBooking({ Order, Setting, http, invoice, apply = false, no
       headers: { 'Api-Key': courier.apiKey, 'Secret-Key': courier.secretKey, Accept: 'application/json' },
       timeout: 10000,
     });
-  } catch (_) {
-    throw new Error('Steadfast lookup failed or timed out. Lock retained; check the courier panel.');
+  } catch (error) {
+    // Axios rejects non-2xx responses, including an explicit missing-invoice HTTP 404.
+    if (error.response) response = error.response;
+    else {
+      const code = /^[A-Z_0-9]{1,40}$/.test(String(error.code || '')) ? error.code : 'network error';
+      throw new Error(`Steadfast lookup failed (${code}). Lock retained; check the courier panel.`);
+    }
   }
-  // Accept only the provider's explicit missing-invoice result, never an HTTP/HTML 404.
-  if (response.status !== 200 || response.data?.status !== 404 ||
+  // A bare HTTP/HTML 404 is insufficient: require the provider's explicit invoice result.
+  if (![200, 404].includes(response.status) || response.data?.status !== 404 ||
       !/^(invalid invoice|invoice (not found|does not exist))\.?$/i.test(String(response.data?.message || '').trim()) ||
-      response.data?.consignment || response.data?.delivery_status)
-    throw new Error('Steadfast did not confirm that this invoice is missing. Lock retained; check the courier panel.');
+      response.data?.consignment || response.data?.delivery_status) {
+    let message = typeof response.data?.message === 'string' ? response.data.message : 'No JSON message';
+    for (const secret of [courier.apiKey, courier.secretKey]) message = message.split(secret).join('[redacted]');
+    const apiStatus = typeof response.data?.status === 'number' ? response.data.status : 'unknown';
+    throw new Error(`Steadfast lookup returned HTTP ${response.status}; API status ${apiStatus}; ` +
+      `message ${JSON.stringify(message.slice(0, 300))}. Lock retained; check the courier panel.`);
+  }
   if (!apply) return { invoice, readyToUnlock: true, changed: false };
   const { unbookedOrderFilter } = require('../api/dist/pages/guest-orders/guest-orders.policy');
   const result = await Order.collection.updateOne({
@@ -55,6 +65,7 @@ if (require.main === module) {
     process.exit(1);
   }
   const mongoose = lib('mongoose');
+  mongoose.set('strictQuery', false);
   (async () => {
     const env = {};
     for (const line of fs.readFileSync(path.join(root, 'api/.env'), 'utf8').split(/\r?\n/)) {

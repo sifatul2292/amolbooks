@@ -143,8 +143,17 @@ let connection;
   const recovery = (apply = false) => recoverBooking({ Order, Setting, http, invoice: '17125', apply });
   assert.equal((await recovery()).readyToUnlock, true);
   assert.deepEqual(await read(locked), locked, 'Dry run changes nothing');
+  // Axios rejects HTTP 404 before the old recovery code could inspect the invoice result.
+  const normalGet = http.get;
+  http.get = async () => { throw { response: { status: 404, data: { status: 404, message: 'Invalid Invoice' } } }; };
+  assert.equal((await recovery()).readyToUnlock, true, 'Explicit missing-invoice HTTP 404 is inspectable');
+  assert.deepEqual(await read(locked), locked, 'HTTP 404 dry run leaves the lock alone');
+  http.get = normalGet;
   for (lookup of [{ status: 200, data: { status: 200, delivery_status: 'in_review' } },
-    { status: 404, data: { status: 404, message: 'Invalid Invoice' } },
+    { status: 404, data: '<html>Not found</html>' },
+    { status: 404, data: { status: 404, message: 'Route not found' } },
+    { status: 401, data: { status: 404, message: 'Invalid Invoice' } },
+    { status: 500, data: { status: 404, message: 'Invalid Invoice' } },
     { status: 200, data: { status: 404, message: 'Unauthenticated' } },
     { status: 200, data: { status: 404, message: 'Invalid Invoice', consignment: { consignment_id: 1 } } }]) {
     await assert.rejects(recovery(true), /Lock retained/);
@@ -152,8 +161,30 @@ let connection;
   }
   lookup = { status: 200, data: { status: 404, message: 'Invalid Invoice' } };
   const originalGet = http.get;
-  http.get = async () => { throw Error('timeout'); };
-  await assert.rejects(recovery(true), /Lock retained/);
+  http.get = async () => { throw Object.assign(Error('private request config'), { code: 'ECONNABORTED' }); };
+  await assert.rejects(recovery(true), (error) => {
+    assert.match(error.message, /ECONNABORTED.*Lock retained/);
+    assert.ok(!error.message.includes('private request config'));
+    return true;
+  });
+  http.get = async () => { throw { response: { status: 401, data: { status: 401, message: 'Invalid key: fixture' } } }; };
+  await assert.rejects(recovery(true), (error) => {
+    assert.match(error.message, /HTTP 401.*API status 401.*\[redacted\].*Lock retained/);
+    assert.ok(!error.message.includes('fixture'));
+    return true;
+  });
+  assert.deepEqual(await read(locked), locked, 'Authentication and timeout diagnostics never unlock');
+  // Actual Axios + HTTP: the provider-specific JSON 404 survives Axios rejection.
+  const server = require('node:http').createServer((_req, res) => {
+    res.writeHead(404, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify({ status: 404, message: 'Invalid Invoice' }));
+  });
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+  try {
+    http.get = (_url, options) => lib('axios').get('http://127.0.0.1:' + server.address().port, options);
+    assert.equal((await recovery()).readyToUnlock, true);
+    assert.deepEqual(await read(locked), locked);
+  } finally { await new Promise((resolve) => server.close(resolve)); }
   http.get = async (...args) => {
     const response = await originalGet(...args);
     await Order.collection.updateOne({ _id: locked._id }, { $set: { courierBookingStartedAt: new Date() } });
@@ -162,7 +193,9 @@ let connection;
   await assert.rejects(recovery(true), /Order changed/);
   http.get = originalGet;
   await Order.collection.updateOne({ _id: locked._id }, { $set: { courierBookingStartedAt: locked.courierBookingStartedAt } });
+  http.get = async (...args) => { throw { response: { ...await originalGet(...args), status: 404 } }; };
   assert.equal((await recovery(true)).changed, true);
+  http.get = originalGet;
   const { courierBookingStartedAt, ...unchanged } = locked;
   assert.deepEqual(await read(locked), unchanged, 'Recovery changes only this lock');
   await assert.rejects(recovery(true), /No old booking lock/);
