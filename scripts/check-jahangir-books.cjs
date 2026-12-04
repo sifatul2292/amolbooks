@@ -33,7 +33,7 @@ function samplePdf(){
 async function setup(browser,options={}){
  const context=await browser.newContext({viewport:{width:1440,height:1050}}),errors=[],posts=[];
  let account=(options.existing||[]).map(item=>({_id:'cart-'+item.product,product:books.find(b=>b._id===item.product)||other,selectedQty:item.selectedQty,cartType:0,collectionSource:item.collectionSource}));
- const state={failLoad:!!options.failLoad,failAddAt:options.failAddAt||0,failDelete:!!options.failDelete,attempts:0,stock:options.stock||{},videoRequests:0,failVideo:false};
+ const state={failLoad:!!options.failLoad,failAddAt:options.failAddAt||0,failDelete:!!options.failDelete,attempts:0,stock:options.stock||{},videoRequests:0,failVideo:false,bookRequests:{},transientBookFailures:Object.assign({},options.transientBookFailures)};
  await context.addInitScript(({existing,auth})=>{if(!localStorage.getItem('Amolbooks_USER_CART_1'))localStorage.setItem('Amolbooks_USER_CART_1',JSON.stringify(existing));if(auth)window.__abCartAuthorization='Bearer fixture';},{existing:options.auth?[]:options.existing||[],auth:!!options.auth});
  await context.route('**/*',async route=>{
   const req=route.request(),u=new URL(req.url()),p=decodeURIComponent(u.pathname);
@@ -47,6 +47,8 @@ async function setup(browser,options={}){
    let data=[];
    if(p.includes('/product/get-by-slug/')){
     const slug=p.split('/').pop(),book=books.concat(addOnBooks).find(b=>b.slug===slug);
+    state.bookRequests[slug]=(state.bookRequests[slug]||0)+1;
+    if(state.transientBookFailures[slug]>0){state.transientBookFailures[slug]--;return route.fulfill({status:404,contentType:'application/json',body:JSON.stringify({success:false,message:'Temporary catalogue miss'})});}
     if(state.failLoad&&slug===books[0].slug||options.failAddOnLoad&&config.addOnSlugs.includes(slug))return route.fulfill({status:503,body:'unavailable'});
     data=book?{...book,weight:options.missingWeight&&slug===books[0].slug?null:book.weight,quantity:state.stock[slug]===undefined?20:state.stock[slug]}:other;
    }else if(p.includes('/product/get-products-by-ids')||p.includes('/product/get-all'))data=[...books,other];
@@ -88,7 +90,14 @@ async function select(page,indices){for(const input of await page.locator('[data
 async function main(){
  const browser=await chromium.launch({channel:'chrome',headless:true});
  try{
-  let t=await setup(browser,{existing:ids.map(product=>({product,selectedQty:1,collectionSource:'abdullah-jahangir'}))});
+  let t=await setup(browser,{transientBookFailures:{[books[3].slug]:1,[books[5].slug]:1}});
+  await t.page.locator('.aj-book').last().waitFor({timeout:3000});
+  assert.equal(await t.page.locator('.aj-book').count(),6,'Temporary product 404s recover without a manual retry');
+  assert.equal(t.state.bookRequests[books[3].slug],2);assert.equal(t.state.bookRequests[books[5].slug],2);
+  assert.equal(t.state.bookRequests[books[0].slug],1,'Successful reads are not repeated');
+  assert.equal(t.posts.length,0,'Automatic catalogue retry never changes carts or submits orders');
+  assert.deepEqual(t.errors,[]);await t.context.close();
+  t=await setup(browser,{existing:ids.map(product=>({product,selectedQty:1,collectionSource:'abdullah-jahangir'}))});
   await t.page.goto(origin+'/checkout');await t.page.locator('#ab-co-progress').waitFor({state:'attached'});
   for(const width of [1186,375]){await t.page.setViewportSize({width,height:1035});assert.equal(await t.page.locator('#ab-co-progress').isVisible(),false,'Legacy notebook message is hidden at '+width);assert.equal(await t.page.locator('#ab-co-giftrow').isVisible(),false,'Legacy gift row is hidden at '+width);assert.equal(await t.page.locator('#ab-checkout-gift').count(),0,'Collection books never earn a notebook');}await t.context.close();
   // Ordinary qualifying items still earn the gift, including in a mixed cart.
@@ -193,7 +202,7 @@ async function main(){
   t=await setup(browser,{failAddOnLoad:true});await ready(t.page);await t.page.locator('[data-aj-addon-retry]').waitFor();assert.equal(await t.page.locator('[data-aj-full-buy]').isEnabled(),true,'Add-on lookup failure leaves the main offer usable');await t.context.close();
   t=await setup(browser,{missingWeight:true});await ready(t.page);await select(t.page,[0,1]);assert.match(await t.page.locator('[data-aj-selected-delivery]').innerText(),/ওজনের তথ্য সম্পূর্ণ পাওয়া যায়নি/);await t.context.close();
   t=await setup(browser,{failShipping:true});await ready(t.page);assert.equal(await t.page.locator('[data-aj-full-buy]').isEnabled(),true,'Delivery estimate failure does not block purchase');assert.match(await t.page.locator('[data-aj-selected-delivery]').innerText(),/মূল ৬টি বই একসঙ্গে নিলে ডেলিভারি ফ্রি/);await t.context.close();
-  t=await setup(browser,{failLoad:true});await t.page.locator('[data-aj-retry]').waitFor();assert.equal(await t.page.locator('[data-aj-buy]').count(),0);t.state.failLoad=false;await t.page.locator('[data-aj-retry]').click();await ready(t.page);
+  t=await setup(browser,{failLoad:true});await t.page.locator('[data-aj-retry]').waitFor();assert.equal(t.state.bookRequests[books[0].slug],3,'Persistent failure stops after three attempts');assert.equal(await t.page.locator('[data-aj-buy]').count(),0);t.state.failLoad=false;await t.page.locator('[data-aj-retry]').click();await ready(t.page);
   await t.page.setViewportSize({width:375,height:900});await t.page.goto(origin+'/product-list');assert.equal(await t.page.locator('#ab-jahangir-books').count(),0,'Ordinary catalogue is untouched');assert.equal(await t.page.locator('app-header .bottom-nav').isVisible(),true,'Bottom nav returns on other routes');await t.page.goBack();await ready(t.page);assert.equal(await t.page.locator('app-header .bottom-nav').isVisible(),false,'Collection return hides nav again');await t.context.close();
   console.log('Six-book collection passed: six catalogue titles, reader quotes/reviewer names without retailer details, simplified hero and revised heading, weight/slab estimates, checkout weight/zone/quantity/fallback, native shell, selection/totals, one/two/all, responsive layouts, all six PDF readers/close controls, click-to-load video/no initial video transfer/retry, single on-page purchase action, no cart detour, native checkout quantities, notebook exclusion, stock, scroll stability, loading and route cleanup.');
  }finally{await browser.close();}

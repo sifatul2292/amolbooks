@@ -288,7 +288,17 @@ html.ab-jahangir-collection app-header .bottom-nav { display:none!important; }
  function chosen(){return books.filter(function(book){return selected[book.slug]&&available(book);}).concat(addOnSelected&&addOnAvailable()?addOnBooks:[]);}
  function fullSet(items){return books.length===6&&books.every(function(book){return items.some(function(item){return item.slug===book.slug;});});}
  function href(book){return '/product-details/'+encodeURIComponent(book.slug);}
- function get(path){return fetch(API+path,{credentials:'omit',cache:'no-store'}).then(function(r){if(!r.ok)throw Error('load');return r.json();});}
+ function get(path,attempt){
+  attempt=attempt||0;
+  return fetch(API+path,{credentials:'omit',cache:'no-store'}).then(function(r){
+   if(!r.ok){var error=Error('load');error.retryable=r.status===404||r.status===408||r.status===429||r.status>=500;throw error;}
+   return r.json();
+  }).catch(function(error){
+   // Live product reads can briefly return 404, then succeed; never retry order writes.
+   if(attempt>=2||error.retryable===false)throw error;
+   return new Promise(function(resolve){setTimeout(resolve,350*(attempt+1));}).then(function(){return get(path,attempt+1);});
+  });
+ }
  function load(){
   if(loading)return;loading=true;failed=false;
   get('/shipping-charge/get').then(function(result){shipping=result.data;update();}).catch(function(){});
