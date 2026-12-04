@@ -18,7 +18,7 @@ const { DeliveryZoneService } = require('../api/dist/shared/delivery-zone/delive
 const { UtilsService } = require('../api/dist/shared/utils/utils.service');
 const { PaymentService } = require('../api/dist/pages/payment/payment.service');
 const { hasFreeDeliveryJahangirSet } = require('../api/dist/shared/utils/package-free-delivery.util');
-const { setup, ready, select, books, shipping, origin, other } = require('./check-jahangir-books.cjs');
+const { setup, ready, select, books, addOnBooks, shipping, origin, other } = require('./check-jahangir-books.cjs');
 const { chromium } = require('playwright');
 let connection, app, browser;
 (async () => {
@@ -29,7 +29,7 @@ let connection, app, browser;
   const Shipping = connection.model('ShippingCharge', ShippingChargeSchema);
   const Unique = connection.model('UniqueId', new mongoose.Schema({ orderId: Number }));
   await Promise.all([Products.init(), Orders.init()]);
-  await Products.create(books.map((book) => ({ ...book, _id: new mongoose.Types.ObjectId(book._id), costPrice: 100 })));
+  await Products.create(books.concat(addOnBooks).map((book) => ({ ...book, _id: new mongoose.Types.ObjectId(book._id), costPrice: 100 })));
   await Shipping.collection.insertOne(shipping);
   const service = Object.create(OrderService.prototype);
   let backgrounds = 0, purchases = 0;
@@ -46,6 +46,10 @@ let connection, app, browser;
     Module({ controllers: [OrderController], providers: [{ provide: OrderService, useValue: service }] })(FixtureModule);
     app = await NestFactory.create(FixtureModule, { logger: false });
     if (process.env.COLLECTION_CHECKOUT_PREVIEW === '1') {
+      app.getHttpAdapter().getInstance().get('/api/product/get-by-slug/:slug', async (req, res) => {
+        const book = await Products.findOne({slug:req.params.slug}).lean();
+        return book ? res.json({success:true,data:book}) : res.sendStatus(404);
+      });
       app.getHttpAdapter().getInstance().get('/api/payment/eps/config', (_req, res) => res.json({success:true,data:{enabled:true}}));
       app.getHttpAdapter().getInstance().get('/api/payment/eps/status/:id', async (req, res) => {
         if (!mongoose.Types.ObjectId.isValid(req.params.id)) return res.sendStatus(404);
@@ -57,7 +61,7 @@ let connection, app, browser;
     return 'http://127.0.0.1:' + app.getHttpServer().address().port;
   }
   if (process.env.COLLECTION_CHECKOUT_PREVIEW === '1') {
-    for (const book of books) {
+    for (const book of books.concat(addOnBooks)) {
       const response = await fetch('https://apisub.amolbooks.com/api/product/get-by-slug/' + encodeURIComponent(book.slug));
       const data = (await response.json()).data;
       if (!response.ok || !data || String(data._id) !== book._id) throw new Error('Preview catalogue could not be verified');
@@ -116,15 +120,36 @@ let connection, app, browser;
   assert.match(payment.epsResultUrl(saved, 'paid'), /checkout\/order-success\/.*\?payment=paid&collection=abdullah-jahangir/);
   assert.match(payment.epsResultUrl({ _id: saved._id }, 'paid'), /checkout\/order-success/, 'ordinary payment returns remain unchanged');
 
+  // The optional five-volume set preserves the original six-title delivery condition.
+  const expandedSlugs = slugs.concat(addOnBooks.map(book => book.slug));
+  const expandedQuote = (await service.quoteCollection(quoteBody(expandedSlugs))).data;
+  assert.equal(expandedQuote.bookTotal, 2793); assert.equal(expandedQuote.deliveryCharge, 0);
+  assert.equal(expandedQuote.items.length, 11);
+  const partialWithAddOn = [slugs[0], ...addOnBooks.map(book => book.slug)];
+  assert.ok((await service.quoteCollection(quoteBody(partialWithAddOn))).data.deliveryCharge > 0, 'Six arbitrary titles do not qualify');
+  assert.ok((await service.quoteCollection(quoteBody(addOnBooks.map(book => book.slug)))).data.deliveryCharge > 0, 'The add-on alone does not qualify');
+  await Products.updateOne({slug:addOnBooks[0].slug}, {$set:{quantity:0}});
+  await assert.rejects(service.quoteCollection(quoteBody(expandedSlugs)), /no longer available/);
+  await Products.updateOne({slug:addOnBooks[0].slug}, {$set:{quantity:20}});
+  const expandedOrder = (await service.checkoutCollection(body(token(), {bookSlugs:expandedSlugs, expectedTotal:2793}))).data;
+  const expandedSaved = await Orders.findById(expandedOrder._id).lean();
+  assert.equal(expandedSaved.orderedItems.length, 11); assert.equal(expandedSaved.grandTotal, 2793);
+  assert.ok(expandedSaved.orderedItems.every(item => item.costPriceAtOrder === 100));
+  assert.equal(expandedSaved.freeGift, undefined);
+
   const apiOrigin = await startApi();
   const call = (route, value) => fetch(apiOrigin + route, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(value) });
   for (const invalid of [{ ...body(), grandTotal: 1 }, { ...body(), freeDelivery: true }, { ...body(), name: '' }, { ...body(), phoneNo: '12' }, { ...body(), requestId: 'short' }, { ...body(), bookSlugs: ['other-book'] }, { ...body(), paymentType: 'paid' }]) {
     assert.equal((await call('/api/order/collection-checkout', invalid)).status, 400);
   }
+  assert.equal((await call('/api/order/collection-quote', quoteBody(expandedSlugs))).status, 201, 'HTTP validation accepts the eleven catalogue titles');
+  assert.equal((await call('/api/order/collection-quote', quoteBody(expandedSlugs, {collection:'sahabi-series'}))).status, 400, 'Other collections cannot order this add-on');
   const beforeBrowser = await Orders.countDocuments();
   browser = await chromium.launch({ channel: 'chrome', headless: true });
   let lostResponse = false, gatewayFail = false, paymentState = 'unpaid', gatewayState = null, attempts = 0;
+  const quoteSelections=[];
   const bridge = async (route, req, pathname) => {
+    if(pathname==='/api/order/collection-quote')quoteSelections.push(req.postDataJSON().bookSlugs);
     if (pathname === '/api/payment/eps/config') return route.fulfill({contentType:'application/json',body:JSON.stringify({success:true,data:{enabled:true}})});
     if (pathname === '/api/payment/init-ssl') {
       attempts++;
@@ -145,6 +170,28 @@ let connection, app, browser;
     await page.locator('#aj-checkout [type=submit]:not([disabled])').waitFor();
   };
   const thankYou=async(page)=>{await page.waitForURL(/\/checkout\/order-success\/[a-f0-9]{24}/);await page.locator('app-order-success .order-success-card').waitFor();await page.locator('.ab-order-summary').waitFor();};
+  const expandedBrowser = await setup(browser, {api:bridge, tracking:true, existing:[{product:other._id, selectedQty:2}]});
+  await ready(expandedBrowser.page);await expandedBrowser.page.locator('[data-aj-addon-toggle]').waitFor();
+  await expandedBrowser.page.waitForFunction(()=>document.querySelector('[data-aj-checkout-total]').textContent.includes('২,০০৪'));
+  assert.deepEqual(quoteSelections.at(-1),slugs,'No add-on slugs reach the server before explicit selection');
+  await expandedBrowser.page.locator('[data-aj-addon-toggle]').click();
+  await expandedBrowser.page.waitForFunction(()=>document.querySelector('[data-aj-checkout-total]').textContent.includes('২,৭৯৩'));
+  assert.deepEqual(quoteSelections.at(-1),expandedSlugs,'Selection includes all five volumes');
+  await expandedBrowser.page.locator('[data-aj-addon-toggle]').click();
+  await expandedBrowser.page.waitForFunction(()=>document.querySelector('[data-aj-checkout-total]').textContent.includes('২,০০৪'));
+  assert.deepEqual(quoteSelections.at(-1),slugs,'Deselecting removes every add-on from the server quote');
+  await expandedBrowser.page.reload();await ready(expandedBrowser.page);
+  await expandedBrowser.page.locator('[data-aj-addon-toggle][aria-pressed=false]').waitFor();
+  assert.equal(await expandedBrowser.page.locator('.aj-selected-list li').count(),6,'Deselecting stays deselected after reload');
+  await expandedBrowser.page.locator('[data-aj-addon-toggle]').click();
+  await fill(expandedBrowser.page);
+  await expandedBrowser.page.waitForFunction(()=>document.querySelector('[data-aj-checkout-total]').textContent.includes('২,৭৯৩'));
+  await expandedBrowser.page.locator('#aj-checkout [type=submit]').click();await thankYou(expandedBrowser.page);
+  const expandedPurchase=await expandedBrowser.page.evaluate(()=>JSON.parse(sessionStorage.getItem('_pendingPurchase')));
+  assert.equal(expandedPurchase.ecommerce.items.length,11);assert.equal(expandedPurchase.ecommerce.value,2793);assert.equal(expandedPurchase.ecommerce.shipping,0);
+  const storedExpanded=await Orders.findById(expandedBrowser.page.url().match(/order-success\/([a-f0-9]{24})/)[1]).lean();
+  assert.equal(storedExpanded.orderedItems.length,11);assert.equal(expandedBrowser.posts.length,0,'Expanded checkout preserves existing carts');
+  assert.deepEqual(expandedBrowser.errors,[]);await expandedBrowser.context.close();
   for (const auth of [false, true]) {
     let t = await setup(browser, { auth, api: bridge, tracking: true, existing: [{ product: other._id, selectedQty: 2 }] });
     if(!auth)await t.page.goto(origin+'/product-list?collection=abdullah-jahangir&utm_source=fixture&utm_campaign=collection-test&fbclid=fixture-click');
@@ -174,7 +221,7 @@ let connection, app, browser;
     await t.page.reload();await thankYou(t.page);await t.page.evaluate(()=>{window.__amolGtmReady=true;window.dispatchEvent(new Event('amol-gtm-ready'));});assert.equal(await t.page.evaluate(()=>JSON.parse(sessionStorage.getItem('fixture-events')||'[]').concat(window.dataLayer||[]).filter(event=>event&&event.event==='purchase_stape').length),1,'Refreshing thank-you never repeats Purchase');
     assert.deepEqual(t.errors, []); await t.context.close();
   }
-  assert.equal(await Orders.countDocuments(), beforeBrowser + 2, 'double taps produced one order per buyer');
+  assert.equal(await Orders.countDocuments(), beforeBrowser + 3, 'expanded checkout and double taps produced one order per buyer');
   let t = await setup(browser, { api: bridge, tracking: true }); await ready(t.page); await fill(t.page);
   lostResponse = true; await t.page.locator('#aj-checkout [type=submit]').click();
   await t.page.waitForFunction(() => document.querySelector('[data-aj-checkout-message]').textContent.includes('একই অনুরোধ'));

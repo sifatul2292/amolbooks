@@ -183,6 +183,71 @@ html.ab-jahangir-collection app-header .bottom-nav { display:none!important; }
 .aj-free-delivery { margin-top:12px!important; color:var(--aj-green); font-weight:600; }
 .aj-full-offer { margin-top:14px; }
 .aj-full-offer > strong { display:block; color:var(--aj-green); font-size:25px; }
+.aj-hero-saving { display:flex; align-items:center; gap:14px; flex-wrap:wrap; color:var(--aj-muted); font-size:16px; }
+.aj-hero-saving span { color:var(--aj-green); }
+.aj-hero-saving[hidden] { display:none!important; }
+.aj-more { color:var(--aj-muted); font-size:13px; }
+.aj-more summary { display:inline-flex; align-items:center; min-height:44px; color:var(--aj-green); cursor:pointer; text-decoration:underline; text-underline-offset:3px; }
+.aj-more p { padding-bottom:8px; }
+.aj-checkout-addon { margin-bottom:24px; }
+/* Hallmark · component: optional book offer · editorial · pre-emit critique: P5 H5 E5 S5 R5 V4 */
+.aj-addon { --aj-addon-paper:#fff4da; --aj-addon-edge:#d1a04c; --aj-addon-accent:#893b13; --aj-addon-banner:#f2d18d; --aj-addon-banner-ink:#603009; --aj-addon-hover:#fffaf0; --aj-addon-shadow:#ead6ae; display:grid; grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr); gap:24px; align-items:center; border:2px solid var(--aj-addon-edge); border-radius:12px; background:var(--aj-addon-paper); box-shadow:0 4px 0 var(--aj-addon-shadow); }
+.aj-addon > * { min-width:0; }
+.aj-addon-banner { grid-column:1 / -1; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px 12px; padding:12px 20px; border-radius:10px 10px 0 0; background:var(--aj-addon-banner); color:var(--aj-addon-banner-ink); font-size:16px; font-weight:600; }
+.aj-addon-banner small { font-size:12px; font-weight:400; }
+.aj-addon-intro { grid-column:1 / -1; padding:0 22px; }
+#ab-jahangir-books .aj-addon .aj-addon-ramadan { margin:0; font-size:28px; line-height:1.55; }
+.aj-addon-season { display:block; margin-bottom:8px; color:var(--aj-addon-accent); font-size:16px; font-weight:500; }
+.aj-addon-ramadan mark { padding:0 5px; border-radius:4px; background:var(--aj-soft); color:var(--aj-green); box-decoration-break:clone; -webkit-box-decoration-break:clone; }
+.aj-addon-ramadan strong { color:var(--aj-green); font-weight:700; }
+.aj-addon-copy { padding:0 22px 18px 0; }
+.aj-addon-kicker { color:var(--aj-addon-accent); font-size:14px; font-weight:600; }
+#ab-jahangir-books .aj-addon h2 { margin-top:4px; color:var(--aj-addon-accent); font-size:31px; line-height:1.35; overflow-wrap:anywhere; }
+.aj-addon-author { display:flex; align-items:center; gap:10px; margin-bottom:14px; }
+.aj-addon-author img { flex:none; width:48px; height:48px; border:2px solid var(--aj-paper); border-radius:50%; object-fit:cover; }
+.aj-addon-author p { min-width:0; color:var(--aj-green); font-size:14px; font-weight:500; line-height:1.5; }
+#ab-jahangir-books .aj-addon-book-title { color:var(--aj-addon-accent); font-size:27px; line-height:1.4; font-weight:600; }
+.aj-addon-volumes { margin-top:4px!important; color:var(--aj-addon-accent); font-size:17px; }
+.aj-addon-description { margin-top:12px!important; color:var(--aj-ink); font-size:15px; }
+.aj-addon-delivery { margin-top:12px!important; color:var(--aj-green); font-size:14px; }
+.aj-addon-covers { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:8px; align-items:end; margin:0 0 24px 22px; padding-top:10px; }
+.aj-addon-covers a { min-width:0; text-align:center; }
+.aj-addon-covers img { display:block; width:100%; height:auto; aspect-ratio:2 / 2.8; object-fit:contain; filter:drop-shadow(2px 4px 2px var(--aj-addon-shadow)); }
+.aj-addon-covers a:first-child img { transform:rotate(-5deg); }
+.aj-addon-covers a:last-child img { transform:rotate(5deg); }
+.aj-addon-covers span { display:block; margin-top:8px; color:var(--aj-muted); font-size:12px; }
+.aj-addon-price { display:flex; align-items:baseline; flex-wrap:wrap; gap:8px 10px; margin-block:14px!important; color:var(--aj-addon-accent); }
+.aj-addon-price strong { font-size:30px; }
+.aj-addon-price s { color:var(--aj-muted); font-size:15px; }
+.aj-addon-price span { padding:2px 8px; border-radius:4px; background:var(--aj-addon-banner); color:var(--aj-addon-banner-ink); font-size:13px; }
+.aj-addon button { max-width:100%; white-space:nowrap; }
+#ab-jahangir-books .aj-addon-choice { display:grid; grid-template-columns:24px minmax(0,1fr) auto; align-items:center; gap:10px; width:100%; min-height:66px; padding:12px; border:2px solid var(--aj-addon-accent); border-radius:9px; background:var(--aj-paper); color:var(--aj-addon-accent); box-shadow:0 3px 0 var(--aj-addon-shadow); cursor:pointer; text-align:left; }
+#ab-jahangir-books .aj-addon-choice:hover { background:var(--aj-addon-hover); }
+#ab-jahangir-books .aj-addon-choice:focus-visible { outline:3px solid var(--aj-addon-accent); outline-offset:3px; }
+#ab-jahangir-books .aj-addon-choice:active { transform:translateY(2px); box-shadow:none; }
+#ab-jahangir-books .aj-addon-choice:disabled { opacity:.55; cursor:not-allowed; }
+.aj-addon-check { display:grid; place-items:center; width:24px; height:24px; border:2px solid currentColor; border-radius:5px; }
+.aj-addon-check svg { width:18px; height:18px; visibility:hidden; }
+.aj-addon-choice-label { font-size:16px; font-weight:600; }
+.aj-addon-choice-amount { font-size:19px; font-weight:600; }
+#ab-jahangir-books .aj-addon-choice[aria-pressed=true] { border-color:var(--aj-green); background:var(--aj-soft); color:var(--aj-green); }
+.aj-addon-choice[aria-pressed=true] .aj-addon-check { background:var(--aj-green); border-color:var(--aj-green); color:var(--aj-paper); }
+.aj-addon-choice[aria-pressed=true] svg { visibility:visible; }
+.aj-addon-status { min-height:24px; margin-top:10px!important; font-size:13px; color:var(--aj-muted); }
+.aj-addon.is-selected .aj-addon-status { color:var(--aj-green); }
+.aj-addon-fallback { display:block; padding:22px; }
+@media(max-width:767px) {
+ .aj-addon { grid-template-columns:minmax(0,1fr); gap:20px; }
+ .aj-addon-banner { padding:10px 16px; font-size:15px; }
+ .aj-addon-covers { max-width:420px; margin:0 auto; width:calc(100% - 36px); }
+ .aj-addon-intro { padding-inline:16px; }
+ .aj-addon-copy { padding:0 16px 18px; }
+ #ab-jahangir-books .aj-addon h2 { font-size:29px; }
+ #ab-jahangir-books .aj-addon .aj-addon-ramadan { font-size:24px; }
+ #ab-jahangir-books .aj-addon-choice { gap:8px; padding:10px 8px; }
+ .aj-addon-choice-label { font-size:15px; }
+ .aj-addon-choice-amount { font-size:18px; }
+}
 #ab-jahangir-books .aj-delivery-highlight { margin-top:8px; padding:12px 14px; border:1px solid #991b1b; border-left:4px solid #991b1b; border-radius:6px; background:#b91c1c; color:#fff; font-size:18px; font-weight:600; line-height:1.5; }
 .aj-full-offer[hidden],.aj-mobile-offer[hidden] { display:none!important; }
 @media(max-width:600px) { .aj-checkout { padding:20px 16px; } .aj-checkout-heading { margin:-20px -16px 20px; padding:20px 16px; } .aj-checkout-grid { grid-template-columns:minmax(0,1fr); } }
@@ -194,12 +259,13 @@ html.ab-jahangir-collection app-header .bottom-nav { display:none!important; }
  if(window.__amolJahangirBooks)return;window.__amolJahangirBooks=true;
  var local=/^(localhost|127\.0\.0\.1|\[?::1\]?)$/.test(location.hostname)||/^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(location.hostname)||/\.trycloudflare\.com$/.test(location.hostname);
  var API=local?location.origin+'/api':'https://apisub.amolbooks.com/api';
- var FREE_DELIVERY_TEXT='৬ টি বই একত্রে নিলে শুধুমাত্র আজকের জন্য ডেলিভারি চার্জ একদম ফ্রি';
+ var FREE_DELIVERY_TEXT='মূল ৬টি বই একসঙ্গে নিলে ডেলিভারি ফ্রি';
+ var addOnBooks=[],addOnSelected=false,addOnLoading=false,addOnFailed=false;
  var shipping=null,checkout=null,checkoutSignature='',config,books=[],selected={},loading=false,failed=false,busy=false,notice='',syncing=false,restored=false,choiceVersion=0;
  var inlineFunnel={},inlineQuote=null,inlineQuoteKey='',inlineQuoteSerial=0,inlineQuoteTimer=null,inlineQuoteError='',inlineSending=false,inlineOrder=null,inlineDraft={},inlineEpsEnabled=false;
  try{inlineOrder=JSON.parse(sessionStorage.getItem('aj-inline-order-v1')||'null');inlineDraft=JSON.parse(sessionStorage.getItem('aj-inline-draft-v1')||'{}');}catch(_){}
  var selectionKey='amol-jahangir-selection-v1',savedSelection=null;
- try{var saved=JSON.parse(sessionStorage.getItem(selectionKey)||'null');if(Array.isArray(saved))savedSelection=saved.slice(0,6);}catch(_){}
+ try{var saved=JSON.parse(sessionStorage.getItem(selectionKey)||'null');if(Array.isArray(saved))savedSelection=saved.slice(0,11);}catch(_){}
  function scope(){return books.map(function(b){return String(b._id);});}
  function saveCartState(state){try{sessionStorage.setItem('amol-jahangir-cart-v1',state.signature);}catch(_){}}
  function restoreCartSelection(){
@@ -210,7 +276,7 @@ html.ab-jahangir-collection app-header .bottom-nav { display:none!important; }
    saveCartState(state);
   }).catch(function(){notice='কার্টের তথ্য পড়া যায়নি। আবার চেষ্টা করুন।';}).finally(function(){syncing=false;update();});
  }
- function remember(){try{sessionStorage.setItem(selectionKey,JSON.stringify(books.filter(function(b){return selected[b.slug];}).map(function(b){return b.slug;})));}catch(_){}}
+ function remember(){try{sessionStorage.setItem(selectionKey,JSON.stringify(chosen().map(function(b){return b.slug;})));}catch(_){}}
  function active(){return location.pathname==='/product-list'&&new URLSearchParams(location.search).get('collection')==='abdullah-jahangir';}
  function esc(value){return String(value==null?'':value).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
  function bn(value){return String(value).replace(/\d/g,function(d){return '০১২৩৪৫৬৭৮৯'[d];});}
@@ -218,7 +284,9 @@ html.ab-jahangir-collection app-header .bottom-nav { display:none!important; }
  function available(book){return book.status==='publish'&&(book.trackQuantity!==true||Number(book.quantity)>0);}
  function bridge(){return window.AmolBookSelection;}
  function price(book){return bridge()?bridge().price(book):0;}
- function chosen(){return books.filter(function(book){return selected[book.slug]&&available(book);});}
+ function addOnAvailable(){return addOnBooks.length===5&&addOnBooks.every(available);}
+ function chosen(){return books.filter(function(book){return selected[book.slug]&&available(book);}).concat(addOnSelected&&addOnAvailable()?addOnBooks:[]);}
+ function fullSet(items){return books.length===6&&books.every(function(book){return items.some(function(item){return item.slug===book.slug;});});}
  function href(book){return '/product-details/'+encodeURIComponent(book.slug);}
  function get(path){return fetch(API+path,{credentials:'omit',cache:'no-store'}).then(function(r){if(!r.ok)throw Error('load');return r.json();});}
  function load(){
@@ -226,10 +294,32 @@ html.ab-jahangir-collection app-header .bottom-nav { display:none!important; }
   get('/shipping-charge/get').then(function(result){shipping=result.data;update();}).catch(function(){});
   if(!window.AbDeliveryZone&&!document.getElementById('aj-delivery-rules')){var script=document.createElement('script');script.id='aj-delivery-rules';script.src=API+'/storefront-assets/delivery-zone-core.js';script.onload=update;document.head.appendChild(script);}
 
-  get('/storefront-assets/abdullah-jahangir-books.v1.json').then(function(data){
-   if(!data.books||data.books.length!==6)throw Error('config');config=data;
+  get('/storefront-assets/abdullah-jahangir-books.v2.json').then(function(data){
+   if(!data.books||data.books.length!==6)throw Error('config');config=data;loadAddOn();
    return Promise.all(config.books.map(function(item){return get('/product/get-by-slug/'+encodeURIComponent(item.slug)).then(function(result){var book=result.data;if(!book||!book._id||book.slug!==item.slug)throw Error('book');return Object.assign({},book,{topic:item.topic,summary:item.summary,readerReview:item.review});});}));
   }).then(function(data){books=data;books.forEach(function(book){if(selected[book.slug]===undefined)selected[book.slug]=available(book)&&(savedSelection===null||savedSelection.indexOf(book.slug)!==-1);});}).catch(function(){failed=true;}).finally(function(){loading=false;var root=document.getElementById('ab-jahangir-books');if(root)root.remove();schedule();});
+ }
+ function loadAddOn(){
+  if(addOnLoading||!config||!Array.isArray(config.addOnSlugs)||config.addOnSlugs.length!==5)return;
+  addOnLoading=true;addOnFailed=false;
+  Promise.all(config.addOnSlugs.map(function(slug){return get('/product/get-by-slug/'+encodeURIComponent(slug)).then(function(result){if(!result.data||!result.data._id||result.data.slug!==slug)throw Error('book');return result.data;});})).then(function(data){
+   addOnBooks=data;addOnSelected=addOnAvailable()&&savedSelection!==null&&data.every(function(book){return savedSelection.indexOf(book.slug)!==-1;});
+  }).catch(function(){addOnBooks=[];addOnFailed=true;}).finally(function(){addOnLoading=false;var slot=document.querySelector('[data-aj-addon-slot]');if(slot)slot.innerHTML=addOnHtml();update();});
+ }
+ function addOnHtml(){
+  if(!addOnBooks.length)return '<aside class="aj-addon aj-addon-fallback" aria-busy="'+(addOnLoading?'true':'false')+'"><div><h2>জিজ্ঞাসা ও জবাব · ১–৫ খণ্ড</h2><p class="aj-addon-status" role="status">'+(addOnFailed?'পাঁচ খণ্ডের তথ্য পাওয়া যায়নি।':'পাঁচ খণ্ডের মূল্য দেখা হচ্ছে…')+'</p>'+(addOnFailed?'<button class="aj-custom" type="button" data-aj-addon-retry>আবার চেষ্টা করুন</button>':'')+'</div></aside>';
+  var total=addOnBooks.reduce(function(sum,b){return sum+price(b);},0),regular=addOnBooks.reduce(function(sum,b){return sum+Math.max(Number(b.salePrice)||0,price(b));},0);
+  return '<aside class="aj-addon" aria-labelledby="aj-addon-title"><div class="aj-addon-banner"><span>রমজানের প্রস্তুতি · প্রশ্নোত্তরের পাঠ</span><small>ঐচ্ছিক সংযোজন</small></div><div class="aj-addon-intro"><h2 id="aj-addon-title" class="aj-addon-ramadan"><span class="aj-addon-season">আসন্ন রমজানের প্রস্তুতিতে</span><mark data-aj-addon-delivery-highlight>একই ফ্রি ডেলিভারিতে</mark> সঙ্গে নিন ইসলামিক প্রশ্নোত্তরের <strong>৫ খণ্ড</strong></h2></div><div class="aj-addon-covers">'+addOnBooks.map(function(b,i){return '<a href="'+href(b)+'" aria-label="'+esc(b.name)+' — বিস্তারিত"><img src="'+esc(b.images&&b.images[0]||'')+'" alt="'+esc(b.name)+'" width="80" height="112" loading="lazy"><span>'+['১ম','২য়','৩য়','৪র্থ','৫ম'][i]+' খণ্ড</span></a>';}).join('')+'</div><div class="aj-addon-copy"><div class="aj-addon-author"><img src="'+API+'/storefront-assets/abdullah-jahangir-portrait.v1.jpeg" alt="'+esc(config.author)+'" width="48" height="48" loading="lazy" decoding="async"><p>'+esc(config.author)+'</p></div><h3 class="aj-addon-book-title">জিজ্ঞাসা ও জবাব</h3><p class="aj-addon-volumes">১–৫ খণ্ড একসঙ্গে</p><p class="aj-addon-description">ঈমান, ইবাদত ও দৈনন্দিন জীবনের নানা প্রশ্নের কুরআন-সুন্নাহভিত্তিক উত্তর।</p><p class="aj-addon-delivery" data-aj-addon-delivery></p><p class="aj-addon-price"><strong>'+money(total)+'</strong>'+(regular>total?'<s>'+money(regular)+'</s><span>সাশ্রয় '+money(regular-total)+'</span>':'')+'</p><button class="aj-addon-choice" type="button" data-aj-addon-toggle aria-pressed="false" aria-describedby="aj-addon-status"><span class="aj-addon-check" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m4 10 4 4 8-8"/></svg></span><span class="aj-addon-choice-label" data-aj-addon-label></span><span class="aj-addon-choice-amount">+'+money(total)+'</span></button><p class="aj-addon-status" id="aj-addon-status" data-aj-addon-status role="status" aria-live="polite"></p></div></aside>';
+ }
+ function updateAddOn(items){
+  var button=document.querySelector('[data-aj-addon-toggle]');if(!button)return;
+  var ready=addOnAvailable(),total=addOnBooks.reduce(function(sum,b){return sum+price(b);},0);
+  button.disabled=!ready||busy||syncing||inlineLocked();button.setAttribute('aria-pressed',String(addOnSelected&&ready));button.closest('.aj-addon').classList.toggle('is-selected',addOnSelected&&ready);
+  button.querySelector('[data-aj-addon-label]').textContent=!ready?'স্টকে নেই':addOnSelected?'যোগ হয়েছে':'৫ খণ্ড নেব';
+  button.setAttribute('aria-label',!ready?'জিজ্ঞাসা ও জবাব ৫ খণ্ডের সম্পূর্ণ সেট স্টকে নেই':addOnSelected?'জিজ্ঞাসা ও জবাব ৫ খণ্ড সরিয়ে দিন':'জিজ্ঞাসা ও জবাব ৫ খণ্ড যোগ করুন · অতিরিক্ত '+money(total));
+  document.querySelector('[data-aj-addon-delivery-highlight]').textContent=fullSet(items)?'একই ফ্রি ডেলিভারিতে':'মূল ৬টি বইয়ের সঙ্গে ফ্রি ডেলিভারিতে';
+  document.querySelector('[data-aj-addon-delivery]').textContent=fullSet(items)?'মূল ৬টি বইয়ের সঙ্গে নিলে বাড়তি ডেলিভারি চার্জ নেই।':'মূল ৬টি বই একসঙ্গে নিলে এই ৫ খণ্ডও ফ্রি ডেলিভারিতে পাবেন। অন্য নির্বাচনে ডেলিভারি চার্জ নিচে দেখুন।';
+  document.querySelector('[data-aj-addon-status]').textContent=addOnSelected&&ready?'৫ খণ্ড যোগ হয়েছে। বাদ দিতে আবার চাপুন।':!ready?'এক বা একাধিক খণ্ড এখন পাওয়া যাচ্ছে না।':'নিজে নির্বাচন করলেই ৫ খণ্ড অর্ডারে যোগ হবে।';
  }
  function weight(book){var n=Number(book.weight);return isFinite(n)&&n>0?(n<=20?Math.round(n*1000):Math.round(n)):0;}
  function weightInfo(items){return {known:items.length>0&&items.every(function(b){return weight(b)>0;}),grams:items.reduce(function(sum,b){return sum+weight(b);},0)};}
@@ -237,7 +327,7 @@ html.ab-jahangir-collection app-header .bottom-nav { display:none!important; }
  function deliveryHtml(items){
   var info=weightInfo(items),Z=window.AbDeliveryZone;
   if(!items.length)return '';
-  if(items.length===6)return '<p class="aj-delivery-highlight">'+FREE_DELIVERY_TEXT+'</p>';
+  if(fullSet(items))return '<p class="aj-delivery-highlight">'+FREE_DELIVERY_TEXT+'</p>';
   if(!info.known)return '<p>ওজনের তথ্য সম্পূর্ণ পাওয়া যায়নি। সঠিক ডেলিভারি চার্জ চেকআউটে দেখুন।</p>';
   var text='<p><strong>বইয়ের মোট ওজন '+kg(info.grams)+'</strong> · '+bn(Math.max(1,Math.ceil(info.grams/1000)))+' কেজির ডেলিভারি স্লাব</p>';
   if(shipping&&Z){var total=items.reduce(function(sum,b){return sum+price(b);},0);text+='<p>ডেলিভারি: ঢাকায় '+money(Z.chargeFor('inside',info.grams,shipping,total))+' · বাইরে '+money(Z.chargeFor('outside',info.grams,shipping,total))+'</p>';}
@@ -276,9 +366,10 @@ html.ab-jahangir-collection app-header .bottom-nav { display:none!important; }
  }
  function bookHtml(book,index){
   var ready=available(book),sale=Number(book.salePrice)||0,pay=price(book);
+  var stop=book.summary.indexOf('।'),intro=stop>=0?book.summary.slice(0,stop+1):book.summary,more=stop>=0?book.summary.slice(stop+1).trim():'';
   var details=[Number(book.totalPages)>0?bn(book.totalPages)+' পৃষ্ঠা':'',book.currentVersion||'',book.publisher&&book.publisher.name||''].filter(Boolean).join(' · ');
   var preview=book.pdfFile?'<button type="button" class="aj-preview ab-book-action--preview" data-ab-pdf-file="'+esc(book.pdfFile)+'" data-ab-pdf-title="'+esc(book.name)+'" aria-label="'+esc(book.name)+' — একটু পড়ে দেখুন">একটু পড়ে দেখুন ↗</button>':'<p class="aj-book-meta">নমুনা পৃষ্ঠা এখন পাওয়া যাচ্ছে না</p>';
-  return '<article class="aj-book'+(selected[book.slug]&&ready?' is-selected':'')+(!ready?' is-unavailable':'')+'" data-aj-book="'+esc(book.slug)+'"><a class="aj-book-cover" href="'+href(book)+'" aria-label="'+esc(book.name)+' — বিস্তারিত"><img src="'+esc(book.images&&book.images[0]||'')+'" alt="'+esc(book.name)+'" width="88" height="126" loading="lazy"></a><div class="aj-book-copy"><p class="aj-topic">'+bn(index+1)+' / '+esc(book.topic)+'</p><h3><a href="'+href(book)+'">'+esc(book.name)+'</a></h3><p class="aj-description">'+esc(book.summary)+'</p><p class="aj-book-meta">'+esc(details)+'</p>'+preview+'</div><div class="aj-book-bottom"><label class="aj-choice"><input type="checkbox" data-aj-select="'+esc(book.slug)+'" aria-label="'+esc(book.name)+' নির্বাচন করুন" '+(selected[book.slug]&&ready?'checked ':'')+(!ready?'disabled ':'')+'><span>'+(ready?'এই বইটি নেব':'স্টকে নেই')+'</span></label><p class="aj-price"><strong>'+money(pay)+'</strong>'+(sale>pay?'<s>'+money(sale)+'</s>':'')+'</p></div></article>';
+  return '<article class="aj-book'+(selected[book.slug]&&ready?' is-selected':'')+(!ready?' is-unavailable':'')+'" data-aj-book="'+esc(book.slug)+'"><a class="aj-book-cover" href="'+href(book)+'" aria-label="'+esc(book.name)+' — বিস্তারিত"><img src="'+esc(book.images&&book.images[0]||'')+'" alt="'+esc(book.name)+'" width="88" height="126" loading="lazy"></a><div class="aj-book-copy"><p class="aj-topic">'+bn(index+1)+' / '+esc(book.topic)+'</p><h3><a href="'+href(book)+'">'+esc(book.name)+'</a></h3><p class="aj-description">'+esc(intro)+'</p>'+(more?'<details class="aj-more"><summary>আরও জানুন</summary><p>'+esc(more)+'</p></details>':'')+'<p class="aj-book-meta">'+esc(details)+'</p>'+preview+'</div><div class="aj-book-bottom"><label class="aj-choice"><input type="checkbox" data-aj-select="'+esc(book.slug)+'" aria-label="'+esc(book.name)+' নির্বাচন করুন" '+(selected[book.slug]&&ready?'checked ':'')+(!ready?'disabled ':'')+'><span>'+(ready?'এই বইটি নেব':'স্টকে নেই')+'</span></label><p class="aj-price"><strong>'+money(pay)+'</strong>'+(sale>pay?'<s>'+money(sale)+'</s>':'')+'</p></div></article>';
  }
  function render(host){
   var availableCount=books.filter(available).length;
@@ -286,7 +377,7 @@ html.ab-jahangir-collection app-header .bottom-nav { display:none!important; }
   if(!config||!books.length||!bridge()){
    root.innerHTML=failed?'<div class="aj-shell aj-content"><div class="aj-error"><h1>বইয়ের তথ্য লোড হয়নি</h1><p>আবার চেষ্টা করুন।</p><button class="aj-primary" type="button" data-aj-retry>আবার চেষ্টা করুন</button></div></div>':'<div class="aj-shell aj-loading" role="status">বইয়ের তথ্য লোড হচ্ছে…</div>';
   }else{
-   root.innerHTML='<section class="aj-hero"><div class="aj-shell aj-hero-inner"><div><p class="aj-eyebrow">আস-সুন্নাহ পাবলিকেশন্স · নির্বাচিত ৬টি বই</p><div class="aj-author-profile"><img src="'+API+'/storefront-assets/abdullah-jahangir-portrait.v1.jpeg" alt="'+esc(config.author)+'" width="76" height="76"><p class="aj-author">'+esc(config.author)+'</p></div><h1>'+esc(config.title)+'</h1><p class="aj-intro">'+esc(config.description)+'</p><p class="aj-full-label">সম্পূর্ণ সংগ্রহ · ৬টি বই</p><div class="aj-full-offer" data-aj-full-offer><strong data-aj-full-price></strong><p class="aj-delivery-highlight">'+FREE_DELIVERY_TEXT+'</p></div><div class="aj-hero-action"><button class="aj-primary" type="button" data-aj-full-buy>৬টি বই অর্ডার করুন →</button><button class="aj-custom" type="button" data-aj-custom>নিজের মতো বই বেছে নিন ↓</button></div><p class="aj-reassurance"><span>ক্যাশ অন ডেলিভারি বা অনলাইন পেমেন্ট</span><a href="tel:+8801893058682">সহায়তা: ০১৮৯৩-০৫৮৬৮২</a></p><details class="aj-author-details"><summary>লেখক সম্পর্কে</summary><p class="aj-author-bio">'+esc(config.authorBio||'')+'</p></details></div><div class="aj-covers" aria-label="সংগ্রহের ছয়টি বই">'+books.map(function(b){return '<a href="'+href(b)+'" tabindex="-1" aria-hidden="true"><img src="'+esc(b.images&&b.images[0]||'')+'" alt="" width="126" height="176"></a>';}).join('')+'</div></div></section>'+videoHtml()+'<section class="aj-shell aj-content" id="aj-choose"><div class="aj-heading"><div><h2>আপনার পছন্দ অনুযায়ী বেছে নিন</h2><p>প্রতিটি বইয়ের এক কপি করে যোগ হবে।</p></div><label class="aj-select-all"><input type="checkbox" data-aj-select-all><span>সবগুলো নির্বাচন করুন</span></label></div><div class="aj-layout"><div class="aj-grid">'+books.map(bookHtml).join('')+'</div><aside class="aj-receipt" aria-labelledby="aj-summary-title"><h2 id="aj-summary-title">আপনার সংগ্রহ</h2><ul class="aj-selected-list"></ul><dl><div><dt>বইয়ের মূল্য</dt><dd data-aj-regular></dd></div><div><dt>ছাড়</dt><dd data-aj-discount></dd></div><div class="aj-total"><dt>সর্বমোট</dt><dd data-aj-total></dd></div></dl><div class="aj-actions"><button class="aj-primary" data-aj-buy type="button">এখনই কিনুন →</button></div><div class="aj-weight" data-aj-selected-delivery aria-live="polite"></div><p class="aj-delivery-note">কম বই নিলে নিচে ডেলিভারি চার্জ দেখানো হবে। ফ্রি নোটবুক প্রযোজ্য নয়।</p><p class="aj-status" role="status" aria-live="polite"></p></aside></div></section>'+inlineCheckoutHtml()+reviewsHtml()+'<div class="aj-mobile-buy"><p class="aj-mobile-offer" data-aj-mobile-offer>'+FREE_DELIVERY_TEXT+'</p><div><small data-aj-count></small><strong data-aj-total></strong></div><button class="aj-primary" data-aj-buy type="button">বইগুলো কিনুন →</button><a class="aj-whatsapp" href="https://wa.me/8801893058682?text='+encodeURIComponent('আব্দুল্লাহ জাহাঙ্গীর (রহ.)-এর ৬টি বইয়ের সংগ্রহ সম্পর্কে জানতে চাই। https://www.amolbooks.com/product-list?collection=abdullah-jahangir')+'" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp-এ প্রশ্ন করুন"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-12.6 7.4L3 21l1.9-5.4A8.5 8.5 0 1 1 21 11.5Z"/><path d="M8 7.5c0 4.4 4.1 8.5 8.5 8.5l1-2.4-2.7-1.2-1 1c-1.5-.6-2.7-1.8-3.3-3.3l1-1-1.2-2.7Z"/></svg><span>WhatsApp</span></a><p class="aj-status" role="status" aria-live="polite"></p></div>';
+   root.innerHTML='<section class="aj-hero"><div class="aj-shell aj-hero-inner"><div><p class="aj-eyebrow">আস-সুন্নাহ পাবলিকেশন্স · নির্বাচিত ৬টি বই</p><div class="aj-author-profile"><img src="'+API+'/storefront-assets/abdullah-jahangir-portrait.v1.jpeg" alt="'+esc(config.author)+'" width="76" height="76"><p class="aj-author">'+esc(config.author)+'</p></div><h1>'+esc(config.title)+'</h1><p class="aj-intro">'+esc(config.description)+'</p><p class="aj-full-label">সম্পূর্ণ সংগ্রহ · ৬টি বই</p><div class="aj-full-offer" data-aj-full-offer><strong data-aj-full-price></strong><p class="aj-hero-saving" data-aj-hero-saving><s data-aj-full-regular></s><span>সাশ্রয় <b data-aj-full-saving></b></span></p><p class="aj-delivery-highlight">'+FREE_DELIVERY_TEXT+'</p></div><div class="aj-hero-action"><button class="aj-primary" type="button" data-aj-full-buy>৬টি বই অর্ডার করুন →</button><button class="aj-custom" type="button" data-aj-custom>নিজের মতো বই বেছে নিন ↓</button></div><p class="aj-reassurance"><span>ক্যাশ অন ডেলিভারি বা অনলাইন পেমেন্ট</span><a href="tel:+8801893058682">সহায়তা: ০১৮৯৩-০৫৮৬৮২</a></p><details class="aj-author-details"><summary>লেখক সম্পর্কে</summary><p class="aj-author-bio">'+esc(config.authorBio||'')+'</p></details></div><div class="aj-covers" aria-label="সংগ্রহের ছয়টি বই">'+books.map(function(b){return '<a href="'+href(b)+'" tabindex="-1" aria-hidden="true"><img src="'+esc(b.images&&b.images[0]||'')+'" alt="" width="126" height="176"></a>';}).join('')+'</div></div></section>'+videoHtml()+'<section class="aj-shell aj-content" id="aj-choose"><div class="aj-heading"><div><h2>আপনার পছন্দ অনুযায়ী বেছে নিন</h2><p>প্রতিটি বইয়ের এক কপি করে যোগ হবে।</p></div><label class="aj-select-all"><input type="checkbox" data-aj-select-all><span>সবগুলো নির্বাচন করুন</span></label></div><div class="aj-layout"><div class="aj-grid">'+books.map(bookHtml).join('')+'</div><aside class="aj-receipt" aria-labelledby="aj-summary-title"><h2 id="aj-summary-title">আপনার সংগ্রহ</h2><ul class="aj-selected-list"></ul><dl><div><dt>বইয়ের মূল্য</dt><dd data-aj-regular></dd></div><div><dt>ছাড়</dt><dd data-aj-discount></dd></div><div class="aj-total"><dt>সর্বমোট</dt><dd data-aj-total></dd></div></dl><div class="aj-actions"><button class="aj-primary" data-aj-buy type="button">এখনই কিনুন →</button></div><div class="aj-weight" data-aj-selected-delivery aria-live="polite"></div><p class="aj-delivery-note">কম বই নিলে নিচে ডেলিভারি চার্জ দেখানো হবে। ফ্রি নোটবুক প্রযোজ্য নয়।</p><p class="aj-status" role="status" aria-live="polite"></p></aside></div></section>'+inlineCheckoutHtml()+reviewsHtml()+'<div class="aj-mobile-buy"><p class="aj-mobile-offer" data-aj-mobile-offer>'+FREE_DELIVERY_TEXT+'</p><div><small data-aj-count></small><strong data-aj-total></strong></div><button class="aj-primary" data-aj-buy type="button">বইগুলো কিনুন →</button><a class="aj-whatsapp" href="https://wa.me/8801893058682?text='+encodeURIComponent('আব্দুল্লাহ জাহাঙ্গীর (রহ.)-এর ৬টি বইয়ের সংগ্রহ সম্পর্কে জানতে চাই। https://www.amolbooks.com/product-list?collection=abdullah-jahangir')+'" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp-এ প্রশ্ন করুন"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-12.6 7.4L3 21l1.9-5.4A8.5 8.5 0 1 1 21 11.5Z"/><path d="M8 7.5c0 4.4 4.1 8.5 8.5 8.5l1-2.4-2.7-1.2-1 1c-1.5-.6-2.7-1.8-3.3-3.3l1-1-1.2-2.7Z"/></svg><span>WhatsApp</span></a><p class="aj-status" role="status" aria-live="polite"></p></div>';
   }
   host.appendChild(root);update();if(inlineOrder&&inlineOrder.saved)requestAnimationFrame(openInlineCheckout);
  }
@@ -295,8 +386,11 @@ html.ab-jahangir-collection app-header .bottom-nav { display:none!important; }
   var items=chosen(),total=items.reduce(function(sum,b){return sum+price(b);},0),regular=items.reduce(function(sum,b){return sum+Math.max(Number(b.salePrice)||0,price(b));},0);
   var list=root.querySelector('.aj-selected-list');if(!list)return;
   var full=books.filter(available);
-  root.querySelector('[data-aj-full-offer]').hidden=full.length!==6;root.querySelector('[data-aj-mobile-offer]').hidden=full.length!==6;
+  root.querySelector('[data-aj-full-offer]').hidden=full.length!==6;root.querySelector('[data-aj-mobile-offer]').hidden=!fullSet(items);
   root.querySelector('[data-aj-full-price]').textContent=money(full.reduce(function(sum,b){return sum+price(b);},0));
+  var fullTotal=full.reduce(function(sum,b){return sum+price(b);},0),fullRegular=full.reduce(function(sum,b){return sum+Math.max(Number(b.salePrice)||0,price(b));},0);
+  root.querySelector('[data-aj-full-regular]').textContent=money(fullRegular);root.querySelector('[data-aj-full-saving]').textContent=money(fullRegular-fullTotal);root.querySelector('[data-aj-hero-saving]').hidden=fullRegular<=fullTotal;
+  updateAddOn(items);
   root.querySelector('.aj-full-label').textContent=full.length===6?'সম্পূর্ণ সংগ্রহ · ৬টি বই':'মজুত রয়েছে '+bn(full.length)+'টি বই';
   root.querySelectorAll('[data-aj-selected-delivery]').forEach(function(el){var html=deliveryHtml(items);if(el.innerHTML!==html)el.innerHTML=html;});
   var fullBuy=root.querySelector('[data-aj-full-buy]');fullBuy.disabled=busy||syncing||inlineLocked()||full.length!==6;fullBuy.textContent=busy?'কার্টে যোগ হচ্ছে…':full.length===6?'৬টি বই অর্ডার করুন →':'সম্পূর্ণ সংগ্রহ এখন স্টকে নেই';
@@ -304,7 +398,7 @@ html.ab-jahangir-collection app-header .bottom-nav { display:none!important; }
   list.innerHTML=items.length?items.map(function(b){return '<li><span>'+esc(b.name)+'</span><b>'+money(price(b))+'</b></li>';}).join(''):'<li class="aj-empty">অন্তত একটি বই বেছে নিন।</li>';
   root.querySelector('[data-aj-regular]').textContent=money(regular);root.querySelector('[data-aj-discount]').textContent='−'+money(regular-total);
   root.querySelectorAll('[data-aj-total]').forEach(function(el){el.textContent=money(total);});root.querySelector('[data-aj-count]').textContent=bn(items.length)+'টি বই নির্বাচন করেছেন';
-  var all=root.querySelector('[data-aj-select-all]'),count=books.filter(available).length;all.checked=count>0&&items.length===count;all.indeterminate=items.length>0&&items.length<count;all.disabled=busy||syncing||inlineLocked()||count===0;
+  var all=root.querySelector('[data-aj-select-all]'),count=books.filter(available).length;var coreCount=books.filter(function(b){return selected[b.slug]&&available(b);}).length;all.checked=count>0&&coreCount===count;all.indeterminate=coreCount>0&&coreCount<count;all.disabled=busy||syncing||inlineLocked()||count===0;
   root.querySelectorAll('[data-aj-select]').forEach(function(input){var book=books.find(function(b){return b.slug===input.dataset.ajSelect;});input.checked=!!selected[book.slug]&&available(book);input.disabled=busy||syncing||inlineLocked()||!available(book);input.closest('.aj-book').classList.toggle('is-selected',input.checked);});
   root.querySelectorAll('[data-aj-buy]').forEach(function(button){button.disabled=syncing||inlineLocked()||items.length===0;button.textContent='এখনই কিনুন →';});
   updateInlineCheckout();
@@ -313,7 +407,7 @@ html.ab-jahangir-collection app-header .bottom-nav { display:none!important; }
  function inlineLocked(){return inlineSending||!!(inlineOrder&&(inlineOrder.pending||inlineOrder.saved));}
  function saveInline(){try{sessionStorage.setItem('aj-inline-order-v1',JSON.stringify(inlineOrder));sessionStorage.setItem('aj-inline-draft-v1',JSON.stringify(inlineDraft));}catch(_){}}
  function inlineCheckoutHtml(){
-  return '<section class="aj-checkout-section"><div class="aj-shell"><div class="aj-checkout" id="aj-checkout"><header class="aj-checkout-heading"><p class="aj-eyebrow">অর্ডার ফর্ম</p><h2>এখানেই অর্ডার করুন</h2><p class="aj-checkout-intro">নাম, মোবাইল নম্বর ও পূর্ণ ঠিকানা দিন। অর্ডার নিশ্চিত করার পর বিস্তারিত তথ্য পরের পেজে পাবেন।</p></header><form id="aj-checkout-form"><div class="aj-checkout-grid"><label><span>আপনার নাম</span><input name="name" autocomplete="name" required maxlength="100" value="'+esc(inlineDraft.name||'')+'"></label><label><span>মোবাইল নম্বর</span><input name="phoneNo" type="tel" inputmode="tel" autocomplete="tel" required maxlength="25" placeholder="01XXXXXXXXX" value="'+esc(inlineDraft.phoneNo||'')+'"></label><label class="aj-wide"><span>পূর্ণ ঠিকানা — এলাকা, উপজেলা ও জেলাসহ</span><textarea name="shippingAddress" autocomplete="street-address" required maxlength="1000">'+esc(inlineDraft.shippingAddress||'')+'</textarea></label><label class="aj-wide"><span>অতিরিক্ত নির্দেশনা (ঐচ্ছিক)</span><input name="note" maxlength="500" value="'+esc(inlineDraft.note||'')+'"></label></div><fieldset data-aj-delivery-options><legend>ডেলিভারি এলাকা</legend><label><input type="radio" name="deliveryOptions" value="1" '+(inlineDraft.deliveryOptions==='1'?'checked':'')+'>ঢাকা সিটির ভেতরে</label><label><input type="radio" name="deliveryOptions" value="2" '+(inlineDraft.deliveryOptions!=='1'?'checked':'')+'>ঢাকা সিটির বাইরে</label></fieldset><fieldset><legend>পেমেন্ট পদ্ধতি</legend><label><input type="radio" name="paymentType" value="cash_on_delivery" '+(inlineDraft.paymentType!=='online_payment'?'checked':'')+'>হাতে পেয়ে টাকা দিন</label><label data-aj-online-payment hidden><input type="radio" name="paymentType" value="online_payment" '+(inlineDraft.paymentType==='online_payment'?'checked':'')+'><span>বিকাশ / নগদ / রকেট<small>নিরাপদ অনলাইন পেমেন্ট</small></span></label></fieldset><p class="aj-checkout-summary" data-aj-checkout-total aria-live="polite"></p><button class="aj-primary aj-submit" type="submit" disabled>অর্ডার নিশ্চিত করুন</button><button class="aj-custom" type="button" data-aj-requote hidden>হিসাব আবার দেখুন</button></form><p class="aj-checkout-message" data-aj-checkout-message role="status" aria-live="polite"></p><button class="aj-primary" type="button" data-aj-pay hidden>পেমেন্ট করুন</button><button class="aj-primary aj-secondary" type="button" data-aj-check-payment hidden>পেমেন্টের অবস্থা দেখুন</button><a class="aj-custom" data-aj-order-link hidden>অর্ডারের বিস্তারিত দেখুন →</a></div></div></section>';
+  return '<section class="aj-checkout-section"><div class="aj-shell"><div class="aj-checkout" id="aj-checkout"><header class="aj-checkout-heading"><p class="aj-eyebrow">অর্ডার ফর্ম</p><h2>এখানেই অর্ডার করুন</h2><p class="aj-checkout-intro">নাম, মোবাইল নম্বর ও পূর্ণ ঠিকানা দিন। অর্ডার নিশ্চিত করার পর বিস্তারিত তথ্য পরের পেজে পাবেন।</p></header><div class="aj-checkout-addon" data-aj-addon-slot>'+addOnHtml()+'</div><form id="aj-checkout-form"><div class="aj-checkout-grid"><label><span>আপনার নাম</span><input name="name" autocomplete="name" required maxlength="100" value="'+esc(inlineDraft.name||'')+'"></label><label><span>মোবাইল নম্বর</span><input name="phoneNo" type="tel" inputmode="tel" autocomplete="tel" required maxlength="25" placeholder="01XXXXXXXXX" value="'+esc(inlineDraft.phoneNo||'')+'"></label><label class="aj-wide"><span>পূর্ণ ঠিকানা — এলাকা, উপজেলা ও জেলাসহ</span><textarea name="shippingAddress" autocomplete="street-address" required maxlength="1000">'+esc(inlineDraft.shippingAddress||'')+'</textarea></label><label class="aj-wide"><span>অতিরিক্ত নির্দেশনা (ঐচ্ছিক)</span><input name="note" maxlength="500" value="'+esc(inlineDraft.note||'')+'"></label></div><fieldset data-aj-delivery-options><legend>ডেলিভারি এলাকা</legend><label><input type="radio" name="deliveryOptions" value="1" '+(inlineDraft.deliveryOptions==='1'?'checked':'')+'>ঢাকা সিটির ভেতরে</label><label><input type="radio" name="deliveryOptions" value="2" '+(inlineDraft.deliveryOptions!=='1'?'checked':'')+'>ঢাকা সিটির বাইরে</label></fieldset><fieldset><legend>পেমেন্ট পদ্ধতি</legend><label><input type="radio" name="paymentType" value="cash_on_delivery" '+(inlineDraft.paymentType!=='online_payment'?'checked':'')+'>হাতে পেয়ে টাকা দিন</label><label data-aj-online-payment hidden><input type="radio" name="paymentType" value="online_payment" '+(inlineDraft.paymentType==='online_payment'?'checked':'')+'><span>বিকাশ / নগদ / রকেট<small>নিরাপদ অনলাইন পেমেন্ট</small></span></label></fieldset><p class="aj-checkout-summary" data-aj-checkout-total aria-live="polite"></p><button class="aj-primary aj-submit" type="submit" disabled>অর্ডার নিশ্চিত করুন</button><button class="aj-custom" type="button" data-aj-requote hidden>হিসাব আবার দেখুন</button></form><p class="aj-checkout-message" data-aj-checkout-message role="status" aria-live="polite"></p><button class="aj-primary" type="button" data-aj-pay hidden>পেমেন্ট করুন</button><button class="aj-primary aj-secondary" type="button" data-aj-check-payment hidden>পেমেন্টের অবস্থা দেখুন</button><a class="aj-custom" data-aj-order-link hidden>অর্ডারের বিস্তারিত দেখুন →</a></div></div></section>';
  }
  function inlineForm(){return document.getElementById('aj-checkout-form');}
  function inlineFields(){var form=inlineForm(),data={};if(form)new FormData(form).forEach(function(value,key){data[key]=String(value);});return data;}
@@ -332,7 +426,7 @@ html.ab-jahangir-collection app-header .bottom-nav { display:none!important; }
   if(saved){inlineMessage('অর্ডার #'+saved.orderId+' গ্রহণ করা হয়েছে। মোট '+money(saved.grandTotal)+'। '+(saved.paymentType==='cash_on_delivery'?'পণ্য হাতে পেয়ে টাকা দিন।':inlineOrder.paid?'অনলাইন পেমেন্ট সম্পন্ন হয়েছে।':inlineOrder.paymentPending?'পেমেন্ট যাচাই চলছে। আবার টাকা দেবেন না; পেমেন্টের অবস্থা দেখুন।':'অনলাইন পেমেন্ট এখনও সম্পন্ন হয়নি।'),false);return;}
   form.querySelectorAll('input,textarea').forEach(function(input){input.disabled=inlineLocked();});
   var body=inlineQuoteBody(),key=JSON.stringify(body),items=chosen();
-  form.querySelector('[data-aj-delivery-options]').hidden=items.length===6;
+  form.querySelector('[data-aj-delivery-options]').hidden=fullSet(items);
   if(!items.length){inlineQuote=null;inlineQuoteSerial++;inlineQuoteKey='';}
   else if(key!==inlineQuoteKey&&!inlineLocked()){
    inlineQuoteKey=key;inlineQuote=null;inlineQuoteError='';var serial=++inlineQuoteSerial;clearTimeout(inlineQuoteTimer);
@@ -355,7 +449,8 @@ html.ab-jahangir-collection app-header .bottom-nav { display:none!important; }
  window.addEventListener('scroll',updateInlineSticky,{passive:true});
  function openInlineCheckout(){
   var host=document.getElementById('aj-checkout');if(!host||!chosen().length)return;
-  host.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth',block:'start'});
+  var target=host.getBoundingClientRect().top<80&&!inlineLocked()?inlineForm():host;
+  target.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth',block:'start'});
   trackInlineFunnel('begin_checkout_stape');
   var input=host.querySelector('input[name=name]');if(input&&!inlineLocked())input.focus({preventScroll:true});
  }
@@ -454,7 +549,7 @@ html.ab-jahangir-collection app-header .bottom-nav { display:none!important; }
  }
  var queued=false;function schedule(){if(queued)return;queued=true;requestAnimationFrame(function(){queued=false;mount();});}
  document.addEventListener('change',function(event){if(!active())return;var target=event.target;if(target.matches('[data-aj-select]'))selected[target.dataset.ajSelect]=target.checked;else if(target.matches('[data-aj-select-all]'))books.forEach(function(b){selected[b.slug]=target.checked&&available(b);});else return;choiceVersion++;notice='';remember();update();});
- document.addEventListener('click',function(event){var target=event.target.closest&&event.target.closest('#ab-jahangir-books button');if(!target)return;if(target.hasAttribute('data-aj-buy')){if(target.hasAttribute('data-aj-submit-inline')&&inlineForm())inlineForm().requestSubmit();else openInlineCheckout();}else if(target.hasAttribute('data-aj-play-video')){playCollectionVideo(target);}else if(target.hasAttribute('data-aj-retry')){failed=false;load();target.disabled=true;}else if(target.hasAttribute('data-aj-full-buy')){if(books.filter(available).length!==6)return;books.forEach(function(b){selected[b.slug]=true;});choiceVersion++;notice='';remember();update();openInlineCheckout();}else if(target.hasAttribute('data-aj-custom')){document.getElementById('aj-choose').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth',block:'start'});}});
+ document.addEventListener('click',function(event){var target=event.target.closest&&event.target.closest('#ab-jahangir-books button');if(!target)return;if(target.hasAttribute('data-aj-buy')){if(target.hasAttribute('data-aj-submit-inline')&&inlineForm())inlineForm().requestSubmit();else openInlineCheckout();}else if(target.hasAttribute('data-aj-addon-toggle')){if(inlineLocked()||busy||syncing||!addOnAvailable())return;addOnSelected=!addOnSelected;choiceVersion++;notice='';remember();update();}else if(target.hasAttribute('data-aj-addon-retry')){target.disabled=true;loadAddOn();}else if(target.hasAttribute('data-aj-play-video')){playCollectionVideo(target);}else if(target.hasAttribute('data-aj-retry')){failed=false;load();target.disabled=true;}else if(target.hasAttribute('data-aj-full-buy')){if(books.filter(available).length!==6)return;addOnSelected=false;books.forEach(function(b){selected[b.slug]=true;});choiceVersion++;notice='';remember();update();openInlineCheckout();}else if(target.hasAttribute('data-aj-custom')){document.getElementById('aj-choose').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth',block:'start'});}});
  new MutationObserver(function(records){if(records.some(function(r){return !r.target.closest||!r.target.closest('#ab-jahangir-books');}))schedule();}).observe(document.documentElement,{childList:true,subtree:true});
  window.addEventListener('pageshow',function(event){if(event.persisted&&active()){restoreCartSelection();if(inlineOrder&&inlineOrder.saved&&inlineOrder.saved.paymentType==='online_payment')checkInlinePayment();}});
  ['popstate','ab-route','amol-book-selection-ready'].forEach(function(name){window.addEventListener(name,schedule);});mount();

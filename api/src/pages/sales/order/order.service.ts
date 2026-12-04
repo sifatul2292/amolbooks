@@ -1,6 +1,6 @@
 import { SAHABI_COLLECTION_SLUGS, applySahabiBundlePrice } from '../../../shared/utils/sahabi-collection.util';
 import { orderPhoneAliases, unbookedOrderFilter } from '../../guest-orders/guest-orders.policy';
-import { hasFreeDelivery, JAHANGIR_COLLECTION_SLUGS } from '../../../shared/utils/package-free-delivery.util';
+import { hasFreeDelivery, JAHANGIR_CHECKOUT_SLUGS } from '../../../shared/utils/package-free-delivery.util';
 import { CollectionQuoteDto, CollectionCheckoutDto } from '../../../dto/collection-checkout.dto';
 import { DeliveryZoneService } from '../../../shared/delivery-zone/delivery-zone.service';
 import { giftOrderDetails, giftFulfilmentNote } from '../../../shared/utils/gift-order.util';
@@ -583,7 +583,7 @@ export class OrderService {
   private async prepareCollection(body: CollectionQuoteDto & Partial<CollectionCheckoutDto>) {
     const slugs = body.bookSlugs;
     const collection = body.collection || 'abdullah-jahangir';
-    const allowedSlugs = collection === 'sahabi-series' ? SAHABI_COLLECTION_SLUGS : JAHANGIR_COLLECTION_SLUGS;
+    const allowedSlugs = collection === 'sahabi-series' ? SAHABI_COLLECTION_SLUGS : JAHANGIR_CHECKOUT_SLUGS;
     if (!Array.isArray(slugs) || !slugs.length || !['abdullah-jahangir', 'sahabi-series'].includes(collection) || slugs.length > allowedSlugs.length || new Set(slugs).size !== slugs.length || slugs.some((slug) => !allowedSlugs.includes(slug))) {
       throw new BadRequestException('Select books from this collection');
     }
@@ -5570,7 +5570,7 @@ export class OrderService {
         return null;
       }
 
-      const collectionSlugs = ['rahe-belayat', 'hadiser-name-jaliyati', 'quran-sunnahr-aloke-poshak-porda-o-deho-sojja', 'quran-sunnahr-aloke-islami-aqidah', 'ehyaus-sunan', 'al-fiqhul-akbar'];
+      const collectionSlugs = JAHANGIR_CHECKOUT_SLUGS;
       const eligibleCart = finalData.filter((item) => !((item.collectionSource === 'abdullah-jahangir' && collectionSlugs.includes(item.product?.slug)) || (item.collectionSource === 'sahabi-series' && SAHABI_COLLECTION_SLUGS.includes(item.product?.slug))));
       const eligibleIds = new Set(eligibleCart.map((item) => String(item.product?._id)));
       const giftProducts = products.filter((product) => eligibleIds.has(String(product._id)));

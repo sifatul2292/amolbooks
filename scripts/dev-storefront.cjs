@@ -53,8 +53,11 @@ app.use('/api/guest-orders', (req,res) => {
 // Collection checkout goes only to an explicitly started disposable local API.
 app.all(['/api/order/collection-quote','/api/order/collection-checkout','/api/order/:id([a-f0-9]{24})','/api/payment/eps/config','/api/payment/eps/status/:id','/api/product/get-by-slug/:slug'], (req,res,next) => {
   if (req.path.startsWith('/api/product/')) {
-    const books=JSON.parse(fs.readFileSync(path.join(root,'gtm-snippets/assets/sahabi-series.v1.json'),'utf8')).books;
-    if (!process.env.COLLECTION_CHECKOUT_PREVIEW_PORT || !books.some(b=>b.slug===req.params.slug)) return next();
+    const slugs=['sahabi-series.v1.json','abdullah-jahangir-books.v2.json'].flatMap(name=>{
+      const config=JSON.parse(fs.readFileSync(path.join(root,'gtm-snippets/assets/'+name),'utf8'));
+      return config.books.map(book=>book.slug).concat(config.addOnSlugs||[]);
+    });
+    if (!process.env.COLLECTION_CHECKOUT_PREVIEW_PORT || !slugs.includes(req.params.slug)) return next();
   }
   const port=Number(process.env.COLLECTION_CHECKOUT_PREVIEW_PORT);
   if (!Number.isInteger(port)||port<1024||port>65535) return res.status(503).json({success:false,message:'স্থানীয় পরীক্ষার অর্ডার API চালু নেই'});

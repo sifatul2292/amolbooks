@@ -17,6 +17,13 @@ export const JAHANGIR_COLLECTION_SLUGS = [
   'quran-sunnahr-aloke-islami-aqidah', 'ehyaus-sunan', 'al-fiqhul-akbar',
 ];
 
+export const JAHANGIR_ADDON_SLUGS = [
+  'jiggasa-o-jobab-1', 'jiggasa-o-jobab-2', 'jiggasa-o-jobab-3',
+  'jiggasa-o-jobab-4', 'jiggasa-o-jobab-5',
+];
+
+export const JAHANGIR_CHECKOUT_SLUGS = [...JAHANGIR_COLLECTION_SLUGS, ...JAHANGIR_ADDON_SLUGS];
+
 export function hasFreeDeliveryJahangirSet(items: any[]): boolean {
   const slugs = (Array.isArray(items) ? items : [])
     .filter((item) => item && item.cartType !== 1 && hasQuantity(item))

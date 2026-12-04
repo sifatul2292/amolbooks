@@ -2,7 +2,7 @@ import {
   ArrayMaxSize, ArrayMinSize, ArrayUnique, IsArray, IsIn, IsNotEmpty,
   IsNumber, IsObject, IsOptional, IsString, Matches, MaxLength, Min,
 } from 'class-validator';
-import { JAHANGIR_COLLECTION_SLUGS } from '../shared/utils/package-free-delivery.util';
+import { JAHANGIR_CHECKOUT_SLUGS } from '../shared/utils/package-free-delivery.util';
 import { SAHABI_COLLECTION_SLUGS } from '../shared/utils/sahabi-collection.util';
 
 export class CollectionQuoteDto {
@@ -12,9 +12,9 @@ export class CollectionQuoteDto {
 
   @IsArray()
   @ArrayMinSize(1)
-  @ArrayMaxSize(6)
+  @ArrayMaxSize(11)
   @ArrayUnique()
-  @IsIn([...JAHANGIR_COLLECTION_SLUGS, ...SAHABI_COLLECTION_SLUGS], { each: true })
+  @IsIn([...JAHANGIR_CHECKOUT_SLUGS, ...SAHABI_COLLECTION_SLUGS], { each: true })
   bookSlugs: string[];
 
   @IsString()
