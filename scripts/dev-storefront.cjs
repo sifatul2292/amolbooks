@@ -53,7 +53,7 @@ app.use('/api/guest-orders', (req,res) => {
 // Collection checkout goes only to an explicitly started disposable local API.
 app.all(['/api/order/collection-quote','/api/order/collection-checkout','/api/order/:id([a-f0-9]{24})','/api/payment/eps/config','/api/payment/eps/status/:id','/api/product/get-by-slug/:slug'], (req,res,next) => {
   if (req.path.startsWith('/api/product/')) {
-    const slugs=['sahabi-series.v1.json','abdullah-jahangir-books.v2.json'].flatMap(name=>{
+    const slugs=['sahabi-series.v1.json','abdullah-jahangir-books.v2.json','seerat-sunnah.v1.json'].flatMap(name=>{
       const config=JSON.parse(fs.readFileSync(path.join(root,'gtm-snippets/assets/'+name),'utf8'));
       return config.books.map(book=>book.slug).concat(config.addOnSlugs||[]);
     });
@@ -93,7 +93,7 @@ if (giftSuccessPreview) {
   });
 }
 app.get(['/api/storefront-document/sahabi-series', '/api/storefront-document/product-list'], async (req,res,next) => {
-  if (req.path.endsWith('/product-list') && req.query.collection !== 'sahabi-series') return next();
+  if (req.path.endsWith('/product-list') && !['sahabi-series','seerat-sunnah'].includes(req.query.collection)) return next();
   const { StorefrontDocumentService } = require('../api/dist/pages/sitemap/storefront-document.service');
   try { await new StorefrontDocumentService({}, {}, {}).send(req.path.endsWith('/product-list') ? 'product-list' : 'sahabi-series', res, req.query); }
   catch(error) { next(error); }
@@ -104,14 +104,14 @@ const ui = path.join(root, 'ui/dist/angular-ui/browser');
 app.get('*', async (req, res, next) => {
   if (/\.[a-z0-9]+$/i.test(req.path)) return next();
   let html = fs.readFileSync(path.join(ui, 'index.html'), 'utf8');
-  if (/^\/sahabi-series\/?$/.test(req.path) || (req.path === '/product-list' && ['abdullah-jahangir', 'sahabi-series'].includes(req.query.collection))) {
+  if (/^\/sahabi-series\/?$/.test(req.path) || (req.path === '/product-list' && ['abdullah-jahangir', 'sahabi-series','seerat-sunnah'].includes(req.query.collection))) {
     const { StorefrontDocumentService } = require('../api/dist/pages/sitemap/storefront-document.service');
     const capture = { setHeader() {}, status() { return this; }, type() { return this; }, send(value) { html = value; } };
     await new StorefrontDocumentService({}, {}, {}).send(req.path === '/product-list' ? 'product-list' : 'sahabi-series', capture, req.query);
   }
   html = html.replace(/<!-- amol-storefront-snippets:start -->[\s\S]*?<!-- amol-storefront-snippets:end -->/g, '');
   const snippets = snippetNames.map(name => fs.readFileSync(path.join(root, 'gtm-snippets', name), 'utf8')).join('\n');
-  if (process.env.COLLECTION_CHECKOUT_PREVIEW_PORT && (/^\/sahabi-series\/?$/.test(req.path) || ['abdullah-jahangir', 'sahabi-series'].includes(req.query.collection) || req.path.startsWith('/checkout/order-success/'))) {
+  if (process.env.COLLECTION_CHECKOUT_PREVIEW_PORT && (/^\/sahabi-series\/?$/.test(req.path) || ['abdullah-jahangir', 'sahabi-series','seerat-sunnah'].includes(req.query.collection) || req.path.startsWith('/checkout/order-success/'))) {
     html = html.replace('<body>', '<body><aside style="position:sticky;top:0;z-index:20000;padding:8px;text-align:center;background:#fff3cc;color:#654600;font:600 13px/1.5 sans-serif">LOCAL CHECKOUT PREVIEW · Test orders only · No real payment, courier or messages</aside>');
   }
   if (giftSuccessPreview && req.path === '/checkout/order-success/' + giftDemoId) {

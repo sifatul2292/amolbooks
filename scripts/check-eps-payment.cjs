@@ -224,11 +224,13 @@ async function main() {
     const httpService = new HttpService(axios.create());
     const epsService = new EpsService(httpService, config);
     const notified = [];
+    const collectionPurchases = [];
     const sslCalls = [];
     const payment = new PaymentService(
       Order, null, { getClientIp: () => '203.0.113.9' }, { sslInit: async (body) => { sslCalls.push(body); return { sessionkey: 'ssl' }; } },
       config, httpService, { sentSingleSms() {} }, epsService,
-      { sendOrderPlacedNotifications: async (order) => notified.push(String(order.orderId)) },
+      { sendOrderPlacedNotifications: async (order) => notified.push(String(order.orderId)),
+        sendWebsiteOrderToMeta: async (order) => collectionPurchases.push({orderId:String(order.orderId),paymentStatus:order.paymentStatus}) },
     );
     class FixtureModule {}
     Module({ controllers: [PaymentController], providers: [{ provide: PaymentService, useValue: payment }] })(FixtureModule);
@@ -465,6 +467,17 @@ async function main() {
     delete sandboxSettings.PRODUCTION_BUILD;
     delete sandboxSettings.EPS_ALLOW_SANDBOX;
     assert.equal(sandboxEps.isConfigured(), true, 'sandbox on a non-production database');
+
+    // Collection Purchase is sent only after EPS verifies payment, once despite callback retries.
+    assert.equal(collectionPurchases.length,0,'Ordinary payment tracking policy is unchanged');
+    const collectionOrder=await newOrder({collectionCheckoutRequestId:'collection_eps_tracking_fixture'});
+    await init(collectionOrder);const collectionAttempt=await mtidOf(collectionOrder);
+    await call(`/eps/return/${collectionAttempt}/success`);
+    assert.equal(collectionPurchases.length,0,'A success URL without verified payment is not a Purchase');
+    eps.state.tx.get(collectionAttempt).status='Success';
+    await call(`/eps/return/${collectionAttempt}/success`);
+    await call(`/eps/return/${collectionAttempt}/success`);
+    assert.deepEqual(collectionPurchases,[{orderId:collectionOrder.orderId,paymentStatus:'paid'}]);
 
     // 12. Without EPS settings the old SSLCommerz path is used unchanged.
     delete settings.EPS_HASH_KEY;

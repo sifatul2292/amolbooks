@@ -77,7 +77,7 @@ html.ab-eps-result .payment-success-main > :not(.ab-eps-result-box) { display:no
   // After a paid online order the guest cart is emptied, as the checkout does for cash on
   // delivery. Direct collection orders never used that cart, so preserve it.
   // Done before the storefront starts, so the header shows the right count.
-  if (/^\/checkout\/order-success\//.test(location.pathname) && query('payment') === 'paid' && ['abdullah-jahangir', 'sahabi-series'].indexOf(query('collection')) === -1) {
+  if (/^\/checkout\/order-success\//.test(location.pathname) && query('payment') === 'paid' && ['abdullah-jahangir', 'sahabi-series', 'seerat-sunnah'].indexOf(query('collection')) === -1) {
     try {
       Object.keys(localStorage).forEach(function (key) {
         if (/^Amolbooks_(LOCAL_)?USER_CART_/.test(key)) localStorage.removeItem(key);

@@ -1,3 +1,4 @@
+import { SEERAT_COLLECTION_SLUGS } from '../../shared/utils/package-free-delivery.util';
 import { SAHABI_COLLECTION_SLUGS } from '../../shared/utils/sahabi-collection.util';
 import {
   BadRequestException,
@@ -483,7 +484,7 @@ export class PaymentService implements OnApplicationBootstrap {
     const id = encodeURIComponent(String(order?._id || ''));
     if (order?.collectionCheckoutRequestId) {
       const collection = order.orderedItems?.some((item) => SAHABI_COLLECTION_SLUGS.includes(item.slug))
-        ? 'sahabi-series' : 'abdullah-jahangir';
+        ? 'sahabi-series' : order.orderedItems?.some((item) => SEERAT_COLLECTION_SLUGS.includes(item.slug)) ? 'seerat-sunnah' : 'abdullah-jahangir';
       return outcome === 'paid'
         ? `${this.storefrontUrl()}/checkout/order-success/${id}?payment=paid&collection=${collection}`
         : `${this.storefrontUrl()}${collection === 'sahabi-series' ? '/sahabi-series?' : `/product-list?collection=${collection}&`}order=${id}&payment=${outcome}`;
@@ -596,6 +597,12 @@ export class PaymentService implements OnApplicationBootstrap {
         this.logger.log(
           `EPS payment confirmed for order ${paid.orderId} (${paid.paymentFinancialEntity})`,
         );
+        // Collection Purchase waits for verified payment, using the same browser/server event ID.
+        if (paid.collectionCheckoutRequestId) {
+          this.orderService.sendWebsiteOrderToMeta(paid).catch((error) =>
+            this.logger.error(`Paid collection Purchase failed for order ${paid.orderId}: ${error?.message}`),
+          );
+        }
         // Order SMS/email for online orders are sent only now (once per order).
         this.orderService.sendOrderPlacedNotifications(paid).catch((error) =>
           this.logger.error(

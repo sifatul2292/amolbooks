@@ -24,6 +24,17 @@ export const JAHANGIR_ADDON_SLUGS = [
 
 export const JAHANGIR_CHECKOUT_SLUGS = [...JAHANGIR_COLLECTION_SLUGS, ...JAHANGIR_ADDON_SLUGS];
 
+export const SEERAT_COLLECTION_SLUGS = [
+  'shamayele-tirmiji', 'are-rahikul-makhtum', 'riyadus-salihin', 'al-adabul-mufrad',
+];
+
+export function hasFreeDeliverySeeratSet(items: any[]): boolean {
+  const slugs = (Array.isArray(items) ? items : [])
+    .filter((item) => item && item.cartType !== 1 && hasQuantity(item))
+    .map((item) => item.product?.slug);
+  return SEERAT_COLLECTION_SLUGS.every((slug) => slugs.includes(slug));
+}
+
 export function hasFreeDeliveryJahangirSet(items: any[]): boolean {
   const slugs = (Array.isArray(items) ? items : [])
     .filter((item) => item && item.cartType !== 1 && hasQuantity(item))
@@ -52,5 +63,5 @@ export function hasFreeDeliveryBookSet(items: any[]): boolean {
 }
 
 export function hasFreeDelivery(items: any[]): boolean {
-  return hasFreeDeliveryPackage(items) || hasFreeDeliveryBookSet(items) || hasFreeDeliveryJahangirSet(items) || hasFreeDeliverySahabiSet(items);
+  return hasFreeDeliveryPackage(items) || hasFreeDeliveryBookSet(items) || hasFreeDeliveryJahangirSet(items) || hasFreeDeliverySahabiSet(items) || hasFreeDeliverySeeratSet(items);
 }

@@ -1,0 +1,104 @@
+{
+  "key": "seerat-sunnah",
+  "title": "প্রিয় নবিজি ﷺ-এর আদর্শ, আপনার ঘরের সংগ্রহে",
+  "description": "প্রিয় নবিজি হজরত মুহাম্মদ ﷺ-এর জীবন, শামায়েল, সুন্নাহ ও আদবের পাঠ। নিজে পড়ুন, পরিবারকে পড়তে দিন। সযত্নে বুকশেলফে রাখুন, প্রয়োজন হলেই আবার খুলে দেখুন।",
+  "image": "https://apisub.amolbooks.com/api/upload/images/shamayele-tirmiji-3f46.webp",
+  "books": [
+    {
+      "id": "69a7fcfcb32e6c3db373205f",
+      "slug": "shamayele-tirmiji",
+      "name": "শামায়েলে তিরমিজি [নবিজি এমন ছিলেন] (দুই খণ্ড)",
+      "volumes": 2,
+      "topic": "নবিজির শামায়েল",
+      "summary": "নবিজি (সা.)-এর শামায়েল ও জীবনযাপনের পরিচয়। ব্যাখ্যা, হাদিসের শিক্ষা ও তাখরিজসহ দুই খণ্ডের সংস্করণ।",
+      "rating": {
+        "source": "Rokomari",
+        "url": "https://www.rokomari.com/book/270747/shamayele-tirmizi-nobizi-amon-silen#reviews",
+        "value": 4.79,
+        "ratingCount": 60,
+        "reviewCount": 53,
+        "checkedAt": "2026-12-05"
+      },
+      "review": {
+        "excerpt": "khub e osadharon ekti boi.",
+        "author": "Sahariar Mostafiz Shuvo",
+        "date": "2026-09-09",
+        "language": "bn-Latn"
+      },
+      "coverImage": "seerat-shamayele.v2.webp",
+      "coverSource": "https://www.ekotamart.com/storage/product/1817227940539049.png"
+    },
+    {
+      "id": "69a7fe10b32e6c3db373209e",
+      "slug": "are-rahikul-makhtum",
+      "name": "আর রাহিকুল মাখতুম (তাহকিক সংস্করণ)",
+      "volumes": 1,
+      "topic": "সীরাত ও জীবনচরিত",
+      "summary": "নবিজি (সা.)-এর জীবন ও সীরাতের ধারাবাহিক পাঠ। গ্রন্থের বর্ণনা ও তথ্যের তাহকিকসহ সংস্করণ।",
+      "rating": {
+        "source": "Rokomari",
+        "url": "https://www.rokomari.com/book/510392/ar-rahikul-makhtum#reviews",
+        "value": 5,
+        "ratingCount": 2,
+        "reviewCount": 4,
+        "checkedAt": "2026-12-05"
+      },
+      "review": {
+        "excerpt": "আলহামদুলিল্লাহ বইটা অনেক ভালো দাম হিসেবে মান অনেক ভালো আর অনেক বড় বইটা আলহামদুলিল্লাহ",
+        "author": "midul m",
+        "date": "2026-01-31",
+        "language": "bn"
+      },
+      "coverImage": "seerat-rahikul.v2.webp",
+      "coverSource": "https://cdn.muslimdome.com/products/f016f9e4-8da3-4326-b6a6-74ac02bfecbd.jpg"
+    },
+    {
+      "id": "69a7fc12b32e6c3db3732017",
+      "slug": "riyadus-salihin",
+      "name": "রিয়াদুস সালিহীন (প্রথম ও দ্বিতীয় খণ্ড)",
+      "volumes": 2,
+      "topic": "হাদিস ও দৈনন্দিন আমল",
+      "summary": "ইখলাস, সবর, দুআ-যিকর ও দৈনন্দিন আমলের হাদিস। তাহকিক, সংক্ষিপ্ত ব্যাখ্যা ও প্রয়োজনীয় নোটসহ দুই খণ্ড।",
+      "rating": {
+        "source": "Rokomari",
+        "url": "https://www.rokomari.com/book/339055/riyadus-salehin#reviews",
+        "value": 4.69,
+        "ratingCount": 32,
+        "reviewCount": 22,
+        "checkedAt": "2026-12-05"
+      },
+      "review": {
+        "excerpt": "আলহামদুলিল্লা । অনেক ভাল একটি বই ।",
+        "author": "Habib",
+        "date": "2026-12-04",
+        "language": "bn"
+      },
+      "coverImage": "seerat-riyadus.v2.webp",
+      "coverSource": "https://cdn.muslimdome.com/9022ca0c-99d7-41f1-9292-0b972e088cfc.png"
+    },
+    {
+      "id": "69a7f884b32e6c3db3731ef2",
+      "slug": "al-adabul-mufrad",
+      "name": "আল-আদাবুল মুফরাদ (দুই খণ্ড)",
+      "volumes": 2,
+      "topic": "আদব ও সুন্দর আচরণ",
+      "summary": "পরিবার, সমাজ ও দৈনন্দিন জীবনের আদব-আখলাকের হাদিস। ইমাম বুখারী (রহ.)-এর সংকলনের দুই খণ্ডের সংস্করণ।",
+      "rating": {
+        "source": "Rokomari",
+        "url": "https://www.rokomari.com/book/220843/al-adabul-mufrad-1st-o-2nd-part#reviews",
+        "value": 4.79,
+        "ratingCount": 47,
+        "reviewCount": 44,
+        "checkedAt": "2026-12-05"
+      },
+      "review": {
+        "excerpt": "তথ্যবহুল বই। অনেক কিছু জানার আছে। দামেও ভাল।",
+        "author": "Sarzin Islam",
+        "date": "2026-09-14",
+        "language": "bn"
+      },
+      "coverImage": "seerat-adab.v2.webp",
+      "coverSource": "https://boibitan.com/public/uploads/all/64104024ab238.jpeg"
+    }
+  ]
+}

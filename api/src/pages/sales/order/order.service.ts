@@ -1,6 +1,6 @@
 import { SAHABI_COLLECTION_SLUGS, applySahabiBundlePrice } from '../../../shared/utils/sahabi-collection.util';
 import { orderPhoneAliases, unbookedOrderFilter } from '../../guest-orders/guest-orders.policy';
-import { hasFreeDelivery, JAHANGIR_CHECKOUT_SLUGS } from '../../../shared/utils/package-free-delivery.util';
+import { hasFreeDelivery, JAHANGIR_CHECKOUT_SLUGS, SEERAT_COLLECTION_SLUGS } from '../../../shared/utils/package-free-delivery.util';
 import { CollectionQuoteDto, CollectionCheckoutDto } from '../../../dto/collection-checkout.dto';
 import { DeliveryZoneService } from '../../../shared/delivery-zone/delivery-zone.service';
 import { giftOrderDetails, giftFulfilmentNote } from '../../../shared/utils/gift-order.util';
@@ -583,8 +583,8 @@ export class OrderService {
   private async prepareCollection(body: CollectionQuoteDto & Partial<CollectionCheckoutDto>) {
     const slugs = body.bookSlugs;
     const collection = body.collection || 'abdullah-jahangir';
-    const allowedSlugs = collection === 'sahabi-series' ? SAHABI_COLLECTION_SLUGS : JAHANGIR_CHECKOUT_SLUGS;
-    if (!Array.isArray(slugs) || !slugs.length || !['abdullah-jahangir', 'sahabi-series'].includes(collection) || slugs.length > allowedSlugs.length || new Set(slugs).size !== slugs.length || slugs.some((slug) => !allowedSlugs.includes(slug))) {
+    const allowedSlugs = collection === 'sahabi-series' ? SAHABI_COLLECTION_SLUGS : collection === 'seerat-sunnah' ? SEERAT_COLLECTION_SLUGS : JAHANGIR_CHECKOUT_SLUGS;
+    if (!Array.isArray(slugs) || !slugs.length || !['abdullah-jahangir', 'sahabi-series', 'seerat-sunnah'].includes(collection) || slugs.length > allowedSlugs.length || new Set(slugs).size !== slugs.length || slugs.some((slug) => !allowedSlugs.includes(slug))) {
       throw new BadRequestException('Select books from this collection');
     }
     const products = await this.productModel.find({ slug: { $in: slugs } }).lean();
@@ -2150,6 +2150,12 @@ export class OrderService {
           },
           $or: [
             {
+              collectionCheckoutRequestId: { $exists: true },
+              paymentType: 'online_payment',
+              paymentStatus: 'paid',
+              metaPurchaseStatus: { $exists: false },
+            },
+            {
               metaPurchaseStatus: 'failed',
               metaPurchaseAttemptCount: { $lt: 3 },
             },
@@ -2181,7 +2187,9 @@ export class OrderService {
    * Sends the authoritative server-side Purchase for a website order. Browser
    * and Tagioo copies use the same event ID and Meta deduplicates them.
    */
-  private async sendWebsiteOrderToMeta(order: any): Promise<void> {
+  async sendWebsiteOrderToMeta(order: any): Promise<void> {
+    // Inline collection purchases are confirmed at COD placement or verified online payment.
+    if (order?.collectionCheckoutRequestId && order.paymentType === 'online_payment' && order.paymentStatus !== 'paid') return;
     if (process.env.AMOL_DISABLE_TRACKING === '1') return;
     if (this.isGapFillDisabled()) return;
     const eventId = `order_${order.orderId}`;
@@ -5571,7 +5579,7 @@ export class OrderService {
       }
 
       const collectionSlugs = JAHANGIR_CHECKOUT_SLUGS;
-      const eligibleCart = finalData.filter((item) => !((item.collectionSource === 'abdullah-jahangir' && collectionSlugs.includes(item.product?.slug)) || (item.collectionSource === 'sahabi-series' && SAHABI_COLLECTION_SLUGS.includes(item.product?.slug))));
+      const eligibleCart = finalData.filter((item) => !((item.collectionSource === 'abdullah-jahangir' && collectionSlugs.includes(item.product?.slug)) || (item.collectionSource === 'sahabi-series' && SAHABI_COLLECTION_SLUGS.includes(item.product?.slug)) || (item.collectionSource === 'seerat-sunnah' && SEERAT_COLLECTION_SLUGS.includes(item.product?.slug))));
       const eligibleIds = new Set(eligibleCart.map((item) => String(item.product?._id)));
       const giftProducts = products.filter((product) => eligibleIds.has(String(product._id)));
       const giftEligibleSubTotal = eligibleCart.reduce((acc, t) => {
