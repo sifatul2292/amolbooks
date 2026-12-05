@@ -157,8 +157,10 @@ app-home .super-deal-section { margin-top: 0 !important; }
 .ab-home-collection-covers { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); align-items: end; gap: var(--space-md); width: min(100%, 680px); margin-inline: auto; }
 .ab-home-collection-covers > span { display: block; width: 100%; max-width: 100px; aspect-ratio: 2 / 2.8; margin-inline: auto; }
 .ab-home-collection-covers img { display: block; width: 100%; height: 100%; object-fit: contain; box-shadow: 2px 5px 9px rgb(30 51 41 / 12%); }
+.ab-home-collection-covers--seerat { grid-template-columns: repeat(4, minmax(0, 1fr)); width: min(100%, 520px); }
 .ab-home-collection-cta { color: #175c36; font-size: var(--text-base); font-weight: 600; white-space: nowrap; }
 @media (max-width: 40rem) { .ab-home-collection-link { grid-template-columns: minmax(0, 1fr); gap: var(--space-md); padding: var(--space-md); } .ab-home-collection-covers { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-md); } }
+@media (max-width: 40rem) { .ab-home-collection-covers--seerat { grid-template-columns: repeat(2, minmax(0, 1fr)); width: min(100%, 300px); } }
 
 .ab-book-quiz { margin-block: var(--space-xl); }
 /* Book finder: a deep-green card so it stands apart from the white book shelves. */
@@ -1102,13 +1104,19 @@ app-product-card-one .heart.active {
     var authorsHtml = nameStripHtml('ab-home-authors', 'জনপ্রিয় লেখক', uniqueEntities(products, 'author'), 'author', '/author-list');
     var publishersHtml = nameStripHtml('ab-home-publishers', 'জনপ্রিয় প্রকাশনী', uniqueEntities(products, 'publisher'), 'publisher', '/publisher-list');
     var jahangirCollection = '<section class="ab-home-shell ab-home-collection" aria-labelledby="ab-home-jahangir-title"><a class="ab-home-collection-link" href="/product-list?collection=abdullah-jahangir"><div><h2 id="ab-home-jahangir-title">ড. খোন্দকার আব্দুল্লাহ জাহাঙ্গীর (রহ.)-এর সেরা বই</h2><p>নির্বাচিত ৬টি বই একসঙ্গে, অথবা পছন্দমতো বেছে নিন।</p></div><div class="ab-home-collection-covers"><span></span><span></span><span></span><span></span><span></span><span></span></div><span class="ab-home-collection-cta">বইগুলো দেখুন <span aria-hidden="true">→</span></span></a></section>';
+    var collectionAssets = (localHost ? location.origin + '/api' : 'https://apisub.amolbooks.com/api') + '/storefront-assets/';
+    var seeratCovers = [
+      ['শামায়েলে তিরমিজি', 'seerat-shamayele.v2.webp'], ['আর রাহিকুল মাখতুম', 'seerat-rahikul.v2.webp'],
+      ['রিয়াদুস সালিহীন', 'seerat-riyadus.v2.webp'], ['আল-আদাবুল মুফরাদ', 'seerat-adab.v2.webp']
+    ].map(function (book) { return '<span><img src="' + collectionAssets + book[1] + '" alt="' + book[0] + '" width="100" height="140" loading="lazy" decoding="async"></span>'; }).join('');
+    var seeratCollection = '<section class="ab-home-shell ab-home-collection" aria-labelledby="ab-home-seerat-title"><a class="ab-home-collection-link" href="/product-list?collection=seerat-sunnah"><div><h2 id="ab-home-seerat-title">প্রিয় নবিজি ﷺ-এর জীবন ও আদর্শ, আপনার সংগ্রহে</h2><p>সীরাত, সুন্নাহ ও আদবের ৪টি শিরোনাম · ৭ খণ্ডের হার্ডকভার সংগ্রহ। চারটি বই একসঙ্গে নিলে ডেলিভারি ফ্রি।</p></div><div class="ab-home-collection-covers ab-home-collection-covers--seerat">' + seeratCovers + '</div><span class="ab-home-collection-cta">সংগ্রহটি দেখুন <span aria-hidden="true">→</span></span></a></section>';
     var goalsHtml = '<section class="ab-home-goals" aria-labelledby="ab-home-goals-title"><div class="ab-home-shell"><div class="ab-home-section-head"><h2 id="ab-home-goals-title">আপনার প্রয়োজন অনুযায়ী</h2><a class="ab-home-all-link" href="/category-list">সব বিষয়</a></div><div class="ab-home-goal-grid">' + goalLinks + '</div></div></section>';
     renderedCards = 0;
     var root = document.createElement('main');
     root.id = ROOT_ID;
     root.innerHTML = shelfData.map(function (entry, index) {
       var shelfHtml = sectionHtml('ab-home-' + entry.shelf.id, entry.shelf.title, entry.products, '/product-list', entry.packages.map(function (item) { return packageCard(item, 'ab-home-' + entry.shelf.id); }).join(''));
-      return shelfHtml + (index === 1 ? jahangirCollection + quizHtml() : '') + (index === 4 ? goalsHtml : '') + (index === 6 ? authorsHtml : '') + (index === 8 ? publishersHtml : '');
+      return shelfHtml + (index === 1 ? jahangirCollection + seeratCollection + quizHtml() : '') + (index === 4 ? goalsHtml : '') + (index === 6 ? authorsHtml : '') + (index === 8 ? publishersHtml : '');
     }).join('') +
       '<nav class="ab-home-shell ab-home-trust" aria-label="অর্ডার সহায়তা"><a href="/pages/how-to-order-website">কীভাবে অর্ডার করবেন <span aria-hidden="true">→</span></a><a href="/pages/delivery-policy">ডেলিভারি নীতি <span aria-hidden="true">→</span></a><a href="/pages/return-&-refund-policy">ফেরত ও পরিবর্তন <span aria-hidden="true">→</span></a></nav>';
     nativeHome.parentNode.insertBefore(root, nativeHome);
