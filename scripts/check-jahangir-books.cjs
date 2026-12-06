@@ -117,30 +117,15 @@ async function main(){
   await t.page.waitForFunction(()=>document.querySelector('.aj-author-profile img').naturalWidth>0);
   assert.equal(await t.page.locator('.aj-receipt [data-aj-buy]').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(179, 73, 32)','Receipt buy button has the requested contrasting background');
   const wa=new URL(await t.page.locator('.aj-whatsapp').getAttribute('href'));assert.equal(wa.origin,'https://wa.me');assert.equal(wa.pathname,'/8801893058682');assert.ok(wa.searchParams.get('text').includes('collection=abdullah-jahangir'));
-  await t.page.locator('[data-aj-addon-toggle]').waitFor();
-  assert.equal(await t.page.locator('[data-aj-addon-toggle]').getAttribute('aria-pressed'),'false','Five-volume add-on starts unselected');
-  assert.equal(await t.page.locator('.aj-selected-list li').count(),6,'Unselected add-on never appears in the order summary');
-  assert.equal(await t.page.locator('.aj-addon-check svg').isVisible(),false,'Empty selection box before opt-in');
-  assert.match(await t.page.locator('[data-aj-addon-status]').innerText(),/নিজে নির্বাচন করলেই/);
-  assert.equal(t.posts.length,0,'Viewing the offer never writes to a cart');
-  assert.match(await t.page.locator('.aj-addon-price').innerText(),/৭৮৯/);
+  assert.equal(await t.page.locator('.aj-addon,[data-aj-addon-slot],[data-aj-addon-toggle]').count(),0,'Paused add-on has no visible offer or empty slot');
+  await t.page.evaluate(slugs=>sessionStorage.setItem('amol-jahangir-selection-v1',JSON.stringify(slugs)),books.concat(addOnBooks).map(b=>b.slug));
+  await t.page.reload();await ready(t.page);
+  assert.equal(await t.page.locator('.aj-selected-list li').count(),6,'Previously selected add-on is ignored after reload');
+  assert.equal(await t.page.locator('.aj-receipt [data-aj-total]').innerText(),'৳২,০০৪','Only the original six books contribute to the total');
+  assert.ok(config.addOnSlugs.every(slug=>!t.state.bookRequests[slug]),'Paused add-on products are never requested');
+  assert.equal(t.posts.length,0,'Landing page never writes to a cart');
   assert.match(await t.page.locator('[data-aj-hero-saving]').innerText(),/৩,০২০.*১,০১৬/s,'Hero saving uses current fixture prices');
   assert.equal(await t.page.locator('.aj-more[open]').count(),0,'Long descriptions start collapsed');
-  await t.page.locator('[data-aj-addon-toggle]').focus();await t.page.keyboard.press('Space');
-  assert.equal(await t.page.locator('.aj-addon-check svg').isVisible(),true,'Keyboard selection checks the box');
-  assert.equal(await t.page.locator('[data-aj-addon-label]').innerText(),'যোগ হয়েছে');
-  assert.equal(await t.page.locator('.aj-selected-list li').count(),11);
-  assert.equal(await t.page.locator('.aj-receipt [data-aj-total]').innerText(),'৳২,৭৯৩');
-  assert.equal(await t.page.locator('[data-aj-select-all]').isChecked(),true,'Select-all describes the original six books');
-  assert.match(await t.page.locator('[data-aj-selected-delivery]').innerText(),/ডেলিভারি ফ্রি/);
-  await t.page.reload();await ready(t.page);await t.page.locator('[data-aj-addon-toggle][aria-pressed=true]').waitFor();
-  assert.equal(await t.page.locator('.aj-selected-list li').count(),11,'The five-volume choice survives reload');
-  await select(t.page,[0]);
-  assert.equal(await t.page.locator('.aj-selected-list li').count(),6);
-  assert.equal(await t.page.locator('[data-aj-mobile-offer]').isVisible(),false,'One original book plus five volumes does not claim free shipping');
-  assert.doesNotMatch(await t.page.locator('[data-aj-selected-delivery]').innerText(),/ডেলিভারি ফ্রি/);
-  await t.page.locator('[data-aj-addon-toggle]').click();await t.page.locator('[data-aj-select-all]').check();
-  assert.equal(await t.page.locator('.aj-receipt [data-aj-total]').innerText(),'৳২,০০৪','Removing the add-on restores the base total');
   assert.equal(t.state.videoRequests,0,'Video transfers no bytes on initial page load');assert.equal(await t.page.locator('.aj-video-frame video').count(),0,'No video source before Play');
   assert.equal(await t.page.locator('.aj-video-play img').getAttribute('loading'),'lazy','Poster loads lazily');
   await t.page.locator('[data-aj-play-video]').click();await t.page.waitForFunction(()=>{const v=document.querySelector('.aj-video-frame video');return v&&v.readyState>=2&&!v.paused;});
@@ -168,12 +153,10 @@ async function main(){
   assert.equal(await t.page.locator('app-product-list > :not(#ab-jahangir-books):visible').count(),0,'Only the six-book landing content is visible');
   await t.page.locator('[data-aj-custom]').click();assert.equal(await t.page.locator('[data-aj-select]:checked').count(),2,'Custom choice does not reset selected books');
   await t.page.locator('[data-aj-select-all]').check();assert.equal(await t.page.locator('[data-aj-select]:checked').count(),6);
-  await t.page.locator('[data-aj-addon-toggle]').click();
   for(const width of [320,375,414,545,768,1024,1440]){
    await t.page.setViewportSize({width,height:1050});await t.page.waitForTimeout(100);
    assert.equal(await t.page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,'No overflow at '+width);
    assert.equal(await t.page.locator('.aj-book').count(),6);
-   assert.equal(await t.page.locator('[data-aj-addon-toggle]').evaluate(el=>{const box=el.getBoundingClientRect(),card=el.closest('.aj-addon').getBoundingClientRect();return box.left>=card.left&&box.right<=card.right&&box.height>=44;}),true,'Selection control fits the offer at '+width);
    assert.equal(await t.page.locator('[data-aj-add]').count(),0,'Landing has no Add to Cart action');
    assert.equal(await t.page.locator('.aj-receipt [data-aj-buy]').isVisible(),true);
    if(width<768){
@@ -187,7 +170,6 @@ async function main(){
    if(width<768){assert.equal(await t.page.locator('.aj-content').evaluate(el=>parseFloat(getComputedStyle(el).paddingBottom))<=32,true,'No oversized gap below the receipt');}
    if(width===375){assert.ok(await t.page.locator('.aj-covers img').first().evaluate(el=>el.getBoundingClientRect().width)>92,'Larger mobile hero covers');await t.page.locator('.aj-preview').first().click();await t.page.locator('#ab-pdf-dialog .ab-pdf-page canvas').first().waitFor();assert.equal(await t.page.evaluate(()=>Number(getComputedStyle(document.querySelector('#ab-pdf-dialog')).zIndex)>Number(getComputedStyle(document.querySelector('.aj-mobile-buy')).zIndex)),true,'Reader covers the mobile purchase bar');await t.page.locator('.ab-pdf-dialog-close').click();}
   }
-  await t.page.locator('[data-aj-addon-toggle]').click();
   await t.page.evaluate(()=>{window.ajRoot=document.querySelector('#ab-jahangir-books');window.ajGrid=document.querySelector('.aj-grid');});
   for(let y=0;y<2400;y+=350){await t.page.evaluate(y=>window.scrollTo(0,y),y);await t.page.waitForTimeout(60);assert.equal(await t.page.evaluate(()=>window.ajRoot===document.querySelector('#ab-jahangir-books')&&window.ajGrid===document.querySelector('.aj-grid')),true,'Scrolling retains the mounted book cards');}
   await t.page.locator('.aj-receipt [data-aj-buy]').click();assert.equal(t.page.url(),url,'Buy opens the on-page form');assert.equal(t.posts.length,0,'Landing order button never adds cart items');
@@ -198,8 +180,6 @@ async function main(){
   await t.page.goto(origin+'/product-list');assert.equal(await t.page.locator('.aj-video-frame').count(),0,'Video is removed outside the collection');await t.context.close();
   t=await setup(browser,{stock:{[books[0].slug]:0}});await ready(t.page);assert.equal(await t.page.locator('[data-aj-full-buy]').isEnabled(),false);assert.equal(await t.page.locator('[data-aj-select="'+books[0].slug+'"]').isEnabled(),false);assert.equal(await t.page.locator('[data-aj-select]:checked').count(),5);await t.context.close();
   t=await setup(browser,{existing:[{product:ids[0],selectedQty:2,collectionSource:'abdullah-jahangir'},{product:ids[5],selectedQty:1,collectionSource:'abdullah-jahangir'}]});await t.page.goto(origin+'/checkout');await t.page.locator('#ab-collection-delivery').waitFor();assert.match(await t.page.locator('#ab-collection-delivery').innerText(),/২.৩১ কেজি/,'Normal checkout still uses cart quantities');await t.context.close();
-  t=await setup(browser,{stock:{[addOnBooks[0].slug]:0}});await ready(t.page);await t.page.locator('[data-aj-addon-toggle]').waitFor();assert.equal(await t.page.locator('[data-aj-addon-toggle]').isEnabled(),false);assert.equal(await t.page.locator('[data-aj-full-buy]').isEnabled(),true,'Missing add-on stock never blocks the main collection');await t.context.close();
-  t=await setup(browser,{failAddOnLoad:true});await ready(t.page);await t.page.locator('[data-aj-addon-retry]').waitFor();assert.equal(await t.page.locator('[data-aj-full-buy]').isEnabled(),true,'Add-on lookup failure leaves the main offer usable');await t.context.close();
   t=await setup(browser,{missingWeight:true});await ready(t.page);await select(t.page,[0,1]);assert.match(await t.page.locator('[data-aj-selected-delivery]').innerText(),/ওজনের তথ্য সম্পূর্ণ পাওয়া যায়নি/);await t.context.close();
   t=await setup(browser,{failShipping:true});await ready(t.page);assert.equal(await t.page.locator('[data-aj-full-buy]').isEnabled(),true,'Delivery estimate failure does not block purchase');assert.match(await t.page.locator('[data-aj-selected-delivery]').innerText(),/মূল ৬টি বই একসঙ্গে নিলে ডেলিভারি ফ্রি/);await t.context.close();
   t=await setup(browser,{failLoad:true});await t.page.locator('[data-aj-retry]').waitFor();assert.equal(t.state.bookRequests[books[0].slug],3,'Persistent failure stops after three attempts');assert.equal(await t.page.locator('[data-aj-buy]').count(),0);t.state.failLoad=false;await t.page.locator('[data-aj-retry]').click();await ready(t.page);
