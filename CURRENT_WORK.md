@@ -1,3 +1,8 @@
+## Dua video text cleanup (2026-12-07)
+
+- Removed the owner's highlighted video description, publisher-credit line and external YouTube link from the Dua landing page. Kept the section heading, original poster, accessible play control and click-to-play privacy-enhanced embed. Removed the now-unused URL constant/credit style; checkout, tracking, sample cards and assets unchanged.
+- Updated the existing video assertion. Complete isolated landing/cart/checkout/thank-you fixture, API build, browser visual review and focused whitespace checks pass; lint retains the existing all-source-files-ignored failure. No live writes/analytics. Restored pre-build compiled API bytes exactly. Catalogue API stays local-origin `/storefront-catalog` in preview and `https://apisub.amolbooks.com/api` in production. Publishing under standing instruction; not deployed.
+
 ## Four owner-selected Dua examples (2026-12-07)
 
 - Replaced the three earlier examples with the four passages selected in the owner's book photographs: সফল হওয়ার দুআ (printed 419), চরিত্রবান হওয়ার দুআ (270), সকল গুনাহ থেকে মাফ চাওয়া (page not visible), and বিপদ দূর করার দুআ (401). Arabic, Bengali pronunciation and meaning follow those photos, with web punctuation normalization. Preserved the forgiveness passage's repeated wording; did not infer its missing page number or add claims about authenticity/outcomes. Source photo basenames and provenance recorded in metadata.
