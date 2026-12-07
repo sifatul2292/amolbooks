@@ -7668,10 +7668,13 @@ export const STOREFRONT_PRODUCT_SECTIONS_SCRIPT = `
   }
 
   function pushAddToCartTracking(productId) {
-    var product = cartProductCache[String(productId)] ||
-      (currentProduct && String(currentProduct._id || '') === String(productId) ? currentProduct : null);
-    if (!product) return;
-    var price = finalPrice(product);
+    var ids = Array.isArray(productId) ? productId : [productId];
+    var items = ids.map(function (id) {
+      var product = cartProductCache[String(id)] ||
+        (currentProduct && String(currentProduct._id || '') === String(id) ? currentProduct : null);
+      return product ? { item_id: String(id), item_name: product.name || product.nameEn || '', price: finalPrice(product), quantity: 1 } : null;
+    }).filter(Boolean);
+    if (!items.length) return;
     window.dataLayer = window.dataLayer || [];
     window.__amolCartUiEventHandled = true;
     try {
@@ -7681,13 +7684,8 @@ export const STOREFRONT_PRODUCT_SECTIONS_SCRIPT = `
         __amolCartUiHandled: true,
         ecommerce: {
           currency: 'BDT',
-          value: price,
-          items: [{
-            item_id: String(productId),
-            item_name: product.name || product.nameEn || '',
-            price: price,
-            quantity: 1,
-          }],
+          value: items.reduce(function (sum, item) { return sum + item.price; }, 0),
+          items: items,
         },
       });
     } finally {
@@ -10237,6 +10235,26 @@ export const STOREFRONT_PRODUCT_SECTIONS_SCRIPT = `
         if (!isProductPage()) pushAddToCartTracking(String(product._id));
         goToCheckout();
       }).finally(function () { suppressAddedCartModalUntil = 0; });
+    },
+    buyProducts: function (products) {
+      if (!Array.isArray(products) || !products.length || products.length > 3 || products.some(function (product, index) {
+        return !product || !/^[a-f0-9]{24}$/i.test(String(product._id || '')) || products.slice(0, index).some(function (previous) { return String(previous._id) === String(product._id); });
+      })) return Promise.reject(new Error('Invalid products'));
+      rememberCartProducts(products);
+      var added = [], trackBatch = !isProductPage();
+      suppressAddedCartModalUntil = Date.now() + 30000;
+      var ready = !isLocalPreviewHost() && cartAuthorization() ? syncAuthenticatedCartUi(true) : Promise.resolve();
+      return ready.then(function () {
+        return products.reduce(function (pending, product) {
+          return pending.then(function () {
+            if (productIdIsInCart(product._id)) return;
+            return addProductToCart(String(product._id), null, true).then(function () { added.push(String(product._id)); });
+          });
+        }, Promise.resolve());
+      }).then(function () { goToCheckout(); }).finally(function () {
+        if (trackBatch && added.length) pushAddToCartTracking(added);
+        suppressAddedCartModalUntil = 0;
+      });
     },
     addSpecialPackageToCart: addSpecialPackageToCart,
     goToCheckout: goToCheckout,

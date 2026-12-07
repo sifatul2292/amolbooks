@@ -52,5 +52,60 @@
     "posterSource": "https://i.ytimg.com/vi/DkzXILgLH10/hqdefault.jpg",
     "poster": "dua-video-poster.v1.webp",
     "note": "Publisher discussion, not a customer testimonial. Click-to-play only."
-  }
+  },
+  "duaExamples": [
+    {
+      "title": "ওযুর পর",
+      "arabic": "اللَّهُمَّ اجْعَلْنِي مِنَ التَّوَّابِينَ، وَاجْعَلْنِي مِنَ الْمُتَطَهِّرِينَ",
+      "pronunciation": "আল্লা-হুম্মাজ‘আলনী মিনাত তাওওয়া-বী-না, ওয়াজ‘আলনী মিনাল মুতাত্বহহিরী-ন।",
+      "meaning": "হে আল্লাহ! আমাকে বেশি বেশি তাওবাকারী ও পবিত্রতা অর্জনকারীদের অন্তর্ভুক্ত করুন।",
+      "page": 88,
+      "printedPage": 88,
+      "pdfPage": 31,
+      "sourcePdf": "https://apisub.amolbooks.com/api/upload/files/dua-bishwokosh-uccharon-short-compressed-94c2.pdf"
+    },
+    {
+      "title": "মসজিদে প্রবেশের সময়",
+      "arabic": "اللَّهُمَّ افْتَحْ لِي أَبْوَابَ رَحْمَتِكَ",
+      "pronunciation": "আল্লা-হুম্মাফতাহ লী আবওয়া-বা রহমাতিক।",
+      "meaning": "হে আল্লাহ! আমার জন্য আপনার রহমতের দরজাসমূহ খুলে দিন।",
+      "page": 95,
+      "printedPage": 95,
+      "pdfPage": 36,
+      "sourcePdf": "https://apisub.amolbooks.com/api/upload/files/dua-bishwokosh-uccharon-short-compressed-94c2.pdf"
+    },
+    {
+      "title": "মসজিদ থেকে বের হওয়ার সময়",
+      "arabic": "اللَّهُمَّ إِنِّي أَسْأَلُكَ مِنْ فَضْلِكَ",
+      "pronunciation": "আল্লা-হুম্মা ইন্নী আসআলুকা মিন ফাদ্বলিক।",
+      "meaning": "হে আল্লাহ! আমি আপনার কাছে আপনার অনুগ্রহ চাই।",
+      "page": 95,
+      "printedPage": 95,
+      "pdfPage": 36,
+      "sourcePdf": "https://apisub.amolbooks.com/api/upload/files/dua-bishwokosh-uccharon-short-compressed-94c2.pdf"
+    }
+  ],
+  "addOns": [
+    {
+      "id": "699309020d6f5e6e263353ea",
+      "slug": "rukaiyah",
+      "title": "রুকইয়াহ",
+      "sourceProduct": "https://www.amolbooks.com/product-details/rukaiyah",
+      "coverSource": "https://apisub.amolbooks.com/api/upload/images/rukiyah-cover-300x450-4e48.webp",
+      "cover": "dua-addon-rukaiyah.v1.webp",
+      "samplePdf": "https://apisub.amolbooks.com/api/upload/files/ruqyah-short-compressed-9666.pdf",
+      "defaultSelected": false
+    },
+    {
+      "id": "69d4b8c8f87b62b239b68b19",
+      "slug": "hisnulmuslim",
+      "title": "হিসনুল মুসলিম",
+      "sourceProduct": "https://www.amolbooks.com/product-details/hisnulmuslim",
+      "coverSource": "https://apisub.amolbooks.com/api/upload/images/hisnul-muslim-c7c7.webp",
+      "cover": "dua-addon-hisnulmuslim.v1.webp",
+      "samplePdf": "https://apisub.amolbooks.com/api/upload/files/muslimer-surokkha-short-pdf-18ff.pdf",
+      "defaultSelected": false
+    }
+  ],
+  "duaExampleNote": "Arabic and pronunciation checked visually against the sample; Bengali meanings faithfully paraphrased for web readability."
 }
