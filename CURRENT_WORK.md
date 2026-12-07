@@ -1,3 +1,8 @@
+## Dua order card after add-ons (2026-12-07)
+
+- Moved the complete final `du-order` section directly below `du-addons`, as marked by the owner. All card copy, selected-book summary, totals, checkout controls and sticky action remain intact; no new styles/assets or runtime behaviour.
+- Browser confirms the add-on section immediately precedes the order card. Complete isolated landing/cart/checkout/thank-you fixture, API build and focused whitespace checks pass. Lint retains the existing all-source-files-ignored failure. No live writes/analytics; pre-build API bytes restored exactly. API remains current-origin `/storefront-catalog` locally and `https://apisub.amolbooks.com/api` in production. Publishing under standing instruction; not deployed.
+
 ## Dua video text cleanup (2026-12-07)
 
 - Removed the owner's highlighted video description, publisher-credit line and external YouTube link from the Dua landing page. Kept the section heading, original poster, accessible play control and click-to-play privacy-enhanced embed. Removed the now-unused URL constant/credit style; checkout, tracking, sample cards and assets unchanged.
