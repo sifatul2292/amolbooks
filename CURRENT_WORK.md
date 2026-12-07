@@ -1,3 +1,9 @@
+## No notebook gift for the three Dua editions (2026-12-07)
+
+- Reproduced the owner's checkout issue: the three selected books total ৳1,140 and wrongly earned the general notebook threshold. Added explicit product-ID exclusions for Dua Bishwokosh (699306ee0d6f5e6e26335390), Rukaiyah (699309020d6f5e6e263353ea) and Hisnul Muslim (69d4b8c8f87b62b239b68b19). Their prices/quantities no longer contribute to threshold, legacy buy-X or book-specific notebook triggers, regardless of landing-page source. Applied to shared cart/checkout gift presentation and server order gift evaluation. Ordinary books in a mixed cart can still qualify independently; no price, shipping, add-on-selection or tracking changes.
+- Added failing-before/fixed-after server and actual-Angular checkout regressions with the general offer enabled at ৳799. Verified guest/authenticated add-on combinations, excluded multiple quantities/book triggers, mixed carts below/at threshold, existing Productive Muslim/legacy offers and HTTP role gates. Complete Dua landing/checkout/COD thank-you tracking fixture and API build pass. Actual localhost checkout retains all three books with zero notebook rows. Lint retains the existing all-source-files-ignored failure. No live orders/payments/analytics sent; pre-build compiled API bytes restored exactly.
+- API_BASE remains published `https://apisub.amolbooks.com/api`, catalogue reads use local-origin `/storefront-catalog` in preview. Publishing under standing GitHub instruction; deployment requires Sunday-branch safe pull, API build and restart. No production deployment performed.
+
 ## Dua order card after add-ons (2026-12-07)
 
 - Moved the complete final `du-order` section directly below `du-addons`, as marked by the owner. All card copy, selected-book summary, totals, checkout controls and sticky action remain intact; no new styles/assets or runtime behaviour.

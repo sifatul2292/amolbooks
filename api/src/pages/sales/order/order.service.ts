@@ -5579,7 +5579,9 @@ export class OrderService {
       }
 
       const collectionSlugs = JAHANGIR_CHECKOUT_SLUGS;
-      const eligibleCart = finalData.filter((item) => !((item.collectionSource === 'abdullah-jahangir' && collectionSlugs.includes(item.product?.slug)) || (item.collectionSource === 'sahabi-series' && SAHABI_COLLECTION_SLUGS.includes(item.product?.slug)) || (item.collectionSource === 'seerat-sunnah' && SEERAT_COLLECTION_SLUGS.includes(item.product?.slug))));
+      // These editions are excluded from both spending and book-trigger notebook offers.
+      const notebookExcludedIds = ['699306ee0d6f5e6e26335390', '699309020d6f5e6e263353ea', '69d4b8c8f87b62b239b68b19'];
+      const eligibleCart = finalData.filter((item) => !notebookExcludedIds.includes(String(item.product?._id)) && !((item.collectionSource === 'abdullah-jahangir' && collectionSlugs.includes(item.product?.slug)) || (item.collectionSource === 'sahabi-series' && SAHABI_COLLECTION_SLUGS.includes(item.product?.slug)) || (item.collectionSource === 'seerat-sunnah' && SEERAT_COLLECTION_SLUGS.includes(item.product?.slug))));
       const eligibleIds = new Set(eligibleCart.map((item) => String(item.product?._id)));
       const giftProducts = products.filter((product) => eligibleIds.has(String(product._id)));
       const giftEligibleSubTotal = eligibleCart.reduce((acc, t) => {

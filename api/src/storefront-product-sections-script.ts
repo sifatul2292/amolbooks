@@ -5569,6 +5569,14 @@ export const STOREFRONT_PRODUCT_SECTIONS_SCRIPT = `
     return config;
   }
 
+  function cartGiftEligibleItems(items) {
+    // These three Dua campaign editions never contribute to a notebook offer.
+    var excluded = ['699306ee0d6f5e6e26335390', '699309020d6f5e6e263353ea', '69d4b8c8f87b62b239b68b19'];
+    return (items || []).filter(function (item) {
+      return item.collectionSource !== 'abdullah-jahangir' && excluded.indexOf(cartPageProductId(item)) === -1;
+    });
+  }
+
   function cartHasBookGift(items, products) {
     if (!cartOfferConfig || !cartOfferConfig.giftEnabled) return false;
     var offers = (cartOfferConfig.giftBookOffers || []).slice();
@@ -5577,7 +5585,7 @@ export const STOREFRONT_PRODUCT_SECTIONS_SCRIPT = `
     }
     return offers.some(function (offer) {
       if (!offer.enabled || !(Number(offer.quantity) >= 1)) return false;
-      var quantity = (items || []).reduce(function (sum, item) {
+      var quantity = cartGiftEligibleItems(items).reduce(function (sum, item) {
         if (item && (item.specialPackage || item.collectionSource === 'abdullah-jahangir')) return sum;
         var product = (products || []).find(function (p) { return String(p._id) === cartPageProductId(item); });
         var slug = product && product.slug || item.slug || item.product && item.product.slug;
@@ -8681,7 +8689,8 @@ export const STOREFRONT_PRODUCT_SECTIONS_SCRIPT = `
     }
     if (!cartOfferConfig) return;
     cartPageItems().then(function (items) {
-      var ids = (items || []).map(cartPageProductId).filter(Boolean);
+      items = cartGiftEligibleItems(items);
+      var ids = items.map(cartPageProductId).filter(Boolean);
       if (!ids.length) {
         checkoutGiftRenderKey = '';
         checkoutGiftPendingKey = '';
@@ -9142,7 +9151,7 @@ export const STOREFRONT_PRODUCT_SECTIONS_SCRIPT = `
     var anchor = cartOfferAnchor();
     if (!anchor) return;
     var threshold = Number(cartOfferConfig.giftMinAmount) || 0;
-    var eligibleItems = (items || []).filter(function (item) { return item.collectionSource !== 'abdullah-jahangir'; });
+    var eligibleItems = cartGiftEligibleItems(items);
     if (!eligibleItems.length) { clearCartOffer(); renderCartGiftRow(false); return; }
     var calculatedTotal = cartTotalFromProducts(eligibleItems, products || []);
     var hasCartProducts = (items || []).length && (items || []).every(function (item) {

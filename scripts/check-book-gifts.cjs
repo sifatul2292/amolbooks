@@ -39,7 +39,7 @@ vm.runInNewContext(
 const storefront = scriptExports.exports.STOREFRONT_PRODUCT_SECTIONS_SCRIPT;
 new vm.Script(storefront);
 const helper = storefront.slice(
-  storefront.indexOf('  function cartHasBookGift('),
+  storefront.indexOf('  function cartGiftEligibleItems('),
   storefront.indexOf('  function imageUrl('),
 );
 const context = {
@@ -162,6 +162,28 @@ let app, browser;
   assert.equal(await gift([book('unrelated')]), null);
   assert.equal((await gift([book('unrelated')], 750)).isGift, true);
   assert.equal((await gift([book('legacy book', 2)])).isGift, true);
+  const duaBooks = [
+    ['699306ee0d6f5e6e26335390','duwa bishhokosh',630],
+    ['699309020d6f5e6e263353ea','rukaiyah',360],
+    ['69d4b8c8f87b62b239b68b19','hisnulmuslim',150],
+  ].map(([_id,slug,salePrice])=>({...book(slug),_id,salePrice}));
+  const duaLines = duaBooks.map(product=>({product,selectedQty:1}));
+  assert.equal(await orderService.evaluateGiftLine(duaBooks,duaLines),null,'Dua books must not earn a threshold notebook');
+  for(const product of duaBooks){
+    assert.equal(await orderService.evaluateGiftLine([{...product,quantity:10}],[{product,selectedQty:10}]),null,'Excluded quantities cannot earn a notebook');
+    context.cartOfferConfig={giftEnabled:true,giftBookOffers:[{enabled:true,bookSlug:product.slug,quantity:1}]};
+    assert.equal(context.cartHasBookGift([{product:product._id,selectedQty:10}],[product]),false,'Dua books cannot earn a book-trigger notebook');
+  }
+  const ordinary={...book('unrelated'),_id:'000000000000000000000002',salePrice:100};
+  assert.equal(await orderService.evaluateGiftLine([...duaBooks,ordinary],[...duaLines,{product:ordinary,selectedQty:1}]),null,'Excluded spend cannot subsidize a mixed cart threshold');
+  assert.equal((await orderService.evaluateGiftLine([...duaBooks,{...ordinary,salePrice:750}],[...duaLines,{product:{...ordinary,salePrice:750},selectedQty:1}])).isGift,true,'Other books can qualify independently');
+  const savedOffers=config.giftBookOffers,savedLegacy=config.giftBuyXProductSlug;
+  for(const product of duaBooks){
+    config.giftBookOffers=[{enabled:true,bookSlug:product.slug,quantity:1}];config.giftBuyXProductSlug=product.slug;
+    assert.equal(await orderService.evaluateGiftLine([{...product,quantity:2}],[{product,selectedQty:2}]),null,'Explicit and legacy book triggers respect exclusions');
+  }
+  config.giftBookOffers=savedOffers;config.giftBuyXProductSlug=savedLegacy;
+  context.cartOfferConfig={giftEnabled:true,giftBookOffers:[{enabled:true,bookSlug:'productive muslim',quantity:1}]};
   const collectionBook = book('rahe-belayat');
   const collectionLine = { product: { _id: collectionBook._id, slug:collectionBook.slug, salePrice:2004 }, selectedQty:1, collectionSource:'abdullah-jahangir' };
   assert.equal(await orderService.evaluateGiftLine([collectionBook], [collectionLine]), null, 'Collection books do not earn a threshold notebook');

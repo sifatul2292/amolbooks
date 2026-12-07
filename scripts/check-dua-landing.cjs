@@ -34,7 +34,7 @@ async function setup(browser,options={}){
    if(/^\/api\/order\/[a-f0-9]{24}$/.test(p))return json(route,order);
    if(p.includes('/setting'))return json(route,{incompleteOrder:{isEnableIncompleteOrder:false}});
    if(p.includes('/shipping-charge'))return json(route,{deliveryInDhaka:60,deliveryOutsideDhaka:75});
-   if(p.includes('/order-offer'))return json(route,{giftEnabled:false});
+   if(p.includes('/order-offer'))return json(route,{giftEnabled:true,giftMinAmount:799,giftProduct:{_id:'000000000000000000000010',slug:'notebook',name:'Amol Notebook'},giftBookOffers:[]});
    if(p.includes('/shop-information'))return json(route,{siteName:'Amol Books',phones:[],emails:[],addresses:[]});
    return json(route,[]);
   }
@@ -106,6 +106,7 @@ async function checkThankYou(browser){
    assert.equal(await t.page.locator('[data-du-sticky-price]').innerText(),'৳'+value.toLocaleString('en-US'));assert.equal(t.posts.length,0,'Selecting add-ons does not mutate the cart');
    for(const width of [320,375,768,1440]){await t.page.setViewportSize({width,height:900});assert.equal(await t.page.locator('.du-addon-card,.du-dua-card').evaluateAll(es=>es.every(e=>e.scrollWidth<=e.clientWidth)),true,'Cards fit at '+width);}await t.page.setViewportSize({width:390,height:844});
    await t.page.locator('.du-mobile [data-du-buy]').click();await t.page.waitForURL(origin+'/checkout');const added=(await events(t.page)).filter(e=>e.event==='add_to_cart');assert.equal(added.length,1);assert.equal(added[0].ecommerce.value,value);assert.deepEqual(added[0].ecommerce.items.map(i=>i.item_id),expected.map(b=>b._id));assert.ok(added[0].ecommerce.items.every(i=>i.quantity===1));
+   await t.page.locator('body.ab-checkout-enhanced').waitFor();await t.page.waitForTimeout(900);assert.equal(await t.page.locator('#ab-checkout-gift').count(),0,'Dua selections do not earn a threshold notebook');
    if(auth){assert.equal(t.posts.length,expected.length);assert.equal(t.account().find(r=>r.product._id===other._id).selectedQty,2);assert.ok(t.posts.every(p=>!p.collectionSource));}else{const rows=await t.page.evaluate(()=>JSON.parse(localStorage.getItem('Amolbooks_USER_CART_1')));assert.equal(rows.length,expected.length+1);assert.equal(rows.find(r=>(r.product&&r.product._id||r.product)===other._id).selectedQty,2);}
    await t.context.close();
   }
