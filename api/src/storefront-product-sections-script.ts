@@ -6588,7 +6588,7 @@ export const STOREFRONT_PRODUCT_SECTIONS_SCRIPT = `
       : fetchJson('/product/get-by-slug/' + encodeURIComponent(currentSlug || ''), null, CATALOG_API_BASE).then(function (result) {
         return result && result.data || null;
       });
-    productPromise.then(function (product) {
+    return productPromise.then(function (product) {
       if (!product || !product._id) return;
       return addProductToCart(product._id, null);
     }).then(function () {
@@ -10229,6 +10229,10 @@ export const STOREFRONT_PRODUCT_SECTIONS_SCRIPT = `
   installStyle();
   installCartAuthorizationBridge();
   window.__abCommerceBridge = Object.assign(window.__abCommerceBridge || {}, {
+    buyCurrentProduct: function (button) {
+      if (!isProductPage() || !currentProduct || currentProduct.slug !== getSlug()) return Promise.reject(new Error('Product not ready'));
+      return buyNowCurrentProduct(button);
+    },
     addSpecialPackageToCart: addSpecialPackageToCart,
     goToCheckout: goToCheckout,
   });

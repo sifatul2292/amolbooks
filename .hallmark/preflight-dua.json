@@ -1,0 +1,16 @@
+{
+  "date": "2026-12-07",
+  "scope": "Dua book landing page",
+  "framework": "Compiled Angular storefront with GTM snippet injection",
+  "font_stack": "Existing Hind Siliguri display/body for Bengali reading",
+  "palette": "Amol forest green with off-white and soft sage; scoped OKLCH tokens",
+  "motion": "No entrance animation; native reduced-motion support",
+  "spacing": "Named 4-point spacing",
+  "preserve": [
+    "Native header/footer",
+    "Cart and checkout",
+    "PDF reader",
+    "Product tracking",
+    "Existing global tokens"
+  ]
+}

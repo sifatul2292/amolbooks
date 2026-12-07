@@ -627,6 +627,7 @@ ${storefrontPurchaseExternalIdHelper}
     'sahabi-series.html',
     'seerat-sunnah.html',
     'product-detail-polish.html',
+    'dua-book-landing.html',
     'author-books-grid.html',
     'publisher-banner.html',
     'cart-best-sellers.html',

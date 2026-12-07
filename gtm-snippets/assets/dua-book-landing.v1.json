@@ -1,0 +1,46 @@
+{
+  "productId": "699306ee0d6f5e6e26335390",
+  "slug": "duwa bishhokosh",
+  "checkedAt": "2026-12-07",
+  "sourceProduct": "https://www.amolbooks.com/product-details/duwa%20bishhokosh",
+  "sourcePdf": "https://apisub.amolbooks.com/api/upload/files/dua-bishwokosh-uccharon-short-compressed-94c2.pdf",
+  "samplePdfPages": 38,
+  "coverSource": "https://apisub.amolbooks.com/api/upload/images/dua-bissokos-uccharon-03-copy-4c14.webp",
+  "sampleImages": [
+    {
+      "file": "dua-sample-contents.v1.webp",
+      "pdfPage": 6,
+      "description": "Contents: daily supplications and prayer"
+    },
+    {
+      "file": "dua-sample-prayer.v1.webp",
+      "pdfPage": 33,
+      "printedPage": 92
+    },
+    {
+      "file": "dua-sample-worry.v1.webp",
+      "pdfPage": 37,
+      "printedPage": 154
+    }
+  ],
+  "verified": {
+    "compiler": "মাওলানা আবদুল্লাহ জোবায়ের",
+    "originalAuthors": [
+      "ইমাম নববি",
+      "ইমাম মুহাম্মাদ ইবনুল জাযারি শাফিয়ি",
+      "শাইখ সাঈদ ইবনু আলি কাহতানি"
+    ],
+    "editor": "দারুল ফালাহ সম্পাদনা পরিষদ",
+    "pages": 672,
+    "binding": "হার্ডকভার",
+    "duaAndDhikrCount": "প্রায় ১২০০",
+    "format": [
+      "Arabic text",
+      "Bengali pronunciation",
+      "Bengali meaning",
+      "Context",
+      "Source references"
+    ]
+  },
+  "catalogueNote": "Price, stock, binding and pages are fetched from the live product; no new discount/free delivery is promised."
+}
