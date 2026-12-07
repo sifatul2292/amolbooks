@@ -42,5 +42,15 @@
       "Source references"
     ]
   },
-  "catalogueNote": "Price, stock, binding and pages are fetched from the live product; no new discount/free delivery is promised."
+  "catalogueNote": "Price, stock, binding and pages are fetched from the live product; no new discount/free delivery is promised.",
+  "landingUrl": "/product-list?collection=dua-bishwokosh",
+  "video": {
+    "url": "https://www.youtube.com/watch?v=DkzXILgLH10",
+    "title": "দুআ বিশ্বকোষ বই নিয়ে মাওলানা আবদুল্লাহ আল মাসউদ",
+    "publisherChannel": "Darul Falah",
+    "verification": "YouTube oEmbed title/channel, 2026-12-07",
+    "posterSource": "https://i.ytimg.com/vi/DkzXILgLH10/hqdefault.jpg",
+    "poster": "dua-video-poster.v1.webp",
+    "note": "Publisher discussion, not a customer testimonial. Click-to-play only."
+  }
 }

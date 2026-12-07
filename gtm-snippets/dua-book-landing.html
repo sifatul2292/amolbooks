@@ -1,153 +1,153 @@
-<!-- One catalogue book only. Native cart, checkout, tracking and PDF reader remain authoritative. -->
+<!-- Dedicated campaign URL only: /product-list?collection=dua-bishwokosh. The catalogue product page stays native. -->
 <style id="ab-dua-style">
-/* Hallmark · macrostructure: Product Editorial · genre: editorial · theme: Sage storefront · anchor hue: forest green
- * audience: everyday family readers · use: buy the book · tone: warm and trustworthy
- * pre-emit critique: P5 H5 E4 S5 R5 V4 */
+/* Hallmark · macrostructure: Reader Journey · genre: editorial · theme: Heirloom reading room
+ * audience: everyday family readers · action: buy one book · pre-emit critique: P5 H5 E4 S5 R4 V5 */
 #ab-dua-landing {
- --color-paper:oklch(99% .006 155); --color-surface:oklch(96% .012 155); --color-ink:oklch(25% .035 160); --color-muted:oklch(45% .025 160); --color-accent:oklch(36% .085 157); --color-accent-hover:oklch(29% .07 157); --color-accent-ink:oklch(99% .008 85); --color-rule:oklch(89% .013 155); --color-stage:oklch(92% .023 155); --color-white:oklch(99.8% .005 155); --color-blue:oklch(43% .075 230); --color-focus:oklch(43% .12 155); --color-error:oklch(43% .14 28); --color-shadow:oklch(25% .035 160 / .18); --font-display:"hind-siliguri","Hind Siliguri",sans-serif; --font-body:"hind-siliguri","Hind Siliguri",sans-serif; --space-xs:.5rem; --space-sm:.75rem; --space-md:1rem; --space-lg:1.5rem; --space-xl:2rem; --space-2xl:3rem; --space-3xl:4rem; --text-sm:.925rem; --text-base:1.0625rem; --text-title:clamp(2.35rem,4.4vw,4rem); --radius-sm:.375rem; --radius-md:.75rem; --ease-out:cubic-bezier(.16,1,.3,1); --dur-short:120ms; color:var(--color-ink); background:var(--color-paper); font:400 var(--text-base)/1.7 var(--font-body); overflow-x:clip;
+ --color-paper:oklch(98% .012 85); --color-surface:oklch(94.5% .018 85); --color-ink:oklch(25% .025 155); --color-muted:oklch(44% .02 155); --color-accent:oklch(35% .07 155); --color-accent-hover:oklch(28% .055 155); --color-accent-ink:oklch(98% .012 85); --color-rule:oklch(85% .025 85); --color-hero:oklch(24% .035 157); --color-hero-stage:oklch(29% .035 157); --color-on-dark:oklch(98% .012 85); --color-dark-muted:oklch(84% .025 100); --color-gold:oklch(82% .07 85); --color-white:oklch(99.5% .005 85); --color-focus:oklch(58% .12 85); --color-error:oklch(43% .14 28); --color-shadow:oklch(12% .02 155 / .32);
+ --font-display:"hind-siliguri","Hind Siliguri",sans-serif; --font-body:"hind-siliguri","Hind Siliguri",sans-serif;
+ --space-xs:.5rem; --space-sm:.75rem; --space-md:1rem; --space-lg:1.5rem; --space-xl:2rem; --space-2xl:3rem; --space-3xl:4rem; --space-4xl:5rem; --radius-sm:.375rem; --radius-md:.75rem;
+ color:var(--color-ink); background:var(--color-paper); font:400 17px/1.8 var(--font-body); overflow-x:clip;
 }
-html.ab-dua-page app-product-details > :not(#ab-dua-landing) { display:none!important; }
+html.ab-dua-page,body.ab-dua-page { overflow-x:clip; }
+html.ab-dua-page app-product-list > :not(#ab-dua-landing) { display:none!important; }
 body.ab-dua-page :is(#ab-sticky-product-actions,#ab-sticky-commerce) { display:none!important; }
 body.ab-dua-page .ab-pdf-dialog { z-index:12000; }
 #ab-dua-landing * { box-sizing:border-box; }
 #ab-dua-landing :is(h1,h2,h3,p,figure,dl,dd) { margin:0; }
-#ab-dua-landing h1,#ab-dua-landing h2,#ab-dua-landing h3 { font-family:var(--font-display); font-weight:600; line-height:1.35; overflow-wrap:anywhere; min-width:0; }
-#ab-dua-landing h1 { font-size:var(--text-title); letter-spacing:-.02em; }
-#ab-dua-landing h2 { font-size:clamp(1.65rem,2.8vw,2.5rem); }
-#ab-dua-landing h3 { font-size:1.35rem; }
+#ab-dua-landing :is(h1,h2,h3) { font-family:var(--font-display); font-weight:600; line-height:1.4; overflow-wrap:anywhere; min-width:0; }
+#ab-dua-landing h1 { font-size:clamp(40px,4.6vw,66px); line-height:1.25; letter-spacing:-.025em; }
+#ab-dua-landing h2 { font-size:clamp(28px,3vw,40px); }
+#ab-dua-landing h3 { font-size:22px; }
 #ab-dua-landing :is(a,button,summary):focus-visible { outline:3px solid var(--color-focus); outline-offset:4px; }
-#ab-dua-landing button,#ab-dua-landing summary { font:inherit; }
-#ab-dua-landing a { color:inherit; }
-#ab-dua-landing .du-shell { width:min(1140px,100% - 64px); margin-inline:auto; }
-#ab-dua-landing .du-hero { display:grid; grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr); gap:var(--space-3xl); align-items:start; padding-block:40px 56px; grid-template-rows:auto auto; column-gap:80px; row-gap:24px; }
-#ab-dua-landing .du-book-name { color:var(--color-accent); margin-bottom:12px; font-size:15px; font-weight:500; }
-#ab-dua-landing .du-lead { max-width:33rem; margin-top:16px; color:var(--color-muted); font-size:17px; line-height:1.8; }
-#ab-dua-landing .du-author { margin-top:12px; color:var(--color-muted); font-size:var(--text-sm); }
-#ab-dua-landing .du-price { display:flex; align-items:baseline; flex-wrap:wrap; gap:var(--space-sm); margin-top:var(--space-lg); }
-#ab-dua-landing .du-price strong { font-size:2.5rem; line-height:1.3; color:var(--color-accent); }
-#ab-dua-landing .du-price s { color:var(--color-muted); }
-#ab-dua-landing .du-saving { color:var(--color-accent); font-size:var(--text-sm); }
-#ab-dua-landing .du-actions { display:flex; flex-wrap:wrap; gap:12px; margin-top:20px; align-items:center; }
-#ab-dua-landing .du-button { min-height:52px; padding:12px 24px; display:inline-flex; align-items:center; justify-content:center; gap:var(--space-xs); border:1px solid var(--color-accent); border-radius:8px; background:var(--color-accent); color:var(--color-accent-ink); cursor:pointer; font-weight:600; line-height:1.4; text-decoration:none; font-size:17px; white-space:nowrap; }
+#ab-dua-landing :is(button,summary) { font:inherit; }
+#ab-dua-landing a { color:inherit; text-underline-offset:5px; }
+#ab-dua-landing img { display:block; max-width:100%; height:auto; }
+#ab-dua-landing .du-shell { width:min(1120px,100% - 64px); margin-inline:auto; }
+#ab-dua-landing .du-section { padding-block:var(--space-4xl); }
+#ab-dua-landing .du-intro { max-width:42rem; margin-top:var(--space-md); color:var(--color-muted); }
+#ab-dua-landing .du-hero { color:var(--color-on-dark); background:var(--color-hero); }
+#ab-dua-landing .du-hero-grid { display:grid; grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr); column-gap:var(--space-4xl); row-gap:var(--space-lg); align-items:center; padding-block:var(--space-3xl) var(--space-4xl); }
+#ab-dua-landing .du-hero-intro { grid-column:1; grid-row:1; }
+#ab-dua-landing .du-kicker { color:var(--color-gold); font-size:16px; margin-bottom:var(--space-lg); }
+#ab-dua-landing h1 span { color:var(--color-gold); }
+#ab-dua-landing .du-hero .du-intro { color:var(--color-dark-muted); max-width:33rem; margin-top:var(--space-lg); font-size:18px; }
+#ab-dua-landing .du-showcase { grid-column:2; grid-row:1 / 3; padding:var(--space-xl); background:var(--color-hero-stage); border:1px solid var(--color-gold); border-radius:2px; }
+#ab-dua-landing .du-cover img { width:240px; margin-inline:auto; aspect-ratio:493/791; box-shadow:12px 20px 28px var(--color-shadow); }
+#ab-dua-landing .du-showcase-meta { display:flex; justify-content:space-between; gap:var(--space-md); margin-top:var(--space-xl); padding-top:var(--space-lg); border-top:1px solid var(--color-dark-muted); }
+#ab-dua-landing .du-showcase-meta strong { display:block; color:var(--color-on-dark); font-size:20px; font-weight:500; }
+#ab-dua-landing .du-showcase-meta span { color:var(--color-dark-muted); font-size:13px; }
+#ab-dua-landing .du-hero-offer { grid-column:1; grid-row:2; }
+#ab-dua-landing .du-price { display:flex; flex-wrap:wrap; align-items:baseline; gap:var(--space-sm); }
+#ab-dua-landing .du-price strong { font-size:36px; line-height:1.3; font-weight:600; }
+#ab-dua-landing .du-price s { opacity:.7; }
+#ab-dua-landing .du-saving { font-size:14px; }
+#ab-dua-landing .du-actions { display:flex; flex-wrap:wrap; align-items:center; gap:var(--space-md); margin-top:var(--space-lg); }
+#ab-dua-landing .du-button { display:inline-flex; align-items:center; justify-content:center; min-height:52px; padding:var(--space-sm) var(--space-lg); border:1px solid var(--color-accent); border-radius:var(--radius-sm); background:var(--color-accent); color:var(--color-accent-ink); font-weight:600; text-decoration:none; cursor:pointer; white-space:nowrap; line-height:1.5; }
 #ab-dua-landing .du-button--quiet { background:transparent!important; color:var(--color-accent)!important; }
+#ab-dua-landing .du-hero .du-button { background:var(--color-on-dark); border-color:var(--color-on-dark); color:var(--color-hero); }
+#ab-dua-landing .du-hero .du-button--quiet { color:var(--color-on-dark)!important; }
 #ab-dua-landing .du-button:active { transform:translateY(1px); }
 #ab-dua-landing .du-button:disabled { opacity:.55; cursor:not-allowed; }
 #ab-dua-landing .du-button[aria-busy=true] { cursor:progress; }
-#ab-dua-landing .du-button[aria-busy=true]::after { content:'…'; }
-#ab-dua-landing .du-order-note { margin-top:var(--space-sm); color:var(--color-muted); font-size:var(--text-sm); }
-#ab-dua-landing .du-status { min-height:1.6em; color:var(--color-error); font-size:var(--text-sm); }
-#ab-dua-landing .du-cover { text-align:center; grid-column:2; grid-row:1 / 3; width:100%; padding:32px 28px 24px; border-radius:20px; background:var(--color-stage); }
-#ab-dua-landing .du-cover img { display:block; width:min(100%,250px); height:auto; aspect-ratio:493/791; margin-inline:auto; box-shadow:12px 16px 24px var(--color-shadow); }
-#ab-dua-landing .du-cover figcaption { margin-top:var(--space-lg); color:var(--color-muted); font-size:13px; max-width:290px; margin:24px auto 0; }
-#ab-dua-landing .du-facts { display:flex; flex-wrap:wrap; justify-content:space-between; gap:24px; padding-block:var(--space-lg); border-block:1px solid var(--color-rule); padding:24px 0; }
-#ab-dua-landing .du-facts strong { display:block; font-size:23px; color:var(--color-accent); font-weight:600; }
-#ab-dua-landing .du-facts span { font-size:14px; color:var(--color-muted); }
-#ab-dua-landing .du-section { padding-block:var(--space-3xl); }
-#ab-dua-landing .du-section-intro { max-width:42rem; margin-top:var(--space-md); color:var(--color-muted); font-size:17px; }
-#ab-dua-landing .du-moments { display:grid; grid-template-columns:1fr 1fr; column-gap:var(--space-3xl); margin-top:var(--space-xl); gap:0 40px; }
-#ab-dua-landing .du-moment { padding-block:24px; border-bottom:1px solid var(--color-rule); }
-#ab-dua-landing .du-moment p { margin-top:var(--space-xs); color:var(--color-muted); font-size:16px; line-height:1.7; }
+#ab-dua-landing .du-order-note { margin-top:var(--space-sm); font-size:13px; color:var(--color-muted); }
+#ab-dua-landing .du-hero .du-order-note { color:var(--color-dark-muted); }
+#ab-dua-landing .du-status { min-height:1.8em; font-size:14px; color:var(--color-error); }
+#ab-dua-landing .du-hero .du-status { color:var(--color-on-dark); }
+#ab-dua-landing .du-learning { display:grid; grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr); gap:var(--space-3xl); }
+#ab-dua-landing .du-lessons { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); column-gap:var(--space-xl); }
+#ab-dua-landing .du-lesson { border-top:1px solid var(--color-rule); padding-block:var(--space-lg); }
+#ab-dua-landing .du-lesson p { color:var(--color-muted); margin-top:var(--space-xs); font-size:16px; }
 #ab-dua-landing .du-band { background:var(--color-surface); }
-#ab-dua-landing .du-inside { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:72px; align-items:center; }
-#ab-dua-landing .du-inside ul { padding-left:1.4rem; margin-block:var(--space-lg); }
-#ab-dua-landing .du-inside li { margin-block:var(--space-sm); }
-#ab-dua-landing .du-page img { display:block; width:min(100%,440px); height:auto; margin-inline:auto; border:0; max-height:540px; object-fit:contain; }
-#ab-dua-landing .du-page figcaption { margin-top:var(--space-sm); color:var(--color-muted); text-align:center; font-size:var(--text-sm); }
+#ab-dua-landing .du-video-layout,#ab-dua-landing .du-inside { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:var(--space-3xl); align-items:center; }
+#ab-dua-landing .du-video-frame { aspect-ratio:16/9; background:var(--color-hero); position:relative; overflow:hidden; border-radius:var(--radius-md); }
+#ab-dua-landing .du-video-frame button { display:block; width:100%; height:100%; padding:0; border:0; background:transparent; cursor:pointer; color:var(--color-on-dark); }
+#ab-dua-landing .du-video-frame img { width:100%; height:100%; object-fit:cover; }
+#ab-dua-landing .du-play { position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); width:68px; height:68px; display:grid; place-items:center; border-radius:50%; border:1px solid var(--color-on-dark); background:var(--color-hero); font-size:26px; }
+#ab-dua-landing .du-video-frame iframe { width:100%; height:100%; border:0; display:block; }
+#ab-dua-landing .du-source { display:inline-block; color:var(--color-accent); margin-top:var(--space-lg); font-weight:500; }
+#ab-dua-landing .du-video-credit { margin-top:var(--space-md); font-size:14px; color:var(--color-muted); }
+#ab-dua-landing .du-inside { align-items:start; }
+#ab-dua-landing .du-page { padding:var(--space-lg); border:1px solid var(--color-rule); background:var(--color-white); }
+#ab-dua-landing .du-page img { width:min(100%,340px); margin-inline:auto; }
+#ab-dua-landing figcaption { color:var(--color-muted); font-size:13px; margin-top:var(--space-md); text-align:center; }
+#ab-dua-landing .du-reading { margin-block:var(--space-xl); padding:0; list-style:none; }
+#ab-dua-landing .du-reading li { border-bottom:1px solid var(--color-rule); padding-block:var(--space-md); }
+#ab-dua-landing .du-reading strong { display:block; font-weight:600; }
+#ab-dua-landing .du-reading span { color:var(--color-muted); font-size:16px; }
 #ab-dua-landing .du-gallery { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:var(--space-xl); margin-top:var(--space-xl); }
-#ab-dua-landing .du-gallery button { display:block; width:100%; padding:20px; border:1px solid var(--color-rule); cursor:zoom-in; background:var(--color-surface)!important; color:var(--color-ink)!important; text-align:left; border-radius:12px; }
-#ab-dua-landing .du-gallery img { display:block; width:100%; max-height:340px; object-fit:contain; object-position:center; margin-bottom:var(--space-md); }
-#ab-dua-landing .du-gallery span { display:block; color:var(--color-muted); font-size:var(--text-sm); margin-top:6px; }
-#ab-dua-landing .du-specs { display:grid; grid-template-columns:1fr 1fr; gap:var(--space-3xl); }
-#ab-dua-landing .du-specs dl > div { display:flex; justify-content:space-between; gap:var(--space-md); padding-block:var(--space-sm); border-bottom:1px solid var(--color-rule); }
-#ab-dua-landing .du-specs dt { color:var(--color-muted); }
-#ab-dua-landing .du-specs dd { text-align:right; }
+#ab-dua-landing .du-gallery button { display:block; width:100%; text-align:left; padding:var(--space-lg); border:1px solid var(--color-rule); border-radius:var(--radius-sm); background:var(--color-white)!important; color:var(--color-ink)!important; cursor:zoom-in; }
+#ab-dua-landing .du-gallery img { width:100%; max-height:320px; object-fit:contain; margin-bottom:var(--space-lg); }
+#ab-dua-landing .du-gallery span { display:block; font-size:14px; color:var(--color-muted); margin-top:var(--space-xs); }
+#ab-dua-landing .du-library { display:grid; grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr); gap:var(--space-3xl); }
+#ab-dua-landing .du-library dl > div { display:flex; justify-content:space-between; gap:var(--space-md); padding-block:var(--space-sm); border-bottom:1px solid var(--color-rule); }
+#ab-dua-landing dt { color:var(--color-muted); }
+#ab-dua-landing dd { text-align:right; }
 #ab-dua-landing .du-faq { max-width:800px; }
-#ab-dua-landing details { border-bottom:1px solid var(--color-rule); background:var(--color-surface); border:1px solid var(--color-rule); border-radius:10px; padding-inline:20px; margin-top:12px; }
-#ab-dua-landing summary { min-height:56px; padding-block:20px; cursor:pointer; font-weight:500; }
-#ab-dua-landing details p { padding-bottom:var(--space-lg); color:var(--color-muted); }
-#ab-dua-landing .du-final { display:flex; justify-content:space-between; align-items:center; gap:var(--space-xl); padding-block:36px; border-top:1px solid var(--color-rule); }
-#ab-dua-landing .du-final .du-price { margin-top:var(--space-sm); }
-#ab-dua-landing .du-final .du-actions { margin-top:0; }
+#ab-dua-landing details { border-bottom:1px solid var(--color-rule); }
+#ab-dua-landing summary { cursor:pointer; min-height:56px; padding-block:var(--space-lg); font-weight:500; }
+#ab-dua-landing details p { color:var(--color-muted); padding-bottom:var(--space-lg); }
+#ab-dua-landing .du-order { border-top:1px solid var(--color-rule); display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:var(--space-3xl); align-items:center; }
+#ab-dua-landing .du-order-offer { padding:var(--space-xl); border:1px solid var(--color-rule); background:var(--color-white); border-radius:var(--radius-sm); }
+#ab-dua-landing .du-order-offer h3 { margin-bottom:var(--space-lg); }
+#ab-dua-landing .du-order-offer .du-button { width:100%; }
 #ab-dua-landing .du-mobile { display:none; }
+#ab-dua-landing .du-state { padding-block:var(--space-3xl); min-height:400px; }
 #ab-dua-landing .ab-cover-peek-badge { display:none!important; }
-#ab-dua-landing .du-hero-copy { grid-column:1; grid-row:1; padding-top:20px; }
-#ab-dua-landing .du-hero-promise { margin-top:12px; font-size:clamp(1.35rem,2vw,1.75rem); font-weight:500; color:var(--color-accent); }
-#ab-dua-landing .du-hero-offer { grid-column:1; grid-row:2; padding-bottom:12px; }
-#ab-dua-landing .du-hero-offer .du-price { margin-top:0; }
-#ab-dua-landing .du-moment h3 { font-size:21px; }
-#ab-dua-landing .du-page { padding:20px; background:var(--color-white); border:1px solid var(--color-rule); border-radius:12px; }
-#ab-dua-landing .du-gallery h3 { margin-top:16px; font-size:20px; }
-html.ab-dua-page,body.ab-dua-page { overflow-x:clip; }
-#ab-dua-landing .du-gallery button:active { background:var(--color-stage)!important; }
 @media(hover:hover) {
  #ab-dua-landing .du-button:hover { background:var(--color-accent-hover)!important; color:var(--color-accent-ink)!important; }
+ #ab-dua-landing .du-hero .du-button:hover { background:var(--color-gold)!important; color:var(--color-hero)!important; }
+ #ab-dua-landing .du-video-frame button:hover .du-play { background:var(--color-accent); }
+ #ab-dua-landing .du-gallery button:hover { border-color:var(--color-accent); }
 }
 @media(max-width:767px) {
  body.ab-dua-page app-header .bottom-nav { display:none!important; }
-#ab-dua-landing {
- padding-bottom:92px;
-}
- #ab-dua-landing .du-shell { width:calc(100% - 36px); }
- #ab-dua-landing .du-hero { grid-template-columns:minmax(0,1fr) clamp(100px,27vw,132px); gap:20px 20px; padding-block:24px 32px; grid-template-rows:auto auto; }
- #ab-dua-landing .du-cover { grid-row:2; grid-column:2; padding:16px 12px; border-radius:12px; align-self:start; }
- #ab-dua-landing .du-cover img { width:min(100%,108px); box-shadow:8px 10px 18px var(--color-shadow); }
- #ab-dua-landing .du-cover figcaption { margin-top:var(--space-sm); display:none; }
- #ab-dua-landing .du-hero h1 br { display:none; }
- #ab-dua-landing .du-actions .du-button { flex:1; padding-inline:var(--space-sm); }
- #ab-dua-landing .du-facts { display:grid; grid-template-columns:1fr 1fr; gap:16px; padding-block:20px; }
- #ab-dua-landing .du-facts strong { font-size:20px; }
- #ab-dua-landing .du-section { padding-block:36px; }
- #ab-dua-landing .du-inside,#ab-dua-landing .du-specs { grid-template-columns:minmax(0,1fr); gap:var(--space-xl); }
- #ab-dua-landing .du-moments { grid-template-columns:minmax(0,1fr); margin-top:12px; }
- #ab-dua-landing .du-gallery { gap:20px; grid-template-columns:minmax(0,1fr); }
- #ab-dua-landing .du-final { align-items:flex-start; flex-direction:column; }
- #ab-dua-landing .du-mobile { position:fixed; z-index:10500; bottom:0; left:0; right:0; display:flex; justify-content:space-between; align-items:center; gap:var(--space-md); padding:var(--space-sm) var(--space-md) calc(var(--space-sm) + env(safe-area-inset-bottom,0px)); border-top:1px solid var(--color-rule); background:var(--color-paper); padding-block:12px calc(12px + env(safe-area-inset-bottom,0px)); }
- #ab-dua-landing .du-mobile strong { display:block; color:var(--color-accent); font-size:25px; line-height:1.2; }
- #ab-dua-landing .du-mobile small { color:var(--color-muted); font-size:.8rem; }
- #ab-dua-landing .du-mobile button { min-width:150px; font-size:17px; min-height:48px; }
- #ab-dua-landing .du-hero-copy { grid-column:1 / -1; grid-row:1; padding:0; }
- #ab-dua-landing .du-book-name { font-size:13px; margin-bottom:8px; }
- #ab-dua-landing h1 { font-size:38px; line-height:1.25; }
- #ab-dua-landing .du-hero-promise { margin-top:8px; font-size:22px; }
- #ab-dua-landing .du-lead { font-size:16px; line-height:1.75; margin-top:12px; }
- #ab-dua-landing .du-author { font-size:13px; margin-top:12px; }
- #ab-dua-landing .du-hero-offer { grid-column:1; grid-row:2; align-self:center; padding:0; }
- #ab-dua-landing .du-price { gap:4px 8px; }
- #ab-dua-landing .du-price strong { font-size:34px; }
- #ab-dua-landing .du-saving { flex-basis:100%; font-size:13px; }
- #ab-dua-landing .du-actions { flex-direction:column; gap:8px; margin-top:16px; align-items:stretch; }
- #ab-dua-landing .du-button { min-height:46px; padding:12px 12px; font-size:15px; }
- #ab-dua-landing .du-order-note { font-size:12px; line-height:1.6; margin-top:12px; }
- #ab-dua-landing .du-facts span { font-size:13px; }
- #ab-dua-landing h2 { font-size:28px; }
- #ab-dua-landing .du-section-intro { font-size:16px; margin-top:12px; }
- #ab-dua-landing .du-moment { padding-block:20px; }
- #ab-dua-landing .du-moment h3 { font-size:20px; }
- #ab-dua-landing .du-moment p { font-size:15px; }
- #ab-dua-landing .du-inside { grid-template-columns:minmax(0,1fr); gap:24px; }
- #ab-dua-landing .du-page { padding:12px; }
- #ab-dua-landing .du-gallery button { padding:16px; }
- #ab-dua-landing .du-gallery img { max-height:320px; }
- #ab-dua-landing .du-specs { gap:24px; }
+ #ab-dua-landing { padding-bottom:88px; font-size:16px; }
+ #ab-dua-landing .du-shell { width:calc(100% - 40px); }
+ #ab-dua-landing .du-section { padding-block:var(--space-2xl); }
+ #ab-dua-landing .du-hero-grid { grid-template-columns:minmax(0,1fr); gap:var(--space-lg); padding-block:var(--space-xl) var(--space-2xl); }
+ #ab-dua-landing .du-hero-intro,#ab-dua-landing .du-hero-offer,#ab-dua-landing .du-showcase { grid-column:1; grid-row:auto; }
+ #ab-dua-landing h1 { font-size:40px; }
+ #ab-dua-landing .du-kicker { font-size:14px; margin-bottom:var(--space-md); }
+ #ab-dua-landing .du-hero .du-intro { font-size:16px; margin-top:var(--space-md); }
+ #ab-dua-landing .du-showcase { display:flex; align-items:center; gap:var(--space-lg); padding:var(--space-lg); }
+ #ab-dua-landing .du-cover { flex:0 0 112px; }
+ #ab-dua-landing .du-cover img { width:112px; }
+ #ab-dua-landing .du-showcase-meta { display:block; margin:0; padding:0; border:0; }
+ #ab-dua-landing .du-showcase-meta > div + div { margin-top:var(--space-md); }
+ #ab-dua-landing .du-showcase-meta strong { font-size:18px; }
+ #ab-dua-landing .du-hero-offer { grid-row:3; }
+ #ab-dua-landing .du-actions { gap:var(--space-sm); }
+ #ab-dua-landing .du-actions .du-button { width:100%; }
+ #ab-dua-landing .du-button { font-size:16px; }
+ #ab-dua-landing .du-hero .du-button--quiet { border:0; min-height:40px; padding:var(--space-xs); }
+ #ab-dua-landing .du-price strong { font-size:32px; }
+ #ab-dua-landing :is(.du-learning,.du-video-layout,.du-inside,.du-library,.du-order) { grid-template-columns:minmax(0,1fr); gap:var(--space-xl); }
+ #ab-dua-landing .du-lessons { grid-template-columns:minmax(0,1fr); }
+ #ab-dua-landing .du-lesson { padding-block:var(--space-md); }
+ #ab-dua-landing h3 { font-size:21px; }
+ #ab-dua-landing .du-video-layout .du-video-frame { grid-row:2; }
+ #ab-dua-landing .du-gallery { grid-template-columns:minmax(0,1fr); gap:var(--space-lg); }
+ #ab-dua-landing .du-page,#ab-dua-landing .du-gallery button,#ab-dua-landing .du-order-offer { padding:var(--space-md); }
+ #ab-dua-landing .du-mobile { position:fixed; bottom:0; left:0; right:0; z-index:10500; display:flex; justify-content:space-between; align-items:center; gap:var(--space-md); padding:var(--space-sm) var(--space-md) calc(var(--space-sm) + env(safe-area-inset-bottom,0px)); background:var(--color-paper); border-top:1px solid var(--color-rule); }
+ #ab-dua-landing .du-mobile strong { display:block; font-size:26px; line-height:1.3; }
+ #ab-dua-landing .du-mobile small { color:var(--color-muted); font-size:12px; }
+ #ab-dua-landing .du-mobile .du-button { min-height:48px; padding-inline:var(--space-md); }
 }
 @media(min-width:768px) and (max-width:1000px) {
- #ab-dua-landing .du-hero { gap:32px; }
- #ab-dua-landing .du-cover { padding:24px; }
- #ab-dua-landing .du-inside { gap:32px; }
+ #ab-dua-landing .du-hero-grid { column-gap:var(--space-xl); }
+ #ab-dua-landing .du-learning { grid-template-columns:minmax(0,1fr); gap:var(--space-xl); }
 }
-@media(prefers-reduced-motion:reduce) {
- #ab-dua-landing * { scroll-behavior:auto!important; transition:none!important; }
- #ab-dua-landing .du-button:active { transform:none; }
-}
+@media(prefers-reduced-motion:reduce) { #ab-dua-landing .du-button:active { transform:none; } }
 </style>
 <script>
 (function(){
  'use strict';
  if(window.__amolDuaLanding)return;window.__amolDuaLanding=true;
- var SLUG='duwa bishhokosh',ID='699306ee0d6f5e6e26335390',root=null,product=null,loading=false,serial=0,attempts=0,buying=false,error='',mediaObserver=null;
+ var SLUG='duwa bishhokosh',ID='699306ee0d6f5e6e26335390',root=null,product=null,loading=false,serial=0,buying=false,error='',viewed=false,failed=false,previousTitle=null;
  var local=/^(localhost|127\.0\.0\.1|\[?::1\]?)$/.test(location.hostname)||/^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(location.hostname);
  var API=local?location.origin+'/storefront-catalog':'https://apisub.amolbooks.com/api',ASSETS=(local?location.origin+'/api':'https://apisub.amolbooks.com/api')+'/storefront-assets/';
- function active(){try{return /^\/product-details?\//.test(location.pathname)&&decodeURIComponent(location.pathname.split('/').pop())===SLUG;}catch(_){return false;}}
+ var TITLE='দুআ বিশ্বকোষ — অর্থ বুঝে প্রতিদিনের দুআ | Amol Books',PRODUCT_URL='/product-details/duwa%20bishhokosh',VIDEO_URL='https://www.youtube.com/watch?v=DkzXILgLH10';
+ function active(){return location.pathname==='/product-list'&&new URLSearchParams(location.search).get('collection')==='dua-bishwokosh';}
  function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
  function bn(v){return String(v).replace(/\d/g,function(d){return '০১২৩৪৫৬৭৮৯'[d];});}
  function money(v){return '৳'+Math.round(v).toLocaleString('en-US');}
@@ -157,35 +157,41 @@ html.ab-dua-page,body.ab-dua-page { overflow-x:clip; }
  function buyButton(){return '<button class="du-button" type="button" data-du-buy>অর্ডার করুন →</button>';}
  function priceHtml(){var pay=price(),regular=Number(product.salePrice)||0;return '<div class="du-price"><strong>'+money(pay)+'</strong>'+(regular>pay?'<s>'+money(regular)+'</s><span class="du-saving">সাশ্রয় '+money(regular-pay)+'</span>':'')+'</div>';}
  function render(){
-  var moments=[['দিনের ছোট ছোট কাজে','ঘুম থেকে ওঠা, ওযু, ঘরে ঢোকা-বের হওয়া—পরিচিত কাজগুলোতে দুআ ও যিকিরের অভ্যাস।'],['সালাতের আগে ও পরে','মসজিদে যাওয়া, নামাজের যিকির-আযকার ও নামাজ-পরবর্তী দুআ আলাদা অধ্যায়ে।'],['মন ভার হলে','দুশ্চিন্তা ও দুঃখের সময়ে আল্লাহর কাছে সাহায্য চাওয়ার দুআ খুঁজে নিন।'],['পরিবারের সঙ্গে শেখায়','আরবি, উচ্চারণ ও অর্থ পাশাপাশি রেখে নিজে পড়ুন, পরিবারের সঙ্গে আলোচনা করুন।'],['বিপদ ও প্রয়োজনের সময়ে','অসুস্থতা, সফর, নিরাপত্তা ও জীবনের নানা প্রয়োজনের দুআ বিষয় ধরে পড়ুন।'],['দুআ করার পদ্ধতি জানতে','দুআর আদব, গুরুত্ব, কবুলের সময় ও স্থান সম্পর্কেও রয়েছে আলোচনা।']];
-  root.innerHTML='<section class="du-shell du-hero"><div class="du-hero-copy"><p class="du-book-name">দারুল ফালাহ · আরবি উচ্চারণসহ</p><h1>দুআ বিশ্বকোষ</h1><p class="du-hero-promise">প্রতিদিনের দুআ, অর্থ বুঝে।</p><p class="du-lead">আরবি পাঠ, বাংলা উচ্চারণ ও অর্থসহ প্রায় ১২০০ দুআ ও যিকির। নিজের জন্য পড়ুন, পরিবারের সঙ্গে শিখুন—প্রয়োজনের দুআটি খুঁজে নিন এক মলাটে।</p><p class="du-author">সংকলক: মাওলানা আবদুল্লাহ জোবায়ের</p></div><div class="du-hero-offer">'+priceHtml()+'<div class="du-actions">'+buyButton()+preview('একটু পড়ে দেখুন ↗')+'</div><p class="du-order-note">হাতে পেয়ে টাকা দিন · ডেলিভারি চার্জ চেকআউটে দেখানো হবে</p><p class="du-status" data-du-status role="status" aria-live="polite"></p></div><figure class="du-cover"><img src="'+ASSETS+'dua-cover.v1.webp" alt="দুআ বিশ্বকোষ — আরবি উচ্চারণসহ, দারুল ফালাহ" width="493" height="791" fetchpriority="high" decoding="async"><figcaption>৬৭২ পৃষ্ঠা · হার্ডকভার · প্রকাশিত সংস্করণের আসল প্রচ্ছদ</figcaption></figure></section>'+
-  '<div class="du-shell du-facts"><div><strong>প্রায় ১২০০</strong><span>দুআ ও যিকির</span></div><div><strong>'+bn(product.totalPages||672)+' পৃষ্ঠা</strong><span>হার্ডকভার বাঁধাই</span></div><div><strong>উচ্চারণ + অর্থ</strong><span>আরবি পাঠের সঙ্গে বাংলায়</span></div><div><strong>বিষয়ভিত্তিক</strong><span>দরকারের দুআ খুঁজে পেতে</span></div></div>'+
-  '<section class="du-shell du-section"><h2>প্রতিদিন, প্রয়োজনের মুহূর্তে।</h2><p class="du-section-intro">শুধু সংগ্রহে রাখার বই নয়। সূচিপত্রে প্রয়োজনের বিষয়টি খুঁজুন, অর্থ বুঝে পড়ুন, অল্প অল্প করে নিজের আমলে আনুন।</p><div class="du-moments">'+moments.map(function(m){return '<article class="du-moment"><h3>'+m[0]+'</h3><p>'+m[1]+'</p></article>';}).join('')+'</div></section>'+
-  '<section class="du-band du-section"><div class="du-shell du-inside"><div><h2>শুধু দুআ নয়,<br>বুঝে পড়ার সহায়তাও।</h2><p class="du-section-intro">নমুনা পাতা খুললেই দেখবেন, একটি দুআর সঙ্গে কতটা সহজভাবে বিষয়গুলো সাজানো আছে।</p><ul><li>আলাদা রঙে আরবি দুআ ও অধ্যায়ের শিরোনাম</li><li>পাশাপাশি বাংলা উচ্চারণ ও অর্থ</li><li>কখন, কোন প্রেক্ষাপটে দুআটি পড়বেন—তার বর্ণনা</li><li>পাতার নিচে হাদিস ও গ্রন্থের সূত্র</li></ul>'+preview('নমুনা খুলে দেখে নিন ↗')+'</div><figure class="du-page"><img src="'+ASSETS+'dua-sample-prayer.v1.webp" alt="আসল নমুনা পাতা: মসজিদের উদ্দেশে বের হওয়ার দুআ, বাংলা উচ্চারণ, অর্থ ও সূত্র" width="760" height="1175" loading="lazy" decoding="async"><figcaption>বইয়ের আসল নমুনা · মুদ্রিত পৃষ্ঠা ৯২</figcaption></figure></div></section>'+
-  '<section class="du-shell du-section"><h2>কেনার আগে, ভেতরটা দেখুন।</h2><p class="du-section-intro">এগুলো বইয়ের প্রকাশিত নমুনা থেকে নেওয়া আসল পাতা। লেখার আকার, বিন্যাস ও বিষয়বস্তু নিজেই দেখে নিতে পারবেন।</p><div class="du-gallery">'+preview('<img src="'+ASSETS+'dua-sample-contents.v1.webp" alt="প্রাত্যহিক দুআ ও নামাজের যিকির-আযকারের সূচিপত্র" width="712" height="1100" loading="lazy" decoding="async"><h3>প্রয়োজনের বিষয়টি খুঁজুন</h3><span>সূচিপত্র ও অধ্যায়ের বিন্যাস · নমুনা খুলুন ↗</span>','')+preview('<img src="'+ASSETS+'dua-sample-worry.v1.webp" alt="দুশ্চিন্তা থেকে মুক্তি চাওয়ার দুআর আসল পাতা" width="760" height="1175" loading="lazy" decoding="async"><h3>উচ্চারণ ও অর্থ পাশাপাশি</h3><span>মুদ্রিত পৃষ্ঠা ১৫৪ · নমুনা খুলুন ↗</span>','')+'</div></section>'+
-  '<section class="du-band du-section"><div class="du-shell du-specs"><div><h2>পরিবারের সংগ্রহে<br>একটি প্রয়োজনীয় বই।</h2><p class="du-section-intro">নিজের পড়ার জন্য, পরিবারের সঙ্গে শেখার জন্য, কিংবা প্রিয়জনকে অর্থবহ একটি বই দিতে—হার্ডকভারের এই সংকলনটি বারবার খুলে পড়ার মতো।</p><p class="du-section-intro">ইমাম নববি, ইমাম ইবনুল জাযারি ও শাইখ সাঈদ আল-কাহতানির গ্রন্থ সামনে রেখে সংকলিত। সম্পাদনায় দারুল ফালাহ সম্পাদনা পরিষদ।</p></div><dl><div><dt>বই</dt><dd>দুআ বিশ্বকোষ</dd></div><div><dt>সংস্করণ</dt><dd>আরবি উচ্চারণসহ</dd></div><div><dt>প্রকাশনী</dt><dd>'+esc(product.publisher&&product.publisher.name||'দারুল ফালাহ')+'</dd></div><div><dt>পৃষ্ঠা</dt><dd>'+bn(product.totalPages||672)+'</dd></div><div><dt>বাঁধাই</dt><dd>'+esc(product.currentVersion||'হার্ডকভার')+'</dd></div><div><dt>সংকলক</dt><dd>মাওলানা আবদুল্লাহ জোবায়ের</dd></div></dl></div></section>'+
-  '<section class="du-shell du-section du-faq"><h2>কেনার আগে যা জানতে চান</h2><div style="margin-top:var(--space-lg)"><details><summary>আমি আরবি সাবলীলভাবে পড়তে পারি না। বইটি কেমন হবে?</summary><p>এই সংস্করণে আরবির সঙ্গে বাংলা উচ্চারণ ও অর্থ রয়েছে। নমুনা পড়ে নিজের জন্য কতটা সুবিধাজনক, দেখে নিন। শুদ্ধ আরবি উচ্চারণ শেখার জন্য অভিজ্ঞ কারও সহায়তা নেওয়া ভালো।</p></details><details><summary>কী ধরনের দুআ পাওয়া যাবে?</summary><p>দৈনন্দিন কাজ, সালাত ও সালাত-পরবর্তী যিকির, সফর, বিপদ, দুশ্চিন্তাসহ নানা বিষয়ের দুআ আছে। দুআর আদব, গুরুত্ব ও কবুলের সময়-স্থান নিয়েও আলোচনা রয়েছে।</p></details><details><summary>প্রায় ১২০০টি কি শুধু দুআ?</summary><p>প্রকাশনীর বর্ণনা অনুযায়ী সংখ্যাটি দুআ ও যিকির মিলিয়ে প্রায় ১২০০। বইতে আমল ও মাসনুন ওজিফার আলোচনাও রয়েছে।</p></details><details><summary>ডেলিভারি ও পেমেন্ট কীভাবে হবে?</summary><p>অর্ডার বাটনে চাপলে দোকানের স্বাভাবিক চেকআউটে যাবেন। ঠিকানা অনুযায়ী ডেলিভারি চার্জ ও মোট মূল্য দেখবেন। হাতে পেয়ে টাকা দেওয়ার সুবিধা রয়েছে; চালু থাকা অনলাইন পেমেন্ট পদ্ধতিও চেকআউটে দেখা যাবে।</p></details></div></section>'+
-  '<section class="du-shell du-final"><div><h2>ঘরেই থাকুক দুআর এই সংগ্রহ।</h2>'+priceHtml()+'<p class="du-order-note">দুআ বিশ্বকোষ · '+bn(product.totalPages||672)+' পৃষ্ঠা · হার্ডকভার</p></div><div class="du-actions">'+buyButton()+'</div></section><aside class="du-mobile" aria-label="দুআ বিশ্বকোষ অর্ডার"><div><strong>'+money(price())+'</strong><small>ডেলিভারি চার্জ প্রযোজ্য</small></div>'+buyButton()+'</aside>';
-  syncButtons();
+  var lessons=[['দিনের শুরু থেকে ঘুমানোর আগে','ঘুম থেকে ওঠা, ওযু, খাওয়া, ঘরে ঢোকা-বের হওয়ার দুআ ও যিকির চিনতে পারবেন।'],['সালাতের সঙ্গে যিকিরের অভ্যাস','মসজিদে যাওয়ার দুআ, সালাতের যিকির ও সালাত-পরবর্তী দুআ বিষয় ধরে পড়তে পারবেন।'],['দুশ্চিন্তায় আল্লাহর কাছে চাওয়া','মন ভার হলে, দুঃখ ও বিপদের সময়ে পড়ার দুআগুলো অর্থসহ জানতে পারবেন।'],['দুআর আদব ও উপযুক্ত সময়','দুআ করার আদব, গুরুত্ব এবং কবুলের সময় ও স্থান সম্পর্কে পড়তে পারবেন।'],['সফর, অসুস্থতা ও প্রয়োজন','জীবনের ভিন্ন ভিন্ন পরিস্থিতির দুআ এক জায়গায় খুঁজে নিতে পারবেন।'],['শব্দের সঙ্গে অর্থের পরিচয়','আরবি, বাংলা উচ্চারণ ও অর্থ মিলিয়ে পড়তে এবং পরিবার নিয়ে আলোচনা করতে পারবেন।']];
+  root.innerHTML='<section class="du-hero"><div class="du-shell du-hero-grid"><div class="du-hero-intro"><p class="du-kicker">দুআ বিশ্বকোষ · আরবি উচ্চারণসহ</p><h1>প্রতিদিনের দুআ।<br><span>এবার অর্থ বুঝে।</span></h1><p class="du-intro">কোন সময়ে কোন দুআ পড়বেন, তার অর্থ কী—জানুন এক মলাটে। প্রায় ১২০০ দুআ ও যিকিরের এই সংকলন হোক আপনার ও পরিবারের নিয়মিত পাঠের সঙ্গী।</p></div><div class="du-showcase"><figure class="du-cover"><img src="'+ASSETS+'dua-cover.v1.webp" alt="দুআ বিশ্বকোষ — দারুল ফালাহ প্রকাশিত আসল প্রচ্ছদ" width="493" height="791" fetchpriority="high" decoding="async"></figure><div class="du-showcase-meta"><div><strong>'+bn(product.totalPages||672)+' পৃষ্ঠা</strong><span>হার্ডকভার সংকলন</span></div><div><strong>উচ্চারণ ও অর্থ</strong><span>আরবি পাঠের সঙ্গে বাংলায়</span></div></div></div><div class="du-hero-offer">'+priceHtml()+'<div class="du-actions">'+buyButton()+preview('একটু পড়ে দেখুন ↗')+'</div><p class="du-order-note">হাতে পেয়ে টাকা দিন · ডেলিভারি চার্জ প্রযোজ্য</p><p class="du-status" data-du-status role="status" aria-live="polite"></p></div></div></section>'+
+  '<section class="du-shell du-section du-learning"><div><h2>এই বই থেকে<br>যা শিখতে পারবেন।</h2><p class="du-intro">দুআ শুধু মুখস্থ রাখার বিষয় নয়। কখন, কোন প্রেক্ষাপটে পড়বেন, কী চাইছেন—বোঝার মধ্য দিয়েই শুরু হোক আপনার পাঠ।</p></div><div class="du-lessons">'+lessons.map(function(m){return '<article class="du-lesson"><h3>'+m[0]+'</h3><p>'+m[1]+'</p></article>';}).join('')+'</div></section>'+
+  '<section class="du-band du-section"><div class="du-shell du-video-layout"><div class="du-video-frame"><button type="button" data-du-video aria-label="দুআ বিশ্বকোষ নিয়ে মাওলানা আবদুল্লাহ আল মাসউদের ভিডিও দেখুন"><img src="'+ASSETS+'dua-video-poster.v1.webp" alt="দারুল ফালাহর ভিডিওতে দুআ বিশ্বকোষ নিয়ে মাওলানা আবদুল্লাহ আল মাসউদ" width="480" height="360" loading="lazy" decoding="async"><span class="du-play" aria-hidden="true">▶</span></button></div><div><h2>বইটি সম্পর্কে<br>শুনুন, তারপর সিদ্ধান্ত নিন।</h2><p class="du-intro">দুআ বিশ্বকোষ নিয়ে মাওলানা আবদুল্লাহ আল মাসউদের আলোচনা। আপনার পড়ার জন্য বইটি কেমন হবে, কেনার আগে ভিডিওটি দেখে নিন।</p><p class="du-video-credit">প্রকাশকের ভিডিও · দারুল ফালাহ</p><a class="du-source" href="'+VIDEO_URL+'" target="_blank" rel="noopener noreferrer">ইউটিউবে ভিডিওটি দেখুন ↗</a></div></div></section>'+
+  '<section class="du-shell du-section du-inside"><div><h2>দুআ বিশ্বকোষ:<br>পড়া, বোঝা ও ফিরে দেখার বই।</h2><p class="du-intro">দৈনন্দিন কাজ, সালাত, সফর কিংবা কঠিন সময়ে—প্রয়োজনের দুআটি বিষয় ধরে খুঁজে পাওয়ার জন্য সাজানো এই সংকলন। আরবি পাঠের পাশাপাশি বাংলা উচ্চারণ ও অর্থ থাকায় নিজের বোঝাপড়া মিলিয়ে পড়তে পারবেন।</p><ul class="du-reading"><li><strong>আরবি পাঠের সঙ্গে বাংলা সহায়তা</strong><span>দুআর উচ্চারণ ও অর্থ পাশাপাশি; শুধু শব্দ নয়, কী চাইছেন তাও বুঝুন।</span></li><li><strong>প্রেক্ষাপট ও সূত্রের পরিচয়</strong><span>কোন অবস্থায় দুআটি পড়বেন—তার বর্ণনা এবং পাতার নিচে হাদিস ও গ্রন্থের সূত্র।</span></li><li><strong>পরিচ্ছন্ন, বিষয়ভিত্তিক বিন্যাস</strong><span>আলাদা রঙে আরবি ও অধ্যায়ের শিরোনাম। সূচিপত্রে বিষয় খুঁজে বারবার পড়ায় ফিরুন।</span></li></ul>'+preview('আসল নমুনা খুলুন ↗')+'</div><figure class="du-page"><img src="'+ASSETS+'dua-sample-prayer.v1.webp" alt="বইয়ের পৃষ্ঠা ৯২: মসজিদের উদ্দেশে বের হওয়ার দুআ, উচ্চারণ, অর্থ ও সূত্র" width="760" height="1175" loading="lazy" decoding="async"><figcaption>প্রকাশিত নমুনার আসল পাতা · মুদ্রিত পৃষ্ঠা ৯২</figcaption></figure></section>'+
+  '<section class="du-band du-section"><div class="du-shell"><h2>ভেতরের পাতাই বলুক বাকি কথা।</h2><p class="du-intro">কেনার আগে সূচিপত্র, লেখার আকার ও পাঠের বিন্যাস দেখুন। নমুনায় চাপলে পুরো প্রকাশিত স্যাম্পল পড়তে পারবেন।</p><div class="du-gallery">'+preview('<img src="'+ASSETS+'dua-sample-contents.v1.webp" alt="প্রাত্যহিক দুআ ও সালাতের যিকিরের সূচিপত্র" width="712" height="1100" loading="lazy" decoding="async"><h3>দরকারের বিষয়টি খুঁজে নিন</h3><span>বিষয়ভিত্তিক সূচিপত্র · নমুনা পড়ুন ↗</span>','')+preview('<img src="'+ASSETS+'dua-sample-worry.v1.webp" alt="দুশ্চিন্তা থেকে মুক্তি চাওয়ার দুআ, অর্থ ও উচ্চারণের আসল পাতা" width="760" height="1175" loading="lazy" decoding="async"><h3>দুআর সঙ্গে বুঝুন তার অর্থ</h3><span>মুদ্রিত পৃষ্ঠা ১৫৪ · নমুনা পড়ুন ↗</span>','')+'</div></div></section>'+
+  '<section class="du-shell du-section du-library"><div><h2>আজকের পাঠ।<br>পরিবারের আগামী দিনের সংগ্রহ।</h2><p class="du-intro">একবার পড়ে তুলে রাখার বদলে প্রয়োজনমতো খুলে দেখার একটি বই। নিজের পাঠে, পরিবারের সঙ্গে শেখায় কিংবা প্রিয়জনকে অর্থবহ উপহার দিতে—হার্ডকভারের এই সংকলনটি বেছে নিতে পারেন।</p><p class="du-intro">ইমাম নববি, ইমাম ইবনুল জাযারি ও শাইখ সাঈদ আল-কাহতানির গ্রন্থ সামনে রেখে সংকলিত। সংকলক মাওলানা আবদুল্লাহ জোবায়ের; সম্পাদনায় দারুল ফালাহ সম্পাদনা পরিষদ।</p></div><dl><div><dt>বই</dt><dd>দুআ বিশ্বকোষ</dd></div><div><dt>সংস্করণ</dt><dd>আরবি উচ্চারণসহ</dd></div><div><dt>প্রকাশনী</dt><dd>'+esc(product.publisher&&product.publisher.name||'দারুল ফালাহ')+'</dd></div><div><dt>পৃষ্ঠা</dt><dd>'+bn(product.totalPages||672)+'</dd></div><div><dt>বাঁধাই</dt><dd>'+esc(product.currentVersion||'হার্ডকভার')+'</dd></div><div><dt>দুআ ও যিকির</dt><dd>প্রায় ১২০০</dd></div></dl></section>'+
+  '<section class="du-band du-section"><div class="du-shell du-faq"><h2>আপনার প্রশ্নের উত্তর</h2><details><summary>আরবি সাবলীলভাবে পড়তে না পারলেও কি পড়তে পারব?</summary><p>এই সংস্করণে আরবির সঙ্গে বাংলা উচ্চারণ ও অর্থ রয়েছে। নমুনা পড়ে নিজের জন্য সুবিধাজনক কি না দেখে নিন। শুদ্ধ আরবি উচ্চারণ শেখার জন্য অভিজ্ঞ কারও সহায়তা নেওয়া ভালো।</p></details><details><summary>প্রায় ১২০০টি কি শুধু দুআ?</summary><p>প্রকাশনীর বর্ণনা অনুযায়ী সংখ্যাটি দুআ ও যিকির মিলিয়ে প্রায় ১২০০। দুআর আদব, আমল ও মাসনুন ওজিফার আলোচনাও রয়েছে।</p></details><details><summary>বইটি কাদের জন্য?</summary><p>দৈনন্দিন দুআ ও যিকির বিষয় ধরে পড়তে চান, আরবির সঙ্গে বাংলা অর্থ মিলিয়ে বুঝতে চান, কিংবা পরিবারের সঙ্গে শিখতে চান—তাঁদের জন্য এই সংকলন বিবেচনা করতে পারেন। আগে নমুনাটি দেখে নিন।</p></details><details><summary>ডেলিভারি ও পেমেন্ট কীভাবে হবে?</summary><p>অর্ডার বাটনে চাপলে বইটি কার্টে যোগ করে স্বাভাবিক চেকআউটে নেওয়া হবে। ঠিকানা অনুযায়ী ডেলিভারি চার্জ ও মোট মূল্য দেখবেন। হাতে পেয়ে টাকা দেওয়ার সুবিধা রয়েছে; চালু অনলাইন পেমেন্ট পদ্ধতিও চেকআউটে দেখানো হবে।</p></details></div></section>'+
+  '<section id="du-order" class="du-shell du-section du-order"><div><h2>আপনার ঘরেও থাকুক<br>দুআর এই সংগ্রহ।</h2><p class="du-intro">নিজে পড়ুন, অর্থ বুঝুন, পরিবারের সঙ্গে শিখুন। সিদ্ধান্তের আগে ভেতরটা দেখে নিতে চাইলে নমুনাটি খোলা আছে আপনার জন্য।</p><a class="du-source" href="'+PRODUCT_URL+'">সাধারণ প্রোডাক্ট পেজ দেখুন ↗</a></div><div class="du-order-offer"><h3>দুআ বিশ্বকোষ</h3>'+priceHtml()+'<p class="du-order-note">এক কপি · '+bn(product.totalPages||672)+' পৃষ্ঠা · হার্ডকভার</p><div class="du-actions">'+buyButton()+'</div><p class="du-order-note">হাতে পেয়ে টাকা দিন · ডেলিভারি চার্জ চেকআউটে দেখবেন</p></div></section><aside class="du-mobile" aria-label="দুআ বিশ্বকোষ অর্ডার"><div><strong>'+money(price())+'</strong><small>ডেলিভারি চার্জ প্রযোজ্য</small></div>'+buyButton()+'</aside>';
+  if(previousTitle===null)previousTitle=document.title;document.title=TITLE;syncButtons();trackView();
  }
+ function trackView(){if(viewed||window.__amolAnalyticsDisabled)return;viewed=true;window.dataLayer=window.dataLayer||[];window.dataLayer.push({ecommerce:null});window.dataLayer.push({event:'view_item',ecommerce:{currency:'BDT',value:price(),items:[{item_id:ID,item_name:product.name,price:price(),quantity:1,item_list_id:'dua-bishwokosh',item_list_name:'দুআ বিশ্বকোষ — বিশেষ সংগ্রহ'}]}});}
  function syncButtons(){
-  if(!root)return;
-  var ready=available()&&window.__abCommerceBridge&&typeof window.__abCommerceBridge.buyCurrentProduct==='function',disabled=!ready||buying,busy=String(buying),label=buying?'অপেক্ষা করুন':!available()?'এখন স্টকে নেই':'অর্ডার করুন →';
+  if(!root||!product)return;
+  var ready=available()&&window.__abCommerceBridge&&typeof window.__abCommerceBridge.buyProduct==='function',disabled=!ready||buying,busy=String(buying),label=buying?'অপেক্ষা করুন':!available()?'এখন স্টকে নেই':'অর্ডার করুন →';
   root.querySelectorAll('[data-du-buy]').forEach(function(b){if(b.disabled!==disabled)b.disabled=disabled;if(b.getAttribute('aria-busy')!==busy)b.setAttribute('aria-busy',busy);if(b.textContent!==label)b.textContent=label;});
-  var status=root.querySelector('[data-du-status]');if(status.textContent!==error)status.textContent=error;
+  var status=root.querySelector('[data-du-status]');if(status&&status.textContent!==error)status.textContent=error;
  }
- function deferNativeVideo(host){
-  function defer(){host.querySelectorAll('iframe[src*="youtube.com/embed/"]').forEach(function(frame){if(frame.getAttribute('loading')!=='lazy')frame.setAttribute('loading','lazy');});}
-  defer();mediaObserver=new MutationObserver(defer);mediaObserver.observe(host,{childList:true,subtree:true});
- }
- function cleanup(){if(mediaObserver)mediaObserver.disconnect();mediaObserver=null;if(root)root.remove();root=null;product=null;loading=false;serial++;attempts=0;buying=false;error='';document.documentElement.classList.remove('ab-dua-page');document.body.classList.remove('ab-dua-page');}
+ function state(){root.innerHTML='<div class="du-shell du-state"><h1>দুআ বিশ্বকোষ</h1><p class="du-intro" role="status">'+(failed?'বইয়ের তথ্য এই মুহূর্তে পাওয়া যায়নি। আবার চেষ্টা করুন।':'বইয়ের বর্তমান তথ্য আনা হচ্ছে…')+'</p>'+(failed?'<div class="du-actions"><button type="button" class="du-button" data-du-retry>আবার চেষ্টা করুন</button><a href="'+PRODUCT_URL+'">প্রোডাক্ট পেজ দেখুন ↗</a></div>':'')+'</div>';}
+ function cleanup(){if(previousTitle!==null&&document.title===TITLE)document.title=previousTitle;previousTitle=null;if(root)root.remove();root=null;product=null;loading=false;serial++;buying=false;error='';viewed=false;failed=false;document.documentElement.classList.remove('ab-dua-page');document.body.classList.remove('ab-dua-page');}
  function update(){
-  if(!active()){if(root||loading||attempts)cleanup();return;}
-  if(root&&root.isConnected){syncButtons();return;}
-  var host=document.querySelector('app-product-details');if(!host||loading||attempts>=3)return;if(!mediaObserver)deferNativeVideo(host);loading=true;attempts++;var version=++serial;
-  fetch(API+'/product/get-by-slug/'+encodeURIComponent(SLUG),{credentials:'omit',cache:'no-store'}).then(function(r){if(!r.ok)throw Error('product');return r.json();}).then(function(result){if(version!==serial||!active())return;var p=result.data;if(!p||String(p._id)!==ID||p.slug!==SLUG||!p.pdfFile)throw Error('book');product=p;root=document.createElement('main');root.id='ab-dua-landing';host.prepend(root);render();document.documentElement.classList.add('ab-dua-page');document.body.classList.add('ab-dua-page');}).catch(function(){/* Keep the ordinary product page usable if the landing data cannot load. */}).finally(function(){if(version===serial)loading=false;});
+  if(!active()){if(root||loading)cleanup();return;}
+  var host=document.querySelector('app-product-list');if(!host)return;
+  if(root&&root.isConnected){if(product){syncButtons();return;}if(loading||failed)return;}
+  if(!root||!root.isConnected){root=document.createElement('main');root.id='ab-dua-landing';host.prepend(root);document.documentElement.classList.add('ab-dua-page');document.body.classList.add('ab-dua-page');if(product){render();return;}state();}
+  loading=true;var version=++serial;
+  fetch(API+'/product/get-by-slug/'+encodeURIComponent(SLUG),{credentials:'omit',cache:'no-store'}).then(function(r){if(!r.ok)throw Error('product');return r.json();}).then(function(result){if(version!==serial||!active())return;var p=result.data;if(!p||String(p._id)!==ID||p.slug!==SLUG||!p.pdfFile)throw Error('book');product=p;render();}).catch(function(){if(version!==serial||!active())return;failed=true;state();}).finally(function(){if(version===serial)loading=false;});
  }
- document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('#ab-dua-landing [data-du-buy]');if(!b||!active()||buying||!available())return;var bridge=window.__abCommerceBridge;if(!bridge||typeof bridge.buyCurrentProduct!=='function')return;buying=true;error='';syncButtons();Promise.resolve(bridge.buyCurrentProduct(b)).catch(function(){error='চেকআউটে যাওয়া যায়নি। আবার চেষ্টা করুন।';buying=false;syncButtons();});});
- setInterval(update,600);window.addEventListener('popstate',update);window.addEventListener('ab-commerce-bridge-ready',update);update();
+ document.addEventListener('click',function(e){
+  var b=e.target.closest&&e.target.closest('#ab-dua-landing button');if(!b||!active())return;
+  if(b.hasAttribute('data-du-retry')){failed=false;state();update();return;}
+  if(b.hasAttribute('data-du-video')){var frame=document.createElement('iframe');frame.src='https://www.youtube-nocookie.com/embed/DkzXILgLH10?autoplay=1';frame.title='দুআ বিশ্বকোষ নিয়ে মাওলানা আবদুল্লাহ আল মাসউদের আলোচনা';frame.allow='autoplay; encrypted-media; picture-in-picture';frame.allowFullscreen=true;frame.referrerPolicy='strict-origin-when-cross-origin';b.replaceWith(frame);return;}
+  if(!b.hasAttribute('data-du-buy')||buying||!available())return;var bridge=window.__abCommerceBridge;if(!bridge||typeof bridge.buyProduct!=='function')return;buying=true;error='';syncButtons();Promise.resolve(bridge.buyProduct(product)).catch(function(){error='চেকআউটে যাওয়া যায়নি। আবার চেষ্টা করুন।';buying=false;syncButtons();});
+ });
+ var queued=false;new MutationObserver(function(){if((root&&!active())||(active()&&(!root||!root.isConnected))){if(queued)return;queued=true;requestAnimationFrame(function(){queued=false;update();});}}).observe(document.documentElement,{childList:true,subtree:true});
+ setInterval(update,600);['popstate','ab-route','ab-commerce-bridge-ready'].forEach(function(name){window.addEventListener(name,update);});update();
 })();
 </script>

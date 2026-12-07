@@ -10229,9 +10229,14 @@ export const STOREFRONT_PRODUCT_SECTIONS_SCRIPT = `
   installStyle();
   installCartAuthorizationBridge();
   window.__abCommerceBridge = Object.assign(window.__abCommerceBridge || {}, {
-    buyCurrentProduct: function (button) {
-      if (!isProductPage() || !currentProduct || currentProduct.slug !== getSlug()) return Promise.reject(new Error('Product not ready'));
-      return buyNowCurrentProduct(button);
+    buyProduct: function (product) {
+      if (!product || !/^[a-f0-9]{24}$/i.test(String(product._id || ''))) return Promise.reject(new Error('Invalid product'));
+      rememberCartProducts([product]);
+      suppressAddedCartModalUntil = Date.now() + 30000;
+      return addProductToCart(String(product._id), null, true).then(function () {
+        if (!isProductPage()) pushAddToCartTracking(String(product._id));
+        goToCheckout();
+      }).finally(function () { suppressAddedCartModalUntil = 0; });
     },
     addSpecialPackageToCart: addSpecialPackageToCart,
     goToCheckout: goToCheckout,

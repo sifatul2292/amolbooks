@@ -1,9 +1,9 @@
 {
   "date": "2026-12-07",
-  "scope": "Dua book landing page",
+  "scope": "Separate Dua campaign page; preserve native catalogue product URL",
   "framework": "Compiled Angular storefront with GTM snippet injection",
   "font_stack": "Existing Hind Siliguri display/body for Bengali reading",
-  "palette": "Amol forest green with off-white and soft sage; scoped OKLCH tokens",
+  "palette": "Deep forest green, warm ivory and restrained muted gold",
   "motion": "No entrance animation; native reduced-motion support",
   "spacing": "Named 4-point spacing",
   "preserve": [
