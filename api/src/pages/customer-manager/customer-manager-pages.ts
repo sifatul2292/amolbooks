@@ -61,6 +61,17 @@ export function customerManagerPages(root: string) {
           ? next()
           : res.status(503).send('This page is unavailable.');
       }
+      if (req.path === '/upload/static/profit-dashboard.html') {
+        page = page.replace(
+          'function loadDashboard() {',
+          `function loadDashboard() {
+    window.dispatchEvent(new CustomEvent('amol:profit-range', { detail: { startDate: rangeStart, endDate: rangeEnd } }));`,
+        );
+        page = page.replace(
+          /<\/body>\s*<\/html>\s*$/i,
+          () => readFileSync(join(root, 'gtm-snippets/campaign-products.html'), 'utf8') + '</body></html>',
+        );
+      }
       res.setHeader('Cache-Control', 'no-store');
       return res.type('html').send(withSharedSidebar(page, config.sidebar));
     }

@@ -17,12 +17,32 @@ import { AdminRoles } from '../../enum/admin-roles.enum';
 import { AdminJwtAuthGuard } from '../../guards/admin-jwt-auth.guard';
 import { AdminRolesGuard } from '../../guards/admin-roles.guard';
 import { MetaAdsService } from './meta-ads.service';
+import { CampaignProductService } from './campaign-product.service';
 
 @Controller('meta-ads')
 export class MetaAdsController {
   private readonly logger = new Logger(MetaAdsController.name);
 
-  constructor(private readonly metaAdsService: MetaAdsService) {}
+  constructor(
+    private readonly metaAdsService: MetaAdsService,
+    private readonly campaignProducts: CampaignProductService,
+  ) {}
+
+  @Version(VERSION_NEUTRAL)
+  @Get('campaign-products')
+  @AdminMetaRoles(AdminRoles.SUPER_ADMIN, AdminRoles.ADMIN)
+  @UseGuards(AdminJwtAuthGuard, AdminRolesGuard)
+  campaignProductReport(@Query('startDate') startDate: string, @Query('endDate') endDate: string) {
+    return this.campaignProducts.report(startDate, endDate);
+  }
+
+  @Version(VERSION_NEUTRAL)
+  @Post('campaign-products')
+  @AdminMetaRoles(AdminRoles.SUPER_ADMIN, AdminRoles.ADMIN)
+  @UseGuards(AdminJwtAuthGuard, AdminRolesGuard)
+  pairCampaignProduct(@Body() body: { campaignId?: string; productId?: string | null }) {
+    return this.campaignProducts.pair(body);
+  }
 
   @Version(VERSION_NEUTRAL)
   @Get('auth-url')
