@@ -63,13 +63,18 @@ export function customerManagerPages(root: string) {
       }
       if (req.path === '/upload/static/profit-dashboard.html') {
         page = page.replace(
+          "var API = window.location.hostname === 'localhost' ? 'http://localhost:3000' : 'https://apisub.amolbooks.com';",
+          String.raw`var API = /^(localhost|127\.0\.0\.1)$/.test(window.location.hostname) ? window.location.origin : 'https://apisub.amolbooks.com';`,
+        );
+        page = page.replace(
           'function loadDashboard() {',
           `function loadDashboard() {
     window.dispatchEvent(new CustomEvent('amol:profit-range', { detail: { startDate: rangeStart, endDate: rangeEnd } }));`,
         );
         page = page.replace(
           /<\/body>\s*<\/html>\s*$/i,
-          () => readFileSync(join(root, 'gtm-snippets/campaign-products.html'), 'utf8') + '</body></html>',
+          () => readFileSync(join(root, 'gtm-snippets/campaign-products.html'), 'utf8') +
+            readFileSync(join(root, 'gtm-snippets/profit-dashboard-design.html'), 'utf8') + '</body></html>',
         );
       }
       res.setHeader('Cache-Control', 'no-store');

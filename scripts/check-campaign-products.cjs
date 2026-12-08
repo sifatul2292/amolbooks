@@ -17,6 +17,7 @@ const { chromium } = require('playwright');
 const { CampaignProductService } = require('../api/dist/pages/meta-ads/campaign-product.service');
 const { CampaignProductSchema } = require('../api/dist/pages/meta-ads/schema/campaign-product.schema');
 const { MetaAdSpendSchema } = require('../api/dist/pages/meta-ads/schema/meta-ad-spend.schema');
+const { SpecialPackageSchema } = require('../api/dist/schema/special-package.schema');
 const { MetaAdsModule } = require('../api/dist/pages/meta-ads/meta-ads.module');
 const { DecisionDashboardService } = require('../api/dist/pages/dashboard/decision-dashboard.service');
 const { JwtAdminStrategy } = require('../api/dist/pages/admin/jwt-admin.strategy');
@@ -32,13 +33,15 @@ let connection, app, browser;
   });
   connection = await mongoose.createConnection('mongodb://127.0.0.1:27046/campaign_products_fixture').asPromise();
   const plain = (name) => connection.model(name, new mongoose.Schema({}, { strict: false }));
-  const Products = plain('Product'), Orders = plain('Order'), Packages = plain('SpecialPackage');
+  const Products = plain('Product'), Orders = plain('Order');
+  const Packages = connection.model('SpecialPackage', SpecialPackageSchema);
   const Mappings = connection.model('CampaignProduct', CampaignProductSchema), Spend = connection.model('MetaAdSpend', MetaAdSpendSchema);
   await Mappings.init();
   const id = () => new mongoose.Types.ObjectId(), a = id(), b = id(), pack = id(), missing = id();
   const date = '2026-12-08';
   await Products.create([{ _id: a, name: 'নামাজ হৃদয়ের প্রশান্তি' }, { _id: b, name: '<img src=x onerror=alert(1)>' }]);
-  await Packages.create({ _id: pack, name: 'Selected package', products: [] });
+  await Products.create(Array.from({ length: 15 }, (_, index) => ({ name: 'Search test book ' + String(index + 1).padStart(2, '0') })));
+  await Packages.create({ _id: pack, name: 'Selected package', slug: 'selected-package', salePrice: 400, products: [] });
   const breakdown = [
     { campaignId: '111', campaignName: 'Book launch <script>bad()</script>', spend: 80 },
     { campaignId: '111', campaignName: 'Book launch <script>bad()</script>', spend: 20 },
@@ -215,7 +218,42 @@ let connection, app, browser;
   await page.goto(origin + '/upload/static/profit-dashboard.html');
   const panel = page.locator('#ab-campaign-products');
   await panel.locator('[data-pair="111"]').waitFor();
+  fs.mkdirSync(root + '/tmp/campaign-products', { recursive: true });
+  await page.waitForFunction(() => document.getElementById('placed-orders').textContent.includes('valid orders'), undefined, { timeout: 10000 }).catch(async (error) => {
+    console.error('Dashboard browser errors:', errors, 'Banner:', await page.locator('#errorBanner').textContent());
+    throw error;
+  });
+  await page.evaluate(() => Promise.all(document.getAnimations().filter((animation) => animation.effect.getTiming().iterations !== Infinity).map((animation) => animation.finished.catch(() => {}))));
+  await page.screenshot({ path: root + '/tmp/campaign-products/dashboard-desktop.png' });
   const picker = (campaign) => panel.locator('[data-campaign="' + campaign + '"]');
+  const productNames = { [a]: 'নামাজ হৃদয়ের প্রশান্তি', [b]: '<img src=x onerror=alert(1)>', [pack]: 'Selected package' };
+  const addProduct = async (campaign, id) => {
+    await picker(campaign).locator('[data-product-search]').fill(productNames[id]);
+    await picker(campaign).locator('[data-product-add="' + id + '"]').click();
+  };
+  assert.deepEqual(await page.locator('.content h2, .content h3').allTextContents().then((items) => items.slice(0, 5)), [
+    'From orders to the next decision.', 'Actual profit calculation', 'Campaigns & product ROAS', 'Product performance', 'Order sources',
+  ], 'requested dashboard reading order');
+  assert.equal(await page.locator('#profit-overview .summary-grid').count(), 1, 'scorecard belongs to the overview');
+  assert.equal(await page.locator('.ab-profit-nav a').count(), 6);
+  assert.equal(await page.locator('body.ab-profit-design').count(), 1);
+  assert.equal(await page.locator('.ab-tab-indicator').count(), 3, 'date, trend and quality controls have animated indicators');
+  const contrast = await page.evaluate(() => {
+    const canvas = document.createElement('canvas'), ctx = canvas.getContext('2d');
+    const rgb = (color) => { ctx.clearRect(0, 0, 1, 1); ctx.fillStyle = color; ctx.fillRect(0, 0, 1, 1); return Array.from(ctx.getImageData(0, 0, 1, 1).data).slice(0, 3); };
+    const luminance = (color) => rgb(color).map((v) => { v /= 255; return v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }).reduce((sum, v, i) => sum + v * [.2126, .7152, .0722][i], 0);
+    const token = (name) => getComputedStyle(document.body).getPropertyValue(name).trim();
+    const ratio = (a, b) => { const values = [luminance(a), luminance(b)].sort((a, b) => b - a); return (values[0] + .05) / (values[1] + .05); };
+    return {
+      body: ratio(token('--color-ink'), token('--color-paper-2')),
+      muted: ratio(token('--color-muted'), token('--color-paper-2')),
+      activeTab: ratio(getComputedStyle(document.querySelector('.date-tab.active')).color, token('--color-paper-2')),
+      focus: ratio(token('--color-focus'), token('--color-paper-2')),
+    };
+  });
+  for (const name of ['body', 'muted', 'activeTab']) assert.ok(contrast[name] >= 4.5, name + ' contrast ' + contrast[name]);
+  assert.ok(contrast.focus >= 3, 'visible focus contrast');
+  assert.equal(await picker('111').locator('select').count(), 0, 'product search requires no native dropdown');
   assert.equal(await picker('111').locator('[data-remove="' + a + '"]').count(), 1);
   assert.equal(await panel.locator('[data-results] tbody tr').count(), 2);
   assert.ok((await panel.locator('[data-results]').textContent()).includes('2.67×'));
@@ -227,9 +265,24 @@ let connection, app, browser;
     if (route.request().method() !== 'POST') return route.fallback();
     await route.fulfill({ status: 500, contentType: 'application/json', body: JSON.stringify({ message: 'Fixture save failed' }) });
   }, { times: 1 });
-  await picker('111').locator('[data-product-search]').fill('<img');
-  assert.equal(await picker('111').locator('option').count(), 2, 'search filters the product picker');
-  await picker('111').locator('select').selectOption(String(b));
+  const search = picker('111').locator('[data-product-search]');
+  await search.fill('not a real book');
+  assert.match(await picker('111').locator('[data-search-status]').textContent(), /No unselected matches/);
+  await search.fill('Search test');
+  assert.equal(await picker('111').getByRole('option').count(), 12, 'large results are bounded');
+  assert.match(await picker('111').locator('[data-search-status]').textContent(), /15 matches.*Showing 12/);
+  await search.press('End');
+  assert.equal(await picker('111').getByRole('option').last().getAttribute('aria-selected'), 'true');
+  await search.press('Home');
+  assert.equal(await picker('111').getByRole('option').first().getAttribute('aria-selected'), 'true');
+  await search.fill('<img');
+  assert.equal(await picker('111').getByRole('option').count(), 1, 'typing directly exposes matching results');
+  await search.press('Escape');
+  assert.equal(await search.getAttribute('aria-expanded'), 'false');
+  await search.press('ArrowUp');
+  assert.equal(await search.getAttribute('aria-expanded'), 'true');
+  assert.ok(await search.getAttribute('aria-activedescendant'));
+  await search.press('Enter');
   assert.equal(await picker('111').locator('[data-remove]').count(), 2);
   await panel.locator('[data-pair="111"]').click();
   await page.waitForFunction(() => document.querySelector('#ab-campaign-products .ab-state').textContent === 'Fixture save failed');
@@ -242,14 +295,14 @@ let connection, app, browser;
   assert.equal(await panel.locator('[data-results] tbody tr').count(), 3);
   await page.reload(); await panel.locator('[data-pair="111"]').waitFor();
   assert.equal(await picker('111').locator('[data-remove="' + b + '"]').count(), 1, 'pairing survives page reload');
-  await picker('111').locator('select').selectOption(String(a)); await panel.locator('[data-pair="111"]').click();
+  await addProduct('111', String(a)); await panel.locator('[data-pair="111"]').click();
   await page.waitForFunction(() => document.querySelector('#ab-campaign-products .ab-state').textContent.includes('Pairing saved'));
   assert.equal((await Mappings.findOne({ campaignId: '111' })).products.length, 2, 'multi-product selection saved through the real HTTP endpoint');
   await page.reload(); await panel.locator('[data-pair="111"]').waitFor();
   assert.equal(await picker('111').locator('[data-remove]').count(), 2, 'all selected products survive reload');
   assert.equal(await panel.locator('[data-results] tbody tr').count(), 2, 'shared products use one result group');
   assert.equal(await panel.locator('[data-summary] article').nth(3).locator('strong').textContent(), '5.16×');
-  await picker('333').locator('select').selectOption(String(a));
+  await addProduct('333', String(a));
   await panel.locator('[data-pair="111"]').click();
   await page.waitForFunction(() => document.querySelector('#ab-campaign-products .ab-state').textContent.includes('Pairing saved'));
   assert.equal(await picker('333').locator('[data-remove]').count(), 2, 'saving one campaign preserves another campaign’s unsaved selection');
@@ -259,19 +312,29 @@ let connection, app, browser;
   const out = root + '/tmp/campaign-products'; fs.mkdirSync(out, { recursive: true });
   const screenshotStyle = '.topbar, .ab-sb, .ab-sb-overlay { visibility: hidden !important; }';
   await panel.screenshot({ path: out + '/desktop.png', style: screenshotStyle });
-  for (const width of [320, 390, 768, 1440]) {
+  for (const width of [320, 375, 390, 414, 768, 1440]) {
     await page.setViewportSize({ width, height: 1100 });
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'no document overflow at ' + width);
     const bounds = await panel.boundingBox(); assert.ok(bounds.x >= 0 && bounds.x + bounds.width <= width, 'panel fits ' + width);
     if (width === 390) {
-      await picker('111').locator('select').selectOption(String(pack)); await panel.locator('[data-pair="111"]').click();
+      await addProduct('111', String(pack)); await panel.locator('[data-pair="111"]').click();
       await page.waitForFunction(() => document.querySelector('#ab-campaign-products .ab-state').textContent.includes('Pairing saved'));
-      assert.equal(await panel.locator('[data-results] tbody tr').count(), 1, 'multi-product picker works on a phone');
+      assert.equal(await panel.locator('[data-results] tbody tr').count(), 1, 'click-to-add product search works on a phone');
       await picker('111').locator('[data-remove="' + pack + '"]').click(); await panel.locator('[data-pair="111"]').click();
       await page.waitForFunction(() => document.querySelector('#ab-campaign-products .ab-state').textContent.includes('Pairing saved'));
       await panel.screenshot({ path: out + '/mobile.png', style: screenshotStyle });
+      await page.locator('#profit-calculation').screenshot({ path: out + '/profit-mobile.png', style: screenshotStyle });
+      await page.evaluate(() => window.scrollTo(0, 0));
+      await page.screenshot({ path: out + '/dashboard-mobile.png' });
     }
   }
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await picker('111').locator('[data-product-search]').fill('Search test');
+  assert.equal(await picker('111').locator('[data-search-results]').evaluate((element) => getComputedStyle(element).animationName), 'none', 'reduced-motion disables search entry animation');
+  await picker('111').locator('[data-product-search]').fill('');
+  await page.locator('[data-range="today"]').click();
+  await panel.locator('[data-pair="111"]').waitFor();
+  assert.equal(await page.locator('[data-range="today"]').getAttribute('aria-pressed'), 'true');
   await page.locator('#customFrom').fill('2026-12-07'); await page.locator('#customTo').fill(date);
   await page.evaluate(() => window.applyCustom());
   await page.waitForFunction(() => document.querySelector('#ab-campaign-products .ab-state').textContent.includes('1/2 days'));

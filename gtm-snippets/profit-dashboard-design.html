@@ -1,0 +1,191 @@
+<style id="ab-profit-design-style">
+/* Hallmark · macrostructure: Stat-Led · genre: modern-minimal · theme: Amol admin Quiet · tone: focused · anchor hue: violet
+ * pre-emit critique: P5 H5 E4 S5 R5 V4 · reference: Motion Brew search + pill tabs · existing Inter Tight / Inter tokens */
+body.ab-profit-design {
+  --color-paper: oklch(97.5% .006 280);
+  --color-paper-2: oklch(100% 0 0);
+  --color-paper-3: oklch(96% .009 280);
+  --color-muted: oklch(48% .025 280);
+  --color-rule: oklch(90% .014 280);
+  --color-accent: oklch(50% .19 292);
+  --color-accent-soft: oklch(95% .028 292);
+  --color-shadow: oklch(24% .025 280 / 5%);
+  --shadow-panel: 0 6px 24px var(--color-shadow);
+  font-variant-numeric: tabular-nums;
+}
+.ab-profit-design .content { max-width: 1600px; margin-inline: auto; padding: var(--space-lg); }
+.ab-profit-design .topbar { background: var(--color-paper-2); }
+.ab-profit-design .mobile-menu { display: none; }
+.ab-profit-design .control-rail { margin-bottom: var(--space-lg); padding: var(--space-xs); border: 1px solid var(--color-rule); border-radius: var(--radius-panel); background: var(--color-paper-2); }
+.ab-profit-design .intro { display: block; margin: 0 0 var(--space-lg); }
+.ab-profit-design .ab-overview-heading { display: flex; align-items: start; justify-content: space-between; gap: var(--space-lg); }
+.ab-profit-design .intro h2 { max-width: 25ch; margin-bottom: var(--space-xs); font-size: clamp(1.8rem, 3vw, 2.6rem); letter-spacing: -.045em; line-height: 1.12; }
+.ab-profit-design .intro p { max-width: 66ch; line-height: 1.65; }
+.ab-profit-design .intro .legend { flex-shrink: 0; padding-top: var(--space-xs); }
+.ab-profit-design .ab-profit-nav { display: flex; flex-wrap: wrap; gap: var(--space-2xs); margin: var(--space-md) 0; }
+.ab-profit-design .ab-profit-nav a { display: inline-flex; min-height: 2.75rem; align-items: center; padding: 0 var(--space-sm); border: 1px solid var(--color-rule); border-radius: var(--radius-pill); color: var(--color-ink-2); background: var(--color-paper-2); font-size: var(--text-sm); font-weight: 650; text-decoration: none; white-space: nowrap; }
+.ab-profit-design .ab-profit-nav a:hover { color: var(--color-accent-strong); background: var(--color-accent-soft); }
+.ab-profit-design .ab-profit-nav a:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+.ab-profit-design .summary-grid { grid-template-columns: repeat(12, minmax(0, 1fr)); margin: var(--space-md) 0 0; gap: var(--space-xs); }
+.ab-profit-design .metric { grid-column: span 4; min-height: 8.5rem; padding: var(--space-md); border-radius: var(--radius-panel); box-shadow: none; }
+.ab-profit-design .metric.primary-metric { grid-column: span 6; min-height: 11rem; background: var(--color-sidebar); }
+.ab-profit-design .metric-label { letter-spacing: 0; text-transform: none; font-size: var(--text-sm); }
+.ab-profit-design .metric-value { min-width: 0; overflow-wrap: anywhere; font-size: clamp(1.6rem, 2vw, 2.3rem); letter-spacing: -.045em; }
+.ab-profit-design .primary-metric .metric-value { font-size: clamp(2.4rem, 4vw, 3.7rem); }
+.ab-profit-design .metric-foot { align-items: center; flex-wrap: wrap; line-height: 1.5; }
+.ab-profit-design .panel { border-radius: 1.25rem; box-shadow: var(--shadow-panel); }
+.ab-profit-design .panel-gap, .ab-profit-design .workbench-grid { margin-top: var(--space-lg); }
+.ab-profit-design .panel-head { padding: var(--space-md) var(--space-lg); gap: var(--space-sm); }
+.ab-profit-design .panel-title h3 { font-family: var(--font-display); font-size: 1.4rem; letter-spacing: -.025em; line-height: 1.25; }
+.ab-profit-design .panel-title p { max-width: 80ch; margin-top: var(--space-2xs); line-height: 1.6; }
+.ab-profit-design .panel-body { padding: var(--space-md) var(--space-lg); }
+.ab-profit-design section[id] { scroll-margin-top: calc(var(--topbar-height) + var(--space-md)); }
+.ab-profit-design .profit-bridge { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-md); }
+.ab-profit-design .profit-bridge-row { display: flex; min-width: 0; flex-direction: column; gap: 0; padding: var(--space-sm); border: 1px solid var(--color-rule); border-radius: var(--radius-card); }
+.ab-profit-design .profit-bridge-name { padding: var(--space-xs); margin-bottom: var(--space-2xs); background: var(--color-paper-2); color: var(--color-ink); }
+.ab-profit-design .profit-bridge-name strong { font-family: var(--font-display); font-size: var(--text-xl); }
+.ab-profit-design .profit-bridge-name span { color: var(--color-muted); font-size: var(--text-sm); line-height: 1.5; }
+.ab-profit-design .profit-step { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: var(--space-2xs); padding: var(--space-xs); border-bottom: 1px solid var(--color-rule); border-radius: 0; background: var(--color-paper-2); }
+.ab-profit-design .profit-step::before { display: none; }
+.ab-profit-design .profit-step span { font-size: var(--text-sm); font-weight: 500; text-transform: none; color: var(--color-ink-2); }
+.ab-profit-design .profit-step strong { margin: 0; font-size: var(--text-lg); white-space: nowrap; }
+.ab-profit-design .profit-step small { min-width: 3.5rem; margin: 0; font-size: var(--text-xs); text-align: right; }
+.ab-profit-design .profit-step[data-operator="−"] span::before { content: '− '; }
+.ab-profit-design .profit-step.result { margin-top: var(--space-xs); padding: var(--space-sm) var(--space-xs); border-bottom: 0; border-radius: var(--radius-input); background: var(--color-success-soft); }
+.ab-profit-design .profit-step.result.negative { background: var(--color-danger-soft); }
+.ab-profit-design .profit-step.result.ab-unavailable { background: var(--color-paper-3); }
+.ab-profit-design .profit-step.result strong { font-size: var(--text-xl); }
+.ab-profit-design .mini-table th, .ab-profit-design .product-table th, .ab-profit-design .source-table th { padding-block: var(--space-sm); font-size: var(--text-xs); color: var(--color-muted); letter-spacing: .025em; }
+.ab-profit-design td { padding-block: var(--space-sm); }
+.ab-profit-design .table-wrap:focus-visible { outline: 2px solid var(--color-focus); outline-offset: -2px; }
+.ab-profit-design #ab-campaign-products .ab-pair { align-items: flex-start; }
+.ab-profit-design #ab-campaign-products .ab-pair > .button { margin-top: 1.75rem; }
+.ab-profit-design #ab-campaign-products .ab-picker { width: 30rem; }
+.ab-profit-design #ab-campaign-products .ab-summary article { border-radius: var(--radius-card); background: var(--color-paper-3); border-color: var(--color-transparent); padding: var(--space-md); }
+.ab-profit-design #ab-campaign-products .ab-summary article:last-child { background: var(--color-accent-soft); }
+.ab-profit-design #ab-campaign-products .ab-summary strong { overflow-wrap: anywhere; font-family: var(--font-display); font-size: clamp(1.4rem, 2vw, 2rem); letter-spacing: -.025em; }
+.ab-profit-design #ab-campaign-products .ab-chip { padding-left: var(--space-xs); padding-block: 0; background: var(--color-accent-soft); color: var(--color-accent-strong); }
+.ab-profit-design #ab-campaign-products .ab-note { font-size: var(--text-sm); }
+.ab-profit-design .ab-liquid-tabs { position: relative; isolation: isolate; }
+.ab-profit-design .ab-liquid-tabs > button { position: relative; z-index: 1; }
+.ab-profit-design .ab-liquid-tabs > button.active { color: var(--color-ink); background: var(--color-transparent); box-shadow: none; }
+.ab-profit-design .ab-tab-indicator { position: absolute; left: 0; top: 0; z-index: 0; border-radius: var(--radius-input); background: var(--color-paper-2); box-shadow: 0 2px 8px var(--color-shadow); transform-origin: top left; pointer-events: none; }
+.ab-profit-design .segment-tabs { display: flex; flex-wrap: wrap; gap: var(--space-3xs); }
+.ab-profit-design .button, .ab-profit-design .control { transition: transform var(--dur-short) var(--ease-out), opacity var(--dur-short) var(--ease-out); }
+.ab-profit-design .button:focus-visible, .ab-profit-design .control:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+.ab-profit-design .button:active { transform: scale(.98); }
+.ab-profit-design .control:hover { background: var(--color-paper-3); }
+@media (max-width: 75rem) { .ab-profit-design .metric:not(.primary-metric) { grid-column: span 4; } }
+@media (max-width: 62rem) { .ab-profit-design .mobile-menu { display: inline-flex; } }
+@media (max-width: 48rem) {
+  .ab-profit-design .content { padding: var(--space-sm); }
+  .ab-profit-design .ab-overview-heading { flex-direction: column; gap: var(--space-xs); }
+  .ab-profit-design .intro .legend { margin: 0; }
+  .ab-profit-design .panel-head, .ab-profit-design .panel-body { padding: var(--space-sm); }
+  .ab-profit-design .profit-bridge { grid-template-columns: minmax(0, 1fr); }
+  .ab-profit-design .metric:not(.primary-metric) { grid-column: span 6; min-height: 8rem; padding: var(--space-sm); }
+  .ab-profit-design .metric.primary-metric { grid-column: span 12; padding: var(--space-md); }
+  .ab-profit-design .ab-profit-nav a { flex: 1 1 calc(50% - var(--space-2xs)); justify-content: center; padding-inline: var(--space-xs); }
+  .ab-profit-design .metric-head { align-items: flex-start; flex-direction: column; gap: var(--space-3xs); }
+  .ab-profit-design .metric-value { margin-top: var(--space-sm); }
+  .ab-profit-design .profit-step { grid-template-columns: minmax(0, 1fr) auto; }
+  .ab-profit-design .profit-step small { grid-column: 1 / -1; text-align: left; }
+  .ab-profit-design #ab-campaign-products .ab-picker { width: 100%; }
+  .ab-profit-design #ab-campaign-products .ab-summary article { padding: var(--space-sm); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ab-profit-design *, .ab-profit-design *::before, .ab-profit-design *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+  .ab-profit-design .button:active { transform: none; }
+}
+</style>
+<script>
+(function () {
+  'use strict';
+  if (window.__amolProfitDesign) return;
+  window.__amolProfitDesign = true;
+  var motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  var ease = 'cubic-bezier(.16,1,.3,1)';
+  function animate(element, frames, duration, delay) {
+    if (!motion.matches && element && element.animate) element.animate(frames, { duration: duration, delay: delay || 0, easing: ease });
+  }
+  function setup() {
+    var content = document.querySelector('.content');
+    var intro = content && content.querySelector('.intro');
+    if (!intro) return;
+    document.body.classList.add('ab-profit-design');
+    var menu = document.getElementById('menuBtn');
+    if (menu) menu.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>';
+    var overviewHeading = document.createElement('div');
+    overviewHeading.className = 'ab-overview-heading';
+    while (intro.firstChild) overviewHeading.appendChild(intro.firstChild);
+    intro.appendChild(overviewHeading);
+    intro.id = 'profit-overview';
+    var summary = content.querySelector('.summary-grid');
+    intro.appendChild(summary);
+    var profit = document.getElementById('profitBridge').closest('section');
+    var campaigns = document.getElementById('ab-campaign-products');
+    var products = document.getElementById('productRows').closest('section');
+    var sources = document.getElementById('sourceRows').closest('section');
+    profit.id = 'profit-calculation'; products.id = 'profit-products'; sources.id = 'profit-sources';
+    var previous = intro;
+    [profit, campaigns, products, sources].filter(Boolean).forEach(function (section) {
+      previous.after(section); previous = section;
+    });
+    var other = sources.nextElementSibling;
+    if (other) other.id = 'profit-more';
+    var nav = document.createElement('nav');
+    nav.className = 'ab-profit-nav'; nav.setAttribute('aria-label', 'Dashboard sections');
+    nav.innerHTML = [['profit-overview', 'Overview'], ['profit-calculation', 'Actual profit'], ['ab-campaign-products', 'Campaign ROAS'], ['profit-products', 'Products'], ['profit-sources', 'Order sources'], ['profit-more', 'More insights']].map(function (link) { return '<a href="#' + link[0] + '">' + link[1] + '</a>'; }).join('');
+    intro.insertBefore(nav, summary);
+    document.querySelectorAll('.table-wrap').forEach(function (table) { table.tabIndex = 0; table.setAttribute('role', 'region'); table.setAttribute('aria-label', 'Scrollable data table'); });
+    summary.querySelectorAll('.metric').forEach(function (metric, index) { animate(metric, [{ opacity: .65, transform: 'translateY(10px)' }, { opacity: 1, transform: 'translateY(0)' }], 420, index * 35); });
+    function addTabs(container) {
+      container.classList.add('ab-liquid-tabs');
+      var indicator = document.createElement('span');
+      indicator.className = 'ab-tab-indicator'; indicator.setAttribute('aria-hidden', 'true'); container.appendChild(indicator);
+      var previousRect;
+      function position(shouldAnimate) {
+        var active = container.querySelector('button.active');
+        if (!active) return;
+        var rect = { x: active.offsetLeft, y: active.offsetTop, width: active.offsetWidth, height: active.offsetHeight };
+        indicator.style.left = rect.x + 'px'; indicator.style.top = rect.y + 'px';
+        indicator.style.width = rect.width + 'px'; indicator.style.height = rect.height + 'px';
+        if (shouldAnimate && previousRect) animate(indicator, [{ transform: 'translate(' + (previousRect.x - rect.x) + 'px,' + (previousRect.y - rect.y) + 'px) scale(' + (previousRect.width / rect.width) + ',' + (previousRect.height / rect.height) + ')' }, { transform: 'translate(0,0) scale(1)' }], 260);
+        previousRect = rect;
+        container.querySelectorAll('button').forEach(function (button) { button.setAttribute('aria-pressed', String(button === active)); });
+      }
+      position(false);
+      container.addEventListener('click', function () { window.requestAnimationFrame(function () { position(true); }); });
+      if (window.ResizeObserver) new ResizeObserver(function () { position(false); }).observe(container);
+      if (document.fonts) document.fonts.ready.then(function () { position(false); });
+    }
+    document.querySelectorAll('.date-tabs, .segmented, #qualityTabs').forEach(addTabs);
+    var observer = new MutationObserver(function (mutations) {
+      var changed = new Set();
+      mutations.forEach(function (mutation) {
+        var target = mutation.target.nodeType === 1 ? mutation.target : mutation.target.parentElement;
+        if (target.matches('.metric-value')) changed.add(target);
+        if (target.matches('[data-summary]')) target.querySelectorAll('strong').forEach(function (value) { changed.add(value); });
+      });
+      changed.forEach(function (value) { animate(value, [{ opacity: .45, transform: 'translateY(5px)' }, { opacity: 1, transform: 'translateY(0)' }], 240); });
+      profit.querySelectorAll('.profit-step.result').forEach(function (result) { result.classList.toggle('ab-unavailable', result.querySelector('strong').textContent.trim() === '—'); });
+    });
+    observer.observe(summary, { childList: true, subtree: true });
+    observer.observe(document.getElementById('profitBridge'), { childList: true });
+    if (campaigns) observer.observe(campaigns.querySelector('[data-summary]'), { childList: true });
+    if (window.IntersectionObserver && window.innerWidth > 640 && !motion.matches) {
+      var reveal = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (!entry.isIntersecting) return;
+          animate(entry.target, [{ opacity: .65, transform: 'translateY(12px)' }, { opacity: 1, transform: 'translateY(0)' }], 380);
+          reveal.unobserve(entry.target);
+        });
+      }, { threshold: .08 });
+      content.querySelectorAll('.panel').forEach(function (panel) { reveal.observe(panel); });
+    }
+    motion.addEventListener('change', function () { if (motion.matches) document.getAnimations().forEach(function (animation) { animation.cancel(); }); });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', setup);
+  else setup();
+})();
+</script>

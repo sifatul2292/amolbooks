@@ -1,13 +1,25 @@
 <!-- Campaign/product pairing for the Profit & Growth panel. -->
 <style>
+  /* Hallmark · component: product search · genre: modern-minimal · theme: Amol admin · states: default hover focus active disabled loading error success */
   #ab-campaign-products .ab-campaign-table { min-width: 43rem; }
   #ab-campaign-products .ab-result-table { min-width: 65rem; }
   #ab-campaign-products .ab-pair { display: flex; align-items: center; gap: .5rem; }
   #ab-campaign-products .ab-picker { width: 25rem; max-width: 100%; }
   #ab-campaign-products .ab-picker .control { width: 100%; margin-bottom: .5rem; }
+  #ab-campaign-products .ab-search-label { display: block; margin-bottom: var(--space-2xs); color: var(--color-ink-2); font-size: var(--text-sm); font-weight: 700; }
+  #ab-campaign-products .ab-search-results { max-height: 18rem; overflow-y: auto; overscroll-behavior: contain; margin-bottom: var(--space-xs); padding: var(--space-3xs); border: 1px solid var(--color-rule); border-radius: var(--radius-card); background: var(--color-paper-2); animation: ab-product-results-in 220ms var(--ease-out); }
+  #ab-campaign-products .ab-search-results[hidden] { display: none; }
+  #ab-campaign-products .ab-search-result { display: flex; width: 100%; min-height: 3.25rem; align-items: center; gap: var(--space-xs); padding: var(--space-xs); border: 0; border-radius: var(--radius-input); color: var(--color-ink); background: var(--color-paper-2); text-align: left; cursor: pointer; }
+  #ab-campaign-products .ab-search-result:hover, #ab-campaign-products .ab-search-result[aria-selected="true"] { background: var(--color-accent-soft); }
+  #ab-campaign-products .ab-search-result:active { transform: scale(.99); }
+  #ab-campaign-products .ab-search-result:focus-visible, #ab-campaign-products .ab-chip button:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 1px; }
+  #ab-campaign-products .ab-result-title { min-width: 0; overflow-wrap: anywhere; white-space: normal; }
+  #ab-campaign-products .ab-result-title small { display: block; margin-top: var(--space-3xs); color: var(--color-muted); }
+  #ab-campaign-products .ab-result-add { margin-left: auto; color: var(--color-accent-strong); font-weight: 700; white-space: nowrap; }
+  #ab-campaign-products .ab-search-status { min-height: 1.5rem; margin: 0 0 var(--space-2xs); color: var(--color-muted); font-size: var(--text-sm); }
   #ab-campaign-products .ab-selected { display: flex; flex-wrap: wrap; gap: .4rem; margin-bottom: .5rem; }
   #ab-campaign-products .ab-chip { display: inline-flex; align-items: center; gap: .4rem; max-width: 100%; padding: .3rem .5rem; border-radius: .4rem; background: var(--color-paper-3, #eef2f5); white-space: normal; overflow-wrap: anywhere; }
-  #ab-campaign-products .ab-chip button { border: 0; background: none; cursor: pointer; font-size: 1.25rem; padding: .1rem .3rem; }
+  #ab-campaign-products .ab-chip button { min-width: 2.75rem; min-height: 2.75rem; border: 0; background: none; cursor: pointer; font-size: 1.25rem; padding: .1rem .3rem; }
   #ab-campaign-products .ab-summary { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .75rem; margin-bottom: .75rem; }
   #ab-campaign-products .ab-summary article { padding: .85rem; border: 1px solid var(--color-rule, #ddd); border-radius: .5rem; }
   #ab-campaign-products .ab-summary span { display: block; font-size: .8rem; color: var(--color-muted, #555); }
@@ -19,6 +31,8 @@
   #ab-campaign-products .ab-state { min-height: 1.5rem; overflow-wrap: anywhere; }
   #ab-campaign-products .ab-state[data-error="true"] { color: #a42323; }
   #ab-campaign-products button:disabled { opacity: .6; cursor: wait; }
+  @keyframes ab-product-results-in { from { opacity: .6; transform: translateY(-.3rem); } to { opacity: 1; transform: translateY(0); } }
+  @media (prefers-reduced-motion: reduce) { #ab-campaign-products .ab-search-results { animation: none; } #ab-campaign-products .ab-search-result:active { transform: none; } }
   @media (max-width: 48rem) {
     #ab-campaign-products .ab-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     #ab-campaign-products .ab-campaign-table { min-width: 0; }
@@ -56,17 +70,36 @@
     el.dataset.error = error ? 'true' : 'false';
   }
   function productLabel(product) { return product.name + (product.kind === 'package' ? ' (package)' : '') + (product.deleted ? ' (removed)' : ''); }
+  function searchKey(value) { return String(value).normalize('NFKC').toLocaleLowerCase(); }
   function updatePicker(picker) {
     var selected = selections[picker.dataset.campaign] || [];
-    var query = picker.querySelector('input').value.trim().toLocaleLowerCase();
+    var input = picker.querySelector('input');
+    var query = searchKey(input.value.trim());
     picker.querySelector('[data-draft]').textContent = drafts[picker.dataset.campaign] ? 'Unsaved changes — click Save.' : '';
     picker.querySelector('.ab-selected').innerHTML = selected.length ? selected.map(function (id) {
       var product = catalogue.find(function (item) { return item.productId === id; });
       return '<span class="ab-chip"><span>' + esc(productLabel(product)) + '</span><button type="button" data-remove="' + esc(id) + '" aria-label="Remove ' + esc(product.name) + '">×</button></span>';
     }).join('') : '<span class="ab-note">No products selected.</span>';
-    picker.querySelector('select').innerHTML = '<option value="">Add a product or package…</option>' + catalogue.filter(function (product) {
-      return !product.deleted && selected.indexOf(product.productId) === -1 && (!query || productLabel(product).toLocaleLowerCase().indexOf(query) !== -1);
-    }).map(function (product) { return '<option value="' + esc(product.productId) + '">' + esc(productLabel(product)) + '</option>'; }).join('');
+    var matches = query ? catalogue.filter(function (product) {
+      return !product.deleted && selected.indexOf(product.productId) === -1 && query.split(/\s+/).every(function (word) { return searchKey(productLabel(product)).indexOf(word) !== -1; });
+    }) : [];
+    var list = picker.querySelector('[data-search-results]');
+    list.innerHTML = matches.slice(0, 12).map(function (product) {
+      return '<button type="button" role="option" tabindex="-1" aria-selected="false" class="ab-search-result" data-product-add="' + esc(product.productId) + '" id="ab-match-' + esc(picker.dataset.campaign) + '-' + esc(product.productId) + '"><span class="ab-result-title">' + esc(product.name) + '<small>' + (product.kind === 'package' ? 'Package' : 'Book') + '</small></span><span class="ab-result-add">+ Add</span></button>';
+    }).join('');
+    list.hidden = !matches.length || picker.dataset.searchClosed === 'true';
+    input.setAttribute('aria-expanded', String(!list.hidden));
+    input.removeAttribute('aria-activedescendant');
+    picker.dataset.active = '-1';
+    picker.querySelector('[data-search-status]').textContent = !query ? 'Type a title, then click a result to add it.' : matches.length ? matches.length + ' matches' + (matches.length > 12 ? ' · Showing 12. Keep typing to narrow results.' : ' · ↑ ↓ to browse, Enter to add.') : 'No unselected matches. Try another title.';
+  }
+  function addProduct(picker, id) {
+    if (selections[picker.dataset.campaign].indexOf(id) !== -1 || !catalogue.some(function (product) { return product.productId === id && !product.deleted; })) return;
+    selections[picker.dataset.campaign].push(id);
+    drafts[picker.dataset.campaign] = selections[picker.dataset.campaign].slice();
+    picker.querySelector('input').value = '';
+    updatePicker(picker);
+    picker.querySelector('input').focus();
   }
   function mount() {
     if (panel) return true;
@@ -82,17 +115,50 @@
     products.closest('section').before(panel);
     panel.querySelector('[data-refresh]').addEventListener('click', function () { refresh(); });
     panel.addEventListener('input', function (event) {
-      if (event.target.matches('[data-product-search]')) updatePicker(event.target.closest('[data-campaign]'));
+      if (event.target.matches('[data-product-search]')) {
+        var picker = event.target.closest('[data-campaign]');
+        picker.dataset.searchClosed = 'false';
+        updatePicker(picker);
+      }
     });
-    panel.addEventListener('change', function (event) {
-      if (!event.target.matches('[data-product-add]') || !event.target.value) return;
+    panel.addEventListener('focusin', function (event) {
+      if (!event.target.matches('[data-product-search]')) return;
       var picker = event.target.closest('[data-campaign]');
-      selections[picker.dataset.campaign].push(event.target.value);
-      drafts[picker.dataset.campaign] = selections[picker.dataset.campaign].slice();
-      picker.querySelector('input').value = '';
+      picker.dataset.searchClosed = 'false';
       updatePicker(picker);
     });
+    panel.addEventListener('keydown', function (event) {
+      if (!event.target.matches('[data-product-search]')) return;
+      var picker = event.target.closest('[data-campaign]');
+      var list = picker.querySelector('[data-search-results]');
+      var options = list.querySelectorAll('[role="option"]');
+      if (event.key === 'Escape') { event.preventDefault(); picker.dataset.searchClosed = 'true'; list.hidden = true; event.target.setAttribute('aria-expanded', 'false'); event.target.removeAttribute('aria-activedescendant'); return; }
+      if (!options.length) return;
+      if (['ArrowDown', 'ArrowUp', 'Home', 'End'].indexOf(event.key) !== -1) {
+        event.preventDefault(); list.hidden = false; event.target.setAttribute('aria-expanded', 'true');
+        var active = Number(picker.dataset.active);
+        active = event.key === 'Home' ? 0 : event.key === 'End' ? options.length - 1 : active < 0 ? (event.key === 'ArrowUp' ? options.length - 1 : 0) : (active + (event.key === 'ArrowUp' ? -1 : 1) + options.length) % options.length;
+        picker.dataset.active = String(active);
+        options.forEach(function (option, index) { option.setAttribute('aria-selected', String(index === active)); });
+        event.target.setAttribute('aria-activedescendant', options[active].id);
+        options[active].scrollIntoView({ block: 'nearest' });
+      } else if (event.key === 'Enter' && !list.hidden) {
+        event.preventDefault();
+        addProduct(picker, options[Math.max(0, Number(picker.dataset.active))].dataset.productAdd);
+      }
+    });
+    panel.addEventListener('pointerdown', function (event) { if (event.target.closest('[data-product-add]')) event.preventDefault(); });
+    panel.addEventListener('focusout', function (event) {
+      var picker = event.target.closest('[data-campaign]');
+      if (picker && !picker.contains(event.relatedTarget)) {
+        picker.querySelector('[data-search-results]').hidden = true;
+        picker.querySelector('input').setAttribute('aria-expanded', 'false');
+        picker.querySelector('input').removeAttribute('aria-activedescendant');
+      }
+    });
     panel.addEventListener('click', function (event) {
+      var add = event.target.closest('[data-product-add]');
+      if (add && !add.disabled) { addProduct(add.closest('[data-campaign]'), add.dataset.productAdd); return; }
       var remove = event.target.closest('[data-remove]');
       if (remove) {
         var picker = remove.closest('[data-campaign]');
@@ -103,7 +169,7 @@
       }
       var button = event.target.closest('[data-pair]');
       if (!button || button.disabled) return;
-      var controls = button.parentNode.querySelectorAll('input, select, button');
+      var controls = button.parentNode.querySelectorAll('input, button');
       controls.forEach(function (control) { control.disabled = true; });
       state('Saving pairing…');
       request('/meta-ads/campaign-products', { method: 'POST', body: JSON.stringify({ campaignId: button.dataset.pair, productIds: selections[button.dataset.pair] }) })
@@ -128,7 +194,7 @@
     panel.querySelector('[data-campaigns]').innerHTML = campaigns.length
       ? '<div class="table-wrap"><table class="mini-table ab-campaign-table"><thead><tr><th>Campaign</th><th>Spend</th><th>Paired products / packages</th></tr></thead><tbody>' + campaigns.map(function (campaign) {
         selections[campaign.campaignId] = (drafts[campaign.campaignId] || campaign.productIds || (campaign.productId ? [campaign.productId] : [])).slice();
-        return '<tr><td>' + esc(campaign.campaignName) + '<div class="ab-note">' + esc(campaign.campaignId) + '</div></td><td data-spend>' + money(campaign.spend) + '</td><td><div class="ab-pair"><div class="ab-picker" data-campaign="' + esc(campaign.campaignId) + '"><div class="ab-selected"></div><input type="search" class="control" data-product-search placeholder="Search products…" aria-label="Search products for ' + esc(campaign.campaignName) + '"><select class="control" aria-label="Add product for ' + esc(campaign.campaignName) + '" data-product-add></select><div class="ab-note" data-draft></div></div><button type="button" class="button" data-pair="' + esc(campaign.campaignId) + '">Save</button></div></td></tr>';
+        return '<tr><td>' + esc(campaign.campaignName) + '<div class="ab-note">' + esc(campaign.campaignId) + '</div></td><td data-spend>' + money(campaign.spend) + '</td><td><div class="ab-pair"><div class="ab-picker" data-campaign="' + esc(campaign.campaignId) + '"><label class="ab-search-label" for="ab-search-' + esc(campaign.campaignId) + '">Search products</label><input type="search" class="control" id="ab-search-' + esc(campaign.campaignId) + '" data-product-search placeholder="Book title or package name" aria-label="Search products for ' + esc(campaign.campaignName) + '" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="ab-results-' + esc(campaign.campaignId) + '"><p class="ab-search-status" data-search-status role="status" aria-live="polite"></p><div class="ab-search-results" id="ab-results-' + esc(campaign.campaignId) + '" role="listbox" aria-label="Matching products" data-search-results hidden></div><div class="ab-selected"></div><div class="ab-note" data-draft></div></div><button type="button" class="button" data-pair="' + esc(campaign.campaignId) + '">Save</button></div></td></tr>';
       }).join('') + '</tbody></table></div>'
       : '<div class="empty">No campaign spend in this range. Use Sync Meta to pull campaign spend.</div>';
     panel.querySelectorAll('[data-campaign]').forEach(updatePicker);
