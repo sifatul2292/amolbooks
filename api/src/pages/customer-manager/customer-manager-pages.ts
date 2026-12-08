@@ -72,6 +72,12 @@ export function customerManagerPages(root: string) {
     window.dispatchEvent(new CustomEvent('amol:profit-range', { detail: { startDate: rangeStart, endDate: rangeEnd } }));`,
         );
         page = page.replace(
+          "var rows = granularity === 'weekly' ? aggregateWeekly(trendData) : trendData.slice();",
+          `var rows = granularity === 'weekly' ? aggregateWeekly(trendData) : trendData.slice();
+    window.__amolProfitTrend = { rows: rows, granularity: granularity };
+    window.dispatchEvent(new CustomEvent('amol:profit-trend', { detail: window.__amolProfitTrend }));`,
+        );
+        page = page.replace(
           /<\/body>\s*<\/html>\s*$/i,
           () => readFileSync(join(root, 'gtm-snippets/campaign-products.html'), 'utf8') +
             readFileSync(join(root, 'gtm-snippets/profit-dashboard-design.html'), 'utf8') + '</body></html>',

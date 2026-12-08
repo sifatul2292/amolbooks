@@ -85,6 +85,27 @@ body.ab-profit-design {
 .ab-profit-design .button:focus-visible, .ab-profit-design .control:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
 .ab-profit-design .button:active { transform: scale(.98); }
 .ab-profit-design .control:hover { background: var(--color-paper-3); }
+.ab-profit-design .ab-mobile-toggle { display: none; }
+.ab-profit-design .ab-trend-metrics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-xs); margin-bottom: var(--space-sm); }
+.ab-profit-design .ab-trend-metric { min-width: 0; padding: var(--space-xs); border: 1px solid var(--color-rule); border-radius: var(--radius-input); background: var(--color-paper-2); color: var(--color-ink); text-align: left; cursor: pointer; }
+.ab-profit-design .ab-trend-metric span { display: block; font-size: var(--text-xs); color: var(--color-muted); }
+.ab-profit-design .ab-trend-metric strong { display: block; margin-top: var(--space-2xs); overflow-wrap: anywhere; font-size: var(--text-lg); }
+.ab-profit-design .ab-trend-metric:hover { background: var(--color-paper-3); }
+.ab-profit-design .ab-trend-metric:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+.ab-profit-design .ab-trend-metric[aria-pressed="true"] { border-color: var(--color-accent); background: var(--color-accent-soft); }
+.ab-profit-design .ab-trend-chart { display: block; width: 100%; height: auto; }
+.ab-profit-design .ab-trend-chart text { fill: var(--color-muted); font: 500 11px var(--font-body); }
+.ab-profit-design .ab-trend-chart .ab-trend-path { fill: none; stroke: var(--color-accent); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+.ab-profit-design .ab-trend-chart circle { fill: var(--color-accent); stroke: var(--color-paper-2); stroke-width: 2; }
+.ab-profit-design .ab-trend-caption, .ab-profit-design .ab-trend-note, .ab-profit-design .ab-trend-period { margin: 0; color: var(--color-muted); font-size: var(--text-xs); line-height: 1.5; }
+.ab-profit-design .ab-trend-caption, .ab-profit-design .ab-trend-period { margin-bottom: var(--space-xs); }
+.ab-profit-design .ab-trend-note { margin-top: var(--space-xs); }
+.ab-profit-design #profit-trend .chart-wrap { min-height: 0; }
+.ab-profit-design #profit-trend.ab-new-trend .trend-key, .ab-profit-design #profit-trend.ab-new-trend .heatmap { display: none; }
+.ab-profit-design .ab-trend-values { margin-top: var(--space-xs); font-size: var(--text-xs); }
+.ab-profit-design .ab-trend-values summary { min-height: 2.75rem; padding-block: var(--space-xs); cursor: pointer; color: var(--color-muted); }
+.ab-profit-design .ab-trend-values table { width: 100%; }
+.ab-profit-design .ab-trend-values th, .ab-profit-design .ab-trend-values td { padding: var(--space-xs); text-align: left; }
 @media (min-width: 48.01rem) and (max-width: 75rem) { .ab-profit-design .metric { grid-column: span 4; } .ab-profit-design .metric.primary-metric { grid-column: span 6; } }
 @media (max-width: 62rem) { .ab-profit-design .mobile-menu { display: inline-flex; } }
 @media (max-width: 48rem) {
@@ -126,6 +147,17 @@ body.ab-profit-design {
   .ab-profit-design .quality-score { grid-template-columns: auto minmax(0, 1fr); gap: var(--space-sm); }
   .ab-profit-design .score-ring { width: 4rem; height: 4rem; border-width: .5rem; font-size: 1.25rem; }
   .ab-profit-design .drawer-tabs { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .ab-profit-design .ab-mobile-toggle { display: inline-flex; }
+  .ab-profit-design .ab-mobile-collapse:not(.ab-expanded) > .panel-body, .ab-profit-design .ab-mobile-collapse:not(.ab-expanded) .panel-title p { display: none; }
+  .ab-profit-design .ab-mobile-collapse > .panel-head { flex-direction: row; flex-wrap: wrap; align-items: center; }
+  .ab-profit-design .ab-mobile-collapse .panel-title { flex: 1 1 10rem; }
+  .ab-profit-design .product-table tr { grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--space-xs); margin: 0; padding: var(--space-xs) var(--space-sm); border: 0; border-bottom: 1px solid var(--color-rule); border-radius: 0; }
+  .ab-profit-design .product-table td:first-child { grid-column: auto; font-size: var(--text-sm); }
+  .ab-profit-design .product-table td:first-child::before, .ab-profit-design .product-table td:nth-child(2)::before, .ab-profit-design .product-table .product-publisher, .ab-profit-design .product-table td:nth-child(n+3), .ab-profit-design #profit-products .panel-title p { display: none; }
+  .ab-profit-design .product-table th:nth-child(n+3) { display: none; }
+  .ab-profit-design .product-table td:nth-child(2) { white-space: nowrap; text-align: right; }
+  .ab-profit-design .product-table td:nth-child(2) strong::after { content: ' sold'; font-size: var(--text-xs); font-weight: 500; color: var(--color-muted); }
+  .ab-profit-design .ab-trend-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (prefers-reduced-motion: reduce) {
   .ab-profit-design *, .ab-profit-design *::before, .ab-profit-design *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
@@ -161,6 +193,93 @@ body.ab-profit-design {
     var products = document.getElementById('productRows').closest('section');
     var sources = document.getElementById('sourceRows').closest('section');
     profit.id = 'profit-calculation'; products.id = 'profit-products'; sources.id = 'profit-sources';
+    var phone = window.matchMedia('(max-width: 48rem)');
+    function collapseOnPhone(section, id, label) {
+      var body = section.querySelector('.panel-body');
+      body.id = id;
+      section.classList.add('ab-mobile-collapse');
+      var button = document.createElement('button');
+      button.type = 'button'; button.className = 'button ab-mobile-toggle';
+      button.setAttribute('aria-controls', id);
+      function update() {
+        var open = !phone.matches || section.classList.contains('ab-expanded');
+        button.setAttribute('aria-expanded', String(open));
+        button.textContent = open ? 'Hide details' : 'View details';
+        button.setAttribute('aria-label', (open ? 'Hide ' : 'View ') + label);
+        if (!open && body.contains(document.activeElement)) button.focus();
+      }
+      button.addEventListener('click', function () { section.classList.toggle('ab-expanded'); update(); });
+      phone.addEventListener('change', update);
+      section.querySelector('.panel-head').appendChild(button);
+      update();
+    }
+    collapseOnPhone(profit, 'ab-profit-details', 'profit calculation');
+    var tracking = document.getElementById('trackingTotals').closest('section');
+    tracking.id = 'profit-tracking';
+    collapseOnPhone(tracking, 'ab-tracking-details', 'Meta tracking details');
+    var chart = document.getElementById('trendChart');
+    var trendSection = chart.closest('section');
+    trendSection.id = 'profit-trend';
+    var trend = window.__amolProfitTrend, selectedMetric = 'revenue', trendFrame;
+    var metrics = [
+      { key: 'revenue', label: 'Revenue' }, { key: 'expectedContribution', label: 'Expected profit' },
+      { key: 'realizedContribution', label: 'Delivered profit' }, { key: 'adSpend', label: 'Ad spend' }
+    ];
+    function escapeText(value) { return String(value).replace(/[&<>"']/g, function (char) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]; }); }
+    function trendMoney(value) { return value == null ? '—' : '৳' + value.toLocaleString('en-BD', { maximumFractionDigits: 2 }); }
+    function trendDate(date) { return new Date(date + 'T12:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'Asia/Dhaka' }); }
+    function renderReadableTrend() {
+      if (!trend || !trend.rows.length) { trendSection.classList.remove('ab-new-trend'); return; }
+      trendSection.classList.add('ab-new-trend');
+      var rows = trend.rows, weekly = trend.granularity === 'weekly';
+      var selected = metrics.find(function (metric) { return metric.key === selectedMetric; });
+      var width = Math.max(240, Math.round(chart.clientWidth));
+      var height = phone.matches ? 190 : 250, left = 52, right = width - 14, top = 16, bottom = height - 30;
+      var values = rows.map(function (row) { return row[selectedMetric]; });
+      var valid = values.filter(function (value) { return value != null && Number.isFinite(value); });
+      var min = Math.min.apply(Math, valid.concat([0])), max = Math.max.apply(Math, valid.concat([0]));
+      if (min === max) max = min + 1;
+      function x(index) { return rows.length === 1 ? (left + right) / 2 : left + index / (rows.length - 1) * (right - left); }
+      function y(value) { return bottom - (value - min) / (max - min) * (bottom - top); }
+      var grid = '', labels = '', line = '', connected = false;
+      for (var index = 0; index <= 3; index++) {
+        var value = max - (max - min) * index / 3, pos = y(value);
+        grid += '<line class="chart-grid" x1="' + left + '" x2="' + right + '" y1="' + pos + '" y2="' + pos + '"></line><text x="0" y="' + (pos + 4) + '">৳' + value.toLocaleString('en-BD', { notation: 'compact', maximumFractionDigits: 1 }) + '</text>';
+      }
+      var labelCount = phone.matches ? 3 : 7;
+      var labelIndexes = new Set(Array.from({ length: Math.min(labelCount, rows.length) }, function (_, i) { return rows.length === 1 ? 0 : Math.round(i * (rows.length - 1) / (Math.min(labelCount, rows.length) - 1)); }));
+      var dots = '';
+      rows.forEach(function (row, index) {
+        if (labelIndexes.has(index)) labels += '<text text-anchor="' + (index === 0 ? 'start' : index === rows.length - 1 ? 'end' : 'middle') + '" x="' + x(index) + '" y="' + (height - 6) + '">' + trendDate(row.date) + '</text>';
+        if (row[selectedMetric] == null || !Number.isFinite(row[selectedMetric])) { connected = false; return; }
+        line += (connected ? ' L' : ' M') + x(index) + ',' + y(row[selectedMetric]); connected = true;
+        if (rows.length <= 31) dots += '<circle cx="' + x(index) + '" cy="' + y(row[selectedMetric]) + '" r="3.5"><title>' + row.date + ': ' + trendMoney(row[selectedMetric]) + '</title></circle>';
+      });
+      var cards = metrics.map(function (metric) {
+        var available = rows.every(function (row) { return row[metric.key] != null && Number.isFinite(row[metric.key]); });
+        var total = available ? rows.reduce(function (sum, row) { return sum + row[metric.key]; }, 0) : null;
+        var basis = metric.key === 'realizedContribution' ? '≈' : metric.key === 'expectedContribution' && rows.some(function (row) { return row.moneyBasis && row.moneyBasis.expectedContribution === 'estimated'; }) ? '~' : '';
+        return '<button type="button" class="ab-trend-metric" data-trend-metric="' + metric.key + '" aria-pressed="' + (metric.key === selectedMetric) + '" aria-controls="ab-readable-trend"><span>' + metric.label + '</span><strong>' + (total == null ? '—' : basis + trendMoney(total)) + '</strong></button>';
+      }).join('');
+      var plot = valid.length ? '<svg class="ab-trend-chart" id="ab-readable-trend" viewBox="0 0 ' + width + ' ' + height + '" role="img" aria-label="' + selected.label + ', ' + (weekly ? 'weekly' : 'daily') + ', in Bangladeshi taka"><title>' + selected.label + ' from ' + rows[0].date + ' to ' + rows[rows.length - 1].date + '</title>' + grid + labels + '<path class="ab-trend-path" d="' + line + '"></path>' + dots + '</svg>' : '<div class="empty" id="ab-readable-trend">' + selected.label + ' is unavailable for these dates.</div>';
+      if (valid.length && rows.length === 1) plot = '<p class="ab-trend-note" id="ab-readable-trend">One ' + (weekly ? 'week' : 'day') + ' selected. Choose a longer range to see a trend.</p>';
+      chart.innerHTML = '<p class="ab-trend-period">Period totals · select a metric to plot</p><div class="ab-trend-metrics" role="group" aria-label="Choose trend metric">' + cards + '</div><p class="ab-trend-caption">' + (weekly ? 'Weekly totals · weeks start Sunday' : 'Daily amounts') + ' · BDT · ' + selected.label + '</p>' + plot +
+        '<p class="ab-trend-note">' + (selectedMetric === 'realizedContribution' ? 'Delivered orders only. Daily allocated ad costs can differ from the period allocation in the scorecard.' : selectedMetric === 'expectedContribution' ? 'Valid placed orders, after costs and advertising. Cancelled, returned and refunded orders are excluded.' : selectedMetric === 'adSpend' ? 'Advertising cost for each selected day, including unpaired campaigns.' : 'Revenue from valid orders in the selected dates.') + ' Missing values appear as gaps.</p>' +
+        '<details class="ab-trend-values"><summary>View trend values</summary><table><thead><tr><th>' + (weekly ? 'Week of' : 'Date') + '</th><th>' + selected.label + '</th></tr></thead><tbody>' + rows.map(function (row) { return '<tr><td>' + escapeText(row.date) + '</td><td>' + trendMoney(row[selectedMetric]) + '</td></tr>'; }).join('') + '</tbody></table></details>';
+    }
+    function scheduleTrend() { if (!trendFrame) trendFrame = requestAnimationFrame(function () { trendFrame = null; renderReadableTrend(); }); }
+    window.addEventListener('amol:profit-trend', function (event) { trend = event.detail; scheduleTrend(); });
+    chart.addEventListener('click', function (event) {
+      var button = event.target.closest('[data-trend-metric]');
+      if (!button) return;
+      selectedMetric = button.dataset.trendMetric; renderReadableTrend();
+      chart.querySelector('[data-trend-metric="' + selectedMetric + '"]').focus({ preventScroll: true });
+    });
+    if (window.ResizeObserver) {
+      var trendWidth;
+      new ResizeObserver(function (entries) { var width = entries[0].contentRect.width; if (width !== trendWidth) { trendWidth = width; scheduleTrend(); } }).observe(chart);
+    }
+    scheduleTrend();
     var previous = intro;
     [profit, campaigns, products, sources].filter(Boolean).forEach(function (section) {
       previous.after(section); previous = section;
