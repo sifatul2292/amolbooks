@@ -40,7 +40,7 @@ export class MetaAdsController {
   @Post('campaign-products')
   @AdminMetaRoles(AdminRoles.SUPER_ADMIN, AdminRoles.ADMIN)
   @UseGuards(AdminJwtAuthGuard, AdminRolesGuard)
-  pairCampaignProduct(@Body() body: { campaignId?: string; productId?: string | null }) {
+  pairCampaignProduct(@Body() body: { campaignId?: string; productId?: string | null; productIds?: string[] }) {
     return this.campaignProducts.pair(body);
   }
 

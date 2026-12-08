@@ -9,6 +9,8 @@ const amount = (value: any): number | null =>
   !Number.isFinite(Number(value)) || Number(value) < 0 ? null : Number(value);
 const round = (value: number) => Math.round(value * 100) / 100;
 const key = (value: any) => String(value || '').toLowerCase();
+const selectedProducts = (mapping: any) => mapping?.products?.length
+  ? mapping.products : mapping?.productId ? [mapping] : [];
 
 @Injectable()
 export class CampaignProductService {
@@ -20,23 +22,42 @@ export class CampaignProductService {
     @InjectModel('SpecialPackage') private readonly packages: Model<any>,
   ) {}
 
-  async pair(input: { campaignId?: string; productId?: string | null }) {
-    const { campaignId, productId } = input || {};
+  async pair(input: { campaignId?: string; productId?: string | null; productIds?: string[] }) {
+    const { campaignId, productId, productIds } = input || {};
     if (typeof campaignId !== 'string' || !/^\d{1,40}$/.test(campaignId))
       throw new BadRequestException('Select a synced campaign.');
-    if (productId !== null && (typeof productId !== 'string' || !/^[a-f\d]{24}$/i.test(productId)))
-      throw new BadRequestException('Select a product, or clear the pairing.');
+    const multiple = productIds !== undefined;
+    const selection = multiple ? productIds : productId === null ? [] : [productId];
+    if (!Array.isArray(selection) || (multiple && productId !== undefined) ||
+        selection.some((id) => typeof id !== 'string' || !/^[a-f\d]{24}$/i.test(id)))
+      throw new BadRequestException('Select valid products, or clear the pairing.');
+    const ids = Array.from(new Set(selection.map(key)));
     if (!await this.spend.exists({ 'breakdown.campaignId': campaignId }))
       throw new NotFoundException('Campaign not found. Sync Meta spend first.');
-    if (productId === null) {
+    const existing: any = await this.mappings.findOne({ campaignId }).lean();
+    if (!multiple && existing?.products?.length > 1)
+      throw new BadRequestException('Reload the panel to edit a multi-product pairing.');
+    if (!ids.length) {
       await this.mappings.deleteOne({ campaignId });
     } else {
-      const product: any = await this.products.findById(productId).select('name').lean();
-      const pack: any = product ? null : await this.packages.findById(productId).select('name').lean();
-      if (!product && !pack) throw new NotFoundException('Product not found.');
+      const [products, packages]: any[][] = await Promise.all([
+        this.products.find({ _id: { $in: ids } }).select('name').lean(),
+        this.packages.find({ _id: { $in: ids } }).select('name').lean(),
+      ]);
+      const found = new Map<string, any>();
+      packages.forEach((pack) => found.set(key(pack._id), { productId: pack._id, productName: pack.name, kind: 'package' }));
+      products.forEach((product) => found.set(key(product._id), { productId: product._id, productName: product.name, kind: 'product' }));
+      selectedProducts(existing).forEach((product) => {
+        if (!found.has(key(product.productId))) found.set(key(product.productId), {
+          productId: product.productId, productName: product.productName, kind: product.kind,
+        });
+      });
+      if (ids.some((id) => !found.has(id))) throw new NotFoundException('Product not found.');
+      const selected = ids.map((id) => found.get(id));
       await this.mappings.findOneAndUpdate(
         { campaignId },
-        { $set: { productId, productName: (product || pack).name, kind: product ? 'product' : 'package' } },
+        // Keep the original fields readable on rollback; the full selection is retained alongside them.
+        { $set: { ...selected[0], products: selected } },
         { upsert: true, runValidators: true },
       );
     }
@@ -61,7 +82,7 @@ export class CampaignProductService {
     const options = new Map<string, any>();
     products.forEach((product) => options.set(key(product._id), { productId: key(product._id), name: product.name, kind: 'product' }));
     packages.forEach((pack) => options.set(key(pack._id), { productId: key(pack._id), name: pack.name, kind: 'package' }));
-    mappings.forEach((mapping) => {
+    mappings.flatMap(selectedProducts).forEach((mapping) => {
       if (!options.has(key(mapping.productId))) options.set(key(mapping.productId), {
         productId: key(mapping.productId), name: mapping.productName, kind: mapping.kind, deleted: true,
       });
@@ -81,6 +102,7 @@ export class CampaignProductService {
         if (!campaigns.has(row.campaignId)) campaigns.set(row.campaignId, {
           campaignId: row.campaignId, campaignName: row.campaignName || row.campaignId,
           spend: 0, productId: key(byCampaign.get(row.campaignId)?.productId) || null,
+          productIds: selectedProducts(byCampaign.get(row.campaignId)).map((product) => key(product.productId)),
         });
         const campaign = campaigns.get(row.campaignId);
         campaign.spend += Number(row.spend);
@@ -91,18 +113,30 @@ export class CampaignProductService {
     const complete = coveredDates.size === expectedDays;
     const campaignRows = Array.from(campaigns.values()).map((row) => ({ ...row, spend: round(row.spend) }))
       .sort((a, b) => b.spend - a.spend);
-    const result = new Map<string, any>();
+    const groups = new Set<any>();
+    const productGroups = new Map<string, any>();
     campaignRows.forEach((campaign) => {
-      if (!campaign.productId) return;
-      if (!result.has(campaign.productId)) result.set(campaign.productId, {
-        ...options.get(campaign.productId), campaignIds: [], spend: 0, orders: 0, units: 0,
+      if (!campaign.productIds.length) return;
+      const shared = new Set<any>(campaign.productIds.map((id) => productGroups.get(id)).filter(Boolean));
+      const row = shared.values().next().value || {
+        productIds: [], campaignIds: [], spend: 0, orders: 0, units: 0,
         deliveredOrders: 0, deliveredRevenue: 0, revenue: 0, revenueAvailable: true, unitsAvailable: true,
+      };
+      // Connected campaigns share one product group so no spend or product revenue is repeated.
+      shared.forEach((other) => {
+        if (other === row) return;
+        row.productIds.push(...other.productIds);
+        row.campaignIds.push(...other.campaignIds);
+        row.spend += other.spend;
+        groups.delete(other);
       });
-      const row = result.get(campaign.productId);
+      row.productIds = Array.from(new Set([...row.productIds, ...campaign.productIds]));
+      row.productIds.forEach((id) => productGroups.set(id, row));
       row.spend += campaign.spend;
       row.campaignIds.push(campaign.campaignId);
+      groups.add(row);
     });
-    const ids = Array.from(result.keys());
+    const ids = Array.from(productGroups.keys());
     const orders: any[] = ids.length ? await this.orders.find({
       createdAt: { $gte: start.toDate(), $lt: end.clone().add(1, 'day').toDate() },
       'orderedItems._id': { $in: [...ids, ...ids.map((id) => new Types.ObjectId(id))] },
@@ -126,9 +160,8 @@ export class CampaignProductService {
       const net = total !== null && shipping !== null && refund !== null ? Math.max(0, total - shipping - refund) : null;
       const validRevenue = net !== null && lines.every((line) => line.weight !== null) && (totalWeight > 0 || net === 0);
       // Allocate the final merchandise total so mixed baskets and order discounts are respected.
-      for (const id of new Set<string>(lines.filter((line) => !line.gift && result.has(line.id)).map((line) => line.id))) {
-        const row = result.get(id);
-        const selected = lines.filter((line) => !line.gift && line.id === id);
+      for (const row of new Set<any>(lines.filter((line) => !line.gift && productGroups.has(line.id)).map((line) => productGroups.get(line.id)))) {
+        const selected = lines.filter((line) => !line.gift && productGroups.get(line.id) === row);
         row.orders++;
         if (delivered) row.deliveredOrders++;
         if (selected.some((line) => line.qty === null)) row.unitsAvailable = false;
@@ -141,11 +174,25 @@ export class CampaignProductService {
         }
       }
     }
+    const grouped = Array.from(groups);
+    const pairedSpend = grouped.reduce((sum, row) => sum + row.spend, 0);
+    const revenue = grouped.every((row) => row.revenueAvailable)
+      ? grouped.reduce((sum, row) => sum + row.revenue, 0) : null;
     return { success: true, data: {
       startDate, endDate, complete, coveredDays: coveredDates.size, expectedDays,
       campaigns: campaignRows, products: Array.from(options.values()),
-      results: Array.from(result.values()).map((row) => ({
+      summary: {
+        totalAdSpend: round(spendDays.reduce((sum, day) => sum + (amount(day.spend) ?? 0), 0)),
+        pairedAdSpend: round(pairedSpend), revenue: revenue === null ? null : round(revenue),
+        averageRoas: complete && pairedSpend > 0 && revenue !== null ? round(revenue / pairedSpend) : null,
+        unpairedCampaigns: campaignRows.filter((campaign) => !campaign.productIds.length).length,
+      },
+      results: grouped.map((row) => ({
         ...row, spend: round(row.spend), units: row.unitsAvailable ? row.units : null,
+        products: row.productIds.map((id) => options.get(id)),
+        productId: row.productIds[0],
+        name: row.productIds.map((id) => options.get(id).name).join(' + '),
+        kind: row.productIds.length === 1 ? options.get(row.productIds[0]).kind : 'group',
         revenue: row.revenueAvailable ? round(row.revenue) : null,
         deliveredRevenue: row.revenueAvailable ? round(row.deliveredRevenue) : null,
         roas: complete && row.spend > 0 && row.revenueAvailable ? round(row.revenue / row.spend) : null,

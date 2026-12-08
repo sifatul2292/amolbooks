@@ -6,6 +6,14 @@ export const CampaignProductSchema = new Schema(
     productId: { type: Schema.Types.ObjectId, required: true },
     productName: { type: String, required: true },
     kind: { type: String, enum: ['product', 'package'], required: true },
+    products: {
+      type: [new Schema({
+        productId: { type: Schema.Types.ObjectId, required: true },
+        productName: { type: String, required: true },
+        kind: { type: String, enum: ['product', 'package'], required: true },
+      }, { _id: false })],
+      default: undefined,
+    },
   },
   { timestamps: true, versionKey: false },
 );

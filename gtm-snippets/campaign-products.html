@@ -3,13 +3,32 @@
   #ab-campaign-products .ab-campaign-table { min-width: 43rem; }
   #ab-campaign-products .ab-result-table { min-width: 65rem; }
   #ab-campaign-products .ab-pair { display: flex; align-items: center; gap: .5rem; }
-  #ab-campaign-products select { width: 22rem; max-width: 100%; }
+  #ab-campaign-products .ab-picker { width: 25rem; max-width: 100%; }
+  #ab-campaign-products .ab-picker .control { width: 100%; margin-bottom: .5rem; }
+  #ab-campaign-products .ab-selected { display: flex; flex-wrap: wrap; gap: .4rem; margin-bottom: .5rem; }
+  #ab-campaign-products .ab-chip { display: inline-flex; align-items: center; gap: .4rem; max-width: 100%; padding: .3rem .5rem; border-radius: .4rem; background: var(--color-paper-3, #eef2f5); white-space: normal; overflow-wrap: anywhere; }
+  #ab-campaign-products .ab-chip button { border: 0; background: none; cursor: pointer; font-size: 1.25rem; padding: .1rem .3rem; }
+  #ab-campaign-products .ab-summary { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .75rem; margin-bottom: .75rem; }
+  #ab-campaign-products .ab-summary article { padding: .85rem; border: 1px solid var(--color-rule, #ddd); border-radius: .5rem; }
+  #ab-campaign-products .ab-summary span { display: block; font-size: .8rem; color: var(--color-muted, #555); }
+  #ab-campaign-products .ab-summary strong { display: block; margin-top: .4rem; font-size: 1.3rem; }
+  #ab-campaign-products .ab-product-line { display: block; white-space: normal; margin-bottom: .4rem; }
   #ab-campaign-products th, #ab-campaign-products td { vertical-align: top; }
   #ab-campaign-products td:first-child { min-width: 12rem; max-width: 22rem; overflow-wrap: anywhere; white-space: normal; }
   #ab-campaign-products .ab-note { margin: .75rem 0; color: var(--color-muted, #555); font-size: .8rem; line-height: 1.6; }
   #ab-campaign-products .ab-state { min-height: 1.5rem; overflow-wrap: anywhere; }
   #ab-campaign-products .ab-state[data-error="true"] { color: #a42323; }
   #ab-campaign-products button:disabled { opacity: .6; cursor: wait; }
+  @media (max-width: 48rem) {
+    #ab-campaign-products .ab-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    #ab-campaign-products .ab-campaign-table { min-width: 0; }
+    #ab-campaign-products .ab-campaign-table thead { display: none; }
+    #ab-campaign-products .ab-campaign-table tbody, #ab-campaign-products .ab-campaign-table tr, #ab-campaign-products .ab-campaign-table td { display: block; width: 100%; min-width: 0; max-width: none; }
+    #ab-campaign-products .ab-campaign-table td { border: 0; padding: .4rem 0; }
+    #ab-campaign-products .ab-campaign-table tr { padding: .75rem 0; border-bottom: 1px solid var(--color-rule, #ddd); }
+    #ab-campaign-products .ab-campaign-table [data-spend]::before { content: 'Campaign spend: '; }
+    #ab-campaign-products .ab-picker { width: 100%; }
+  }
 </style>
 <script>
 (function () {
@@ -18,7 +37,7 @@
   window.__amolCampaignProducts = true;
   var API_BASE = /^(localhost|127\.0\.0\.1)$/.test(location.hostname)
     ? location.origin + '/api' : 'https://apisub.amolbooks.com/api';
-  var panel, range, requestVersion = 0;
+  var panel, range, requestVersion = 0, catalogue = [], selections = {}, drafts = {};
   function esc(value) { return String(value == null ? '' : value).replace(/[&<>"']/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]; }); }
   function number(value) { return value == null ? '—' : Number(value).toLocaleString('en-BD', { maximumFractionDigits: 2 }); }
   function money(value) { return value == null ? '—' : '৳' + number(value); }
@@ -36,6 +55,19 @@
     el.textContent = text;
     el.dataset.error = error ? 'true' : 'false';
   }
+  function productLabel(product) { return product.name + (product.kind === 'package' ? ' (package)' : '') + (product.deleted ? ' (removed)' : ''); }
+  function updatePicker(picker) {
+    var selected = selections[picker.dataset.campaign] || [];
+    var query = picker.querySelector('input').value.trim().toLocaleLowerCase();
+    picker.querySelector('[data-draft]').textContent = drafts[picker.dataset.campaign] ? 'Unsaved changes — click Save.' : '';
+    picker.querySelector('.ab-selected').innerHTML = selected.length ? selected.map(function (id) {
+      var product = catalogue.find(function (item) { return item.productId === id; });
+      return '<span class="ab-chip"><span>' + esc(productLabel(product)) + '</span><button type="button" data-remove="' + esc(id) + '" aria-label="Remove ' + esc(product.name) + '">×</button></span>';
+    }).join('') : '<span class="ab-note">No products selected.</span>';
+    picker.querySelector('select').innerHTML = '<option value="">Add a product or package…</option>' + catalogue.filter(function (product) {
+      return !product.deleted && selected.indexOf(product.productId) === -1 && (!query || productLabel(product).toLocaleLowerCase().indexOf(query) !== -1);
+    }).map(function (product) { return '<option value="' + esc(product.productId) + '">' + esc(productLabel(product)) + '</option>'; }).join('');
+  }
   function mount() {
     if (panel) return true;
     var products = document.getElementById('productRows');
@@ -43,42 +75,66 @@
     panel = document.createElement('section');
     panel.id = 'ab-campaign-products';
     panel.className = 'panel panel-gap';
-    panel.innerHTML = '<header class="panel-head"><div class="panel-title"><h3>Campaigns &amp; product ROAS</h3><p>Pair each campaign with a product or package. Results combine the spend of campaigns paired with the same product.</p></div><button type="button" class="button" data-refresh>Refresh</button></header>' +
-      '<div class="panel-body"><p class="ab-state" role="status" aria-live="polite"></p><div data-campaigns></div>' +
+    panel.innerHTML = '<header class="panel-head"><div class="panel-title"><h3>Campaigns &amp; product ROAS</h3><p>Add all products promoted by each campaign, then Save. Campaigns with shared products are combined into one results group.</p></div><button type="button" class="button" data-refresh>Refresh</button></header>' +
+      '<div class="panel-body"><p class="ab-state" role="status" aria-live="polite"></p><div class="ab-summary" data-summary></div><p class="ab-note" data-summary-note></p><div data-campaigns></div>' +
       '<p class="ab-note">Product-based estimates include all order sources. Counts use orders created in the selected Dhaka dates, excluding cancelled, returned, refunded orders and marked gifts. Revenue excludes shipping and allocates order discounts and refunds. Product/package lines are counted directly; books inside packages are not expanded. Saved pairings apply to every date range.</p>' +
       '<div data-results></div></div>';
     products.closest('section').before(panel);
     panel.querySelector('[data-refresh]').addEventListener('click', function () { refresh(); });
+    panel.addEventListener('input', function (event) {
+      if (event.target.matches('[data-product-search]')) updatePicker(event.target.closest('[data-campaign]'));
+    });
+    panel.addEventListener('change', function (event) {
+      if (!event.target.matches('[data-product-add]') || !event.target.value) return;
+      var picker = event.target.closest('[data-campaign]');
+      selections[picker.dataset.campaign].push(event.target.value);
+      drafts[picker.dataset.campaign] = selections[picker.dataset.campaign].slice();
+      picker.querySelector('input').value = '';
+      updatePicker(picker);
+    });
     panel.addEventListener('click', function (event) {
+      var remove = event.target.closest('[data-remove]');
+      if (remove) {
+        var picker = remove.closest('[data-campaign]');
+        selections[picker.dataset.campaign] = selections[picker.dataset.campaign].filter(function (id) { return id !== remove.dataset.remove; });
+        drafts[picker.dataset.campaign] = selections[picker.dataset.campaign].slice();
+        updatePicker(picker);
+        return;
+      }
       var button = event.target.closest('[data-pair]');
       if (!button || button.disabled) return;
-      var select = button.parentNode.querySelector('select');
-      button.disabled = true;
-      select.disabled = true;
+      var controls = button.parentNode.querySelectorAll('input, select, button');
+      controls.forEach(function (control) { control.disabled = true; });
       state('Saving pairing…');
-      request('/meta-ads/campaign-products', { method: 'POST', body: JSON.stringify({ campaignId: button.dataset.pair, productId: select.value || null }) })
-        .then(function () { return refresh('Pairing saved. '); })
+      request('/meta-ads/campaign-products', { method: 'POST', body: JSON.stringify({ campaignId: button.dataset.pair, productIds: selections[button.dataset.pair] }) })
+        .then(function () { delete drafts[button.dataset.pair]; return refresh('Pairing saved. '); })
         .catch(function (error) { state(error.message, true); })
-        .finally(function () { button.disabled = false; select.disabled = false; });
+        .finally(function () { controls.forEach(function (control) { control.disabled = false; }); });
     });
     return true;
   }
   function render(data, message) {
     var campaigns = data.campaigns || [], products = data.products || [], rows = data.results || [];
+    catalogue = products;
+    selections = {};
     state((message || '') + data.startDate + ' → ' + data.endDate + ' · ' +
       (data.complete ? 'Campaign spend synced for all selected days.' : 'Incomplete campaign spend: ' + data.coveredDays + '/' + data.expectedDays + ' days. Sync Meta for this range; ROAS and cost per order are unavailable.'), !data.complete);
-    var choices = '<option value="">Unpaired</option>' + products.map(function (product) {
-      return '<option value="' + esc(product.productId) + '">' + esc(product.name) + (product.kind === 'package' ? ' (package)' : '') + (product.deleted ? ' (removed)' : '') + '</option>';
-    }).join('');
+    var summary = data.summary || {};
+    panel.querySelector('[data-summary]').innerHTML = [
+      ['Total ad spend', money(summary.totalAdSpend)], ['Paired ad spend', money(summary.pairedAdSpend)],
+      ['Linked product revenue', money(summary.revenue)], ['Average ROAS (weighted)', ratio(summary.averageRoas)]
+    ].map(function (metric) { return '<article><span>' + metric[0] + '</span><strong>' + metric[1] + '</strong></article>'; }).join('');
+    panel.querySelector('[data-summary-note]').textContent = 'Average ROAS = total linked product revenue ÷ paired ad spend. Total ad spend includes unpaired campaigns. ' + number(summary.unpairedCampaigns || 0) + ' campaigns unpaired. Shared products and campaign spend are counted once.';
     panel.querySelector('[data-campaigns]').innerHTML = campaigns.length
-      ? '<div class="table-wrap"><table class="mini-table ab-campaign-table"><thead><tr><th>Campaign</th><th>Spend</th><th>Paired product / package</th></tr></thead><tbody>' + campaigns.map(function (campaign) {
-        return '<tr><td>' + esc(campaign.campaignName) + '<div class="ab-note">' + esc(campaign.campaignId) + '</div></td><td>' + money(campaign.spend) + '</td><td><div class="ab-pair"><select class="control" aria-label="Product for ' + esc(campaign.campaignName) + '" data-campaign="' + esc(campaign.campaignId) + '">' + choices + '</select><button type="button" class="button" data-pair="' + esc(campaign.campaignId) + '">Save</button></div></td></tr>';
+      ? '<div class="table-wrap"><table class="mini-table ab-campaign-table"><thead><tr><th>Campaign</th><th>Spend</th><th>Paired products / packages</th></tr></thead><tbody>' + campaigns.map(function (campaign) {
+        selections[campaign.campaignId] = (drafts[campaign.campaignId] || campaign.productIds || (campaign.productId ? [campaign.productId] : [])).slice();
+        return '<tr><td>' + esc(campaign.campaignName) + '<div class="ab-note">' + esc(campaign.campaignId) + '</div></td><td data-spend>' + money(campaign.spend) + '</td><td><div class="ab-pair"><div class="ab-picker" data-campaign="' + esc(campaign.campaignId) + '"><div class="ab-selected"></div><input type="search" class="control" data-product-search placeholder="Search products…" aria-label="Search products for ' + esc(campaign.campaignName) + '"><select class="control" aria-label="Add product for ' + esc(campaign.campaignName) + '" data-product-add></select><div class="ab-note" data-draft></div></div><button type="button" class="button" data-pair="' + esc(campaign.campaignId) + '">Save</button></div></td></tr>';
       }).join('') + '</tbody></table></div>'
       : '<div class="empty">No campaign spend in this range. Use Sync Meta to pull campaign spend.</div>';
-    panel.querySelectorAll('[data-campaign]').forEach(function (select, index) { select.value = campaigns[index].productId || ''; });
+    panel.querySelectorAll('[data-campaign]').forEach(updatePicker);
     panel.querySelector('[data-results]').innerHTML = rows.length
-      ? '<div class="table-wrap"><table class="mini-table ab-result-table"><thead><tr><th>Product / package</th><th>Campaigns</th><th>Combined spend</th><th>Orders</th><th>Units</th><th>Product revenue</th><th>ROAS</th><th>Cost / order</th><th>Delivered orders</th><th>Delivered ROAS</th></tr></thead><tbody>' + rows.map(function (row) {
-        return '<tr><td>' + esc(row.name) + (row.kind === 'package' ? ' (package)' : '') + (!row.revenueAvailable || !row.unitsAvailable ? '<div class="ab-note">Some order prices, totals or quantities are missing.</div>' : '') + '</td><td>' + number(row.campaignIds.length) + '</td><td>' + money(row.spend) + '</td><td>' + number(row.orders) + '</td><td>' + number(row.units) + '</td><td>' + money(row.revenue) + '</td><td>' + ratio(row.roas) + '</td><td>' + money(row.costPerOrder) + '</td><td>' + number(row.deliveredOrders) + '</td><td>' + ratio(row.deliveredRoas) + '</td></tr>';
+      ? '<div class="table-wrap"><table class="mini-table ab-result-table"><thead><tr><th>Product group</th><th>Campaigns</th><th>Combined spend</th><th>Orders</th><th>Units</th><th>Product revenue</th><th>ROAS</th><th>Cost / order</th><th>Delivered orders</th><th>Delivered ROAS</th></tr></thead><tbody>' + rows.map(function (row) {
+        return '<tr><td>' + row.products.map(function (product) { return '<span class="ab-product-line">' + esc(productLabel(product)) + '</span>'; }).join('') + (!row.revenueAvailable || !row.unitsAvailable ? '<div class="ab-note">Some order prices, totals or quantities are missing.</div>' : '') + '</td><td>' + number(row.campaignIds.length) + '</td><td>' + money(row.spend) + '</td><td>' + number(row.orders) + '</td><td>' + number(row.units) + '</td><td>' + money(row.revenue) + '</td><td>' + ratio(row.roas) + '</td><td>' + money(row.costPerOrder) + '</td><td>' + number(row.deliveredOrders) + '</td><td>' + ratio(row.deliveredRoas) + '</td></tr>';
       }).join('') + '</tbody></table></div>'
       : '<div class="empty">Pair a campaign above to see product ROAS and cost per order.</div>';
   }
@@ -89,6 +145,8 @@
     if (!range || !range.startDate || !range.endDate) return Promise.resolve();
     var version = ++requestVersion;
     state('Loading campaign spend and product orders…');
+    panel.querySelector('[data-summary]').textContent = '';
+    panel.querySelector('[data-summary-note]').textContent = '';
     panel.querySelector('[data-campaigns]').textContent = '';
     panel.querySelector('[data-results]').textContent = '';
     return request('/meta-ads/campaign-products?startDate=' + encodeURIComponent(range.startDate) + '&endDate=' + encodeURIComponent(range.endDate))
