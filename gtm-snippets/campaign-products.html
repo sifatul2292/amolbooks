@@ -1,10 +1,26 @@
 <!-- Campaign/product pairing for the Profit & Growth panel. -->
 <style>
   /* Hallmark · component: product search · genre: modern-minimal · theme: Amol admin · states: default hover focus active disabled loading error success */
-  #ab-campaign-products .ab-campaign-table { min-width: 43rem; }
   #ab-campaign-products .ab-result-table { min-width: 65rem; }
-  #ab-campaign-products .ab-pair { display: flex; align-items: center; gap: .5rem; }
-  #ab-campaign-products .ab-picker { width: 25rem; max-width: 100%; }
+  #ab-campaign-products .ab-picker { width: 100%; min-width: 0; }
+  #ab-campaign-products .ab-customize { display: flex; align-items: center; justify-content: space-between; gap: var(--space-xs); margin-block: var(--space-xs); padding: var(--space-xs); border: 1px solid var(--color-rule); border-radius: var(--radius-input); }
+  #ab-campaign-products .ab-customize span { color: var(--color-muted); font-size: var(--text-sm); }
+  #ab-campaign-products .ab-popup { width: min(38rem, calc(100vw - 24px)); max-width: none; max-height: calc(100vh - 24px); max-height: calc(100dvh - 24px); margin: auto; padding: 0; border: 1px solid var(--color-rule); border-radius: var(--radius-panel); background: var(--color-paper-2); color: var(--color-ink); box-shadow: var(--shadow-panel); overflow: hidden; }
+  #ab-campaign-products .ab-popup[open] { display: flex; flex-direction: column; }
+  #ab-campaign-products .ab-popup::backdrop { background: var(--color-overlay); }
+  #ab-campaign-products .ab-popup-head, #ab-campaign-products .ab-popup-foot { display: flex; flex-shrink: 0; align-items: center; justify-content: space-between; gap: var(--space-xs); padding: var(--space-sm); }
+  #ab-campaign-products .ab-popup-head { border-bottom: 1px solid var(--color-rule); }
+  #ab-campaign-products .ab-popup-head h4 { margin: 0; font-size: 1rem; font-family: var(--font-display); }
+  #ab-campaign-products .ab-popup-foot { justify-content: flex-end; border-top: 1px solid var(--color-rule); }
+  #ab-campaign-products .ab-popup-body { min-height: 0; padding: var(--space-sm); overflow-y: auto; overscroll-behavior: contain; }
+  #ab-campaign-products .ab-popup .button { min-height: 2.75rem; }
+  #ab-campaign-products .ab-popup-close { min-width: 2.75rem; }
+  #ab-campaign-products .ab-popup-status { min-height: 1.5em; margin: 0; font-size: var(--text-sm); color: var(--color-muted); }
+  #ab-campaign-products .ab-popup-status[data-error="true"] { color: var(--color-danger-strong); }
+  #ab-campaign-products .ab-popup-campaign { width: 100%; margin-bottom: var(--space-2xs); }
+  #ab-campaign-products .ab-popup-spend { margin: 0 0 var(--space-sm); color: var(--color-muted); font-size: var(--text-sm); }
+  #ab-campaign-products .ab-calculation-notes { margin-top: var(--space-xs); font-size: var(--text-sm); color: var(--color-muted); }
+  #ab-campaign-products .ab-calculation-notes summary, #ab-campaign-products .ab-product-details summary { min-height: 2.75rem; padding-block: var(--space-2xs); cursor: pointer; }
   #ab-campaign-products .ab-picker .control { width: 100%; margin-bottom: .5rem; }
   #ab-campaign-products .ab-search-label { display: block; margin-bottom: var(--space-2xs); color: var(--color-ink-2); font-size: var(--text-sm); font-weight: 700; }
   #ab-campaign-products .ab-search-results { max-height: 18rem; overflow-y: auto; overscroll-behavior: contain; margin-bottom: var(--space-xs); padding: var(--space-3xs); border: 1px solid var(--color-rule); border-radius: var(--radius-card); background: var(--color-paper-2); animation: ab-product-results-in 220ms var(--ease-out); }
@@ -35,13 +51,8 @@
   @media (prefers-reduced-motion: reduce) { #ab-campaign-products .ab-search-results { animation: none; } #ab-campaign-products .ab-search-result:active { transform: none; } }
   @media (max-width: 48rem) {
     #ab-campaign-products .ab-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    #ab-campaign-products .ab-campaign-table { min-width: 0; }
-    #ab-campaign-products .ab-campaign-table thead { display: none; }
-    #ab-campaign-products .ab-campaign-table tbody, #ab-campaign-products .ab-campaign-table tr, #ab-campaign-products .ab-campaign-table td { display: block; width: 100%; min-width: 0; max-width: none; }
-    #ab-campaign-products .ab-campaign-table td { border: 0; padding: .4rem 0; }
-    #ab-campaign-products .ab-campaign-table tr { padding: .75rem 0; border-bottom: 1px solid var(--color-rule, #ddd); }
-    #ab-campaign-products .ab-campaign-table [data-spend]::before { content: 'Campaign spend: '; }
-    #ab-campaign-products .ab-picker { width: 100%; }
+    #ab-campaign-products .ab-popup input, #ab-campaign-products .ab-popup select { font-size: 16px; }
+    #ab-campaign-products .ab-customize { flex-wrap: wrap; }
   }
 </style>
 <script>
@@ -51,7 +62,7 @@
   window.__amolCampaignProducts = true;
   var API_BASE = /^(localhost|127\.0\.0\.1)$/.test(location.hostname)
     ? location.origin + '/api' : 'https://apisub.amolbooks.com/api';
-  var panel, range, requestVersion = 0, catalogue = [], selections = {}, drafts = {};
+  var panel, dialog, currentCampaign, previousOverflow, campaignList = [], range, requestVersion = 0, catalogue = [], selections = {}, drafts = {};
   function esc(value) { return String(value == null ? '' : value).replace(/[&<>"']/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]; }); }
   function number(value) { return value == null ? '—' : Number(value).toLocaleString('en-BD', { maximumFractionDigits: 2 }); }
   function money(value) { return value == null ? '—' : '৳' + number(value); }
@@ -68,6 +79,29 @@
     var el = panel.querySelector('.ab-state');
     el.textContent = text;
     el.dataset.error = error ? 'true' : 'false';
+  }
+  function popupStatus(text, error) {
+    var el = dialog.querySelector('[data-popup-status]');
+    el.textContent = text || ''; el.dataset.error = error ? 'true' : 'false';
+  }
+  function showCampaign(id) {
+    var campaign = campaignList.find(function (item) { return item.campaignId === id; });
+    if (!campaign) return;
+    currentCampaign = id;
+    dialog.querySelector('[data-campaign-select]').value = id;
+    dialog.querySelector('[data-popup-spend]').textContent = 'Campaign spend: ' + money(campaign.spend);
+    dialog.querySelector('[data-pair]').dataset.pair = id;
+    dialog.querySelector('[data-editor-body]').innerHTML = '<div class="ab-picker" data-campaign="' + esc(id) + '"><label class="ab-search-label" for="ab-search-' + esc(id) + '">Search products</label><input type="search" class="control" id="ab-search-' + esc(id) + '" data-product-search placeholder="Book title or package name" aria-label="Search products for ' + esc(campaign.campaignName) + '" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="ab-results-' + esc(id) + '"><p class="ab-search-status" data-search-status role="status" aria-live="polite"></p><div class="ab-search-results" id="ab-results-' + esc(id) + '" role="listbox" aria-label="Matching products" data-search-results hidden></div><div class="ab-selected"></div><div class="ab-note" data-draft></div></div>';
+    updatePicker(dialog.querySelector('[data-campaign]'));
+    popupStatus('Select products, then Save campaign.');
+  }
+  function openEditor() {
+    if (!campaignList.length) return;
+    showCampaign(campaignList.some(function (item) { return item.campaignId === currentCampaign; }) ? currentCampaign : campaignList[0].campaignId);
+    previousOverflow = document.documentElement.style.overflowY;
+    document.documentElement.style.overflowY = 'hidden';
+    dialog.showModal();
+    dialog.querySelector('[data-product-search]').focus();
   }
   function productLabel(product) { return product.name + (product.kind === 'package' ? ' (package)' : '') + (product.deleted ? ' (removed)' : ''); }
   function searchKey(value) { return String(value).normalize('NFKC').toLocaleLowerCase(); }
@@ -108,11 +142,21 @@
     panel = document.createElement('section');
     panel.id = 'ab-campaign-products';
     panel.className = 'panel panel-gap';
-    panel.innerHTML = '<header class="panel-head"><div class="panel-title"><h3>Campaigns &amp; product ROAS</h3><p>Add all products promoted by each campaign, then Save. Campaigns with shared products are combined into one results group.</p></div><button type="button" class="button" data-refresh>Refresh</button></header>' +
-      '<div class="panel-body"><p class="ab-state" role="status" aria-live="polite"></p><div class="ab-summary" data-summary></div><p class="ab-note" data-summary-note></p><div data-campaigns></div>' +
-      '<p class="ab-note">Product-based estimates include all order sources. Counts use orders created in the selected Dhaka dates, excluding cancelled, returned, refunded orders and marked gifts. Revenue excludes shipping and allocates order discounts and refunds. Product/package lines are counted directly; books inside packages are not expanded. Saved pairings apply to every date range.</p>' +
-      '<div data-results></div></div>';
+    panel.innerHTML = '<header class="panel-head"><div class="panel-title"><h3>Campaigns &amp; product ROAS</h3><p>Combined spend and results for your linked products.</p></div><button type="button" class="button" data-refresh>Refresh</button></header>' +
+      '<div class="panel-body"><p class="ab-state" role="status" aria-live="polite"></p><div class="ab-summary" data-summary></div><div data-campaigns></div><div data-results></div>' +
+      '<details class="ab-calculation-notes"><summary>How this is calculated</summary><p class="ab-note" data-summary-note></p><p class="ab-note">Product-based estimates include all order sources. Counts use orders created in the selected Dhaka dates, excluding cancelled, returned, refunded orders and marked gifts. Revenue excludes shipping and allocates order discounts and refunds. Product/package lines are counted directly; books inside packages are not expanded. Saved pairings apply to every date range.</p></details></div>' +
+      '<dialog class="ab-popup" id="ab-campaign-editor" aria-labelledby="ab-editor-title"><header class="ab-popup-head"><h4 id="ab-editor-title">Campaign products</h4><button type="button" class="button ab-popup-close" data-close-editor aria-label="Close campaign editor">×</button></header><div class="ab-popup-body"><label class="ab-search-label" for="ab-editor-campaign">Campaign</label><select class="control ab-popup-campaign" id="ab-editor-campaign" data-campaign-select></select><p class="ab-popup-spend" data-popup-spend></p><div data-editor-body></div><p class="ab-popup-status" data-popup-status role="status" aria-live="polite"></p></div><footer class="ab-popup-foot"><button type="button" class="button" data-close-editor>Close</button><button type="button" class="button primary" data-pair>Save campaign</button></footer></dialog>';
     products.closest('section').before(panel);
+    dialog = panel.querySelector('dialog');
+    dialog.addEventListener('keydown', function (event) {
+      if (event.key !== 'Tab') return;
+      var controls = Array.from(dialog.querySelectorAll('button, input, select, [tabindex]')).filter(function (element) { return !element.disabled && element.tabIndex >= 0 && element.getClientRects().length; });
+      var target = event.shiftKey && document.activeElement === controls[0] ? controls[controls.length - 1] : !event.shiftKey && document.activeElement === controls[controls.length - 1] ? controls[0] : null;
+      if (target) { event.preventDefault(); target.focus(); }
+    });
+    dialog.addEventListener('close', function () { document.documentElement.style.overflowY = previousOverflow || ''; var opener = panel.querySelector('[data-open-editor]'); if (opener) opener.focus({ preventScroll: true }); });
+    dialog.addEventListener('click', function (event) { var rect = dialog.getBoundingClientRect(); if (event.target === dialog && (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom)) dialog.close(); });
+    dialog.querySelector('[data-campaign-select]').addEventListener('change', function (event) { showCampaign(event.target.value); });
     panel.querySelector('[data-refresh]').addEventListener('click', function () { refresh(); });
     panel.addEventListener('input', function (event) {
       if (event.target.matches('[data-product-search]')) {
@@ -132,7 +176,7 @@
       var picker = event.target.closest('[data-campaign]');
       var list = picker.querySelector('[data-search-results]');
       var options = list.querySelectorAll('[role="option"]');
-      if (event.key === 'Escape') { event.preventDefault(); picker.dataset.searchClosed = 'true'; list.hidden = true; event.target.setAttribute('aria-expanded', 'false'); event.target.removeAttribute('aria-activedescendant'); return; }
+      if (event.key === 'Escape') { if (!list.hidden) event.preventDefault(); picker.dataset.searchClosed = 'true'; list.hidden = true; event.target.setAttribute('aria-expanded', 'false'); event.target.removeAttribute('aria-activedescendant'); return; }
       if (!options.length) return;
       if (['ArrowDown', 'ArrowUp', 'Home', 'End'].indexOf(event.key) !== -1) {
         event.preventDefault(); list.hidden = false; event.target.setAttribute('aria-expanded', 'true');
@@ -157,6 +201,8 @@
       }
     });
     panel.addEventListener('click', function (event) {
+      if (event.target.closest('[data-open-editor]')) { openEditor(); return; }
+      if (event.target.closest('[data-close-editor]')) { dialog.close(); return; }
       var add = event.target.closest('[data-product-add]');
       if (add && !add.disabled) { addProduct(add.closest('[data-campaign]'), add.dataset.productAdd); return; }
       var remove = event.target.closest('[data-remove]');
@@ -169,12 +215,15 @@
       }
       var button = event.target.closest('[data-pair]');
       if (!button || button.disabled) return;
-      var controls = button.parentNode.querySelectorAll('input, button');
+      var savedCampaign = button.dataset.pair;
+      var controls = panel.querySelectorAll('[data-open-editor], dialog input, dialog select, dialog button:not([data-close-editor])');
       controls.forEach(function (control) { control.disabled = true; });
       state('Saving pairing…');
-      request('/meta-ads/campaign-products', { method: 'POST', body: JSON.stringify({ campaignId: button.dataset.pair, productIds: selections[button.dataset.pair] }) })
-        .then(function () { delete drafts[button.dataset.pair]; return refresh('Pairing saved. '); })
-        .catch(function (error) { state(error.message, true); })
+      popupStatus('Saving…');
+      request('/meta-ads/campaign-products', { method: 'POST', body: JSON.stringify({ campaignId: savedCampaign, productIds: selections[savedCampaign] }) })
+        .then(function () { delete drafts[savedCampaign]; return refresh('Pairing saved. '); })
+        .then(function () { popupStatus('Campaign saved.'); })
+        .catch(function (error) { state(error.message, true); popupStatus(error.message, true); })
         .finally(function () { controls.forEach(function (control) { control.disabled = false; }); });
     });
     return true;
@@ -182,7 +231,9 @@
   function render(data, message) {
     var campaigns = data.campaigns || [], products = data.products || [], rows = data.results || [];
     catalogue = products;
+    campaignList = campaigns;
     selections = {};
+    campaigns.forEach(function (campaign) { selections[campaign.campaignId] = (drafts[campaign.campaignId] || campaign.productIds || (campaign.productId ? [campaign.productId] : [])).slice(); });
     state((message || '') + data.startDate + ' → ' + data.endDate + ' · ' +
       (data.complete ? 'Campaign spend synced for all selected days.' : 'Incomplete campaign spend: ' + data.coveredDays + '/' + data.expectedDays + ' days. Sync Meta for this range; ROAS and cost per order are unavailable.'), !data.complete);
     var summary = data.summary || {};
@@ -192,17 +243,18 @@
     ].map(function (metric) { return '<article><span>' + metric[0] + '</span><strong>' + metric[1] + '</strong></article>'; }).join('');
     panel.querySelector('[data-summary-note]').textContent = 'Average ROAS = total linked product revenue ÷ paired ad spend. Total ad spend includes unpaired campaigns. ' + number(summary.unpairedCampaigns || 0) + ' campaigns unpaired. Shared products and campaign spend are counted once.';
     panel.querySelector('[data-campaigns]').innerHTML = campaigns.length
-      ? '<div class="table-wrap"><table class="mini-table ab-campaign-table"><thead><tr><th>Campaign</th><th>Spend</th><th>Paired products / packages</th></tr></thead><tbody>' + campaigns.map(function (campaign) {
-        selections[campaign.campaignId] = (drafts[campaign.campaignId] || campaign.productIds || (campaign.productId ? [campaign.productId] : [])).slice();
-        return '<tr><td>' + esc(campaign.campaignName) + '<div class="ab-note">' + esc(campaign.campaignId) + '</div></td><td data-spend>' + money(campaign.spend) + '</td><td><div class="ab-pair"><div class="ab-picker" data-campaign="' + esc(campaign.campaignId) + '"><label class="ab-search-label" for="ab-search-' + esc(campaign.campaignId) + '">Search products</label><input type="search" class="control" id="ab-search-' + esc(campaign.campaignId) + '" data-product-search placeholder="Book title or package name" aria-label="Search products for ' + esc(campaign.campaignName) + '" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="ab-results-' + esc(campaign.campaignId) + '"><p class="ab-search-status" data-search-status role="status" aria-live="polite"></p><div class="ab-search-results" id="ab-results-' + esc(campaign.campaignId) + '" role="listbox" aria-label="Matching products" data-search-results hidden></div><div class="ab-selected"></div><div class="ab-note" data-draft></div></div><button type="button" class="button" data-pair="' + esc(campaign.campaignId) + '">Save</button></div></td></tr>';
-      }).join('') + '</tbody></table></div>'
+      ? '<div class="ab-customize"><span>' + number(campaigns.length - (summary.unpairedCampaigns || 0)) + ' of ' + number(campaigns.length) + ' campaigns paired</span><button type="button" class="button" data-open-editor>Customize campaigns</button></div>'
       : '<div class="empty">No campaign spend in this range. Use Sync Meta to pull campaign spend.</div>';
-    panel.querySelectorAll('[data-campaign]').forEach(updatePicker);
+    dialog.querySelector('[data-campaign-select]').innerHTML = campaigns.map(function (campaign) { return '<option value="' + esc(campaign.campaignId) + '">' + esc(campaign.campaignName) + ' · ' + money(campaign.spend) + '</option>'; }).join('');
+    if (dialog.open && campaigns.length) showCampaign(campaigns.some(function (campaign) { return campaign.campaignId === currentCampaign; }) ? currentCampaign : campaigns[0].campaignId);
+    else if (!campaigns.length && dialog.open) dialog.close();
     panel.querySelector('[data-results]').innerHTML = rows.length
       ? '<div class="table-wrap"><table class="mini-table ab-result-table"><thead><tr><th>Product group</th><th>Campaigns</th><th>Combined spend</th><th>Orders</th><th>Units</th><th>Product revenue</th><th>ROAS</th><th>Cost / order</th><th>Delivered orders</th><th>Delivered ROAS</th></tr></thead><tbody>' + rows.map(function (row) {
-        return '<tr><td>' + row.products.map(function (product) { return '<span class="ab-product-line">' + esc(productLabel(product)) + '</span>'; }).join('') + (!row.revenueAvailable || !row.unitsAvailable ? '<div class="ab-note">Some order prices, totals or quantities are missing.</div>' : '') + '</td><td>' + number(row.campaignIds.length) + '</td><td>' + money(row.spend) + '</td><td>' + number(row.orders) + '</td><td>' + number(row.units) + '</td><td>' + money(row.revenue) + '</td><td>' + ratio(row.roas) + '</td><td>' + money(row.costPerOrder) + '</td><td>' + number(row.deliveredOrders) + '</td><td>' + ratio(row.deliveredRoas) + '</td></tr>';
+        var names = row.products.map(function (product) { return '<span class="ab-product-line">' + esc(productLabel(product)) + '</span>'; }).join('');
+        var products = row.products.length > 1 ? '<details class="ab-product-details"><summary>' + number(row.products.length) + ' products</summary>' + names + '</details>' : names;
+        return '<tr><td>' + products + (!row.revenueAvailable || !row.unitsAvailable ? '<div class="ab-note">Some order prices, totals or quantities are missing.</div>' : '') + '</td><td>' + number(row.campaignIds.length) + '</td><td>' + money(row.spend) + '</td><td>' + number(row.orders) + '</td><td>' + number(row.units) + '</td><td>' + money(row.revenue) + '</td><td>' + ratio(row.roas) + '</td><td>' + money(row.costPerOrder) + '</td><td>' + number(row.deliveredOrders) + '</td><td>' + ratio(row.deliveredRoas) + '</td></tr>';
       }).join('') + '</tbody></table></div>'
-      : '<div class="empty">Pair a campaign above to see product ROAS and cost per order.</div>';
+      : '<div class="empty">Linked product results appear here after you save campaign pairings.</div>';
   }
   function refresh(message) {
     if (!mount()) return Promise.resolve();
