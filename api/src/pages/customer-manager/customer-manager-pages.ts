@@ -21,6 +21,24 @@ export function customerManagerPages(root: string) {
         return res.status(503).send('Customer Manager page is unavailable.');
       }
     }
+    if (req.path === '/upload/static/profit-dashboard.html') {
+      try {
+        let page = readFileSync(join(root, 'api/upload/static/profit-dashboard.html'), 'utf8');
+        page = page.replace(
+          'function loadDashboard() {',
+          `function loadDashboard() {
+    window.dispatchEvent(new CustomEvent('amol:profit-range', { detail: { startDate: rangeStart, endDate: rangeEnd } }));`,
+        );
+        page = page.replace(
+          /<\/body>\s*<\/html>\s*$/i,
+          readFileSync(join(root, 'gtm-snippets/campaign-products.html'), 'utf8') + '</body></html>',
+        );
+        res.setHeader('Cache-Control', 'no-store');
+        return res.type('html').send(page);
+      } catch (_error) {
+        return res.status(503).send('Profit dashboard is unavailable.');
+      }
+    }
     if (req.path === '/upload/static/custom-orders.html') {
       try {
         let page = readFileSync(
