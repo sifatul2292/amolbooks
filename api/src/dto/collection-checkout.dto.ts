@@ -4,18 +4,19 @@ import {
 } from 'class-validator';
 import { JAHANGIR_CHECKOUT_SLUGS, SEERAT_COLLECTION_SLUGS } from '../shared/utils/package-free-delivery.util';
 import { SAHABI_COLLECTION_SLUGS } from '../shared/utils/sahabi-collection.util';
+import { DUA_COLLECTION_SLUGS } from '../shared/utils/dua-collection.util';
 import { PORO_COLLECTION_SLUGS } from '../shared/utils/poro-collection.util';
 
 export class CollectionQuoteDto {
   @IsOptional()
-  @IsIn(['abdullah-jahangir', 'sahabi-series', 'seerat-sunnah', 'poro-series'])
+  @IsIn(['abdullah-jahangir', 'sahabi-series', 'seerat-sunnah', 'poro-series', 'dua-bishwokosh'])
   collection?: string;
 
   @IsArray()
   @ArrayMinSize(1)
   @ArrayMaxSize(11)
   @ArrayUnique()
-  @IsIn([...JAHANGIR_CHECKOUT_SLUGS, ...SAHABI_COLLECTION_SLUGS, ...SEERAT_COLLECTION_SLUGS, ...PORO_COLLECTION_SLUGS], { each: true })
+  @IsIn([...JAHANGIR_CHECKOUT_SLUGS, ...SAHABI_COLLECTION_SLUGS, ...SEERAT_COLLECTION_SLUGS, ...PORO_COLLECTION_SLUGS, ...DUA_COLLECTION_SLUGS], { each: true })
   bookSlugs: string[];
 
   @IsString()

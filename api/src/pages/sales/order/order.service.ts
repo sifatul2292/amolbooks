@@ -1,3 +1,4 @@
+import { DUA_COLLECTION_SLUGS } from '../../../shared/utils/dua-collection.util';
 import { PORO_COLLECTION_SLUGS } from '../../../shared/utils/poro-collection.util';
 import { SAHABI_COLLECTION_SLUGS, applySahabiBundlePrice } from '../../../shared/utils/sahabi-collection.util';
 import { orderPhoneAliases, unbookedOrderFilter } from '../../guest-orders/guest-orders.policy';
@@ -584,8 +585,8 @@ export class OrderService {
   private async prepareCollection(body: CollectionQuoteDto & Partial<CollectionCheckoutDto>) {
     const slugs = body.bookSlugs;
     const collection = body.collection || 'abdullah-jahangir';
-    const allowedSlugs = collection === 'poro-series' ? PORO_COLLECTION_SLUGS : collection === 'sahabi-series' ? SAHABI_COLLECTION_SLUGS : collection === 'seerat-sunnah' ? SEERAT_COLLECTION_SLUGS : JAHANGIR_CHECKOUT_SLUGS;
-    if (!Array.isArray(slugs) || !slugs.length || !['abdullah-jahangir', 'sahabi-series', 'seerat-sunnah', 'poro-series'].includes(collection) || (collection === 'poro-series' && !slugs.includes(PORO_COLLECTION_SLUGS[0])) || slugs.length > allowedSlugs.length || new Set(slugs).size !== slugs.length || slugs.some((slug) => !allowedSlugs.includes(slug))) {
+    const allowedSlugs = collection === 'dua-bishwokosh' ? DUA_COLLECTION_SLUGS : collection === 'poro-series' ? PORO_COLLECTION_SLUGS : collection === 'sahabi-series' ? SAHABI_COLLECTION_SLUGS : collection === 'seerat-sunnah' ? SEERAT_COLLECTION_SLUGS : JAHANGIR_CHECKOUT_SLUGS;
+    if (!Array.isArray(slugs) || !slugs.length || !['abdullah-jahangir', 'sahabi-series', 'seerat-sunnah', 'poro-series', 'dua-bishwokosh'].includes(collection) || (collection === 'dua-bishwokosh' && !slugs.includes(DUA_COLLECTION_SLUGS[0])) || (collection === 'poro-series' && !slugs.includes(PORO_COLLECTION_SLUGS[0])) || slugs.length > allowedSlugs.length || new Set(slugs).size !== slugs.length || slugs.some((slug) => !allowedSlugs.includes(slug))) {
       throw new BadRequestException('Select books from this collection');
     }
     const products = await this.productModel.find({ slug: { $in: slugs } }).lean();
