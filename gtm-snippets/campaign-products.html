@@ -3,6 +3,7 @@
   /* Hallmark · component: product search · genre: modern-minimal · theme: Amol admin · states: default hover focus active disabled loading error success */
   #ab-campaign-products .ab-result-table { min-width: 65rem; }
   #ab-campaign-products .ab-picker { width: 100%; min-width: 0; }
+  #ab-campaign-products .ab-result-toggle { display: none; }
   #ab-campaign-products .ab-customize { display: flex; align-items: center; justify-content: space-between; gap: var(--space-xs); margin-block: var(--space-xs); padding: var(--space-xs); border: 1px solid var(--color-rule); border-radius: var(--radius-input); }
   #ab-campaign-products .ab-customize span { color: var(--color-muted); font-size: var(--text-sm); }
   #ab-campaign-products .ab-popup { width: min(38rem, calc(100vw - 24px)); max-width: none; max-height: calc(100vh - 24px); max-height: calc(100dvh - 24px); margin: auto; padding: 0; border: 1px solid var(--color-rule); border-radius: var(--radius-panel); background: var(--color-paper-2); color: var(--color-ink); box-shadow: var(--shadow-panel); overflow: hidden; }
@@ -203,6 +204,14 @@
     panel.addEventListener('click', function (event) {
       if (event.target.closest('[data-open-editor]')) { openEditor(); return; }
       if (event.target.closest('[data-close-editor]')) { dialog.close(); return; }
+      var toggle = event.target.closest('[data-result-toggle]');
+      if (toggle) {
+        var expanded = toggle.closest('tr').classList.toggle('ab-result-expanded');
+        toggle.setAttribute('aria-expanded', String(expanded));
+        toggle.setAttribute('aria-label', (expanded ? 'Hide' : 'View') + ' details for ' + toggle.dataset.resultName);
+        toggle.textContent = expanded ? 'Less' : 'Details';
+        return;
+      }
       var add = event.target.closest('[data-product-add]');
       if (add && !add.disabled) { addProduct(add.closest('[data-campaign]'), add.dataset.productAdd); return; }
       var remove = event.target.closest('[data-remove]');
@@ -249,10 +258,17 @@
     if (dialog.open && campaigns.length) showCampaign(campaigns.some(function (campaign) { return campaign.campaignId === currentCampaign; }) ? currentCampaign : campaigns[0].campaignId);
     else if (!campaigns.length && dialog.open) dialog.close();
     panel.querySelector('[data-results]').innerHTML = rows.length
-      ? '<div class="table-wrap"><table class="mini-table ab-result-table"><thead><tr><th>Product group</th><th>Campaigns</th><th>Combined spend</th><th>Orders</th><th>Units</th><th>Product revenue</th><th>ROAS</th><th>Cost / order</th><th>Delivered orders</th><th>Delivered ROAS</th></tr></thead><tbody>' + rows.map(function (row) {
+      ? '<div class="table-wrap"><table class="mini-table ab-result-table"><thead><tr><th>Product group</th><th>Campaigns</th><th>Combined spend</th><th>Orders</th><th>Units</th><th>Product revenue</th><th>ROAS</th><th>Cost / order</th><th>Delivered orders</th><th>Delivered ROAS</th></tr></thead><tbody>' + rows.map(function (row, rowIndex) {
         var names = row.products.map(function (product) { return '<span class="ab-product-line">' + esc(productLabel(product)) + '</span>'; }).join('');
         var products = row.products.length > 1 ? '<details class="ab-product-details"><summary>' + number(row.products.length) + ' products</summary>' + names + '</details>' : names;
-        return '<tr><td>' + products + (!row.revenueAvailable || !row.unitsAvailable ? '<div class="ab-note">Some order prices, totals or quantities are missing.</div>' : '') + '</td><td>' + number(row.campaignIds.length) + '</td><td>' + money(row.spend) + '</td><td>' + number(row.orders) + '</td><td>' + number(row.units) + '</td><td>' + money(row.revenue) + '</td><td>' + ratio(row.roas) + '</td><td>' + money(row.costPerOrder) + '</td><td>' + number(row.deliveredOrders) + '</td><td>' + ratio(row.deliveredRoas) + '</td></tr>';
+        var controls = [];
+        var cells = [number(row.campaignIds.length), money(row.spend), number(row.orders), number(row.units), money(row.revenue), ratio(row.roas), money(row.costPerOrder), number(row.deliveredOrders), ratio(row.deliveredRoas)].map(function (value, index) {
+          var extra = [0, 3, 4, 6, 7, 8].indexOf(index) !== -1;
+          var id = 'ab-result-' + rowIndex + '-' + index;
+          if (extra) controls.push(id);
+          return '<td' + (extra ? ' class="ab-result-extra" id="' + id + '"' : '') + '>' + value + '</td>';
+        }).join('');
+        return '<tr><td><div class="ab-group-heading"><div class="ab-group-title">' + products + (!row.revenueAvailable || !row.unitsAvailable ? '<div class="ab-note">Some order prices, totals or quantities are missing.</div>' : '') + '</div><button type="button" class="button ab-result-toggle" data-result-toggle data-result-name="' + esc(row.name) + '" aria-label="View details for ' + esc(row.name) + '" aria-expanded="false" aria-controls="' + controls.join(' ') + '">Details</button></div></td>' + cells + '</tr>';
       }).join('') + '</tbody></table></div>'
       : '<div class="empty">Linked product results appear here after you save campaign pairings.</div>';
   }

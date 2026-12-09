@@ -141,6 +141,15 @@ body.ab-profit-design {
   .ab-profit-design .source-identity { min-width: 0; }
   .ab-profit-design #ab-campaign-products .ab-result-table tr { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .ab-profit-design #ab-campaign-products .ab-result-table td:first-child { grid-column: 1 / -1; }
+  .ab-profit-design #ab-campaign-products .ab-result-table tr { padding: var(--space-xs); gap: var(--space-2xs); }
+  .ab-profit-design #ab-campaign-products .ab-result-table td:first-child::before { display: none; }
+  .ab-profit-design #ab-campaign-products .ab-result-table td:nth-child(3)::before { content: 'Spend'; }
+  .ab-profit-design #ab-campaign-products .ab-result-table tr:not(.ab-result-expanded) .ab-result-extra { display: none; }
+  .ab-profit-design #ab-campaign-products .ab-group-heading { display: flex; align-items: center; justify-content: space-between; gap: var(--space-xs); }
+  .ab-profit-design #ab-campaign-products .ab-group-title { min-width: 0; flex: 1; }
+  .ab-profit-design #ab-campaign-products .ab-group-title .ab-product-line { margin-bottom: 0; font-weight: 650; }
+  .ab-profit-design #ab-campaign-products .ab-result-toggle { display: inline-flex; min-height: 2.75rem; padding-inline: var(--space-xs); font-size: var(--text-xs); }
+  .ab-profit-design #ab-campaign-products .ab-product-details summary { padding-block: var(--space-xs); }
   .ab-profit-design .product-table td:nth-child(3) { grid-column: 1 / -1; }
   .ab-profit-design .source-summary { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .ab-profit-design .status-grid, .ab-profit-design .coverage-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
