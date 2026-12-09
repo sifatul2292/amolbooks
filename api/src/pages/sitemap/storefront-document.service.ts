@@ -1,3 +1,5 @@
+import { DUA_COLLECTION_SLUGS } from '../../shared/utils/dua-collection.util';
+import { renderDuaLandingSeo } from './dua-landing-seo.utils';
 import { Injectable } from '@nestjs/common';
 import { Response } from 'express';
 import { readFileSync } from 'fs';
@@ -60,6 +62,22 @@ export const STOREFRONT_SEO_NAVIGATION = `<script>
     ['publisher','publisherId','categories','collection'].forEach(function(name){var value=query.get(name);if(value)params.push(name+'='+encodeURIComponent(value));});
     return location.pathname+(params.length?'?'+params.join('&'):'');
   }
+  // Angular's generic book-list tags must not replace this landing's server metadata.
+  var duaKey='/product-list?collection=dua-bishwokosh',duaMetadata=[];
+  function rememberDuaMetadata(){
+    duaMetadata=key===duaKey?Array.prototype.map.call(document.head.querySelectorAll('link[rel="canonical"],meta[name="description"],meta[name="robots"],meta[property^="og:"],meta[property^="product:"],meta[name^="twitter:"]'),function(node){return node.cloneNode(true);}):[];
+  }
+  function restoreDuaMetadata(){
+    if(key!==duaKey||pageKey()!==key)return;
+    duaMetadata.forEach(function(saved){
+      var link=saved.tagName==='LINK',kind=link?'rel':saved.hasAttribute('name')?'name':'property';
+      var selector=saved.tagName.toLowerCase()+'['+kind+'="'+saved.getAttribute(kind)+'"]',attribute=link?'href':'content';
+      var node=document.head.querySelector(selector);
+      if(!node)document.head.appendChild(saved.cloneNode(true));
+      else if(node.getAttribute(attribute)!==saved.getAttribute(attribute))node.setAttribute(attribute,saved.getAttribute(attribute));
+    });
+  }
+  rememberDuaMetadata();
   var titleDescriptor=Object.getOwnPropertyDescriptor(Document.prototype,'title');
   var titleState={path:path,title:document.title,ready:Promise.resolve()};
   window.__amolSeoTitleState=titleState;
@@ -78,15 +96,16 @@ export const STOREFRONT_SEO_NAVIGATION = `<script>
     });
     new MutationObserver(function(){
       if(!window.document||!window.location)return;
+      restoreDuaMetadata();
       if(titleState.path===location.pathname&&titleState.title&&titleDescriptor.get.call(document)!==titleState.title)applyTitle();
-    }).observe(document.head,{subtree:true,childList:true,characterData:true});
+    }).observe(document.head,{subtree:true,childList:true,characterData:true,attributes:true});
   }
   ${STOREFRONT_PAGE_VIEW_TITLE_SYNC}
   var selector='title,link[rel="canonical"],meta[name="description"],meta[name="robots"],meta[property^="og:"],meta[property^="product:"],meta[name^="twitter:"],script[type="application/ld+json"]';
   function update(){
     var next=pageKey();
     if(key===next)return;
-    key=next;
+    key=next;duaMetadata=[];
     path=location.pathname;
     var current=++revision;
     var state={path:path,title:null,ready:Promise.resolve()};
@@ -104,7 +123,7 @@ export const STOREFRONT_SEO_NAVIGATION = `<script>
       state.title=parsed.title;
       document.head.querySelectorAll(selector).forEach(function(node){node.remove();});
       parsed.head.querySelectorAll(selector).forEach(function(node){document.head.appendChild(document.importNode(node,true));});
-      applyTitle();
+      rememberDuaMetadata();applyTitle();
     }).catch(function(){});
   }
   ['pushState','replaceState'].forEach(function(name){
@@ -174,7 +193,10 @@ export class StorefrontDocumentService {
         return capture;
       },
     };
-    if (/^sahabi-series\/?$/.test(path) || (path === 'product-list' && ['abdullah-jahangir', 'sahabi-series', 'seerat-sunnah'].includes(query.collection))) {
+    if (path === 'product-list' && query.collection === 'dua-bishwokosh') {
+      await this.products.getProductOgHtml(DUA_COLLECTION_SLUGS[0], capture);
+      if (status === 200) page = renderDuaLandingSeo(page);
+    } else if (/^sahabi-series\/?$/.test(path) || (path === 'product-list' && ['abdullah-jahangir', 'sahabi-series', 'seerat-sunnah'].includes(query.collection))) {
       const sahabi = /^sahabi-series\/?$/.test(path) || query.collection === 'sahabi-series';
       const seerat = query.collection === 'seerat-sunnah';
       const asset = sahabi ? 'sahabi-series.v1.json' : seerat ? 'seerat-sunnah.v1.json' : 'abdullah-jahangir-books.v1.json';

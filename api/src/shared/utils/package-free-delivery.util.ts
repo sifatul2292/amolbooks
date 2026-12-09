@@ -1,3 +1,4 @@
+import { DUA_COLLECTION_SLUGS } from './dua-collection.util';
 import { hasFreeDeliverySahabiSet } from './sahabi-collection.util';
 
 // This bundle grants free delivery to the entire website order, with no expiry.
@@ -62,6 +63,13 @@ export function hasFreeDeliveryBookSet(items: any[]): boolean {
   return FREE_DELIVERY_BOOK_SET_IDS.every((id) => ids.includes(id));
 }
 
+export function hasFreeDeliveryDuaSet(items: any[]): boolean {
+  const slugs = (Array.isArray(items) ? items : [])
+    .filter((item) => item && item.cartType !== 1 && hasQuantity(item))
+    .map((item) => item.product?.slug);
+  return DUA_COLLECTION_SLUGS.every((slug) => slugs.includes(slug));
+}
+
 export function hasFreeDelivery(items: any[]): boolean {
-  return hasFreeDeliveryPackage(items) || hasFreeDeliveryBookSet(items) || hasFreeDeliveryJahangirSet(items) || hasFreeDeliverySahabiSet(items) || hasFreeDeliverySeeratSet(items);
+  return hasFreeDeliveryPackage(items) || hasFreeDeliveryBookSet(items) || hasFreeDeliveryJahangirSet(items) || hasFreeDeliverySahabiSet(items) || hasFreeDeliverySeeratSet(items) || hasFreeDeliveryDuaSet(items);
 }

@@ -11,6 +11,10 @@ assert.ok(script.includes("var PACKAGE_ID = '"+id+"'"));
 const make=(packageId=id,qty=1,type=1)=>({cartType:type,selectedQty:qty,product:{_id:packageId,salePrice:1000}});
 const cases=[[[],false],[[make()],true],[[make(),make('000000000000000000000001',1,0)],true],[[make(id,0)],false],[[make(id,-1)],false],[[make(id,'NaN')],false],[[make(id,1,0)],false],[[make('000000000000000000000001')],false],[[{cartType:1,specialPackage:id,selectedQty:1,freeDelivery:true}],false]];
 for(const [items,result] of cases){assert.equal(eligible(items),result);assert.equal(client(items),result);}
+const {hasFreeDeliveryDuaSet}=require('../api/dist/shared/utils/package-free-delivery.util');
+const duaSlugs=['duwa bishhokosh','rukaiyah','hisnulmuslim'],duaIds=['699306ee0d6f5e6e26335390','699309020d6f5e6e263353ea','69d4b8c8f87b62b239b68b19'];
+const dua=duaSlugs.map((slug,i)=>({product:{_id:duaIds[i],slug},selectedQty:1,cartType:0}));
+for(const [rows,expected] of [[dua,true],[dua.slice(1),false],[dua.slice(0,2),false],[dua.map((b,i)=>i?b:{...b,selectedQty:0}),false],[dua.map((b,i)=>i?b:{...b,selectedQty:.5}),false],[dua.map(b=>({...b,cartType:1})),false]]){assert.equal(hasFreeDeliveryDuaSet(rows),expected);assert.equal(freeDeliveryOffer(rows)==='dua',expected);}
 const patch=new Function('freeDeliveryOffer','checkoutOffer','schedule','window',script.slice(script.indexOf('function patchCheckout'),script.indexOf('// Production Angular'))+';return patchCheckout;')(freeDeliveryOffer,'',()=>{},{});
 const component={carts:[make()],calculateDeliveryCharge(){return 75;}};
 patch(component);assert.equal(component.calculateDeliveryCharge(),0);

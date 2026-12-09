@@ -1134,6 +1134,10 @@ ${storefrontPurchaseExternalIdHelper}
       ) {
         return next();
       }
+      if (path === '/product-list' && req.query.collection === 'dua-bishwokosh') {
+        storefrontDocuments = storefrontDocuments || app.get(StorefrontDocumentService);
+        return storefrontDocuments.send('product-list', res, req.query).catch(next);
+      }
       if (/^\/sahabi-series\/?$/.test(path)) {
         storefrontDocuments = storefrontDocuments || app.get(StorefrontDocumentService);
         return storefrontDocuments.send('sahabi-series', res, req.query).catch(next);

@@ -1,3 +1,5 @@
+import { DUA_COLLECTION_SLUGS } from '../../shared/utils/dua-collection.util';
+import { DUA_LANDING_PATH } from './dua-landing-seo.utils';
 // src/sitemap/sitemap.service.ts
 import { Injectable } from '@nestjs/common';
 import { SitemapStream, streamToPromise } from 'sitemap';
@@ -42,6 +44,9 @@ export class SitemapService {
           : undefined,
       }),
     );
+
+    const dua = products.find((product) => product.slug === DUA_COLLECTION_SLUGS[0]);
+    if (dua) smStream.write({ url: DUA_LANDING_PATH, lastmod: dua.updatedAt, changefreq: 'weekly', priority: 0.8 });
 
     const specialPackages = await this.specialPackageService.findAllForSitemap();
     specialPackages.forEach((specialPackage) =>
