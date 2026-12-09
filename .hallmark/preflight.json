@@ -4,7 +4,7 @@
   "framework": "Compiled Angular storefront with additive GTM snippets installed by NestJS",
   "font_stack": "Existing kalpurush display and hind-siliguri body; no new fonts",
   "tokens": "Scoped warm umber/ivory block mirrored in tokens.css; existing storefront header/footer preserved",
-  "motion": "Native focus and button press only; reduced-motion fallback",
+  "motion": "One-shot section reveals and tactile press feedback; reduced-motion alternative, no animation library",
   "route": "/product-list?collection=poro-series",
-  "commerce": "Existing __abCommerceBridge.buyProducts; live public catalogue prices and availability"
+  "commerce": "Existing collection quote/checkout service; authoritative totals, EPS payment confirmation and native thank-you; no notebook gift"
 }

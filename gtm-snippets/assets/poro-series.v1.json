@@ -149,5 +149,18 @@
       "pdfFile": "https://apisub.amolbooks.com/api/upload/files/shikorer-sondhane-look-inside-compressed-1--5c2d.pdf"
     }
   ],
-  "sampleVerification": "Rendered the published sample PDFs. Volume 2 currently reuses the volume-1 PDF and is omitted on this landing until that URL changes; volume 4 has no published sample. The bundle PDF is volume 3, so the bundle action links to per-book samples instead."
+  "sampleVerification": "Rendered the published sample PDFs. Volume 2 currently reuses the volume-1 PDF and is omitted on this landing until that URL changes; volume 4 has no published sample. The bundle PDF is volume 3, so the bundle action links to per-book samples instead.",
+  "author": {
+    "name": "ওমর আল জাবির",
+    "catalogueId": "69d4d8b0f87b62b239b68d8f",
+    "portrait": "poro-author-omar.v1.webp",
+    "width": 145,
+    "height": 145,
+    "portraitSource": "https://apisub.amolbooks.com/api/upload/images/author-omar-al-zabir-26a1.webp",
+    "biographySources": [
+      "https://apisub.amolbooks.com/api/author/69d4d8b0f87b62b239b68d8f",
+      "https://www.rokomari.com/book/author/41205/omar-al-zabir"
+    ],
+    "note": "Photo matches the Amol catalogue; short biography paraphrased and checked against the author profile. Current employment is deliberately not claimed."
+  }
 }

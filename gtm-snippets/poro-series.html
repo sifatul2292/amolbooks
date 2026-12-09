@@ -1,15 +1,16 @@
 <!-- Dedicated campaign: /product-list?collection=poro-series. Existing product URLs remain native. -->
 <style id="ab-poro-style">
 /* Hallmark · macrostructure: Split Studio · genre: editorial · theme: Linen · anchor hue: warm umber
- * nav: N9 within existing store navigation · footer: Ft2 within existing store footer · enrichment: real catalogue artwork · variation: alternating book/text and five-book shelf, no feature-tile grid
- * pre-emit critique: P5 H5 E4 S5 R5 V4 · contrast: WCAG AA · mobile: pass 320–1920px */
+ * nav: N9 within existing store navigation · footer: Ft2 within existing store footer · enrichment: real catalogue artwork and verified author portrait · variation: alternating book/text and five-book shelf, no feature-tile grid
+ * pre-emit critique: P5 H5 E5 S5 R4 V4 · contrast: WCAG AA · mobile: pass 320–1920px */
 #ab-poro-landing {
  --color-paper:oklch(98% .012 80); --color-surface:oklch(94% .018 80); --color-white:oklch(99.5% .005 80); --color-ink:oklch(25% .025 55); --color-muted:oklch(45% .025 55); --color-rule:oklch(83% .025 80); --color-accent:oklch(38% .065 48); --color-accent-hover:oklch(30% .055 48); --color-accent-ink:oklch(98% .012 80); --color-focus:oklch(49% .15 250); --color-error:oklch(43% .16 28);
  --font-display:kalpurush,"Hind Siliguri",serif; --font-body:hind-siliguri,"Hind Siliguri",sans-serif;
- --space-xs:.5rem; --space-sm:.75rem; --space-md:1rem; --space-lg:1.5rem; --space-xl:2.5rem; --space-2xl:4rem; --space-3xl:5rem; --text-xs:.8125rem; --text-sm:.9375rem; --text-base:1.0625rem; --text-lg:1.375rem; --text-xl:1.875rem; --text-display:clamp(2.375rem,4vw,3.75rem); --radius-sm:.375rem; --ease-out:cubic-bezier(.16,1,.3,1); --ease-in:cubic-bezier(.7,0,.84,0); --ease-in-out:cubic-bezier(.65,0,.35,1); --dur-micro:120ms; --z-sticky:200;
+ --space-xs:.5rem; --space-sm:.75rem; --space-md:1rem; --space-lg:1.5rem; --space-xl:2.5rem; --space-2xl:4rem; --space-3xl:5rem; --text-xs:.8125rem; --text-sm:.9375rem; --text-base:1.0625rem; --text-lg:1.375rem; --text-xl:1.875rem; --text-display:clamp(2.375rem,4vw,3.75rem); --radius-sm:.375rem; --ease-out:cubic-bezier(.16,1,.3,1); --ease-in:cubic-bezier(.7,0,.84,0); --ease-in-out:cubic-bezier(.65,0,.35,1); --dur-micro:120ms; --dur-reveal:600ms; --radius-md:.875rem; --color-shadow:oklch(25% .025 55 / .2); --z-sticky:200;
  background:var(--color-paper);color:var(--color-ink);font:400 var(--text-base)/1.75 var(--font-body);font-variant-numeric:tabular-nums;overflow-x:clip;
 }
 html.ab-poro-page,body.ab-poro-page{overflow-x:clip}
+body.ab-poro-page #ab-header-ticker{display:none!important}
 html.ab-poro-page app-product-list>:not(#ab-poro-landing){display:none!important}
 body.ab-poro-page :is(#ab-sticky-product-actions,#ab-sticky-commerce){display:none!important}
 #ab-poro-landing *{box-sizing:border-box}
@@ -18,7 +19,7 @@ body.ab-poro-page :is(#ab-sticky-product-actions,#ab-sticky-commerce){display:no
 #ab-poro-landing :is(h1,h2,h3){font-family:var(--font-display);font-weight:400;line-height:1.3;overflow-wrap:anywhere;min-width:0}
 #ab-poro-landing h1{font-size:var(--text-display)}#ab-poro-landing h2{font-size:clamp(1.875rem,3vw,2.5rem)}#ab-poro-landing h3{font-size:var(--text-lg)}
 #ab-poro-landing :is(button,input,summary){font:inherit}
-#ab-poro-landing :is(a,button,input,summary):focus-visible{outline:3px solid var(--color-focus);outline-offset:3px}
+#ab-poro-landing :is(a,button,input,textarea,summary):focus-visible{outline:3px solid var(--color-focus);outline-offset:3px}
 #ab-poro-landing a{color:inherit;text-underline-offset:5px}#ab-poro-landing img{display:block;max-width:100%;height:auto}
 #ab-poro-landing .pr-shell{width:min(1120px,100% - 32px);margin-inline:auto}
 #ab-poro-landing .pr-nav{display:flex;justify-content:space-between;align-items:center;gap:var(--space-md);padding-block:var(--space-md);font-size:var(--text-sm)}
@@ -48,13 +49,49 @@ body.ab-poro-page :is(#ab-sticky-product-actions,#ab-sticky-commerce){display:no
 #ab-poro-landing .pr-mobile{position:fixed;inset:auto 0 0;z-index:var(--z-sticky);display:flex;justify-content:space-between;align-items:center;gap:var(--space-sm);padding:var(--space-sm) var(--space-md) calc(var(--space-sm) + env(safe-area-inset-bottom,0px));border-top:1px solid var(--color-rule);background:var(--color-paper);color:var(--color-ink)}#ab-poro-landing .pr-mobile strong{display:block;font-size:var(--text-lg)}#ab-poro-landing .pr-mobile .pr-button{padding-inline:var(--space-md)}#ab-poro-landing{padding-bottom:100px}
 @media(min-width:48rem){#ab-poro-landing .pr-shell{width:min(1120px,100% - 64px)}#ab-poro-landing .pr-hero{grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:var(--space-xl);align-items:center;padding-block:var(--space-xl) var(--space-2xl)}#ab-poro-landing .pr-intro{grid-column:1;grid-row:1}#ab-poro-landing .pr-hero-art{grid-column:2;grid-row:1/3}#ab-poro-landing .pr-offer{grid-column:1;grid-row:2}#ab-poro-landing .pr-story{grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:var(--space-2xl);align-items:center}#ab-poro-landing .pr-story dl{grid-column:1;grid-row:1}#ab-poro-landing .pr-story>div{grid-column:2}#ab-poro-landing .pr-books{grid-template-columns:repeat(5,minmax(0,1fr))}#ab-poro-landing .pr-order-grid{grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:var(--space-2xl)}#ab-poro-landing .pr-mobile{display:none}#ab-poro-landing{padding-bottom:0}}
 @media(prefers-reduced-motion:reduce){#ab-poro-landing .pr-button{transition:none}#ab-poro-landing .pr-button:active{transform:none}}
+
+#ab-poro-landing .pr-hero-art{background:var(--color-surface);border-radius:var(--radius-md);overflow:hidden;padding:var(--space-lg)}
+#ab-poro-landing .pr-fan{position:relative;aspect-ratio:1.1}
+#ab-poro-landing .pr-fan img{position:absolute;top:16%;width:30%;height:auto;filter:drop-shadow(0 10px 10px var(--color-shadow));aspect-ratio:auto;object-fit:contain}
+#ab-poro-landing .pr-fan .pr-fan-3{left:2%;transform:rotate(-16deg);z-index:1}
+#ab-poro-landing .pr-fan .pr-fan-2{left:17%;transform:rotate(-8deg);z-index:2;top:12%}
+#ab-poro-landing .pr-fan .pr-fan-1{left:35%;z-index:5;top:10%;width:31%}
+#ab-poro-landing .pr-fan .pr-fan-4{left:53%;transform:rotate(8deg);z-index:3;top:12%}
+#ab-poro-landing .pr-fan .pr-fan-5{left:68%;transform:rotate(16deg);z-index:2}
+#ab-poro-landing .pr-author{display:grid;grid-template-columns:1fr;gap:var(--space-lg);border-block:1px solid var(--color-rule)}
+#ab-poro-landing .pr-author figure{display:flex;gap:var(--space-md);align-items:center;color:var(--color-muted);font-size:var(--text-sm)}
+#ab-poro-landing .pr-author img{width:112px;height:112px;object-fit:cover;border-radius:50%;flex-shrink:0}
+#ab-poro-landing .pr-author p:not(.pr-small){color:var(--color-muted);max-width:62ch;margin-top:var(--space-md)}
+#ab-poro-landing .pr-checkout{border:1px solid var(--color-rule);border-radius:var(--radius-md);scroll-margin-top:var(--space-lg)}
+#ab-poro-landing .pr-checkout-grid{display:grid;gap:var(--space-md)}
+#ab-poro-landing .pr-checkout-grid label{display:grid;gap:var(--space-xs);font-size:var(--text-sm);min-width:0}
+#ab-poro-landing .pr-checkout :is(input:not([type=radio]),textarea){width:100%;min-width:0;min-height:48px;padding:var(--space-sm);border:1px solid var(--color-rule);border-radius:var(--radius-sm);background:var(--color-white);color:var(--color-ink);font:inherit;resize:vertical}
+#ab-poro-landing .pr-checkout :is(input,textarea):disabled{cursor:not-allowed;opacity:.55}
+#ab-poro-landing .pr-checkout :is(input,textarea):user-invalid{border-color:var(--color-error)}
+#ab-poro-landing .pr-checkout fieldset{border:0;padding:0;margin:var(--space-lg) 0;min-width:0;display:grid;gap:var(--space-xs)}
+#ab-poro-landing .pr-checkout legend{font-weight:600;margin-bottom:var(--space-xs)}
+#ab-poro-landing .pr-checkout fieldset label{display:flex;align-items:center;gap:var(--space-sm);min-height:48px;padding:var(--space-sm);border:1px solid var(--color-rule);border-radius:var(--radius-sm);cursor:pointer;font-size:var(--text-sm)}
+#ab-poro-landing .pr-checkout fieldset label:has(input:checked){border-color:var(--color-accent);background:var(--color-surface)}
+#ab-poro-landing .pr-checkout fieldset input{width:20px;height:20px;accent-color:var(--color-accent);flex-shrink:0}
+#ab-poro-landing .pr-checkout small{display:block;color:var(--color-muted);font-size:var(--text-xs)}
+#ab-poro-landing .pr-checkout-summary{background:var(--color-surface);padding:var(--space-md);margin:var(--space-lg) 0 var(--space-sm);border-radius:var(--radius-sm);min-height:110px}
+#ab-poro-landing .pr-checkout-summary>div{display:flex;justify-content:space-between;gap:var(--space-sm);padding-block:var(--space-xs)}
+#ab-poro-landing .pr-checkout-summary>div:last-child{border-top:1px solid var(--color-rule);font-size:var(--text-lg)}
+#ab-poro-landing .pr-submit{width:100%;margin-top:var(--space-md)}
+#ab-poro-landing .pr-checkout-message{min-height:1.75em;font-size:var(--text-sm);margin-top:var(--space-md)}
+#ab-poro-landing .pr-checkout-message.is-error{color:var(--color-error)}
+#ab-poro-landing .pr-addon:has(input:checked){border-bottom-color:var(--color-accent)}
+#ab-poro-landing .pr-seen{animation:pr-rise var(--dur-reveal) var(--ease-out) both}
+@keyframes pr-rise{from{opacity:.5;transform:translateY(12px)}to{opacity:1;transform:none}}
+@media(min-width:48rem){#ab-poro-landing .pr-author{grid-template-columns:180px minmax(0,1fr);align-items:center;gap:var(--space-xl)}#ab-poro-landing .pr-author figure{display:grid;justify-items:center;text-align:center}#ab-poro-landing .pr-author img{width:145px;height:145px}#ab-poro-landing .pr-order-grid{grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr)}#ab-poro-landing .pr-checkout-grid{grid-template-columns:repeat(2,minmax(0,1fr))}#ab-poro-landing .pr-wide{grid-column:1/-1}}
+@media(prefers-reduced-motion:reduce){#ab-poro-landing .pr-seen{animation:none}#ab-poro-landing .pr-fan img{transform:none}}
 </style>
 <script>
 (function(){
  'use strict';
  if(window.__amolPoroSeries)return;window.__amolPoroSeries=true;
  var local=/^(localhost|127\.0\.0\.1|\[?::1\]?)$/.test(location.hostname)||/^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(location.hostname);
- var API=local?location.origin+'/storefront-catalog':'https://apisub.amolbooks.com/api',ASSETS=(local?location.origin+'/api':'https://apisub.amolbooks.com/api')+'/storefront-assets/';
+ var CATALOG=local?location.origin+'/storefront-catalog':'https://apisub.amolbooks.com/api',API=local?location.origin+'/api':'https://apisub.amolbooks.com/api',ASSETS=(local?location.origin+'/api':'https://apisub.amolbooks.com/api')+'/storefront-assets/';
  var config=[
   ['6a200fbcf058f729024a239f','Poro Collection','পড়ো কালেকশন (১–৫)','set',375,375],
   ['69d4d8c7f87b62b239b68daa','poro','পড়ো','1',378,605],
@@ -66,6 +103,8 @@ body.ab-poro-page :is(#ab-sticky-product-actions,#ab-sticky-commerce){display:no
   ['6a2fa3b1417f5dcb771db9b4','Shikorer Shondhane','শিকড়ের সন্ধানে','roots',300,472]
  ];
  var root=null,books={},selected={},serial=0,loading=false,failed=false,buying=false,viewed=false,error='',observer=null,detailsLoading=false,detailsStarted=false,previousTitle=null;
+ var inlineFunnel={},inlineQuote=null,inlineQuoteKey='',inlineQuoteSerial=0,inlineQuoteTimer=null,inlineQuoteError='',inlineSending=false,inlineOrder=null,inlineDraft={},inlineEpsEnabled=false,inlineEpsChecked=false,inlineEpsLoading=false,revealObserver=null;
+ try{inlineOrder=JSON.parse(sessionStorage.getItem('pr-inline-order-v1')||'null');inlineDraft=JSON.parse(sessionStorage.getItem('pr-inline-draft-v1')||'{}');if(inlineOrder&&inlineOrder.body)config.slice(6).forEach(function(c){selected[c[0]]=inlineOrder.body.bookSlugs.indexOf(c[1])!==-1;});}catch(_){}
  var TITLE='পড়ো সিরিজ — কুরআনের আলোয় জীবনকে পড়ুন | Amol Books';
  function active(){return location.pathname==='/product-list'&&new URLSearchParams(location.search).get('collection')==='poro-series';}
  function esc(value){return String(value==null?'':value).replace(/[&<>"']/g,function(c){return({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c];});}
@@ -89,42 +128,173 @@ body.ab-poro-page :is(#ab-sticky-product-actions,#ab-sticky-commerce){display:no
  }
  function sync(){
   if(!root||!books[config[0][0]])return;
-  var items=chosen(),total=items.reduce(function(sum,book){return sum+price(book);},0),ready=available(books[config[0][0]])&&window.__abCommerceBridge&&typeof window.__abCommerceBridge.buyProducts==='function';
+  buying=inlineLocked();var items=chosen(),total=items.reduce(function(sum,book){return sum+price(book);},0),ready=available(books[config[0][0]]);
   root.querySelectorAll('[data-pr-buy]').forEach(function(button){var disabled=!ready||buying,label=buying?'অপেক্ষা করুন':!available(books[config[0][0]])?'এখন স্টকে নেই':'অর্ডার করুন →';if(button.disabled!==disabled)button.disabled=disabled;if(button.textContent!==label)button.textContent=label;button.setAttribute('aria-busy',String(buying));});
   root.querySelectorAll('[data-pr-addon]').forEach(function(input){input.disabled=buying||!available(books[input.dataset.prAddon]);});
   root.querySelectorAll('[data-pr-total]').forEach(function(el){var text=money(total);if(el.textContent!==text)el.textContent=text;});
   root.querySelectorAll('[data-pr-count]').forEach(function(el){var text=(5+items.length-1).toLocaleString('bn-BD')+'টি বই · ডেলিভারি চার্জ প্রযোজ্য';if(el.textContent!==text)el.textContent=text;});
   var list=root.querySelector('[data-pr-selection]'),html=items.map(function(book,index){return '<li><span>'+esc(index===0?'পড়ো সিরিজ — পাঁচটি বই':book.name)+'</span><span>'+money(price(book))+'</span></li>';}).join('');if(list.innerHTML!==html)list.innerHTML=html;
-  root.querySelector('[data-pr-status]').textContent=error;
+  root.querySelector('[data-pr-status]').textContent=error;updateInlineCheckout();
  }
- function load(c){return fetch(API+'/product/get-by-slug/'+encodeURIComponent(c[1]),{credentials:'omit',cache:'no-store'}).then(function(r){if(!r.ok)throw Error('catalogue');return r.json();}).then(function(result){var book=result.data;if(!book||String(book._id)!==c[0]||book.slug!==c[1])throw Error('product');return book;});}
+ function load(c){return fetch(CATALOG+'/product/get-by-slug/'+encodeURIComponent(c[1]),{credentials:'omit',cache:'no-store'}).then(function(r){if(!r.ok)throw Error('catalogue');return r.json();}).then(function(result){var book=result.data;if(!book||String(book._id)!==c[0]||book.slug!==c[1])throw Error('product');return book;});}
  function loadDetails(){
-  if(detailsLoading||!active())return;detailsStarted=true;detailsLoading=true;var version=serial;
+  if(detailsLoading||!active()||config.slice(1).every(function(c){return !!books[c[0]];}))return;detailsStarted=true;detailsLoading=true;var version=serial;
   Promise.all(config.slice(1).map(function(c){if(books[c[0]])return Promise.resolve();return load(c).then(function(book){if(version===serial&&active())books[c[0]]=book;}).catch(function(){});})).then(function(){if(version!==serial||!active())return;detailsLoading=false;renderDetails();sync();});
  }
  function render(){
   var book=books[config[0][0]];
-  root.innerHTML='<nav class="pr-shell pr-nav" aria-label="পড়ো সিরিজ"><span>আমল বুকস · পড়ো সিরিজ</span><a href="/product-list?collection=poro-series#pr-books">বইগুলো দেখুন ↓</a></nav><section class="pr-shell pr-hero"><div class="pr-intro"><p class="pr-small">ওমর আল জাবির · সমকালীন প্রকাশন</p><h1>কুরআনের আলোয়<br>জীবনকে পড়ুন।</h1><p>পরিচিত জীবনের ঘটনা, প্রশ্ন আর যুক্তির আলোকে কুরআনের নির্বাচিত আয়াত নিয়ে ভাবনার পাঁচটি বই। পড়ো সিরিজ থাকুক আপনার পাঠের সঙ্গী।</p></div><figure class="pr-hero-art">'+image(config[0],false)+'<figcaption>পড়ো ১, ২, ৩, ৪ ও ৫ — সম্পূর্ণ সেট</figcaption></figure><div class="pr-offer">'+priceHtml(book)+'<div class="pr-actions">'+buy()+'<a class="pr-button pr-quiet" href="/product-list?collection=poro-series#pr-books">ভেতরে দেখুন ↓</a></div><p class="pr-small">হাতে পেয়ে টাকা দিন · ডেলিভারি চার্জ চেকআউটে</p><p class="pr-status" data-pr-status role="status" aria-live="polite"></p></div></section>'+
+  root.innerHTML='<nav class="pr-shell pr-nav" aria-label="পড়ো সিরিজ"><span>আমল বুকস · পড়ো সিরিজ</span><a href="/product-list?collection=poro-series#pr-books">বইগুলো দেখুন ↓</a></nav><section class="pr-shell pr-hero"><div class="pr-intro"><p class="pr-small">ওমর আল জাবির · সমকালীন প্রকাশন</p><h1>কুরআনের আলোয়<br>জীবনকে পড়ুন।</h1><p>পরিচিত জীবনের ঘটনা, প্রশ্ন আর যুক্তির আলোকে কুরআনের নির্বাচিত আয়াত নিয়ে ভাবনার পাঁচটি বই। পড়ো সিরিজ থাকুক আপনার পাঠের সঙ্গী।</p></div>'+heroArtwork()+'<div class="pr-offer">'+priceHtml(book)+'<div class="pr-actions">'+buy()+'<a class="pr-button pr-quiet" href="/product-list?collection=poro-series#pr-books">ভেতরে দেখুন ↓</a></div><p class="pr-small">হাতে পেয়ে টাকা দিন · ডেলিভারি চার্জ চেকআউটে</p><p class="pr-status" data-pr-status role="status" aria-live="polite"></p></div></section>'+
    '<section class="pr-shell pr-section pr-story"><div><h2>শুধু পাঠ নয়,<br>ভাবনারও শুরু হোক।</h2><p>নিজের অভ্যাস, সম্পর্ক কিংবা বিশ্বাস নিয়ে ভাবতে গিয়ে কুরআনের বার্তার কাছে ফিরতে চান? এই সিরিজে সমসাময়িক ঘটনার সঙ্গে নির্বাচিত আয়াতের আলোচনা মিলিয়ে পড়ার সুযোগ পাবেন।</p><p>এটি পূর্ণাঙ্গ তাফসিরের বিকল্প নয়। সহজ বাংলায় বিষয়ভিত্তিক আলোচনার মধ্য দিয়ে আরও জানার আগ্রহ তৈরি করাই এর পাঠের একটি দিক।</p></div><dl><div><dt>সিরিজ</dt><dd>পড়ো ১–৫</dd></div><div><dt>লেখক</dt><dd>ওমর আল জাবির</dd></div><div><dt>প্রকাশনী</dt><dd>সমকালীন</dd></div><div><dt>বইয়ের সংখ্যা</dt><dd>৫টি</dd></div><div><dt>ধরন</dt><dd>পেপারব্যাক</dd></div></dl></section>'+
-   '<section id="pr-books" class="pr-shell pr-section"><div class="pr-heading"><h2>সেটের পাঁচটি বই</h2><p>কোন বই দিয়ে শুরু করবেন, নিজেই দেখে নিন। প্রকাশিত নমুনা থাকলে এখান থেকেই পড়তে পারবেন; আলাদা বইয়ের তথ্যও খোলা আছে।</p></div><div class="pr-books" data-pr-books></div></section>'+
-   '<section id="pr-order" class="pr-band pr-section"><div class="pr-shell pr-order-grid"><div><div class="pr-heading"><h2>সঙ্গে আরও পড়তে চাইলে</h2><p>পড়ো সিরিজের বাইরেও জানতে চাইলে বেছে নিতে পারেন এই দুটি বই। সম্পূর্ণ ঐচ্ছিক—আপনি নির্বাচন করলেই অর্ডারে যুক্ত হবে।</p></div><div class="pr-extras" data-pr-extras></div><p class="pr-status" data-pr-detail-status role="status"></p><button class="pr-link" type="button" data-pr-detail-retry hidden>তথ্য আবার আনুন</button></div><aside class="pr-summary" aria-label="আপনার নির্বাচিত বই"><h2>আপনার বইয়ের সংগ্রহ</h2><ul data-pr-selection></ul><div class="pr-summary-total"><p class="pr-small">বইয়ের মোট মূল্য</p><div class="pr-price"><strong data-pr-total></strong></div><p class="pr-small" data-pr-count></p></div>'+buy()+'<p class="pr-small">ঠিকানা ও ডেলিভারি চার্জ পরের ধাপে দেখবেন।</p></aside></div></section>'+
-   '<section class="pr-shell pr-section pr-faq"><h2>অর্ডারের আগে জানতে পারেন</h2><details><summary>সেটের মধ্যে কোন বইগুলো আছে?</summary><p>পড়ো, পড়ো ২, পড়ো ৩, পড়ো ৪ ও পড়ো ৫—ওমর আল জাবিরের এই পাঁচটি বই মূল সেটে রয়েছে। বাড়তি দুটি বই শুধু আপনি নির্বাচন করলে যুক্ত হবে।</p></details><details><summary>এটি কি কুরআনের পূর্ণাঙ্গ তাফসির?</summary><p>না। নির্বাচিত আয়াতের আলোকে জীবনঘনিষ্ঠ আলোচনা নিয়ে এই সিরিজ। বিস্তারিত তাফসির অধ্যয়নের বিকল্প হিসেবে নয়, বিষয়গুলো নিয়ে ভাবনা ও আরও পড়ার সূচনা হিসেবে পড়তে পারেন।</p></details><details><summary>কেনার আগে একটু পড়ে দেখতে পারব?</summary><p>প্রতিটি বইয়ের পাশে প্রকাশিত নমুনা থাকলে নমুনা পড়ুন বাটন পাবেন। নমুনা না থাকলে বইয়ের তথ্য লিংক থেকে বিস্তারিত দেখতে পারবেন।</p></details><details><summary>পেমেন্ট ও ডেলিভারি কীভাবে হবে?</summary><p>অর্ডার করুন বাটনে চাপলে নির্বাচিত বইগুলো আপনার কার্টে যুক্ত করে চেকআউটে নেওয়া হবে। সেখানে ঠিকানা অনুযায়ী ডেলিভারি চার্জ ও চূড়ান্ত মোট দেখবেন। হাতে পেয়ে টাকা দেওয়া এবং চালু অনলাইন পেমেন্ট পদ্ধতি চেকআউটে বেছে নিতে পারবেন।</p></details></section>'+
+   authorHtml()+'<section id="pr-books" class="pr-shell pr-section"><div class="pr-heading"><h2>সেটের পাঁচটি বই</h2><p>কোন বই দিয়ে শুরু করবেন, নিজেই দেখে নিন। প্রকাশিত নমুনা থাকলে এখান থেকেই পড়তে পারবেন; আলাদা বইয়ের তথ্যও খোলা আছে।</p></div><div class="pr-books" data-pr-books></div></section>'+
+   '<section id="pr-order" class="pr-band pr-section"><div class="pr-shell pr-order-grid"><div><div class="pr-heading"><h2>সঙ্গে আরও পড়তে চাইলে</h2><p>পড়ো সিরিজের বাইরেও জানতে চাইলে বেছে নিতে পারেন এই দুটি বই। সম্পূর্ণ ঐচ্ছিক—আপনি নির্বাচন করলেই অর্ডারে যুক্ত হবে।</p></div><div class="pr-extras" data-pr-extras></div><p class="pr-status" data-pr-detail-status role="status"></p><button class="pr-link" type="button" data-pr-detail-retry hidden>তথ্য আবার আনুন</button></div>'+inlineCheckoutHtml()+'</div></section>'+
+   '<section class="pr-shell pr-section pr-faq"><h2>অর্ডারের আগে জানতে পারেন</h2><details><summary>সেটের মধ্যে কোন বইগুলো আছে?</summary><p>পড়ো, পড়ো ২, পড়ো ৩, পড়ো ৪ ও পড়ো ৫—ওমর আল জাবিরের এই পাঁচটি বই মূল সেটে রয়েছে। বাড়তি দুটি বই শুধু আপনি নির্বাচন করলে যুক্ত হবে।</p></details><details><summary>এটি কি কুরআনের পূর্ণাঙ্গ তাফসির?</summary><p>না। নির্বাচিত আয়াতের আলোকে জীবনঘনিষ্ঠ আলোচনা নিয়ে এই সিরিজ। বিস্তারিত তাফসির অধ্যয়নের বিকল্প হিসেবে নয়, বিষয়গুলো নিয়ে ভাবনা ও আরও পড়ার সূচনা হিসেবে পড়তে পারেন।</p></details><details><summary>কেনার আগে একটু পড়ে দেখতে পারব?</summary><p>প্রতিটি বইয়ের পাশে প্রকাশিত নমুনা থাকলে নমুনা পড়ুন বাটন পাবেন। নমুনা না থাকলে বইয়ের তথ্য লিংক থেকে বিস্তারিত দেখতে পারবেন।</p></details><details><summary>পেমেন্ট ও ডেলিভারি কীভাবে হবে?</summary><p>এই পেজেই নাম, মোবাইল নম্বর ও ঠিকানা দিয়ে অর্ডার করতে পারবেন। ডেলিভারিসহ মোট মূল্য দেখে ক্যাশ অন ডেলিভারি বা চালু অনলাইন পেমেন্ট পদ্ধতি বেছে নিন। ক্যাশ অর্ডারের পর ধন্যবাদ পেজে যাবেন; অনলাইনের ক্ষেত্রে পেমেন্ট নিশ্চিত হওয়ার পর সেখানে যাবেন। এই অর্ডারে নোটবুক উপহার যুক্ত হবে না।</p></details></section>'+
    '<footer class="pr-shell pr-footer"><span>পড়ো সিরিজ · আমল বুকস</span><a class="pr-link" href="'+productLink(config[0])+'">সাধারণ প্রোডাক্ট পেজ ↗</a></footer><aside class="pr-mobile" aria-label="নির্বাচিত বই অর্ডার"><div><strong data-pr-total></strong><small class="pr-small" data-pr-count></small></div>'+buy()+'</aside>';
-  renderDetails();sync();if(previousTitle===null)previousTitle=document.title;document.title=TITLE;
+  renderDetails();sync();revealSections();if(inlineOrder)loadDetails();if(previousTitle===null)previousTitle=document.title;document.title=TITLE;
   if(!viewed&&!window.__amolAnalyticsDisabled){viewed=true;window.dataLayer=window.dataLayer||[];window.dataLayer.push({ecommerce:null});window.dataLayer.push({event:'view_item',ecommerce:{currency:'BDT',value:price(book),items:[{item_id:book._id,item_name:book.name,price:price(book),quantity:1,item_list_id:'poro-series',item_list_name:'পড়ো সিরিজ'}]}});}
   if(window.IntersectionObserver){observer=new IntersectionObserver(function(entries){if(entries.some(function(entry){return entry.isIntersecting;})){observer.disconnect();loadDetails();}},{rootMargin:'300px'});observer.observe(root.querySelector('#pr-books'));}else loadDetails();
  }
+ function heroArtwork(){return '<figure class="pr-hero-art"><div class="pr-fan">'+[3,2,1,4,5].map(function(index){var c=config[index];return '<img class="pr-fan-'+index+'" src="'+ASSETS+'poro-series-'+c[3]+'.v1.webp" width="'+c[4]+'" height="'+c[5]+'" alt="'+esc(c[2])+' বইয়ের প্রচ্ছদ" '+(index===1?'fetchpriority="high"':'')+' decoding="async">';}).join('')+'</div><figcaption>পড়ো ১–৫ · পাঁচটি বই, একসঙ্গে আপনার পাঠসঙ্গী</figcaption></figure>';}
+ function authorHtml(){return '<section class="pr-shell pr-section pr-author"><figure><img src="'+ASSETS+'poro-author-omar.v1.webp" width="145" height="145" loading="lazy" decoding="async" alt="পড়ো সিরিজের লেখক ওমর আল জাবির"><figcaption>লেখক · পড়ো সিরিজ</figcaption></figure><div><p class="pr-small">যাঁর লেখায় এই সিরিজ</p><h2>ওমর আল জাবির</h2><p>পেশায় সফটওয়্যার প্রকৌশলী, পরিচয়ে লেখক। অক্সফোর্ড বিশ্ববিদ্যালয় থেকে কম্পিউটার সায়েন্সে মাস্টার্স করেছেন। আরবি ও তাফসির পড়েছেন আল-আজহারের শিক্ষক আজিজ মুহাম্মাদের কাছে; ইসলামের মৌলিক শাস্ত্রগুলো অধ্যয়ন করেছেন ড. মুহাম্মাদ আকরাম হুসাইন নদভির তত্ত্বাবধানে।</p><p>তাঁর পড়ো সিরিজে কুরআনের নির্বাচিত আয়াতের সঙ্গে এসেছে সমসাময়িক প্রশ্ন, যুক্তি আর দৈনন্দিন জীবনের আলোচনা। সহজ বাংলায় সেই ভাবনার জগতে পাঠককে আমন্ত্রণ জানান তিনি।</p></div></section>';}
+ function revealSections(){if(revealObserver)revealObserver.disconnect();if(!window.IntersectionObserver||matchMedia('(prefers-reduced-motion: reduce)').matches)return;revealObserver=new IntersectionObserver(function(entries){entries.forEach(function(entry){if(entry.isIntersecting){entry.target.classList.add('pr-seen');revealObserver.unobserve(entry.target);}});},{threshold:.12});root.querySelectorAll('.pr-story,.pr-author,.pr-heading,.pr-checkout').forEach(function(el){revealObserver.observe(el);});}
  function state(){root.innerHTML='<section class="pr-shell pr-section"><h1>পড়ো সিরিজ</h1><p class="pr-status" role="status">'+(failed?'বইয়ের তথ্য পাওয়া যায়নি। আবার চেষ্টা করুন।':'বইয়ের বর্তমান তথ্য আনা হচ্ছে…')+'</p>'+(failed?'<button class="pr-button" type="button" data-pr-retry>আবার চেষ্টা করুন</button>':'')+'</section>';}
- function cleanup(){if(observer)observer.disconnect();observer=null;serial++;if(root)root.remove();root=null;books={};selected={};loading=false;failed=false;buying=false;viewed=false;error='';detailsLoading=false;detailsStarted=false;if(previousTitle!==null&&document.title===TITLE)document.title=previousTitle;previousTitle=null;document.documentElement.classList.remove('ab-poro-page');document.body.classList.remove('ab-poro-page');}
+ function cleanup(){if(revealObserver)revealObserver.disconnect();inlineQuoteSerial++;clearTimeout(inlineQuoteTimer);inlineQuoteKey='';inlineQuote=null;if(observer)observer.disconnect();observer=null;serial++;if(root)root.remove();root=null;books={};selected={};loading=false;failed=false;buying=false;viewed=false;error='';detailsLoading=false;detailsStarted=false;if(previousTitle!==null&&document.title===TITLE)document.title=previousTitle;previousTitle=null;document.documentElement.classList.remove('ab-poro-page');document.body.classList.remove('ab-poro-page');}
  function update(){
+  if(active()&&!inlineEpsChecked)loadPaymentConfig();
   if(!active()){if(root||loading)cleanup();return;}var host=document.querySelector('app-product-list');if(!host)return;
   if(root&&root.isConnected){if(books[config[0][0]]){sync();return;}if(loading||failed)return;}
   if(!root||!root.isConnected){root=document.createElement('main');root.id='ab-poro-landing';root.lang='bn';host.prepend(root);document.documentElement.classList.add('ab-poro-page');document.body.classList.add('ab-poro-page');if(books[config[0][0]]){render();return;}state();}
   loading=true;var version=++serial;load(config[0]).then(function(book){if(version!==serial||!active())return;books[config[0][0]]=book;render();}).catch(function(){if(version!==serial||!active())return;failed=true;state();}).finally(function(){if(version===serial)loading=false;});
  }
  document.addEventListener('change',function(event){var input=event.target;if(!active()||!input.matches||!input.matches('#ab-poro-landing [data-pr-addon]'))return;var id=input.dataset.prAddon;if(buying||!available(books[id])){input.checked=!!selected[id];return;}selected[id]=input.checked;sync();});
- document.addEventListener('click',function(event){var button=event.target.closest&&event.target.closest('#ab-poro-landing button');if(!button||!active())return;if(button.hasAttribute('data-pr-retry')){failed=false;state();update();return;}if(button.hasAttribute('data-pr-detail-retry')){loadDetails();return;}if(!button.hasAttribute('data-pr-buy')||buying||!available(books[config[0][0]]))return;var bridge=window.__abCommerceBridge;if(!bridge||typeof bridge.buyProducts!=='function')return;buying=true;error='';sync();Promise.resolve(bridge.buyProducts(chosen())).catch(function(){error='চেকআউটে যাওয়া যায়নি। আবার অর্ডার করুন বাটনে চাপুন।';buying=false;sync();});});
+ document.addEventListener('click',function(event){var button=event.target.closest&&event.target.closest('#ab-poro-landing button');if(!button||!active())return;if(button.hasAttribute('data-pr-retry')){failed=false;state();update();return;}if(button.hasAttribute('data-pr-detail-retry')){loadDetails();return;}if(!button.hasAttribute('data-pr-buy')||inlineSending||!available(books[config[0][0]]))return;if(button.hasAttribute('data-pr-submit-inline')&&inlineForm())inlineForm().requestSubmit();else if(!inlineLocked())openInlineCheckout();});
  window.addEventListener('pageshow',function(event){if(event.persisted&&active()){buying=false;error='';sync();}});
+ function inlineLocked(){return inlineSending||!!(inlineOrder&&(inlineOrder.pending||inlineOrder.saved));}
+ function saveInline(){try{sessionStorage.setItem('pr-inline-order-v1',JSON.stringify(inlineOrder));sessionStorage.setItem('pr-inline-draft-v1',JSON.stringify(inlineDraft));}catch(_){}}
+ function inlineCheckoutHtml(){
+  return '<aside class="pr-summary pr-checkout" id="pr-checkout" aria-label="অর্ডার ফর্ম"><header><p class="pr-small">আপনার বই, আপনার ঠিকানায়</p><h2>এখানেই অর্ডার করুন</h2><p class="pr-small">নির্বাচিত বই ও মোট মূল্য দেখে তথ্য দিন।</p></header><ul data-pr-selection></ul><form id="pr-checkout-form" aria-describedby="pr-checkout-message"><div class="pr-checkout-grid"><label><span>আপনার নাম</span><input name="name" autocomplete="name" required maxlength="100" value="'+esc(inlineDraft.name||'')+'"></label><label><span>মোবাইল নম্বর</span><input name="phoneNo" type="tel" inputmode="tel" autocomplete="tel" required maxlength="25" placeholder="01XXXXXXXXX" value="'+esc(inlineDraft.phoneNo||'')+'"></label><label class="pr-wide"><span>পূর্ণ ঠিকানা — এলাকা, উপজেলা ও জেলাসহ</span><textarea name="shippingAddress" autocomplete="street-address" required maxlength="1000" rows="3">'+esc(inlineDraft.shippingAddress||'')+'</textarea></label><label class="pr-wide"><span>নির্দেশনা (ঐচ্ছিক)</span><input name="note" maxlength="500" value="'+esc(inlineDraft.note||'')+'"></label></div><fieldset data-pr-delivery-options><legend>ডেলিভারি এলাকা</legend><label><input type="radio" name="deliveryOptions" value="1" '+(inlineDraft.deliveryOptions==='1'?'checked':'')+'>ঢাকা সিটির ভেতরে</label><label><input type="radio" name="deliveryOptions" value="2" '+(inlineDraft.deliveryOptions!=='1'?'checked':'')+'>ঢাকা সিটির বাইরে</label></fieldset><fieldset><legend>পেমেন্ট পদ্ধতি</legend><label><input type="radio" name="paymentType" value="cash_on_delivery" '+(inlineDraft.paymentType!=='online_payment'?'checked':'')+'><span>ক্যাশ অন ডেলিভারি<small>বই হাতে পেয়ে টাকা দিন</small></span></label><label data-pr-online-payment><input type="radio" name="paymentType" value="online_payment" '+(inlineDraft.paymentType==='online_payment'?'checked':'')+'><span>অনলাইন পেমেন্ট<small data-pr-online-note>বিকাশ / নগদ / রকেট · নিরাপদ পেমেন্ট</small></span></label></fieldset><div class="pr-checkout-summary" data-pr-checkout-total aria-live="polite"></div><p class="pr-small">এই অর্ডারে নোটবুক উপহার নেই।</p><button class="pr-button pr-submit" type="submit" disabled>অর্ডার নিশ্চিত করুন →</button><button class="pr-link" type="button" data-pr-requote hidden>হিসাব আবার দেখুন</button></form><p id="pr-checkout-message" class="pr-checkout-message" data-pr-checkout-message role="status" aria-live="polite"></p><button class="pr-button" type="button" data-pr-pay hidden>পেমেন্ট করুন →</button><button class="pr-button pr-quiet" type="button" data-pr-check-payment hidden>পেমেন্টের অবস্থা দেখুন</button><a class="pr-link" data-pr-order-link hidden>অর্ডারের বিস্তারিত দেখুন →</a></aside>';
+ }
+ function inlineForm(){return document.getElementById('pr-checkout-form');}
+ function inlineFields(){var form=inlineForm(),data={};if(form)new FormData(form).forEach(function(value,key){data[key]=String(value);});return data;}
+ function inlineQuoteBody(){var fields=inlineFields();return {collection:'poro-series',bookSlugs:chosen().map(function(b){return b.slug;}),shippingAddress:(fields.shippingAddress||'').trim(),deliveryOptions:fields.deliveryOptions||'2'};}
+ function inlineMessage(text,error){var el=document.querySelector('[data-pr-checkout-message]');if(el){el.textContent=text;el.classList.toggle('is-error',!!error);}}
+ async function inlineRequest(path,body){
+  var response=await fetch(API+path,{method:body?'POST':'GET',headers:{'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined,credentials:'omit',cache:'no-store'});
+  var result=await response.json();if(!response.ok||result.success===false){var error=new Error(Array.isArray(result.message)?result.message.join(' · '):result.message||'অনুরোধ সম্পন্ন হয়নি');error.status=response.status;throw error;}return result.data;
+ }
+ function updateInlineCheckout(){
+  var form=inlineForm();if(!form)return;
+  var saved=inlineOrder&&inlineOrder.saved;form.hidden=!!saved;if(root)root.classList.toggle('has-pr-order',!!saved);
+  var orderLink=document.querySelector('[data-pr-order-link]');orderLink.hidden=!saved;if(saved)orderLink.href=inlineSuccessUrl();
+  var online=form.querySelector('[data-pr-online-payment]');online.querySelector('input').disabled=!inlineEpsEnabled||inlineLocked();form.querySelector('[data-pr-online-note]').textContent=inlineEpsEnabled?'বিকাশ / নগদ / রকেট · নিরাপদ পেমেন্ট':inlineEpsChecked?'অনলাইন পেমেন্ট এখন পাওয়া যাচ্ছে না':'পেমেন্ট সুবিধা যাচাই করা হচ্ছে…';if(inlineEpsChecked&&!inlineEpsEnabled)form.querySelector('[name=paymentType][value=cash_on_delivery]').checked=true;
+  var pay=document.querySelector('[data-pr-pay]');pay.hidden=!(saved&&saved.paymentType==='online_payment'&&!inlineOrder.paid&&!inlineOrder.paymentPending);pay.disabled=inlineSending;document.querySelector('[data-pr-check-payment]').disabled=inlineSending;document.querySelector('[data-pr-check-payment]').hidden=!(saved&&saved.paymentType==='online_payment'&&!inlineOrder.paid&&inlineOrder.paymentPending);
+  if(saved){if(root.querySelector('[data-pr-checkout-message]').classList.contains('is-error'))return;inlineMessage('অর্ডার #'+saved.orderId+' গ্রহণ করা হয়েছে। মোট '+money(saved.grandTotal)+'। '+(saved.paymentType==='cash_on_delivery'?'পণ্য হাতে পেয়ে টাকা দিন।':inlineOrder.paid?'অনলাইন পেমেন্ট সম্পন্ন হয়েছে।':inlineOrder.paymentPending?'পেমেন্ট যাচাই চলছে। আবার টাকা দেবেন না; পেমেন্টের অবস্থা দেখুন।':'অনলাইন পেমেন্ট এখনও সম্পন্ন হয়নি।'),false);return;}
+  form.querySelectorAll('input,textarea').forEach(function(input){input.disabled=inlineLocked()||(input.name==='paymentType'&&input.value==='online_payment'&&!inlineEpsEnabled);});
+  var body=inlineQuoteBody(),key=JSON.stringify(body),items=chosen();
+  form.querySelector('[data-pr-delivery-options]').hidden=false;
+  if(!items.length){inlineQuote=null;inlineQuoteSerial++;inlineQuoteKey='';}
+  else if(key!==inlineQuoteKey&&!inlineLocked()){
+   inlineQuoteKey=key;inlineQuote=null;inlineQuoteError='';var serial=++inlineQuoteSerial;clearTimeout(inlineQuoteTimer);
+   inlineQuoteTimer=setTimeout(function(){inlineRequest('/order/collection-quote',body).then(function(data){if(serial!==inlineQuoteSerial)return;if(!data||!Number.isFinite(data.grandTotal))throw Error('হিসাব পাওয়া যায়নি');inlineQuote=data;updateInlineCheckout();if(document.activeElement&&document.activeElement.closest('#pr-checkout-form'))trackInlineFunnel('begin_checkout_stape');}).catch(function(error){if(serial!==inlineQuoteSerial)return;inlineQuoteError='হিসাব পাওয়া যায়নি। আবার চেষ্টা করুন।';updateInlineCheckout();});},250);
+  }
+  var totalMarkup=inlineQuote?'<div><span>বইয়ের মূল্য</span><span>'+money(inlineQuote.bookTotal)+'</span></div><div><span>ডেলিভারি</span><span>'+money(inlineQuote.deliveryCharge)+'</span></div><div><strong>সর্বমোট</strong><strong>'+money(inlineQuote.grandTotal)+'</strong></div>':esc(!items.length?'বই বেছে নিন।':inlineQuoteError||'বর্তমান মূল্য ও ডেলিভারি হিসাব করা হচ্ছে…');var totalNode=form.querySelector('[data-pr-checkout-total]');if(totalNode.innerHTML!==totalMarkup)totalNode.innerHTML=totalMarkup;
+  form.querySelector('[data-pr-requote]').hidden=!inlineQuoteError;
+  var submit=form.querySelector('[type=submit]');submit.disabled=inlineSending||(!inlineQuote&&!(inlineOrder&&inlineOrder.pending))||!items.length||!available(books[config[0][0]]);
+  updateInlineSticky();
+  submit.textContent=inlineSending?'অর্ডার পাঠানো হচ্ছে…':inlineOrder&&inlineOrder.pending?'আগের অর্ডারটি যাচাই করুন':inlineQuote?'অর্ডার করুন · '+money(inlineQuote.grandTotal):'অর্ডার নিশ্চিত করুন';
+ }
+ function updateInlineSticky(){
+  var form=inlineForm(),root=document.getElementById('ab-poro-landing');if(!form||!root)return;
+  var button=root.querySelector('.pr-mobile [data-pr-buy]');if(!button)return;
+  var rect=form.getBoundingClientRect(),inside=!form.hidden&&rect.top<innerHeight-150&&rect.bottom>0;
+  button.toggleAttribute('data-pr-submit-inline',inside);
+  if(inside){button.disabled=inlineSending||form.querySelector('[type=submit]').disabled;button.textContent=inlineSending?'অর্ডার পাঠানো হচ্ছে…':'অর্ডার নিশ্চিত করুন';root.querySelector('[data-pr-count]').textContent='ডেলিভারিসহ মোট';if(inlineQuote)root.querySelector('.pr-mobile [data-pr-total]').textContent=money(inlineQuote.grandTotal);}
+  else{button.disabled=inlineLocked()||!chosen().length||!available(books[config[0][0]]);button.textContent=available(books[config[0][0]])?'অর্ডার করুন →':'এখন স্টকে নেই';root.querySelector('[data-pr-count]').textContent=(5+chosen().length-1).toLocaleString('bn-BD')+'টি বই · ডেলিভারি চার্জ প্রযোজ্য';root.querySelector('.pr-mobile [data-pr-total]').textContent=money(chosen().reduce(function(sum,b){return sum+price(b);},0));}
+ }
+ window.addEventListener('scroll',updateInlineSticky,{passive:true});
+ function openInlineCheckout(){
+  loadDetails();
+  var host=document.getElementById('pr-checkout');if(!host||!chosen().length)return;
+  host.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth',block:'start'});
+  trackInlineFunnel('begin_checkout_stape');
+  var input=host.querySelector('input[name=name]');if(input&&!inlineLocked())input.focus({preventScroll:true});
+ }
+ function trackInlineFunnel(event){
+  if(window.__amolAnalyticsDisabled||!inlineQuote||inlineLocked())return;
+  var fields=inlineFields(),ecommerce={currency:'BDT',value:inlineQuote.bookTotal,items:inlineQuote.items};
+  if(event==='add_shipping_info_stape')ecommerce.shipping_tier=inlineQuote.deliveryCharge===0?'Free delivery':fields.deliveryOptions==='1'?'Inside Dhaka':'Outside Dhaka';
+  if(event==='add_payment_info_stape')ecommerce.payment_type=fields.paymentType;
+  var key=JSON.stringify(ecommerce);if(inlineFunnel[event]===key)return;inlineFunnel[event]=key;
+  var message={event:event,ecommerce:ecommerce,event_id:'amol_inline_'+event+'_'+Date.now(),__stape:true};
+  var remembered=Promise.resolve();
+  if(event!=='begin_checkout_stape'&&typeof window.__amolRememberMetaCustomer==='function')remembered=window.__amolRememberMetaCustomer({name:fields.name,phone:fields.phoneNo}).catch(function(){});
+  remembered.then(function(){window.dataLayer=window.dataLayer||[];window.dataLayer.push({ecommerce:null});if(event==='add_payment_info_stape'&&typeof window.__amolPushWithCustomer==='function')window.__amolPushWithCustomer(message);else window.dataLayer.push(message);});
+ }
+ function trackInlinePurchase(saved){
+  if(window.__amolAnalyticsDisabled||!inlineOrder.quote)return;
+  var key='pr-purchase-'+saved._id;try{if(sessionStorage.getItem(key))return;
+   var customer=typeof window.__amolEnrichMetaUserData==='function'?window.__amolEnrichMetaUserData({}):{},userData={};
+   var fields={ph:'phone_number',fn:'first_name',ln:'last_name',ct:'city',country:'country',external_id:'customer_id',fbc:'fbc',fbp:'fbp'};
+   Object.keys(fields).forEach(function(field){if(customer[field])userData[fields[field]]=customer[field];});
+   sessionStorage.setItem('_pendingPurchase',JSON.stringify({event:'purchase_stape',event_id:'order_'+saved.orderId,ecommerce:{currency:'BDT',value:saved.grandTotal,shipping:saved.deliveryCharge,transaction_id:String(saved.orderId),items:inlineOrder.quote.items},user_data:userData,__stape:true}));
+   sessionStorage.setItem(key,'1');
+  }catch(_){}
+ }
+ function inlineSuccessUrl(){return '/checkout/order-success/'+encodeURIComponent(inlineOrder.saved._id)+'?collection=poro-series'+(inlineOrder.paid?'&payment=paid':'');}
+ function finishInlineOrder(){
+  trackInlinePurchase(inlineOrder.saved);
+  if(location.pathname!=='/checkout/order-success/'+inlineOrder.saved._id){location.assign(inlineSuccessUrl());return;}
+  window.dispatchEvent(new Event('amol-collection-order-placed'));
+  if(typeof window.__amolFlushPendingPurchase==='function')window.__amolFlushPendingPurchase();
+ }
+ function loadPaymentConfig(){if(inlineEpsLoading||inlineEpsChecked)return;inlineEpsLoading=true;inlineRequest('/payment/eps/config').then(function(data){inlineEpsEnabled=!!(data&&data.enabled);inlineEpsChecked=true;inlineEpsLoading=false;updateInlineCheckout();}).catch(function(){inlineEpsChecked=true;inlineEpsLoading=false;updateInlineCheckout();});}if(active())loadPaymentConfig();
+ async function payInlineOrder(){
+  if(inlineSending||!inlineOrder||!inlineOrder.saved)return;
+  inlineSending=true;updateInlineCheckout();inlineMessage('নিরাপদ পেমেন্ট পেজ খোলা হচ্ছে…',false);
+  try{if(!(await checkInlinePayment())||inlineOrder.paid||inlineOrder.paymentPending)return;var saved=inlineOrder.saved,body=inlineOrder.body;
+   var data=await inlineRequest('/payment/init-ssl',{tran_id:saved.orderId,cus_phone:body.phoneNo,cus_name:body.name,cus_add1:body.shippingAddress,cus_city:'Bangladesh',cus_country:'Bangladesh',currency:'BDT',total_amount:saved.grandTotal});
+   if(!data||!data.GatewayPageURL||new URL(data.GatewayPageURL).protocol!=='https:')throw Error('পেমেন্ট পেজ খোলা যায়নি');
+   inlineOrder.paymentPending=true;saveInline();location.assign(data.GatewayPageURL);
+  }catch(error){inlineMessage('অর্ডারটি সংরক্ষিত আছে। পেমেন্ট খোলা যায়নি; পেমেন্ট করুন বাটন দিয়ে আবার চেষ্টা করুন।',true);}
+  finally{inlineSending=false;var form=inlineForm();if(form){var pay=document.querySelector('[data-pr-pay]');pay.disabled=false;pay.hidden=!!inlineOrder.paymentPending||!!inlineOrder.paid;var check=document.querySelector('[data-pr-check-payment]');check.disabled=false;check.hidden=!inlineOrder.paymentPending||!!inlineOrder.paid;}}
+ }
+ async function submitInlineOrder(event){
+  event.preventDefault();if(inlineSending||inlineOrder&&inlineOrder.saved)return;
+  var form=inlineForm();if(!(inlineOrder&&inlineOrder.pending)&&!form.reportValidity())return;
+  if(!(inlineOrder&&inlineOrder.pending)){
+   if(!inlineQuote)return;
+   var fields=inlineFields(),digits=fields.phoneNo.replace(/[০-৯]/g,function(d){return String('০১২৩৪৫৬৭৮৯'.indexOf(d));}).replace(/\D/g,'');
+   if(digits.indexOf('0088')===0)digits=digits.slice(4);if(digits.indexOf('880')===0)digits='0'+digits.slice(3);if(/^1[3-9]\d{8}$/.test(digits))digits='0'+digits;
+   if(!/^01[3-9]\d{8}$/.test(digits)){var phone=form.querySelector('[name=phoneNo]');phone.setAttribute('aria-invalid','true');phone.focus();inlineMessage('সঠিক ১১ সংখ্যার মোবাইল নম্বর দিন।',true);return;}
+   if(!fields.name.trim()||!fields.shippingAddress.trim()){inlineMessage('নাম ও পূর্ণ ডেলিভারি ঠিকানা দিন।',true);return;}
+   trackInlineFunnel('begin_checkout_stape');trackInlineFunnel('add_shipping_info_stape');trackInlineFunnel('add_payment_info_stape');
+   inlineOrder={pending:true,quote:inlineQuote,body:Object.assign(inlineQuoteBody(),{name:fields.name.trim(),phoneNo:digits,note:fields.note||'',paymentType:fields.paymentType,expectedTotal:inlineQuote.grandTotal,requestId:'collection_'+Array.from(crypto.getRandomValues(new Uint8Array(16)),function(value){return value.toString(16).padStart(2,'0');}).join('')})};saveInline();
+  }
+  inlineSending=true;inlineMessage('অর্ডার পাঠানো হচ্ছে…',false);update();
+  try{if(typeof window.__amolRememberMetaCustomer==='function')await window.__amolRememberMetaCustomer({name:inlineOrder.body.name,phone:inlineOrder.body.phoneNo}).catch(function(){});
+   var data=await inlineRequest('/order/collection-checkout',inlineOrder.body);if(!data||!data._id)throw Error('অর্ডারের উত্তর পাওয়া যায়নি');
+   inlineOrder.saved=data;inlineOrder.pending=false;saveInline();inlineSending=false;
+   if(data.paymentType==='cash_on_delivery'){finishInlineOrder();return;}update();openInlineCheckout();
+   if(data.paymentType==='online_payment')await payInlineOrder();
+  }catch(error){
+   inlineSending=false;
+   if(error.status===400||error.status===409&&/price or delivery/.test(error.message)){inlineOrder=null;saveInline();inlineQuoteKey='';inlineQuote=null;}
+   update();inlineMessage(error.status===409&&/price or delivery/.test(error.message)?'মূল্য বা ডেলিভারি বদলেছে। নতুন মোট দেখে আবার নিশ্চিত করুন।':error.status===400?error.message:'অর্ডার নিশ্চিত করা যায়নি। আবার চাপলে একই অনুরোধ যাচাই হবে, নতুন অর্ডার তৈরি হবে না।',true);
+  }
+ }
+ document.addEventListener('focusin',function(event){if(event.target.closest&&event.target.closest('#pr-checkout-form'))trackInlineFunnel('begin_checkout_stape');});
+ document.addEventListener('submit',function(event){if(event.target.id==='pr-checkout-form')submitInlineOrder(event);});
+ document.addEventListener('input',function(event){if(!event.target.closest||!event.target.closest('#pr-checkout-form'))return;if(event.target.name==='phoneNo')event.target.removeAttribute('aria-invalid');inlineDraft=inlineFields();saveInline();if(event.target.name==='shippingAddress'){var Z=window.AbDeliveryZone,where=Z&&Z.detect(event.target.value),zone=where&&Z.zoneFor(where.district,where.area);if(zone){var radio=inlineForm().querySelector('[name=deliveryOptions][value="'+(zone==='inside'?'1':'2')+'"]');if(radio)radio.checked=true;}updateInlineCheckout();}});
+ document.addEventListener('change',function(event){if(event.target.closest&&event.target.closest('#pr-checkout-form')){inlineDraft=inlineFields();saveInline();updateInlineCheckout();}});
+ document.addEventListener('click',function(event){var target=event.target.closest&&event.target.closest('[data-pr-pay],[data-pr-requote],[data-pr-check-payment]');if(!target)return;if(target.hasAttribute('data-pr-pay'))payInlineOrder();else if(target.hasAttribute('data-pr-check-payment'))checkInlinePayment();else{inlineQuoteKey='';updateInlineCheckout();}});
+ async function checkInlinePayment(){
+  if(!inlineOrder||!inlineOrder.saved||inlineOrder.saved.paymentType!=='online_payment')return;
+  try{var data=await inlineRequest('/payment/eps/status/'+encodeURIComponent(inlineOrder.saved._id));
+   var message=document.querySelector('[data-pr-checkout-message]');if(message)message.classList.remove('is-error');inlineOrder.paid=data.paymentStatus==='paid';inlineOrder.paymentPending=['initiated','pending','review'].indexOf(data.paymentGatewayStatus)!==-1;
+   saveInline();if(inlineOrder.paid)finishInlineOrder();update();return true;
+  }catch(_){inlineMessage('পেমেন্টের অবস্থা যাচাই করা যায়নি। কিছুক্ষণ পরে আবার দেখুন।',true);return false;}
+ }
+ if(inlineOrder&&inlineOrder.saved&&inlineOrder.saved.paymentType==='online_payment'&&(active()||location.pathname==='/checkout/order-success/'+inlineOrder.saved._id))checkInlinePayment();
+
  var queued=false;new MutationObserver(function(){if((root&&!active())||(active()&&(!root||!root.isConnected))){if(queued)return;queued=true;requestAnimationFrame(function(){queued=false;update();});}}).observe(document.documentElement,{childList:true,subtree:true});
  setInterval(update,600);['popstate','ab-route','ab-commerce-bridge-ready'].forEach(function(name){window.addEventListener(name,update);});update();
 })();

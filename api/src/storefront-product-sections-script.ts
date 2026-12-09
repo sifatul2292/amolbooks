@@ -5573,7 +5573,7 @@ export const STOREFRONT_PRODUCT_SECTIONS_SCRIPT = `
     // These three Dua campaign editions never contribute to a notebook offer.
     var excluded = ['699306ee0d6f5e6e26335390', '699309020d6f5e6e263353ea', '69d4b8c8f87b62b239b68b19'];
     return (items || []).filter(function (item) {
-      return item.collectionSource !== 'abdullah-jahangir' && excluded.indexOf(cartPageProductId(item)) === -1;
+      return item.collectionSource !== 'abdullah-jahangir' && item.collectionSource !== 'poro-series' && excluded.indexOf(cartPageProductId(item)) === -1;
     });
   }
 
