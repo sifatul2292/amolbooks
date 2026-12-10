@@ -62,3 +62,6 @@
 
 /* Dua checkout: distinct teal and cream surface. */
 #ab-dua-landing .du-checkout{--color-paper:oklch(93% .04 195);--color-surface:oklch(87% .045 195);--color-ink:oklch(25% .04 210);--color-muted:oklch(40% .04 210);--color-accent:oklch(34% .07 210);--color-accent-hover:oklch(27% .06 210);--color-rule:oklch(70% .06 195);--color-white:oklch(99% .008 90);--color-focus:oklch(61% .10 70);}
+
+/* Poro checkout: scoped forest header and cream fields. */
+#ab-poro-landing .pr-checkout{--color-paper:oklch(96% .018 155);--color-surface:oklch(91% .025 155);--color-white:oklch(99.5% .008 85);--color-ink:oklch(25% .035 160);--color-muted:oklch(42% .035 160);--color-rule:oklch(70% .035 155);--color-accent:oklch(32% .055 160);--color-accent-hover:oklch(25% .045 160);--color-accent-ink:oklch(98% .012 85);--color-focus:oklch(49% .15 250);--color-header-muted:oklch(87% .025 155);}
