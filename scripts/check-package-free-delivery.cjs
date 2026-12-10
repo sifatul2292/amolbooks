@@ -14,7 +14,7 @@ for(const [items,result] of cases){assert.equal(eligible(items),result);assert.e
 const {hasFreeDeliveryDuaSet}=require('../api/dist/shared/utils/package-free-delivery.util');
 const duaSlugs=['duwa bishhokosh','rukaiyah','hisnulmuslim'],duaIds=['699306ee0d6f5e6e26335390','699309020d6f5e6e263353ea','69d4b8c8f87b62b239b68b19'];
 const dua=duaSlugs.map((slug,i)=>({product:{_id:duaIds[i],slug},selectedQty:1,cartType:0}));
-for(const [rows,expected] of [[dua,true],[dua.slice(1),false],[dua.slice(0,2),false],[dua.map((b,i)=>i?b:{...b,selectedQty:0}),false],[dua.map((b,i)=>i?b:{...b,selectedQty:.5}),false],[dua.map(b=>({...b,cartType:1})),false]]){assert.equal(hasFreeDeliveryDuaSet(rows),expected);assert.equal(freeDeliveryOffer(rows)==='dua',expected);}
+for(const [rows,expected] of [[dua,false],[[{...dua[0],selectedQty:2}],true],[[dua[0],dua[0]],true],[[{...dua[0],selectedQty:3},dua[1]],true],[dua.slice(1),false],[dua.slice(0,2),false],[[{...dua[0],selectedQty:0}],false],[[{...dua[0],selectedQty:1.5}],false],[[{...dua[0],selectedQty:-2}],false],[[{...dua[0],selectedQty:2,cartType:1}],false]]){assert.equal(hasFreeDeliveryDuaSet(rows),expected);assert.equal(freeDeliveryOffer(rows)==='dua',expected);}
 const patch=new Function('freeDeliveryOffer','checkoutOffer','schedule','window',script.slice(script.indexOf('function patchCheckout'),script.indexOf('// Production Angular'))+';return patchCheckout;')(freeDeliveryOffer,'',()=>{},{});
 const component={carts:[make()],calculateDeliveryCharge(){return 75;}};
 patch(component);assert.equal(component.calculateDeliveryCharge(),0);

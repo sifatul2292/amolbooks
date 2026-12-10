@@ -589,12 +589,19 @@ export class OrderService {
     if (!Array.isArray(slugs) || !slugs.length || !['abdullah-jahangir', 'sahabi-series', 'seerat-sunnah', 'poro-series', 'dua-bishwokosh'].includes(collection) || (collection === 'dua-bishwokosh' && !slugs.includes(DUA_COLLECTION_SLUGS[0])) || (collection === 'poro-series' && !slugs.includes(PORO_COLLECTION_SLUGS[0])) || slugs.length > allowedSlugs.length || new Set(slugs).size !== slugs.length || slugs.some((slug) => !allowedSlugs.includes(slug))) {
       throw new BadRequestException('Select books from this collection');
     }
+    const quantity = body.quantity === undefined ? 1 : body.quantity;
+    if ((body.quantity !== undefined && collection !== 'dua-bishwokosh') || !Number.isInteger(quantity) || quantity < 1 || quantity > 100) {
+      throw new BadRequestException('Select a valid whole copy quantity from 1 to 100');
+    }
     const products = await this.productModel.find({ slug: { $in: slugs } }).lean();
     if (products.length !== slugs.length || products.some((book) => book.status !== 'publish' || (book.trackQuantity === true && !(Number(book.quantity) > 0)))) {
       throw new BadRequestException('A selected book is no longer available. Please refresh the selection.');
     }
-    const rows = slugs.map((slug) => ({ product: products.find((book) => book.slug === slug), selectedQty: 1, cartType: 0 }));
-    const total = rows.reduce((sum, row) => sum + this.utilsService.transform(row.product as Product, 'salePrice'), 0);
+    const rows = slugs.map((slug) => ({ product: products.find((book) => book.slug === slug), selectedQty: collection === 'dua-bishwokosh' && slug === DUA_COLLECTION_SLUGS[0] ? quantity : 1, cartType: 0 }));
+    if (rows.some((row) => row.product.trackQuantity === true && row.selectedQty > Number(row.product.quantity))) {
+      throw new BadRequestException('The selected quantity exceeds available stock. Please choose fewer copies.');
+    }
+    const total = rows.reduce((sum, row) => sum + this.utilsService.transform(row.product as Product, 'salePrice') * row.selectedQty, 0);
     if (!Number.isFinite(total) || total < 0) throw new BadRequestException('Selected book prices are unavailable');
     const charge = await this.deliveryZoneService.quoteCollection(body, rows, hasFreeDelivery(rows), total);
     const input: any = {
@@ -603,7 +610,7 @@ export class OrderService {
       deliveryOptions: body.deliveryOptions, note: body.note?.trim(), country: 'Bangladesh',
       orderFrom: 'Website', orderOrigin: 'website', attribution: body.attribution,
       carts: products.map((book) => String(book._id)),
-      cartData: rows.map((row) => ({ product: String(row.product._id), selectedQty: 1, cartType: 0, collectionSource: collection })),
+      cartData: rows.map((row) => ({ product: String(row.product._id), selectedQty: row.selectedQty, cartType: 0, collectionSource: collection })),
     };
     const order = await this.newOrderMake(input);
     if (collection === 'sahabi-series') applySahabiBundlePrice(order);
@@ -632,10 +639,13 @@ export class OrderService {
     if (!/^01[3-9]\d{8}$/.test(phone) || !body.name?.trim() || !body.shippingAddress?.trim()) {
       throw new BadRequestException('Enter your name, valid mobile number and full delivery address');
     }
-    const fingerprint = crypto.createHash('sha256').update(JSON.stringify([
+    const fingerprintData: any[] = [
       [...body.bookSlugs].sort(), phone, body.name.trim(), body.shippingAddress.trim(),
       body.paymentType, body.deliveryOptions, body.note || '',
-    ])).digest('hex');
+    ];
+    // Preserve existing one-copy retry fingerprints across the quantity rollout.
+    if (body.quantity !== undefined && body.quantity !== 1) fingerprintData.push(['quantity', body.quantity]);
+    const fingerprint = crypto.createHash('sha256').update(JSON.stringify(fingerprintData)).digest('hex');
     const saved = await this.orderModel.findOne({ collectionCheckoutRequestId: body.requestId }).select('+collectionCheckoutFingerprint');
     const existingResponse = (order: any) => {
       if (order.collectionCheckoutFingerprint !== fingerprint) throw new ConflictException('This request already belongs to a different order. Use the original details to retry.');

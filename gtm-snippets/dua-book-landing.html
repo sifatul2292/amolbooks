@@ -4,6 +4,7 @@
  * audience: everyday family readers · action: buy one book · pre-emit critique: P5 H5 E4 S5 R4 V5 */
 #ab-dua-landing {
  --color-paper:oklch(98% .012 85); --color-surface:oklch(94.5% .018 85); --color-ink:oklch(25% .025 155); --color-muted:oklch(44% .02 155); --color-accent:oklch(35% .07 155); --color-accent-hover:oklch(28% .055 155); --color-accent-ink:oklch(98% .012 85); --color-rule:oklch(85% .025 85); --color-hero:oklch(24% .035 157); --color-hero-stage:oklch(29% .035 157); --color-on-dark:oklch(98% .012 85); --color-dark-muted:oklch(84% .025 100); --color-gold:oklch(82% .07 85); --color-white:oklch(99.5% .005 85); --color-focus:oklch(58% .12 85); --color-error:oklch(43% .14 28); --color-shadow:oklch(12% .02 155 / .32);
+ --color-dua-arabic:oklch(39% .12 25); --color-dua-pronunciation:oklch(36% .08 255); --color-dua-meaning:oklch(35% .07 155); --color-offer-paper:oklch(95% .035 85); --color-offer-rule:oklch(71% .065 85);
  --font-display:"hind-siliguri","Hind Siliguri",sans-serif; --font-body:"hind-siliguri","Hind Siliguri",sans-serif; --font-arabic:"Times New Roman","Noto Naskh Arabic",serif;
  --space-xs:.5rem; --space-sm:.75rem; --space-md:1rem; --space-lg:1.5rem; --space-xl:2rem; --space-2xl:3rem; --space-3xl:4rem; --space-4xl:5rem; --radius-sm:.375rem; --radius-md:.75rem;
  color:var(--color-ink); background:var(--color-paper); font:400 17px/1.8 var(--font-body); overflow-x:clip;
@@ -84,9 +85,11 @@ body.ab-dua-page .ab-pdf-dialog { z-index:12000; }
 #ab-dua-landing .du-dua-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:var(--space-lg); margin-top:var(--space-xl); }
 #ab-dua-landing .du-dua-card { display:flex; flex-direction:column; padding:var(--space-lg); border:1px solid var(--color-rule); border-radius:var(--radius-md); background:var(--color-white); }
 #ab-dua-landing .du-dua-card h3 { font-size:21px; }
-#ab-dua-landing .du-arabic { font:400 30px/2 var(--font-arabic); color:var(--color-accent); text-align:right; overflow-wrap:anywhere; margin-block:var(--space-lg); }
+#ab-dua-landing .du-arabic { font:400 30px/2 var(--font-arabic); color:var(--color-dua-arabic); text-align:right; overflow-wrap:anywhere; margin-block:var(--space-lg); }
 #ab-dua-landing .du-dua-card dl > div + div { margin-top:var(--space-md); }
-#ab-dua-landing .du-dua-card dt { color:var(--color-accent); font-size:14px; font-weight:600; }
+#ab-dua-landing .du-dua-card dt { color:inherit; font-size:14px; font-weight:600; }
+#ab-dua-landing .du-pronunciation { color:var(--color-dua-pronunciation); }
+#ab-dua-landing .du-meaning { color:var(--color-dua-meaning); }
 #ab-dua-landing .du-dua-card dd { text-align:left; font-size:16px; }
 #ab-dua-landing .du-dua-source { color:var(--color-muted); font-size:13px; margin-top:auto; padding-top:var(--space-lg); }
 #ab-dua-landing .du-addon-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:var(--space-lg); margin-top:var(--space-xl); }
@@ -201,13 +204,34 @@ body.ab-dua-page .ab-pdf-dialog { z-index:12000; }
 #ab-dua-landing .du-reel figcaption{margin-top:var(--space-xs);font-size:13px;line-height:1.5;color:var(--color-muted);text-align:left}
 #ab-dua-landing .du-reel figcaption strong{display:block;color:var(--color-ink);font-size:16px;font-weight:600;margin-bottom:var(--space-xs)}
 #ab-dua-landing .du-reel[data-state=error] .du-reel-frame{border:1px solid var(--color-error)}
-#ab-dua-landing #du-addons{padding-block:var(--space-xl);background:var(--color-paper)}
-#ab-dua-landing .du-addon-offer{border-top:1px solid var(--color-rule)}
-#ab-dua-landing .du-addon-offer h2{font-size:clamp(24px,3vw,32px)}
-#ab-dua-landing .du-addon-offer .du-addon-grid{margin-top:var(--space-lg)}
-#ab-dua-landing .du-addon-offer .du-addon-card{grid-template-columns:72px minmax(0,1fr);gap:var(--space-sm);padding:var(--space-md)}
-#ab-dua-landing .du-addon-offer .du-addon-copy h3{font-size:20px}
-#ab-dua-landing .du-addon-preview{min-height:44px}
+/* Hallmark · component: Priyojon offer · editorial · inherited forest/ivory with warm gold emphasis */
+#ab-dua-landing #du-addons{padding:var(--space-2xl);margin-block:var(--space-xl);background:var(--color-offer-paper);border-block:2px solid var(--color-offer-rule);display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:var(--space-2xl);align-items:center}
+#ab-dua-landing .du-gift-kicker{color:var(--color-accent);font-size:14px;margin-bottom:var(--space-sm)}
+#ab-dua-landing .du-gift-copy h2{font-size:clamp(32px,4vw,48px);color:var(--color-accent)}
+#ab-dua-landing .du-gift-message{font-size:21px;line-height:1.9;margin-top:var(--space-md);max-width:44ch}
+#ab-dua-landing .du-gift-message strong{font-weight:600;color:var(--color-accent);text-decoration:underline;text-decoration-color:var(--color-offer-rule);text-underline-offset:5px}
+#ab-dua-landing .du-gift-note{font-size:14px;color:var(--color-muted);margin-top:var(--space-lg);max-width:55ch}
+#ab-dua-landing .du-gift-book{min-width:0;padding:var(--space-lg);background:var(--color-white);border-radius:var(--radius-md)}
+#ab-dua-landing .du-gift-book-info{display:grid;grid-template-columns:80px minmax(0,1fr);gap:var(--space-md);align-items:center;margin-bottom:var(--space-lg)}
+#ab-dua-landing .du-gift-book-info img{width:80px;height:auto;aspect-ratio:493/791;object-fit:contain}
+#ab-dua-landing .du-gift-book-info h3{font-size:22px}
+#ab-dua-landing .du-gift-book-info p{font-size:15px;color:var(--color-muted)}
+#ab-dua-landing .du-quantity-label{display:block;font-size:15px;font-weight:500;margin-bottom:var(--space-xs)}
+#ab-dua-landing .du-quantity{display:grid;grid-template-columns:48px minmax(0,1fr) 48px;gap:var(--space-xs)}
+#ab-dua-landing .du-quantity :is(button,input){min-height:48px;min-width:0;width:100%;border:1px solid var(--color-accent);border-radius:var(--radius-sm);font:inherit;background:var(--color-paper);color:var(--color-ink);text-align:center}
+#ab-dua-landing .du-quantity button{font-size:24px;cursor:pointer}
+#ab-dua-landing .du-quantity button:active{background:var(--color-surface)}
+#ab-dua-landing .du-quantity :is(button,input):disabled{cursor:not-allowed;opacity:.55}
+#ab-dua-landing .du-quantity input:focus-visible{outline:3px solid var(--color-focus);outline-offset:3px}
+#ab-dua-landing .du-quantity input[aria-invalid=true]{border-color:var(--color-error)}
+#ab-dua-landing .du-qty-help{min-height:1.8em;font-size:13px;color:var(--color-muted);margin-top:var(--space-xs)}
+#ab-dua-landing .du-qty-help.is-error{color:var(--color-error)}
+#ab-dua-landing .du-gift-total{display:flex;justify-content:space-between;gap:var(--space-sm);padding-top:var(--space-md);margin-top:var(--space-sm);border-top:1px solid var(--color-rule)}
+#ab-dua-landing .du-gift-total strong{font-size:22px;white-space:nowrap}
+#ab-dua-landing .du-gift-delivery{min-height:1.8em;font-size:15px;font-weight:500;color:var(--color-accent);margin-block:var(--space-xs) var(--space-md)}
+#ab-dua-landing .du-gift-book>.du-button{width:100%}
+@media(hover:hover){#ab-dua-landing .du-quantity button:not(:disabled):hover{background:var(--color-surface)}}
+@media(max-width:767px){#ab-dua-landing #du-addons{grid-template-columns:minmax(0,1fr);gap:var(--space-lg);padding:var(--space-lg) var(--space-md)}#ab-dua-landing .du-gift-message{font-size:19px}#ab-dua-landing .du-gift-book{padding:var(--space-md)}}
 #ab-dua-landing .du-checkout{--color-paper:oklch(93% .04 195);--color-surface:oklch(87% .045 195);--color-ink:oklch(25% .04 210);--color-muted:oklch(40% .04 210);--color-accent:oklch(34% .07 210);--color-accent-hover:oklch(27% .06 210);--color-rule:oklch(70% .06 195);--color-white:oklch(99% .008 90);--color-focus:oklch(61% .10 70);background:var(--color-paper);border-color:var(--color-accent);border-width:2px}
 #ab-dua-landing .du-checkout header{padding-bottom:var(--space-md);border-bottom:1px solid var(--color-rule)}
 #ab-dua-landing .du-checkout .du-checkout-summary{border:1px solid var(--color-rule)}
@@ -218,16 +242,12 @@ body.ab-dua-page .ab-pdf-dialog { z-index:12000; }
 (function(){
  'use strict';
  if(window.__amolDuaLanding)return;window.__amolDuaLanding=true;
- var SLUG='duwa bishhokosh',ID='699306ee0d6f5e6e26335390',root=null,product=null,loading=false,serial=0,buying=false,error='',viewed=false,failed=false,previousTitle=null,addonObserver=null,addonLoading=false,addonStarted=false,selected={},reelObserver=null;
+ var SLUG='duwa bishhokosh',ID='699306ee0d6f5e6e26335390',root=null,product=null,loading=false,serial=0,buying=false,error='',viewed=false,failed=false,previousTitle=null,selectedQuantity=1,quantityInvalid=false,reelObserver=null;
  var local=/^(localhost|127\.0\.0\.1|\[?::1\]?)$/.test(location.hostname)||/^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(location.hostname);
  var CATALOG=local?location.origin+'/storefront-catalog':'https://apisub.amolbooks.com/api',API=local?location.origin+'/api':'https://apisub.amolbooks.com/api',ASSETS=(local?location.origin+'/api':'https://apisub.amolbooks.com/api')+'/storefront-assets/';
  var TITLE='দুআ বিশ্বকোষ (আরবি উচ্চারণসহ) — দাম ও নমুনা | Amolbooks',PRODUCT_URL='/product-details/duwa%20bishhokosh';
- var ADDONS=[
-  {id:'699309020d6f5e6e263353ea',slug:'rukaiyah',title:'রুকইয়াহ',cover:'dua-addon-rukaiyah.v1.webp',width:300,height:450,description:'কুরআন ও সুন্নাহর আলোকে রুকইয়াহর নিয়ম-পদ্ধতি এবং জিন, জাদু ও বদনজর বিষয়ে আলোচনা।',product:null},
-  {id:'69d4b8c8f87b62b239b68b19',slug:'hisnulmuslim',title:'হিসনুল মুসলিম',cover:'dua-addon-hisnulmuslim.v1.webp',width:320,height:498,description:'দৈনন্দিন দুআ, ওযিফা ও রুকইয়াহর সংকলন। নিজের পাঠে কিংবা পরিবারের সঙ্গে শেখায় রাখতে পারেন।',product:null}
- ];
  var inlineFunnel={},inlineQuote=null,inlineQuoteKey='',inlineQuoteSerial=0,inlineQuoteTimer=null,inlineQuoteError='',inlineSending=false,inlineOrder=null,inlineDraft={},inlineEpsEnabled=false,inlineEpsChecked=false,inlineEpsLoading=false;
- try{inlineOrder=JSON.parse(sessionStorage.getItem('du-inline-order-v1')||'null');inlineDraft=JSON.parse(sessionStorage.getItem('du-inline-draft-v1')||'{}');if(inlineOrder&&inlineOrder.body)ADDONS.forEach(function(c){selected[c.id]=inlineOrder.body.bookSlugs.indexOf(c.slug)!==-1;});}catch(_){}
+ try{inlineOrder=JSON.parse(sessionStorage.getItem('du-inline-order-v1')||'null');inlineDraft=JSON.parse(sessionStorage.getItem('du-inline-draft-v1')||'{}');var storedQuantity=Number(inlineOrder&&inlineOrder.body?inlineOrder.body.quantity||1:inlineDraft.quantity||1);if(Number.isInteger(storedQuantity)&&storedQuantity>=1&&storedQuantity<=100)selectedQuantity=storedQuantity;}catch(_){}
  function reelHtml(){
   var clips=[['dua-book-preview','প্রচ্ছদ ও পাতার ঝলক'],['dua-book-contents','বিষয়ভিত্তিক সূচিপত্র'],['dua-book-pages','আরবি, উচ্চারণ ও অর্থ']];
   return '<section id="du-clips" class="du-shell du-clips" aria-labelledby="du-clips-title"><h2 id="du-clips-title">বইয়ের ভেতরে এক ঝলক</h2><p class="du-intro">প্রচ্ছদ, সূচিপত্র ও ভেতরের পাতা—চার সেকেন্ডের তিনটি শব্দহীন ভিডিও।</p><div class="du-clip-grid" role="region" aria-label="বইয়ের তিনটি ছোট ভিডিও। মোবাইলে পাশে সোয়াইপ করে দেখুন।" tabindex="0">'+clips.map(function(c){return '<figure class="du-reel" data-state="idle"><div class="du-reel-frame"><video data-du-reel data-title="'+c[1]+'" data-src="'+ASSETS+c[0]+'.v1.mp4" poster="'+ASSETS+c[0]+'-poster.v1.jpg" width="360" height="640" muted loop playsinline preload="none" aria-label="দুআ বিশ্বকোষ — '+c[1]+'; চার সেকেন্ডের শব্দহীন ভিডিও"></video><button type="button" class="du-reel-toggle" data-du-reel-toggle aria-label="'+c[1]+' চালান">▶ দেখুন</button></div><figcaption><strong>'+c[1]+'</strong><span data-du-reel-caption>৪ সেকেন্ড · শব্দহীন ভিডিও</span></figcaption></figure>';}).join('')+'</div></section>';
@@ -261,27 +281,36 @@ body.ab-dua-page .ab-pdf-dialog { z-index:12000; }
    {title:'সকল গুনাহ থেকে মাফ চাওয়া',arabic:'اللَّهُمَّ اغْفِرْ لِي مَا أَخْطَأْتُ وَمَا تَعَمَّدْتُ، وَمَا أَسْرَرْتُ وَمَا أَعْلَنْتُ، وَمَا جَهِلْتُ وَمَا تَعَمَّدْتُ',pronunciation:'আল্লা-হুম্মাগফিরলী মা- আখত্বা’তু, ওয়া মা- তা‘আম্মাদতু, ওয়া মা- আসরারতু, ওয়া মা- আ‘আলানতু, ওয়া মা- জাহিলতু ওয়া মা- তা‘আম্মাদতু।',meaning:'হে আল্লাহ! মাফ করে দিন যা আমি ভুলে করেছি আর যা ইচ্ছাকৃত করেছি, যা গোপনে করেছি আর যা করেছি প্রকাশ্যে, যা অজ্ঞতাবশত এবং জেনেশুনে করেছি।',page:null,photo:'IMG_8280.JPG'},
    {title:'বিপদ দূর করার দুআ',arabic:'مَا شَاءَ اللَّهُ، لَا قُوَّةَ إِلَّا بِاللَّهِ',pronunciation:'মা- শা-আল্লা-হু, লা- কুওয়াতা ইল্লা- বিল্লা-হ।',meaning:'আল্লাহ যা চান, সেটাই হয়। আল্লাহর তাওফিক ছাড়া কোনো শক্তি নেই।',page:401,photo:'IMG_8278.JPG'}
   ];
-  return '<section class="du-shell du-section du-examples"><h2>বইয়ের দুআ যেমনভাবে পাবেন</h2><p class="du-intro">আরবি দুআ, বাংলা উচ্চারণ ও অর্থ—বইয়ের নির্বাচিত চারটি দুআ দেখুন।</p><div class="du-dua-grid">'+duas.map(function(d){return '<article class="du-dua-card"><h3>'+d.title+'</h3><p class="du-arabic" lang="ar" dir="rtl">'+d.arabic+'</p><dl><div><dt>বাংলা উচ্চারণ</dt><dd>'+d.pronunciation+'</dd></div><div><dt>বাংলা অর্থ</dt><dd>'+d.meaning+'</dd></div></dl><p class="du-dua-source">দুআ বিশ্বকোষ'+(d.page?' · মুদ্রিত পৃষ্ঠা '+bn(d.page):'')+'</p></article>';}).join('')+'</div><div class="du-actions">'+preview('আরও নমুনা পড়ে দেখুন ↗')+'</div></section>';
+  return '<section class="du-shell du-section du-examples"><h2>বইয়ের দুআ যেমনভাবে পাবেন</h2><p class="du-intro">আরবি দুআ, বাংলা উচ্চারণ ও অর্থ—বইয়ের নির্বাচিত চারটি দুআ দেখুন।</p><div class="du-dua-grid">'+duas.map(function(d){return '<article class="du-dua-card"><h3>'+d.title+'</h3><p class="du-arabic" lang="ar" dir="rtl">'+d.arabic+'</p><dl><div class="du-pronunciation"><dt>বাংলা উচ্চারণ</dt><dd>'+d.pronunciation+'</dd></div><div class="du-meaning"><dt>বাংলা অর্থ</dt><dd>'+d.meaning+'</dd></div></dl><p class="du-dua-source">দুআ বিশ্বকোষ'+(d.page?' · মুদ্রিত পৃষ্ঠা '+bn(d.page):'')+'</p></article>';}).join('')+'</div><div class="du-actions">'+preview('আরও নমুনা পড়ে দেখুন ↗')+'</div></section>';
  }
- function chosen(){return product?[product].concat(ADDONS.filter(function(c){return selected[c.id]&&available(c.product);}).map(function(c){return c.product;})):[];}
- function addonsHtml(){return '<section id="du-addons" class="du-shell du-section du-addon-offer"><h2>ফ্রি ডেলিভারি পেতে এই দুটি বই যোগ করুন</h2><p class="du-intro">দুআ বিশ্বকোষের সঙ্গে রুকইয়াহ ও হিসনুল মুসলিম—তিনটি বই একসঙ্গে নিলে ডেলিভারি ফ্রি। বই দুটি নেওয়া সম্পূর্ণ ঐচ্ছিক।</p><div class="du-addon-grid" data-du-addon-grid></div><p class="du-addon-status" data-du-addon-status role="status" aria-live="polite"></p><button type="button" class="du-button du-button--quiet" data-du-addon-retry hidden>আবার চেষ্টা করুন</button></section>';}
-
- function renderAddons(){
-  if(!root)return;var grid=root.querySelector('[data-du-addon-grid]');if(!grid)return;
-  grid.innerHTML=ADDONS.map(function(c){var book=c.product,ready=book&&available(book);return '<article class="du-addon-card" data-du-selected="'+String(!!selected[c.id])+'"><div class="du-addon-cover"><img src="'+ASSETS+c.cover+'" alt="'+esc(c.title)+' বইয়ের আসল প্রচ্ছদ" width="'+c.width+'" height="'+c.height+'" loading="lazy" decoding="async"></div><div class="du-addon-copy"><h3>'+esc(c.title)+'</h3><p class="du-addon-price">'+(book?money(price(book)):addonStarted&&!addonLoading?'তথ্য পাওয়া যায়নি':'মূল্য আনা হচ্ছে…')+'</p><p>'+c.description+'</p>'+(book&&book.pdfFile?preview('একটু পড়ে দেখুন ↗','du-addon-preview',book):'<span class="du-addon-preview-note">'+(book?'নমুনা এখন পাওয়া যাচ্ছে না':'নমুনা আনা হচ্ছে…')+'</span>')+'</div><label class="du-addon-select"><input type="checkbox" data-du-addon="'+c.id+'" '+(selected[c.id]?'checked ':'')+(!ready||buying?'disabled ':'')+'><span>'+(!book?'বইয়ের তথ্য আনা হচ্ছে':!ready?'এখন স্টকে নেই':'অর্ডারের সঙ্গে '+esc(c.title)+' নেব')+'</span></label></article>';}).join('');
-  var failed=addonStarted&&!addonLoading&&ADDONS.some(function(c){return !c.product;});root.querySelector('[data-du-addon-status]').textContent=failed?'কিছু বইয়ের তথ্য পাওয়া যায়নি। মূল বইটি অর্ডার করতে পারবেন।':'';root.querySelector('[data-du-addon-retry]').hidden=!failed;
+ function chosen(){return product?[product]:[];}
+ function maxCopies(){return product&&product.trackQuantity===true?Math.max(1,Math.min(100,Math.floor(Number(product.quantity)||0))):100;}
+ function giftOfferHtml(){return '<section id="du-addons" class="du-shell du-section du-gift-offer" aria-labelledby="du-gift-title"><div class="du-gift-copy"><p class="du-gift-kicker">নিজের জন্য এক কপি · প্রিয়জনের জন্য আরেক কপি</p><h2 id="du-gift-title">প্রিয়জন অফার</h2><p class="du-gift-message">দুআ বিশ্বকোষ বই <strong>একের অধিক</strong> নিলে <strong>ডেলিভারি চার্জ একদম ফ্রি</strong>, নিজে পড়ুন এবং আপনার <strong>প্রিয়জনকে উপহার দিন</strong></p><p class="du-gift-note">আপনার উপহারকৃত বইটি পড়ে যে আমল করবে, আপনার জন্য সেটি সাদাকায়ে জারিয়া হয়ে যাবে, ইনশাআল্লাহ</p></div><div class="du-gift-book"><div class="du-gift-book-info"><img src="'+ASSETS+'dua-cover.v1.webp" width="493" height="791" alt="দুআ বিশ্বকোষ বইয়ের প্রচ্ছদ" loading="lazy"><div><h3>দুআ বিশ্বকোষ</h3><p>প্রতি কপি <strong>'+money(price())+'</strong></p>'+preview('একটু পড়ে দেখুন','du-link')+'</div></div><label class="du-quantity-label" for="du-copy-quantity">কত কপি নেবেন?</label><div class="du-quantity"><button type="button" data-du-qty-step="-1" aria-label="এক কপি কমান">−</button><input id="du-copy-quantity" data-du-qty-input type="number" inputmode="numeric" min="1" max="'+maxCopies()+'" step="1" value="'+selectedQuantity+'" aria-describedby="du-qty-help"><button type="button" data-du-qty-step="1" aria-label="এক কপি বাড়ান">+</button></div><p id="du-qty-help" class="du-qty-help" role="status" aria-live="polite"></p><div class="du-gift-total"><span data-du-copy-count></span><strong data-du-copy-total></strong></div><p class="du-gift-delivery" data-du-gift-delivery role="status" aria-live="polite"></p><button class="du-button" type="button" data-du-buy>অর্ডার করুন →</button></div></section>';}
+ function syncQuantity(){
+  if(!root||!product)return;var input=root.querySelector('[data-du-qty-input]');if(!input)return;
+  var locked=inlineLocked()||!available();if(!inlineLocked()&&selectedQuantity>maxCopies())quantityInvalid=true;
+  input.max=maxCopies();input.disabled=locked;if(!quantityInvalid&&input.value!==String(selectedQuantity))input.value=selectedQuantity;
+  input.setAttribute('aria-invalid',String(quantityInvalid));
+  root.querySelector('[data-du-qty-step="-1"]').disabled=locked||selectedQuantity<=1;
+  root.querySelector('[data-du-qty-step="1"]').disabled=locked||selectedQuantity>=maxCopies();
+  root.querySelector('#du-qty-help').textContent=quantityInvalid?'১ থেকে '+bn(maxCopies())+' এর মধ্যে পূর্ণ কপি সংখ্যা দিন।':!available()?'এই মুহূর্তে বইটি স্টকে নেই।':'আপনার পছন্দমতো ১–'+bn(maxCopies())+' কপি নিতে পারেন।';
+  root.querySelector('#du-qty-help').classList.toggle('is-error',quantityInvalid);
+  root.querySelector('[data-du-copy-count]').textContent=bn(selectedQuantity)+' কপির মূল্য';root.querySelector('[data-du-copy-total]').textContent=money(price()*selectedQuantity);
+  root.querySelector('[data-du-gift-delivery]').textContent=quantityInvalid?'সঠিক কপি সংখ্যা বেছে নিন।':selectedQuantity>=2?'ডেলিভারি ফ্রি — প্রিয়জন অফার চালু':'আরও ১টি কপি নিলেই ডেলিভারি ফ্রি';
  }
- function loadAddons(){
-  if(addonLoading||!active()||ADDONS.every(function(c){return !!c.product;}))return;addonLoading=true;addonStarted=true;var version=serial;renderAddons();
-  Promise.all(ADDONS.map(function(c){if(c.product)return Promise.resolve();return fetch(CATALOG+'/product/get-by-slug/'+encodeURIComponent(c.slug),{credentials:'omit',cache:'no-store'}).then(function(r){if(!r.ok)throw Error('addon');return r.json();}).then(function(result){if(version!==serial||!active())return;var book=result.data;if(!book||String(book._id)!==c.id||book.slug!==c.slug)throw Error('addon');c.product=book;}).catch(function(){/* An unavailable optional book never blocks the main book. */});})).then(function(){if(version!==serial||!active())return;addonLoading=false;renderAddons();syncSummary();syncButtons();});
+ function setQuantity(value){
+  if(inlineLocked()||!available())return;var input=root.querySelector('[data-du-qty-input]'),number=Number(value);
+  quantityInvalid=!Number.isInteger(number)||number<1||number>maxCopies();
+  if(!quantityInvalid){selectedQuantity=number;inlineDraft=inlineFields();saveInline();}
+  syncQuantity();syncSummary();syncButtons();
  }
- function observeAddons(){if(addonObserver)addonObserver.disconnect();var target=root.querySelector('#du-addons');if(!target)return;if(!('IntersectionObserver' in window)){loadAddons();return;}addonObserver=new IntersectionObserver(function(entries){if(entries.some(function(entry){return entry.isIntersecting;})){addonObserver.disconnect();if(!addonStarted)loadAddons();}},{rootMargin:'500px 0px'});addonObserver.observe(target);}
  function syncSummary(){
-  if(!root||!product)return;var items=chosen(),total=items.reduce(function(sum,book){return sum+price(book);},0),extra=items.length-1;
-  var sticky=root.querySelector('[data-du-sticky-price]');if(sticky)sticky.textContent=money(total);
-  root.querySelector('[data-du-sticky-caption]').textContent=extra===2?'৩টি বই · ফ্রি ডেলিভারি':extra?bn(items.length)+'টি বই · ডেলিভারি চার্জ প্রযোজ্য':'ডেলিভারি চার্জ প্রযোজ্য';
-  root.querySelector('[data-du-selection-note]').textContent=extra?'সঙ্গে আরও '+bn(extra)+'টি বই · নির্বাচিত বইয়ের মোট '+money(total):'';
-  var list=root.querySelector('[data-du-selection]'),html=items.map(function(book){return '<li><span>'+esc(book.name)+'</span><span>'+money(price(book))+'</span></li>';}).join('');if(list.innerHTML!==html)list.innerHTML=html;
+  if(!root||!product)return;syncQuantity();var total=price()*selectedQuantity;
+  root.querySelector('[data-du-sticky-price]').textContent=money(total);
+  root.querySelector('[data-du-sticky-caption]').textContent=bn(selectedQuantity)+'টি বই · '+(selectedQuantity>=2?'ফ্রি ডেলিভারি':'ডেলিভারি চার্জ প্রযোজ্য');
+  root.querySelector('[data-du-selection-note]').textContent=bn(selectedQuantity)+' কপি · বইয়ের মোট '+money(total);
+  var items=inlineLocked()&&inlineOrder.quote?inlineOrder.quote.items:[{item_name:product.name,price:price(),quantity:selectedQuantity}];
+  var list=root.querySelector('[data-du-selection]'),html=items.map(function(item){return '<li><span>'+esc(item.item_name)+' × '+bn(item.quantity)+'</span><span>'+money(item.price*item.quantity)+'</span></li>';}).join('');if(list.innerHTML!==html)list.innerHTML=html;
   updateInlineCheckout();
  }
  function active(){return location.pathname==='/product-list'&&new URLSearchParams(location.search).get('collection')==='dua-bishwokosh';}
@@ -294,25 +323,25 @@ body.ab-dua-page .ab-pdf-dialog { z-index:12000; }
  function buyButton(){return '<button class="du-button" type="button" data-du-buy>অর্ডার করুন →</button>';}
  function priceHtml(){var pay=price(),regular=Number(product.salePrice)||0;return '<div class="du-price"><strong>'+money(pay)+'</strong>'+(regular>pay?'<s>'+money(regular)+'</s><span class="du-saving">সাশ্রয় '+money(regular-pay)+'</span>':'')+'</div>';}
  function render(){
-  root.innerHTML='<section class="du-hero"><div class="du-shell du-hero-grid"><div class="du-hero-intro"><p class="du-kicker">দুআ বিশ্বকোষ · আরবি উচ্চারণসহ</p><h1>দুআ বিশ্বকোষ।<br><span>এবার অর্থ বুঝে।</span></h1><h2 class="du-hero-subtitle">১২০০ দুআ এক সাথে একই বইতে</h2></div><div class="du-showcase"><figure class="du-cover"><img src="'+ASSETS+'dua-cover.v1.webp" alt="দুআ বিশ্বকোষ — দারুল ফালাহ প্রকাশিত আসল প্রচ্ছদ" width="493" height="791" fetchpriority="high" decoding="async"></figure><div class="du-showcase-meta"><div><strong>'+bn(product.totalPages||672)+' পৃষ্ঠা</strong><span>হার্ডকভার সংকলন</span></div><div><strong>বাংলা উচ্চারণ ও অর্থসহ</strong><span>আরবি পাঠের সঙ্গে এক মলাটে</span></div></div></div><div class="du-hero-offer">'+priceHtml()+'<p class="du-selection-note" data-du-selection-note></p><div class="du-actions">'+buyButton()+preview('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 5c-3-2-6-2-9-1v15c3-1 6-1 9 1 3-2 6-2 9-1V4c-3-1-6-1-9 1Zm0 0v15"/></svg>একটু পড়ে দেখুন ↗','du-button du-sample-cta')+'</div><p class="du-sample-hint">কেনার আগে বইয়ের ভেতরের পাতা পড়ুন</p><p class="du-order-note">হাতে পেয়ে টাকা দিন · তিনটি বই একসঙ্গে নিলে ফ্রি ডেলিভারি</p><p class="du-status" data-du-status role="status" aria-live="polite"></p></div></div></section>'+
+  root.innerHTML='<section class="du-hero"><div class="du-shell du-hero-grid"><div class="du-hero-intro"><p class="du-kicker">দুআ বিশ্বকোষ · আরবি উচ্চারণসহ</p><h1>দুআ বিশ্বকোষ।<br><span>এবার অর্থ বুঝে।</span></h1><h2 class="du-hero-subtitle">১২০০ দুআ এক সাথে একই বইতে</h2></div><div class="du-showcase"><figure class="du-cover"><img src="'+ASSETS+'dua-cover.v1.webp" alt="দুআ বিশ্বকোষ — দারুল ফালাহ প্রকাশিত আসল প্রচ্ছদ" width="493" height="791" fetchpriority="high" decoding="async"></figure><div class="du-showcase-meta"><div><strong>'+bn(product.totalPages||672)+' পৃষ্ঠা</strong><span>হার্ডকভার সংকলন</span></div><div><strong>বাংলা উচ্চারণ ও অর্থসহ</strong><span>আরবি পাঠের সঙ্গে এক মলাটে</span></div></div></div><div class="du-hero-offer">'+priceHtml()+'<p class="du-selection-note" data-du-selection-note></p><div class="du-actions">'+buyButton()+preview('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 5c-3-2-6-2-9-1v15c3-1 6-1 9 1 3-2 6-2 9-1V4c-3-1-6-1-9 1Zm0 0v15"/></svg>একটু পড়ে দেখুন ↗','du-button du-sample-cta')+'</div><p class="du-sample-hint">কেনার আগে বইয়ের ভেতরের পাতা পড়ুন</p><p class="du-order-note">হাতে পেয়ে টাকা দিন · একাধিক কপি নিলে ফ্রি ডেলিভারি</p><p class="du-status" data-du-status role="status" aria-live="polite"></p></div></div></section>'+
   reelHtml()+examplesHtml()+
   '<section class="du-band du-section"><div class="du-shell du-video-layout"><div class="du-video-frame"><button type="button" data-du-video aria-label="দুআ বিশ্বকোষ নিয়ে মাওলানা আবদুল্লাহ আল মাসউদের ভিডিও দেখুন"><img src="'+ASSETS+'dua-video-poster.v1.webp" alt="দারুল ফালাহর ভিডিওতে দুআ বিশ্বকোষ নিয়ে মাওলানা আবদুল্লাহ আল মাসউদ" width="480" height="360" loading="lazy" decoding="async"><span class="du-play" aria-hidden="true">▶</span></button></div><div><h2>বইটি সম্পর্কে<br>শুনুন, তারপর সিদ্ধান্ত নিন।</h2></div></div></section>'+
   '<section class="du-band du-section"><div class="du-shell"><h2>ভেতরের পাতাই বলুক বাকি কথা।</h2><p class="du-intro">কেনার আগে সূচিপত্র, লেখার আকার ও পাঠের বিন্যাস দেখুন। নমুনায় চাপলে পুরো প্রকাশিত স্যাম্পল পড়তে পারবেন।</p><div class="du-gallery">'+preview('<img src="'+ASSETS+'dua-sample-prayer.v1.webp" alt="আরবি দুআ, বাংলা উচ্চারণ, অর্থ ও সূত্রের আসল পাতা" width="760" height="1175" loading="lazy" decoding="async"><h3>আরবি, উচ্চারণ ও অর্থ এক পাতায়</h3><span>মুদ্রিত পৃষ্ঠা ৯২ · নমুনা পড়ুন ↗</span>','')+preview('<img src="'+ASSETS+'dua-sample-contents.v1.webp" alt="প্রাত্যহিক দুআ ও সালাতের যিকিরের সূচিপত্র" width="712" height="1100" loading="lazy" decoding="async"><h3>দরকারের বিষয়টি খুঁজে নিন</h3><span>বিষয়ভিত্তিক সূচিপত্র · নমুনা পড়ুন ↗</span>','')+preview('<img src="'+ASSETS+'dua-sample-worry.v1.webp" alt="দুশ্চিন্তা থেকে মুক্তি চাওয়ার দুআ, অর্থ ও উচ্চারণের আসল পাতা" width="760" height="1175" loading="lazy" decoding="async"><h3>দুআর সঙ্গে বুঝুন তার অর্থ</h3><span>মুদ্রিত পৃষ্ঠা ১৫৪ · নমুনা পড়ুন ↗</span>','')+'</div></div></section>'+
   '<section class="du-shell du-section du-library"><div><h2>১২০০ দুআর এই বইটি সংগ্রহ করুন আপনার পুরো পরিবারের জন্য</h2></div><dl><div><dt>বই</dt><dd>দুআ বিশ্বকোষ</dd></div><div><dt>সংস্করণ</dt><dd>আরবি উচ্চারণসহ</dd></div><div><dt>প্রকাশনী</dt><dd>'+esc(product.publisher&&product.publisher.name||'দারুল ফালাহ')+'</dd></div><div><dt>পৃষ্ঠা</dt><dd>'+bn(product.totalPages||672)+'</dd></div><div><dt>বাঁধাই</dt><dd>'+esc(product.currentVersion||'হার্ডকভার')+'</dd></div><div><dt>দুআ ও যিকির</dt><dd>প্রায় ১২০০</dd></div></dl></section>'+
   '<section class="du-band du-section"><div class="du-shell du-faq"><h2>আপনার প্রশ্নের উত্তর</h2><details><summary>আরবি সাবলীলভাবে পড়তে না পারলেও কি পড়তে পারব?</summary><p>এই সংস্করণে আরবির সঙ্গে বাংলা উচ্চারণ ও অর্থ রয়েছে। নমুনা পড়ে নিজের জন্য সুবিধাজনক কি না দেখে নিন। শুদ্ধ আরবি উচ্চারণ শেখার জন্য অভিজ্ঞ কারও সহায়তা নেওয়া ভালো।</p></details><details><summary>প্রায় ১২০০টি কি শুধু দুআ?</summary><p>প্রকাশনীর বর্ণনা অনুযায়ী সংখ্যাটি দুআ ও যিকির মিলিয়ে প্রায় ১২০০। দুআর আদব, আমল ও মাসনুন ওজিফার আলোচনাও রয়েছে।</p></details><details><summary>বইটি কাদের জন্য?</summary><p>দৈনন্দিন দুআ ও যিকির বিষয় ধরে পড়তে চান, আরবির সঙ্গে বাংলা অর্থ মিলিয়ে বুঝতে চান, কিংবা পরিবারের সঙ্গে শিখতে চান—তাঁদের জন্য এই সংকলন বিবেচনা করতে পারেন। আগে নমুনাটি দেখে নিন।</p></details><details><summary>ডেলিভারি ও পেমেন্ট কীভাবে হবে?</summary><p>এই পেজের ফর্মেই নাম, মোবাইল নম্বর ও ঠিকানা দিয়ে অর্ডার করুন। ডেলিভারিসহ মোট মূল্য আগে দেখবেন। ক্যাশ অন ডেলিভারি অথবা চালু থাকলে অনলাইন পেমেন্ট বেছে নিতে পারবেন।</p></details></div></section>'+
-  addonsHtml()+'<section id="du-order" class="du-shell du-section du-order"><div><h2>আপনার ঘরেও থাকুক<br>দুআর এই সংগ্রহ।</h2><p class="du-intro">নিজে পড়ুন, অর্থ বুঝুন, পরিবারের সঙ্গে শিখুন। সিদ্ধান্তের আগে ভেতরটা দেখে নিতে চাইলে নমুনাটি খোলা আছে আপনার জন্য।</p><a class="du-source" href="'+PRODUCT_URL+'">সাধারণ প্রোডাক্ট পেজ দেখুন ↗</a></div>'+inlineCheckoutHtml()+'</section><aside class="du-mobile" aria-label="দুআ বিশ্বকোষ অর্ডার"><div><strong data-du-sticky-price>'+money(price())+'</strong><small data-du-sticky-caption>ডেলিভারি চার্জ প্রযোজ্য</small></div>'+buyButton()+'</aside>';
-  if(previousTitle===null)previousTitle=document.title;document.title=TITLE;renderAddons();observeAddons();setupReel();syncSummary();syncButtons();trackView();if(inlineOrder)loadAddons();
+  giftOfferHtml()+'<section id="du-order" class="du-shell du-section du-order"><div><h2>আপনার ঘরেও থাকুক<br>দুআর এই সংগ্রহ।</h2><p class="du-intro">নিজে পড়ুন, অর্থ বুঝুন, পরিবারের সঙ্গে শিখুন। সিদ্ধান্তের আগে ভেতরটা দেখে নিতে চাইলে নমুনাটি খোলা আছে আপনার জন্য।</p><a class="du-source" href="'+PRODUCT_URL+'">সাধারণ প্রোডাক্ট পেজ দেখুন ↗</a></div>'+inlineCheckoutHtml()+'</section><aside class="du-mobile" aria-label="দুআ বিশ্বকোষ অর্ডার"><div><strong data-du-sticky-price>'+money(price())+'</strong><small data-du-sticky-caption>ডেলিভারি চার্জ প্রযোজ্য</small></div>'+buyButton()+'</aside>';
+  if(previousTitle===null)previousTitle=document.title;document.title=TITLE;setupReel();syncSummary();syncButtons();trackView();
  }
  function trackView(){if(viewed||window.__amolAnalyticsDisabled)return;viewed=true;window.dataLayer=window.dataLayer||[];window.dataLayer.push({ecommerce:null});window.dataLayer.push({event:'view_item',ecommerce:{currency:'BDT',value:price(),items:[{item_id:ID,item_name:product.name,price:price(),quantity:1,item_list_id:'dua-bishwokosh',item_list_name:'দুআ বিশ্বকোষ — বিশেষ সংগ্রহ'}]}});}
  function syncButtons(){
   if(!root||!product)return;
-  buying=inlineLocked();var ready=available(),disabled=!ready||buying,busy=String(buying),label=buying?'অপেক্ষা করুন':!available()?'এখন স্টকে নেই':'অর্ডার করুন →';
+  buying=inlineLocked();var ready=available()&&!quantityInvalid,disabled=!ready||buying,busy=String(buying),label=buying?'অপেক্ষা করুন':!available()?'এখন স্টকে নেই':'অর্ডার করুন →';
   root.querySelectorAll('[data-du-buy]').forEach(function(b){if(b.disabled!==disabled)b.disabled=disabled;if(b.getAttribute('aria-busy')!==busy)b.setAttribute('aria-busy',busy);if(b.textContent!==label)b.textContent=label;});
-  root.querySelectorAll('[data-du-addon]').forEach(function(input){var config=ADDONS.find(function(c){return c.id===input.getAttribute('data-du-addon');});var disabled=buying||!config||!available(config.product);if(input.disabled!==disabled)input.disabled=disabled;});
+  syncQuantity();
   var status=root.querySelector('[data-du-status]');if(status&&status.textContent!==error)status.textContent=error;updateInlineCheckout();
  }
  function state(){root.innerHTML='<div class="du-shell du-state"><h1>দুআ বিশ্বকোষ</h1><p class="du-intro" role="status">'+(failed?'বইয়ের তথ্য এই মুহূর্তে পাওয়া যায়নি। আবার চেষ্টা করুন।':'বইয়ের বর্তমান তথ্য আনা হচ্ছে…')+'</p>'+(failed?'<div class="du-actions"><button type="button" class="du-button" data-du-retry>আবার চেষ্টা করুন</button><a href="'+PRODUCT_URL+'">প্রোডাক্ট পেজ দেখুন ↗</a></div>':'')+'</div>';}
- function cleanup(){if(reelObserver)reelObserver.disconnect();reelObserver=null;if(root)root.querySelectorAll('[data-du-reel]').forEach(function(video){video.pause();video.removeAttribute('src');video.load();});inlineQuoteSerial++;clearTimeout(inlineQuoteTimer);inlineQuoteKey='';inlineQuote=null;if(addonObserver)addonObserver.disconnect();addonObserver=null;addonStarted=false;addonLoading=false;selected={};ADDONS.forEach(function(c){c.product=null;});if(previousTitle!==null&&document.title===TITLE)document.title=previousTitle;previousTitle=null;if(root)root.remove();root=null;product=null;loading=false;serial++;buying=false;error='';viewed=false;failed=false;document.documentElement.classList.remove('ab-dua-page');document.body.classList.remove('ab-dua-page');}
+ function cleanup(){if(reelObserver)reelObserver.disconnect();reelObserver=null;if(root)root.querySelectorAll('[data-du-reel]').forEach(function(video){video.pause();video.removeAttribute('src');video.load();});inlineQuoteSerial++;clearTimeout(inlineQuoteTimer);inlineQuoteKey='';inlineQuote=null;if(previousTitle!==null&&document.title===TITLE)document.title=previousTitle;previousTitle=null;if(root)root.remove();root=null;product=null;loading=false;serial++;buying=false;error='';viewed=false;failed=false;document.documentElement.classList.remove('ab-dua-page');document.body.classList.remove('ab-dua-page');}
  function update(){
   if(active()&&!inlineEpsChecked)loadPaymentConfig();
   if(!active()){if(root||loading)cleanup();return;}
@@ -322,15 +351,15 @@ body.ab-dua-page .ab-pdf-dialog { z-index:12000; }
   loading=true;var version=++serial;
   fetch(CATALOG+'/product/get-by-slug/'+encodeURIComponent(SLUG),{credentials:'omit',cache:'no-store'}).then(function(r){if(!r.ok)throw Error('product');return r.json();}).then(function(result){if(version!==serial||!active())return;var p=result.data;if(!p||String(p._id)!==ID||p.slug!==SLUG||!p.pdfFile)throw Error('book');product=p;render();}).catch(function(){if(version!==serial||!active())return;failed=true;state();}).finally(function(){if(version===serial)loading=false;});
  }
- document.addEventListener('change',function(e){var input=e.target;if(!active()||!input.matches||!input.matches('#ab-dua-landing [data-du-addon]'))return;var id=input.getAttribute('data-du-addon'),config=ADDONS.find(function(c){return c.id===id;});if(buying||!config||!available(config.product)){input.checked=!!selected[id];return;}selected[id]=input.checked;var card=input.closest('.du-addon-card');if(card)card.setAttribute('data-du-selected',String(input.checked));syncSummary();});
+ document.addEventListener('input',function(e){if(active()&&e.target.matches&&e.target.matches('#ab-dua-landing [data-du-qty-input]'))setQuantity(e.target.value);});
  window.addEventListener('pageshow',function(e){if(e.persisted&&active()){buying=false;error='';syncButtons();}});
  document.addEventListener('click',function(e){
   var b=e.target.closest&&e.target.closest('#ab-dua-landing button');if(!b||!active())return;
   if(b.hasAttribute('data-du-reel-toggle')){toggleReel(b);return;}
-  if(b.hasAttribute('data-du-addon-retry')){loadAddons();return;}
+  if(b.hasAttribute('data-du-qty-step')){setQuantity(selectedQuantity+Number(b.getAttribute('data-du-qty-step')));return;}
   if(b.hasAttribute('data-du-retry')){failed=false;state();update();return;}
   if(b.hasAttribute('data-du-video')){var frame=document.createElement('iframe');frame.src='https://www.youtube-nocookie.com/embed/DkzXILgLH10?autoplay=1';frame.title='দুআ বিশ্বকোষ নিয়ে মাওলানা আবদুল্লাহ আল মাসউদের আলোচনা';frame.allow='autoplay; encrypted-media; picture-in-picture';frame.allowFullscreen=true;frame.referrerPolicy='strict-origin-when-cross-origin';b.replaceWith(frame);return;}
-  if(!b.hasAttribute('data-du-buy')||inlineSending||!available())return;if(b.hasAttribute('data-du-submit-inline')&&inlineForm())inlineForm().requestSubmit();else if(!inlineLocked())openInlineCheckout();
+  if(!b.hasAttribute('data-du-buy')||inlineSending||!available()||quantityInvalid)return;if(b.hasAttribute('data-du-submit-inline')&&inlineForm())inlineForm().requestSubmit();else if(!inlineLocked())openInlineCheckout();
  });
  function inlineLocked(){return inlineSending||!!(inlineOrder&&(inlineOrder.pending||inlineOrder.saved));}
  function saveInline(){try{sessionStorage.setItem('du-inline-order-v1',JSON.stringify(inlineOrder));sessionStorage.setItem('du-inline-draft-v1',JSON.stringify(inlineDraft));}catch(_){}}
@@ -338,8 +367,8 @@ body.ab-dua-page .ab-pdf-dialog { z-index:12000; }
   return '<aside class="du-summary du-checkout" id="du-checkout" aria-label="অর্ডার ফর্ম"><header><p class="du-small">আপনার বই, আপনার ঠিকানায়</p><h2>এখানেই অর্ডার করুন</h2><p class="du-small">নির্বাচিত বই ও মোট মূল্য দেখে তথ্য দিন।</p></header><ul data-du-selection></ul><form id="du-checkout-form" aria-describedby="du-checkout-message"><div class="du-checkout-grid"><label><span>আপনার নাম</span><input name="name" autocomplete="name" required maxlength="100" value="'+esc(inlineDraft.name||'')+'"></label><label><span>মোবাইল নম্বর</span><input name="phoneNo" type="tel" inputmode="tel" autocomplete="tel" required maxlength="25" placeholder="01XXXXXXXXX" value="'+esc(inlineDraft.phoneNo||'')+'"></label><label class="du-wide"><span>পূর্ণ ঠিকানা — এলাকা, উপজেলা ও জেলাসহ</span><textarea name="shippingAddress" autocomplete="street-address" required maxlength="1000" rows="3">'+esc(inlineDraft.shippingAddress||'')+'</textarea></label><label class="du-wide"><span>নির্দেশনা (ঐচ্ছিক)</span><input name="note" maxlength="500" value="'+esc(inlineDraft.note||'')+'"></label></div><fieldset data-du-delivery-options><legend>ডেলিভারি এলাকা</legend><label><input type="radio" name="deliveryOptions" value="1" '+(inlineDraft.deliveryOptions==='1'?'checked':'')+'>ঢাকা সিটির ভেতরে</label><label><input type="radio" name="deliveryOptions" value="2" '+(inlineDraft.deliveryOptions!=='1'?'checked':'')+'>ঢাকা সিটির বাইরে</label></fieldset><fieldset><legend>পেমেন্ট পদ্ধতি</legend><label><input type="radio" name="paymentType" value="cash_on_delivery" '+(inlineDraft.paymentType!=='online_payment'?'checked':'')+'><span>ক্যাশ অন ডেলিভারি<small>বই হাতে পেয়ে টাকা দিন</small></span></label><label data-du-online-payment><input type="radio" name="paymentType" value="online_payment" '+(inlineDraft.paymentType==='online_payment'?'checked':'')+'><span>অনলাইন পেমেন্ট<small data-du-online-note>বিকাশ / নগদ / রকেট · নিরাপদ পেমেন্ট</small></span></label></fieldset><div class="du-checkout-summary" data-du-checkout-total aria-live="polite"></div><p class="du-small">এই অর্ডারে নোটবুক উপহার নেই।</p><button class="du-button du-submit" type="submit" disabled>অর্ডার নিশ্চিত করুন →</button><button class="du-link" type="button" data-du-requote hidden>হিসাব আবার দেখুন</button></form><p id="du-checkout-message" class="du-checkout-message" data-du-checkout-message role="status" aria-live="polite"></p><button class="du-button" type="button" data-du-pay hidden>পেমেন্ট করুন →</button><button class="du-button du-button--quiet" type="button" data-du-check-payment hidden>পেমেন্টের অবস্থা দেখুন</button><a class="du-link" data-du-order-link hidden>অর্ডারের বিস্তারিত দেখুন →</a></aside>';
  }
  function inlineForm(){return document.getElementById('du-checkout-form');}
- function inlineFields(){var form=inlineForm(),data={};if(form)new FormData(form).forEach(function(value,key){data[key]=String(value);});return data;}
- function inlineQuoteBody(){var fields=inlineFields();return {collection:'dua-bishwokosh',bookSlugs:chosen().map(function(b){return b.slug;}),shippingAddress:(fields.shippingAddress||'').trim(),deliveryOptions:fields.deliveryOptions||'2'};}
+ function inlineFields(){var form=inlineForm(),data={};if(form)new FormData(form).forEach(function(value,key){data[key]=String(value);});data.quantity=String(selectedQuantity);return data;}
+ function inlineQuoteBody(){var fields=inlineFields();return {collection:'dua-bishwokosh',bookSlugs:chosen().map(function(b){return b.slug;}),quantity:selectedQuantity,shippingAddress:(fields.shippingAddress||'').trim(),deliveryOptions:fields.deliveryOptions||'2'};}
  function inlineMessage(text,error){var el=document.querySelector('[data-du-checkout-message]');if(el){el.textContent=text;el.classList.toggle('is-error',!!error);}}
  async function inlineRequest(path,body){
   var response=await fetch(API+path,{method:body?'POST':'GET',headers:{'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined,credentials:'omit',cache:'no-store'});
@@ -355,14 +384,14 @@ body.ab-dua-page .ab-pdf-dialog { z-index:12000; }
   form.querySelectorAll('input,textarea').forEach(function(input){input.disabled=inlineLocked()||(input.name==='paymentType'&&input.value==='online_payment'&&!inlineEpsEnabled);});
   var body=inlineQuoteBody(),key=JSON.stringify(body),items=chosen();
   form.querySelector('[data-du-delivery-options]').hidden=false;
-  if(!items.length){inlineQuote=null;inlineQuoteSerial++;inlineQuoteKey='';}
+  if(!items.length||quantityInvalid){inlineQuote=null;inlineQuoteSerial++;inlineQuoteKey='';}
   else if(key!==inlineQuoteKey&&!inlineLocked()){
    inlineQuoteKey=key;inlineQuote=null;inlineQuoteError='';var serial=++inlineQuoteSerial;clearTimeout(inlineQuoteTimer);
    inlineQuoteTimer=setTimeout(function(){inlineRequest('/order/collection-quote',body).then(function(data){if(serial!==inlineQuoteSerial)return;if(!data||!Number.isFinite(data.grandTotal))throw Error('হিসাব পাওয়া যায়নি');inlineQuote=data;updateInlineCheckout();if(document.activeElement&&document.activeElement.closest('#du-checkout-form'))trackInlineFunnel('begin_checkout_stape');}).catch(function(error){if(serial!==inlineQuoteSerial)return;inlineQuoteError='হিসাব পাওয়া যায়নি। আবার চেষ্টা করুন।';updateInlineCheckout();});},250);
   }
   var totalMarkup=inlineQuote?'<div><span>বইয়ের মূল্য</span><span>'+money(inlineQuote.bookTotal)+'</span></div><div><span>ডেলিভারি</span><span>'+(inlineQuote.deliveryCharge===0?'ফ্রি':money(inlineQuote.deliveryCharge))+'</span></div><div><strong>সর্বমোট</strong><strong>'+money(inlineQuote.grandTotal)+'</strong></div>':esc(!items.length?'বই বেছে নিন।':inlineQuoteError||'বর্তমান মূল্য ও ডেলিভারি হিসাব করা হচ্ছে…');var totalNode=form.querySelector('[data-du-checkout-total]');if(totalNode.innerHTML!==totalMarkup)totalNode.innerHTML=totalMarkup;
   form.querySelector('[data-du-requote]').hidden=!inlineQuoteError;
-  var submit=form.querySelector('[type=submit]');submit.disabled=inlineSending||(!inlineQuote&&!(inlineOrder&&inlineOrder.pending))||!items.length||!available();
+  var submit=form.querySelector('[type=submit]');submit.disabled=inlineSending||(!inlineQuote&&!(inlineOrder&&inlineOrder.pending))||!items.length||!available()||quantityInvalid;
   updateInlineSticky();
   submit.textContent=inlineSending?'অর্ডার পাঠানো হচ্ছে…':inlineOrder&&inlineOrder.pending?'আগের অর্ডারটি যাচাই করুন':inlineQuote?'অর্ডার করুন · '+money(inlineQuote.grandTotal):'অর্ডার নিশ্চিত করুন';
  }
@@ -372,11 +401,10 @@ body.ab-dua-page .ab-pdf-dialog { z-index:12000; }
   var rect=form.getBoundingClientRect(),inside=!form.hidden&&rect.top<innerHeight-150&&rect.bottom>0;
   button.toggleAttribute('data-du-submit-inline',inside);
   if(inside){button.disabled=inlineSending||form.querySelector('[type=submit]').disabled;button.textContent=inlineSending?'অর্ডার পাঠানো হচ্ছে…':'অর্ডার নিশ্চিত করুন';root.querySelector('[data-du-sticky-caption]').textContent='ডেলিভারিসহ মোট';if(inlineQuote)root.querySelector('.du-mobile [data-du-sticky-price]').textContent=money(inlineQuote.grandTotal);}
-  else{button.disabled=inlineLocked()||!chosen().length||!available();button.textContent=available()?'অর্ডার করুন →':'এখন স্টকে নেই';root.querySelector('[data-du-sticky-caption]').textContent=chosen().length===3?'৩টি বই · ফ্রি ডেলিভারি':chosen().length.toLocaleString('bn-BD')+'টি বই · ডেলিভারি চার্জ প্রযোজ্য';root.querySelector('.du-mobile [data-du-sticky-price]').textContent=money(chosen().reduce(function(sum,b){return sum+price(b);},0));}
+  else{button.disabled=inlineLocked()||!chosen().length||!available()||quantityInvalid;button.textContent=available()?'অর্ডার করুন →':'এখন স্টকে নেই';root.querySelector('[data-du-sticky-caption]').textContent=bn(selectedQuantity)+'টি বই · '+(selectedQuantity>=2?'ফ্রি ডেলিভারি':'ডেলিভারি চার্জ প্রযোজ্য');root.querySelector('.du-mobile [data-du-sticky-price]').textContent=money(price()*selectedQuantity);}
  }
  window.addEventListener('scroll',updateInlineSticky,{passive:true});
  function openInlineCheckout(){
-  loadAddons();
   var host=document.getElementById('du-checkout');if(!host||!chosen().length)return;
   host.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth',block:'start'});
   trackInlineFunnel('begin_checkout_stape');
@@ -423,7 +451,7 @@ body.ab-dua-page .ab-pdf-dialog { z-index:12000; }
  }
  async function submitInlineOrder(event){
   event.preventDefault();if(inlineSending||inlineOrder&&inlineOrder.saved)return;
-  var form=inlineForm();if(!(inlineOrder&&inlineOrder.pending)&&!form.reportValidity())return;
+  var form=inlineForm();if(!(inlineOrder&&inlineOrder.pending)&&(quantityInvalid||!form.reportValidity()))return;
   if(!(inlineOrder&&inlineOrder.pending)){
    if(!inlineQuote)return;
    var fields=inlineFields(),digits=fields.phoneNo.replace(/[০-৯]/g,function(d){return String('০১২৩৪৫৬৭৮৯'.indexOf(d));}).replace(/\D/g,'');

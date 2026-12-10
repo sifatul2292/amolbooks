@@ -65,3 +65,6 @@
 
 /* Poro checkout: scoped forest header and cream fields. */
 #ab-poro-landing .pr-checkout{--color-paper:oklch(96% .018 155);--color-surface:oklch(91% .025 155);--color-white:oklch(99.5% .008 85);--color-ink:oklch(25% .035 160);--color-muted:oklch(42% .035 160);--color-rule:oklch(70% .035 155);--color-accent:oklch(32% .055 160);--color-accent-hover:oklch(25% .045 160);--color-accent-ink:oklch(98% .012 85);--color-focus:oklch(49% .15 250);--color-header-muted:oklch(87% .025 155);}
+
+/* Dua reading samples and Priyojon offer inherit the landing typography. */
+#ab-dua-landing{--color-dua-arabic:oklch(39% .12 25); --color-dua-pronunciation:oklch(36% .08 255); --color-dua-meaning:oklch(35% .07 155); --color-offer-paper:oklch(95% .035 85); --color-offer-rule:oklch(71% .065 85);}

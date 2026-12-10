@@ -64,10 +64,10 @@ export function hasFreeDeliveryBookSet(items: any[]): boolean {
 }
 
 export function hasFreeDeliveryDuaSet(items: any[]): boolean {
-  const slugs = (Array.isArray(items) ? items : [])
-    .filter((item) => item && item.cartType !== 1 && hasQuantity(item))
-    .map((item) => item.product?.slug);
-  return DUA_COLLECTION_SLUGS.every((slug) => slugs.includes(slug));
+  const copies = (Array.isArray(items) ? items : [])
+    .filter((item) => item && item.cartType !== 1 && hasQuantity(item) && item.product?.slug === DUA_COLLECTION_SLUGS[0])
+    .reduce((sum, item) => sum + Number(item.selectedQty), 0);
+  return copies >= 2;
 }
 
 export function hasFreeDelivery(items: any[]): boolean {

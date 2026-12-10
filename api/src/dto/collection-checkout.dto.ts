@@ -1,6 +1,6 @@
 import {
   ArrayMaxSize, ArrayMinSize, ArrayUnique, IsArray, IsIn, IsNotEmpty,
-  IsNumber, IsObject, IsOptional, IsString, Matches, MaxLength, Min,
+  IsInt, IsNumber, IsObject, IsOptional, IsString, Matches, Max, MaxLength, Min,
 } from 'class-validator';
 import { JAHANGIR_CHECKOUT_SLUGS, SEERAT_COLLECTION_SLUGS } from '../shared/utils/package-free-delivery.util';
 import { SAHABI_COLLECTION_SLUGS } from '../shared/utils/sahabi-collection.util';
@@ -18,6 +18,13 @@ export class CollectionQuoteDto {
   @ArrayUnique()
   @IsIn([...JAHANGIR_CHECKOUT_SLUGS, ...SAHABI_COLLECTION_SLUGS, ...SEERAT_COLLECTION_SLUGS, ...PORO_COLLECTION_SLUGS, ...DUA_COLLECTION_SLUGS], { each: true })
   bookSlugs: string[];
+
+  // Copy count of the main Dua book; other collections retain one copy per title.
+  @IsOptional()
+  @IsInt()
+  @Min(1)
+  @Max(100)
+  quantity?: number;
 
   @IsString()
   @MaxLength(1000)
