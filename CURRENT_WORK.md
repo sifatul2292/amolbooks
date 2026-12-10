@@ -1,3 +1,8 @@
+## Remove Poro review footer link (2026-12-10)
+
+- Removed the publisher source-link footer beneath the review strip at the owner's request. Kept the existing review source description, screenshots and all media/checkout behavior. Refreshed the localhost:3009 preview and verified its installed snippet contains no publisher footer link. API_BASE is unchanged.
+- Snippet syntax, focused whitespace check and API build pass. Lint retains the existing ignored-source-glob failure. Restored/hash-verified all pre-existing generated API/UI-root files; preserved unrelated local work. Publishing the focused change on the existing Sunday branch.
+
 ## Poro book photos, external reader reviews and compressed clips (2026-12-10)
 
 - Added all six real book-page photos and all six published review screenshots from https://somokalin.com/step/poro-series/. Optimized WebP assets total 577,234 bytes, with original wording/marks preserved, explicit publisher attribution and no claim that these are verified Amolbooks purchases. Photos open at full size; reviews use a keyboard-focusable swipe strip with full-size links. Dimensions and lazy loading prevent unnecessary initial image traffic. Recorded source URLs, image dimensions/checksums and video cut provenance in poro-media.v1.json.
