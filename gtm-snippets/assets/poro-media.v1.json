@@ -1,0 +1,127 @@
+{
+  "reference": "https://somokalin.com/step/poro-series/",
+  "retrievedOn": "2026-12-10",
+  "note": "Review screenshots reproduced as published, with original marks and wording. These are external reviews, not verified Amolbooks purchases.",
+  "images": [
+    {
+      "file": "poro-photo-1.v1.webp",
+      "source": "https://somokalin.com/wp-content/uploads/2026/09/Poro-BP1.jpg",
+      "width": 650,
+      "height": 650,
+      "bytes": 64536,
+      "sha256": "8f85aefac385a3067032cc3447d28019416e3856c05649987f7dc2f4bad6f8e7"
+    },
+    {
+      "file": "poro-photo-2.v1.webp",
+      "source": "https://somokalin.com/wp-content/uploads/2026/09/Poro-BP2.jpg",
+      "width": 650,
+      "height": 650,
+      "bytes": 69248,
+      "sha256": "cd5d0f5e861919b35394c204e73b74ed5a284a54ba73de969f5d22160b2eab76"
+    },
+    {
+      "file": "poro-photo-3.v1.webp",
+      "source": "https://somokalin.com/wp-content/uploads/2026/09/Poro-BP3.jpg",
+      "width": 650,
+      "height": 650,
+      "bytes": 69732,
+      "sha256": "35b23678cfaeae0a9d183b72c31bec5ad271c7a689bf4e3b45c7d9ed9ba84d87"
+    },
+    {
+      "file": "poro-photo-4.v1.webp",
+      "source": "https://somokalin.com/wp-content/uploads/2026/09/Poro-BP4.jpg",
+      "width": 650,
+      "height": 650,
+      "bytes": 89730,
+      "sha256": "589975c670a47a05d36e99b6b2cb7c326f2c967532e2d829982ad812b23b0ccd"
+    },
+    {
+      "file": "poro-photo-5.v1.webp",
+      "source": "https://somokalin.com/wp-content/uploads/2026/09/Poro-BP5.jpg",
+      "width": 650,
+      "height": 650,
+      "bytes": 65696,
+      "sha256": "9788b14422fae43866ff07a64696f9b4386f2155df4b21a90215f9fbf39c1aae"
+    },
+    {
+      "file": "poro-photo-6.v1.webp",
+      "source": "https://somokalin.com/wp-content/uploads/2026/09/Poro-BP6.jpg",
+      "width": 650,
+      "height": 650,
+      "bytes": 63758,
+      "sha256": "c4491ecbc1fa8a37c14ff5d8f2865f38e35afa62d50dbf8759bb247f82d8f5ac"
+    },
+    {
+      "file": "poro-review-1.v1.webp",
+      "source": "https://somokalin.com/wp-content/uploads/2026/09/Poro-R1.jpg",
+      "width": 650,
+      "height": 650,
+      "bytes": 26802,
+      "sha256": "f0110381ccb1a4996b672ac131c5f0eaf70805d04ad389362a7eb6295e115f91"
+    },
+    {
+      "file": "poro-review-2.v1.webp",
+      "source": "https://somokalin.com/wp-content/uploads/2026/09/Poro-R2.jpg",
+      "width": 650,
+      "height": 650,
+      "bytes": 18176,
+      "sha256": "155c0c7efa81ba1c8bbb92587ef2132b94454d9fd34c1c873d7ffc64e404dd38"
+    },
+    {
+      "file": "poro-review-3.v1.webp",
+      "source": "https://somokalin.com/wp-content/uploads/2026/09/Poro-R3.jpg",
+      "width": 650,
+      "height": 650,
+      "bytes": 17156,
+      "sha256": "7f3cd9169ff9737fc8d24c0729b3c3d2e65ab756c52a59c80e86363466c408fd"
+    },
+    {
+      "file": "poro-review-4.v1.webp",
+      "source": "https://somokalin.com/wp-content/uploads/2026/09/Poro-R4.jpg",
+      "width": 650,
+      "height": 650,
+      "bytes": 20582,
+      "sha256": "37e4ba39b98e63447d563fb7a2ecd9c45a2609df11659a9c1369e736d8d7e328"
+    },
+    {
+      "file": "poro-review-5.v1.webp",
+      "source": "https://somokalin.com/wp-content/uploads/2026/09/Poro-R5.jpg",
+      "width": 650,
+      "height": 650,
+      "bytes": 38478,
+      "sha256": "b8796f28ce5d749733508935462f37b48d39ac5e103f84fba32c6115b154436e"
+    },
+    {
+      "file": "poro-review-6.v1.webp",
+      "source": "https://somokalin.com/wp-content/uploads/2026/09/Poro-R6.jpg",
+      "width": 650,
+      "height": 650,
+      "bytes": 33340,
+      "sha256": "5ca141a8d52bcb9797a92d6016bfaf75688f8d582ceda0d469547b476010dcd5"
+    }
+  ],
+  "videoSource": "Owner-supplied 20261210_142354.mp4; original remains untracked.",
+  "clips": [
+    {
+      "file": "poro-clip-1.v1.mp4",
+      "startSeconds": 12,
+      "durationSeconds": 5,
+      "audio": false,
+      "bytes": 244742
+    },
+    {
+      "file": "poro-clip-2.v1.mp4",
+      "startSeconds": 46,
+      "durationSeconds": 5,
+      "audio": false,
+      "bytes": 301844
+    },
+    {
+      "file": "poro-clip-3.v1.mp4",
+      "startSeconds": 65,
+      "durationSeconds": 5,
+      "audio": false,
+      "bytes": 286130
+    }
+  ]
+}

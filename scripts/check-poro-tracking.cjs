@@ -29,8 +29,9 @@ module.exports = async function check({service,Orders,Products,config,shipping})
     analyticsService:{trackServerContainerEvent:async(event,payload)=>{serverPurchases.push({event,payload});return {accepted:true};}},
   });
   async function setup(options={}) {
-    const context=await browser.newContext({viewport:{width:390,height:844}}), errors=[], requests=[];
+    const context=await browser.newContext({viewport:{width:390,height:844},reducedMotion:options.reducedMotion?'reduce':'no-preference'}), errors=[], requests=[];
     const state={payment:'unpaid',gateway:null,failGateway:false,loseResponse:false,failOrder:false,failQuote:false,enabled:options.enabled!==false,cartWrites:0};
+    if(options.saveData)await context.addInitScript(()=>Object.defineProperty(navigator,'connection',{value:{saveData:true},configurable:true}));
     await context.addInitScript(() => {
       localStorage.setItem('Amolbooks_USER_CART_1',JSON.stringify([{product:'000000000000000000000001',selectedQty:2}]));
       window.fbq=(...args)=>{if(args[2]==='Purchase'){const a=JSON.parse(sessionStorage.getItem('fixture-meta')||'[]');a.push(args);sessionStorage.setItem('fixture-meta',JSON.stringify(a));}};
@@ -96,7 +97,28 @@ module.exports = async function check({service,Orders,Products,config,shipping})
   }
   async function release(page) {await page.evaluate(()=>{window.__amolGtmReady=true;window.dispatchEvent(new Event('amol-gtm-ready'));});}
   try {
-    let t=await setup();
+    let t=await setup({reducedMotion:true});
+    assert.equal(await t.page.locator('.pr-photo-grid img').count(),6);
+    assert.equal(await t.page.locator('.pr-reviews img').count(),6);
+    assert.equal(await t.page.locator('[data-pr-reel]').count(),3);
+    await t.page.locator('.pr-clips').scrollIntoViewIfNeeded();
+    assert.equal(await t.page.locator('[data-pr-reel][src]').count(),0,'Reduced motion waits for explicit play');
+    await t.page.locator('[data-pr-reel-toggle]').first().click();
+    await t.page.waitForFunction(()=>!document.querySelector('[data-pr-reel]').paused);
+    assert.equal(await t.page.locator('[data-pr-reel]').first().evaluate(v=>v.videoWidth),360);
+    await t.page.locator('[data-pr-reel-toggle]').first().click();
+    assert.equal(await t.page.locator('[data-pr-reel]').first().evaluate(v=>v.paused),true);
+    for(const width of [320,390,768,1440]){await t.page.setViewportSize({width,height:900});assert.equal(await t.page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true,'Media fits '+width);}
+    await t.page.locator('.pr-photo-grid').scrollIntoViewIfNeeded();
+    await t.page.waitForFunction(()=>[...document.querySelectorAll('.pr-photo-grid img')].every(i=>i.complete&&i.naturalWidth>0));
+    await t.page.locator('.pr-reviews').scrollIntoViewIfNeeded();
+    assert.equal(await t.page.locator('.pr-reviews a').first().getAttribute('target'),'_blank');
+    await t.page.waitForFunction(()=>document.querySelector('.pr-reviews img').naturalWidth===650);
+    const photo=t.page.locator('.pr-photo-grid a').first();const opened=t.page.waitForEvent('popup');await photo.click();const imageTab=await opened;await imageTab.waitForLoadState();assert.match(imageTab.url(),/poro-photo-1.v1.webp$/);await imageTab.close();
+    await t.context.close();
+    t=await setup({saveData:true});await t.page.locator('.pr-clips').scrollIntoViewIfNeeded();assert.equal(await t.page.locator('[data-pr-reel][src]').count(),0,'Save-Data waits for explicit play');await t.context.close();
+    t=await setup();await t.page.locator('.pr-clips').scrollIntoViewIfNeeded();await t.page.waitForFunction(()=>!document.querySelector('[data-pr-reel]').paused);await t.page.locator('.pr-hero').scrollIntoViewIfNeeded();await t.page.waitForFunction(()=>[...document.querySelectorAll('[data-pr-reel]')].every(v=>v.paused));await t.context.close();
+    t=await setup();
     const initial=(await events(t.page)).filter(e=>e.event==='view_item');assert.equal(initial.length,1);assert.equal(initial[0].ecommerce.value,1280);assert.equal(initial[0].ecommerce.items[0].item_id,config.books[0].id);
     assert.equal(await t.page.locator('.pr-fan img').count(),5);assert.equal(await t.page.locator('.pr-author img').getAttribute('width'),'145');assert.equal(await t.page.locator('[data-pr-online-payment] input').isEnabled(),true);
     await t.page.locator('.pr-nav a').click();await t.page.locator('.pr-book-sample').last().waitFor();
