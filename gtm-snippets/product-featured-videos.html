@@ -11,9 +11,8 @@
 #ab-product-videos video { display:block; width:100%; height:100%; object-fit:contain; }
 #ab-product-videos .ab-video-controls { position:absolute; bottom:8px; left:8px; right:8px; display:flex; gap:6px; justify-content:space-between; }
 #ab-product-videos button { min-width:44px; min-height:36px; border:1px solid #ffffff66; border-radius:5px; background:#142b21e8; color:#fff; padding:6px 10px; font:inherit; font-size:12px; line-height:1.4; cursor:pointer; touch-action:manipulation; }
-#ab-product-videos button:focus-visible,#ab-product-videos a:focus-visible { outline:3px solid #d9b756; outline-offset:3px; }
+#ab-product-videos button:focus-visible { outline:3px solid #d9b756; outline-offset:3px; }
 #ab-product-videos figcaption { font-size:14px; margin-top:8px; }
-#ab-product-videos .ab-video-full { display:inline-block; margin-top:14px; font-size:14px; color:#285d3e; text-decoration:underline; }
 #ab-product-videos .ab-video-error { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:18px; color:white; text-align:center; background:#173a2be8; font-size:14px; }
 #ab-product-videos [hidden] { display:none !important; }
 @media(max-width:767px) {
@@ -33,7 +32,6 @@
   var local = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) || /^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(location.hostname);
   var API_BASE = local ? location.origin + '/api' : 'https://apisub.amolbooks.com/api';
   var MEDIA_BASE = API_BASE + '/storefront-assets/story-of-muhammad/';
-  var FULL_REEL = 'https://drive.google.com/file/d/1xaYNTitT0R7G1OeL8RCRPARz__1wsOBq/view';
   var CLIPS = [
     { file:'book-preview', title:'বইটি এক ঝলকে' },
     { file:'inside-the-book', title:'বইয়ের ভেতরের পাতায়' },
@@ -84,7 +82,7 @@
     var area = document.querySelector('app-product-details app-product-details-area');
     if (!area || !area.parentNode) return;
     section = document.createElement('section'); section.id = 'ab-product-videos'; section.setAttribute('aria-labelledby','ab-product-videos-title');
-    section.innerHTML = '<h2 id="ab-product-videos-title">বইটি দেখুন ভিডিওতে</h2><p class="ab-video-intro">বইয়ের প্রচ্ছদ ও ভেতরের পাতার ছোট্ট ঝলক। শব্দ শুনতে “শব্দ চালু” চাপুন।</p><div class="ab-video-row"></div><a class="ab-video-full" href="' + FULL_REEL + '" target="_blank" rel="noopener">পুরো ভিডিওটি দেখুন ↗</a>';
+    section.innerHTML = '<h2 id="ab-product-videos-title">বইটি দেখুন ভিডিওতে</h2><p class="ab-video-intro">বইয়ের প্রচ্ছদ ও ভেতরের পাতার ছোট্ট ঝলক। শব্দ শুনতে “শব্দ চালু” চাপুন।</p><div class="ab-video-row"></div>';
     var row = section.querySelector('.ab-video-row');
     CLIPS.forEach(function (clip) {
       var figure = document.createElement('figure');

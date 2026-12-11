@@ -1,3 +1,8 @@
+## Remove featured-video source link (2026-12-12)
+
+- Removed the “পুরো ভিডিওটি দেখুন ↗” link below the product-page video row at the owner's request, along with its unused URL/style. Kept all three clips and playback controls intact. Updated the asset note; API_BASE remains unchanged (local-origin `/api`, production `https://apisub.amolbooks.com/api`).
+- Verification: browser reload confirms zero source links and all three clips/play controls remain; featured-video regression and API build pass. Lint retains the pre-existing ignored-source-glob failure. Publishing the focused follow-up on the Sunday branch.
+
 ## Product-page featured videos on Sunday release (2026-12-12)
 
 - Moved this task to the authoritative Sunday worktree/branch `codex/rollback-sunday-20260927` at the owner's request. The cancelled landing redesign is excluded. Only adds a compact video row after the existing product area at `/product-details/the-story-of-muhammad`; native product content, URL, purchase controls, description and reviews remain intact.
