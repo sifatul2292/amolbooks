@@ -1,3 +1,4 @@
+import { AMOL_COLLECTION_SLUGS } from '../shared/utils/amol-collection.util';
 import {
   ArrayMaxSize, ArrayMinSize, ArrayUnique, IsArray, IsIn, IsNotEmpty,
   IsInt, IsNumber, IsObject, IsOptional, IsString, Matches, Max, MaxLength, Min,
@@ -9,17 +10,17 @@ import { PORO_COLLECTION_SLUGS } from '../shared/utils/poro-collection.util';
 
 export class CollectionQuoteDto {
   @IsOptional()
-  @IsIn(['abdullah-jahangir', 'sahabi-series', 'seerat-sunnah', 'poro-series', 'dua-bishwokosh'])
+  @IsIn(['abdullah-jahangir', 'sahabi-series', 'seerat-sunnah', 'poro-series', 'dua-bishwokosh', 'amol-bissokosh'])
   collection?: string;
 
   @IsArray()
   @ArrayMinSize(1)
   @ArrayMaxSize(11)
   @ArrayUnique()
-  @IsIn([...JAHANGIR_CHECKOUT_SLUGS, ...SAHABI_COLLECTION_SLUGS, ...SEERAT_COLLECTION_SLUGS, ...PORO_COLLECTION_SLUGS, ...DUA_COLLECTION_SLUGS], { each: true })
+  @IsIn([...JAHANGIR_CHECKOUT_SLUGS, ...SAHABI_COLLECTION_SLUGS, ...SEERAT_COLLECTION_SLUGS, ...PORO_COLLECTION_SLUGS, ...DUA_COLLECTION_SLUGS, ...AMOL_COLLECTION_SLUGS], { each: true })
   bookSlugs: string[];
 
-  // Copy count of the main Dua book; other collections retain one copy per title.
+  // Copy count of the main Dua or Amol book; other collections retain one copy per title.
   @IsOptional()
   @IsInt()
   @Min(1)

@@ -9,6 +9,7 @@ export const OrderSchema = new mongoose.Schema(
       required: true,
       unique: true,
     },
+    collectionCheckoutCollection: { type: String },
     collectionCheckoutRequestId: { type: String },
     collectionCheckoutFingerprint: { type: String, select: false },
     name: {

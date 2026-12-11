@@ -1,3 +1,4 @@
+import { AMOL_COLLECTION_SLUGS } from '../../shared/utils/amol-collection.util';
 import { DUA_COLLECTION_SLUGS } from '../../shared/utils/dua-collection.util';
 import { PORO_COLLECTION_SLUGS } from '../../shared/utils/poro-collection.util';
 import { SEERAT_COLLECTION_SLUGS } from '../../shared/utils/package-free-delivery.util';
@@ -485,8 +486,8 @@ export class PaymentService implements OnApplicationBootstrap {
   epsResultUrl(order: any, outcome: EpsOutcome): string {
     const id = encodeURIComponent(String(order?._id || ''));
     if (order?.collectionCheckoutRequestId) {
-      const collection = order.orderedItems?.some((item) => DUA_COLLECTION_SLUGS.includes(item.slug)) ? 'dua-bishwokosh' : order.orderedItems?.some((item) => PORO_COLLECTION_SLUGS.includes(item.slug)) ? 'poro-series' : order.orderedItems?.some((item) => SAHABI_COLLECTION_SLUGS.includes(item.slug))
-        ? 'sahabi-series' : order.orderedItems?.some((item) => SEERAT_COLLECTION_SLUGS.includes(item.slug)) ? 'seerat-sunnah' : 'abdullah-jahangir';
+      const collection = order.collectionCheckoutCollection || (order.orderedItems?.some((item) => AMOL_COLLECTION_SLUGS.includes(item.slug)) ? 'amol-bissokosh' : order.orderedItems?.some((item) => DUA_COLLECTION_SLUGS.includes(item.slug)) ? 'dua-bishwokosh' : order.orderedItems?.some((item) => PORO_COLLECTION_SLUGS.includes(item.slug)) ? 'poro-series' : order.orderedItems?.some((item) => SAHABI_COLLECTION_SLUGS.includes(item.slug))
+        ? 'sahabi-series' : order.orderedItems?.some((item) => SEERAT_COLLECTION_SLUGS.includes(item.slug)) ? 'seerat-sunnah' : 'abdullah-jahangir');
       return outcome === 'paid'
         ? `${this.storefrontUrl()}/checkout/order-success/${id}?payment=paid&collection=${collection}`
         : `${this.storefrontUrl()}${collection === 'sahabi-series' ? '/sahabi-series?' : `/product-list?collection=${collection}&`}order=${id}&payment=${outcome}`;

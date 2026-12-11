@@ -1,3 +1,4 @@
+import { AMOL_COLLECTION_SLUGS } from '../../../shared/utils/amol-collection.util';
 import { DUA_COLLECTION_SLUGS } from '../../../shared/utils/dua-collection.util';
 import { PORO_COLLECTION_SLUGS } from '../../../shared/utils/poro-collection.util';
 import { SAHABI_COLLECTION_SLUGS, applySahabiBundlePrice } from '../../../shared/utils/sahabi-collection.util';
@@ -585,19 +586,19 @@ export class OrderService {
   private async prepareCollection(body: CollectionQuoteDto & Partial<CollectionCheckoutDto>) {
     const slugs = body.bookSlugs;
     const collection = body.collection || 'abdullah-jahangir';
-    const allowedSlugs = collection === 'dua-bishwokosh' ? DUA_COLLECTION_SLUGS : collection === 'poro-series' ? PORO_COLLECTION_SLUGS : collection === 'sahabi-series' ? SAHABI_COLLECTION_SLUGS : collection === 'seerat-sunnah' ? SEERAT_COLLECTION_SLUGS : JAHANGIR_CHECKOUT_SLUGS;
-    if (!Array.isArray(slugs) || !slugs.length || !['abdullah-jahangir', 'sahabi-series', 'seerat-sunnah', 'poro-series', 'dua-bishwokosh'].includes(collection) || (collection === 'dua-bishwokosh' && !slugs.includes(DUA_COLLECTION_SLUGS[0])) || (collection === 'poro-series' && !slugs.includes(PORO_COLLECTION_SLUGS[0])) || slugs.length > allowedSlugs.length || new Set(slugs).size !== slugs.length || slugs.some((slug) => !allowedSlugs.includes(slug))) {
+    const allowedSlugs = collection === 'amol-bissokosh' ? [...AMOL_COLLECTION_SLUGS, DUA_COLLECTION_SLUGS[0]] : collection === 'dua-bishwokosh' ? [...DUA_COLLECTION_SLUGS, AMOL_COLLECTION_SLUGS[0]] : collection === 'poro-series' ? PORO_COLLECTION_SLUGS : collection === 'sahabi-series' ? SAHABI_COLLECTION_SLUGS : collection === 'seerat-sunnah' ? SEERAT_COLLECTION_SLUGS : JAHANGIR_CHECKOUT_SLUGS;
+    if (!Array.isArray(slugs) || !slugs.length || !['abdullah-jahangir', 'sahabi-series', 'seerat-sunnah', 'poro-series', 'dua-bishwokosh', 'amol-bissokosh'].includes(collection) || (collection === 'amol-bissokosh' && !slugs.includes(AMOL_COLLECTION_SLUGS[0])) || (collection === 'dua-bishwokosh' && !slugs.includes(DUA_COLLECTION_SLUGS[0])) || (collection === 'poro-series' && !slugs.includes(PORO_COLLECTION_SLUGS[0])) || slugs.length > allowedSlugs.length || new Set(slugs).size !== slugs.length || slugs.some((slug) => !allowedSlugs.includes(slug))) {
       throw new BadRequestException('Select books from this collection');
     }
     const quantity = body.quantity === undefined ? 1 : body.quantity;
-    if ((body.quantity !== undefined && collection !== 'dua-bishwokosh') || !Number.isInteger(quantity) || quantity < 1 || quantity > 100) {
+    if ((body.quantity !== undefined && !['dua-bishwokosh', 'amol-bissokosh'].includes(collection)) || !Number.isInteger(quantity) || quantity < 1 || quantity > 100) {
       throw new BadRequestException('Select a valid whole copy quantity from 1 to 100');
     }
     const products = await this.productModel.find({ slug: { $in: slugs } }).lean();
     if (products.length !== slugs.length || products.some((book) => book.status !== 'publish' || (book.trackQuantity === true && !(Number(book.quantity) > 0)))) {
       throw new BadRequestException('A selected book is no longer available. Please refresh the selection.');
     }
-    const rows = slugs.map((slug) => ({ product: products.find((book) => book.slug === slug), selectedQty: collection === 'dua-bishwokosh' && slug === DUA_COLLECTION_SLUGS[0] ? quantity : 1, cartType: 0 }));
+    const rows = slugs.map((slug) => ({ product: products.find((book) => book.slug === slug), selectedQty: (collection === 'dua-bishwokosh' && slug === DUA_COLLECTION_SLUGS[0]) || (collection === 'amol-bissokosh' && slug === AMOL_COLLECTION_SLUGS[0]) ? quantity : 1, cartType: 0 }));
     if (rows.some((row) => row.product.trackQuantity === true && row.selectedQty > Number(row.product.quantity))) {
       throw new BadRequestException('The selected quantity exceeds available stock. Please choose fewer copies.');
     }
@@ -662,7 +663,7 @@ export class OrderService {
       if (Math.abs(order.grandTotal - body.expectedTotal) > 0.009) {
         throw new ConflictException('The price or delivery charge changed. Review the refreshed total and submit again.');
       }
-      const prepared = { ...order, collectionCheckoutRequestId: body.requestId, collectionCheckoutFingerprint: fingerprint };
+      const prepared = { ...order, collectionCheckoutCollection: body.collection || 'abdullah-jahangir', collectionCheckoutRequestId: body.requestId, collectionCheckoutFingerprint: fingerprint };
       try {
         const response = await this.addOrder(input, req, prepared);
         return { ...response, data: { ...response.data, grandTotal: order.grandTotal, deliveryCharge: order.deliveryCharge, paymentType: order.paymentType } };
@@ -6280,6 +6281,7 @@ export class OrderService {
     addIncompleteOrderDto: AddIncompleteOrderDto,
   ): Record<string, any> {
     const dto = addIncompleteOrderDto as Record<string, any>;
+    const pricedFreeDelivery = dto.deliveryCharge === 0 && Number(dto.subTotal) > 0 && Number(dto.grandTotal) > 0 && Array.isArray(dto.orderedItems) && dto.orderedItems.length > 0;
     return OrderService.INCOMPLETE_ORDER_MERGE_FIELDS.reduce(
       (patch, field) => {
         const incoming = dto?.[field];
@@ -6287,7 +6289,7 @@ export class OrderService {
         if (typeof incoming === 'string' && !incoming.trim()) return patch;
         if (
           typeof incoming === 'number' &&
-          (!Number.isFinite(incoming) || incoming === 0)
+          (!Number.isFinite(incoming) || (incoming === 0 && !(field === 'deliveryCharge' && pricedFreeDelivery)))
         )
           return patch;
         if (Array.isArray(incoming) && !incoming.length) return patch;

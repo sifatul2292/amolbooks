@@ -1,3 +1,4 @@
+import { AMOL_COLLECTION_SLUGS } from './amol-collection.util';
 import { DUA_COLLECTION_SLUGS } from './dua-collection.util';
 import { hasFreeDeliverySahabiSet } from './sahabi-collection.util';
 
@@ -70,6 +71,13 @@ export function hasFreeDeliveryDuaSet(items: any[]): boolean {
   return copies >= 2;
 }
 
+export function hasFreeDeliveryAmolSet(items: any[]): boolean {
+  const copies = (Array.isArray(items) ? items : [])
+    .filter((item) => item && item.cartType !== 1 && hasQuantity(item) && item.product?.slug === AMOL_COLLECTION_SLUGS[0])
+    .reduce((sum, item) => sum + Number(item.selectedQty), 0);
+  return copies >= 2;
+}
+
 export function hasFreeDelivery(items: any[]): boolean {
-  return hasFreeDeliveryPackage(items) || hasFreeDeliveryBookSet(items) || hasFreeDeliveryJahangirSet(items) || hasFreeDeliverySahabiSet(items) || hasFreeDeliverySeeratSet(items) || hasFreeDeliveryDuaSet(items);
+  return hasFreeDeliveryPackage(items) || hasFreeDeliveryBookSet(items) || hasFreeDeliveryJahangirSet(items) || hasFreeDeliverySahabiSet(items) || hasFreeDeliverySeeratSet(items) || hasFreeDeliveryDuaSet(items) || hasFreeDeliveryAmolSet(items);
 }

@@ -628,6 +628,7 @@ ${storefrontPurchaseExternalIdHelper}
     'seerat-sunnah.html',
     'product-detail-polish.html',
     'dua-book-landing.html',
+    'amol-bissokosh-landing.html',
     'poro-series.html',
     'author-books-grid.html',
     'publisher-banner.html',
