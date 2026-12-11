@@ -1,3 +1,8 @@
+## Companion sample button styling (2026-12-11)
+
+- Styled both companion PDF actions with a forest-green surface, ivory text, an outlined book icon, rounded corners, subtle shadow and visible focus/hover states. The responsive button has a 48px minimum height and keeps the existing sample popup behavior. Specific foreground/background rules prevent the shared preview styles from creating green-on-green text.
+- API build, focused landing/companion checks and whitespace checks pass. Browser verified the icon, 48px height, contrasting computed colors and PDF popup opening/closing. API_BASE is unchanged. Existing lint configuration still ignores its source glob; production deployment remains pending.
+
 ## Companion section placement and PDF popup (2026-12-11)
 
 - Moved the reciprocal book section below the complete inline checkout on both landings. Companion cover and title links open the corresponding landing page. Renamed the sample action to “কিছু পৃষ্ঠা পড়ে দেখুন” and reused the existing delegated PDF dialog with the companion book's own PDF/title.
