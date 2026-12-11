@@ -1,3 +1,8 @@
+## Companion section placement and PDF popup (2026-12-11)
+
+- Moved the reciprocal book section below the complete inline checkout on both landings. Companion cover and title links open the corresponding landing page. Renamed the sample action to “কিছু পৃষ্ঠা পড়ে দেখুন” and reused the existing delegated PDF dialog with the companion book's own PDF/title.
+- API build, focused companion/Amol checks and whitespace checks pass. Browser verified checkout-before-companion ordering, both cover/title navigation, popup opening/closing and rendered PDF canvases. API_BASE remains current-origin `/api` locally and `https://apisub.amolbooks.com/api` in production. Lint retains its existing all-files-ignored failure; no production deployment performed.
+
 ## Reciprocal বিশ্বকোষ purchase sections (2026-12-11)
 
 - Added matching sections to Amol and Dua landings with the other book's live cover/price, short benefit, sample/detail links and an explicit optional checkbox. Selection persists in the draft and updates the same inline checkout, sticky subtotal, tracked quote items and Amol incomplete-order items. A missing/out-of-stock selected companion blocks checkout until removed or available.

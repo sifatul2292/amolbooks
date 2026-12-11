@@ -20,7 +20,7 @@ The eight syllabus subjects now use matching accessible line illustrations with 
 
 ## Companion book purchase
 
-Both Amol and Dua landings contain a separate reciprocal offer with a live cover, current price, PDF sample and detail link. The checkbox adds one copy of the other book to the existing inline order; no cart mutation or new checkout is introduced. Drafts retain the choice, selected unavailable books prevent submission, authoritative quotes/analytics include both items, and Amol incomplete orders retain both books. `collectionCheckoutCollection` on new orders preserves the original landing for EPS returns. The same-book Priyojon threshold remains unchanged; one copy of each is not two copies of one title.
+Both Amol and Dua landings contain a separate reciprocal offer below the inline checkout with a live cover, current price, PDF sample and detail link. The cover and title open the other landing page. “কিছু পৃষ্ঠা পড়ে দেখুন” opens that companion’s PDF in the shared popup reader. The checkbox adds one copy of the other book to the existing inline order; no cart mutation or new checkout is introduced. Drafts retain the choice, selected unavailable books prevent submission, authoritative quotes/analytics include both items, and Amol incomplete orders retain both books. `collectionCheckoutCollection` on new orders preserves the original landing for EPS returns. The same-book Priyojon threshold remains unchanged; one copy of each is not two copies of one title.
 
 Run `node scripts/check-bishwokosh-companions.cjs` in addition to the checks below. Ship both snippets, order schema and payment/collection service changes together.
 
