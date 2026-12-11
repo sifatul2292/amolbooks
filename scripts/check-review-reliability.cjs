@@ -123,8 +123,8 @@ assert.match(uploadController, /body\?\.\['convert'\] \?\? req\.query\?\.\['conv
 expect(/this\.timeout = 90000/, 'review uploads need a 90-second timeout');
 expect(/__arrUploadFinished/, 'upload completion must be idempotent');
 expect(/nativeOpen\.apply\(this, args\);\s*this\.__arrUploadStarted = true/, 'legacy native-send uploads must be tracked from open');
-expect(/রিভিউ জমা হয়নি। আবার চেষ্টা করুন—আপনার ছবিটি সংরক্ষিত আছে।/, 'failed review submissions need a visible cached-image retry message');
-expect(/else if \(xhr\.__arrReviewKey && sameReviewPage\) \{\s*reviewError\(\)/, 'failed review submissions must preserve cached images and show the error');
+expect(/images && images.length/, 'photo preservation must only be claimed when photos exist');
+expect(/else if \(xhr\.__arrReviewKey && sameReviewPage\) \{\s*reviewError\(xhr\)/, 'failed review submissions must preserve cached images and show the error');
 expect(/function responsePayload\(xhr\) \{\s*try \{ return JSON\.parse\(xhr\.responseText\); \} catch \(_\) \{ return null; \}/, 'review responses must be parsed safely');
 expect(/this\.__arrSlug = slug\(\)/, 'review requests must capture their originating product slug');
 expect(/var key = this\.__arrSlug/, 'review submissions must keep the slug captured when the request opened');
