@@ -91,7 +91,8 @@ const fakeDocument = {
   }
 };
 const behavior = new Function('window', 'document', `
-  var reviewRecords = {}, repairTimer = 0;
+  var reviewRecords = {}, repairTimer = 0, fullReviews = [], fullReviewSlug = '';
+  function slug() { return 'book'; }
   function scheduleReviewImageRepair() {}
   function removeLegacyImageStrips() {}
   ${normalizeSource}
@@ -123,8 +124,8 @@ assert.match(uploadController, /body\?\.\['convert'\] \?\? req\.query\?\.\['conv
 expect(/this\.timeout = 90000/, 'review uploads need a 90-second timeout');
 expect(/__arrUploadFinished/, 'upload completion must be idempotent');
 expect(/nativeOpen\.apply\(this, args\);\s*this\.__arrUploadStarted = true/, 'legacy native-send uploads must be tracked from open');
-expect(/রিভিউ জমা হয়নি। আবার চেষ্টা করুন—আপনার ছবিটি সংরক্ষিত আছে।/, 'failed review submissions need a visible cached-image retry message');
-expect(/else if \(xhr\.__arrReviewKey && sameReviewPage\) \{\s*reviewError\(\)/, 'failed review submissions must preserve cached images and show the error');
+expect(/images && images.length/, 'photo preservation must only be claimed when photos exist');
+expect(/else if \(xhr\.__arrReviewKey && sameReviewPage\) \{\s*reviewError\(xhr\)/, 'failed review submissions must preserve cached images and show the error');
 expect(/function responsePayload\(xhr\) \{\s*try \{ return JSON\.parse\(xhr\.responseText\); \} catch \(_\) \{ return null; \}/, 'review responses must be parsed safely');
 expect(/this\.__arrSlug = slug\(\)/, 'review requests must capture their originating product slug');
 expect(/var key = this\.__arrSlug/, 'review submissions must keep the slug captured when the request opened');
@@ -182,14 +183,15 @@ assert.strictEqual(fullRequest(homeQuery), homeQuery, 'homepage review requests 
 const paginateSource = browserJs.match(/function paginateReviews\(\) \{[\s\S]*?\n  \}/)[0];
 const reviewCards = Array.from({ length: 18 }, () => ({ hidden: false, classList: { toggle(name, hidden) { this.card.hidden = hidden; } } }));
 reviewCards.forEach(card => { card.classList.card = card; });
-const nav = { __arrCount: 18, __arrPage: 0 };
-const reviewRoot = { __arrSlug: 'book', __arrPage: 0, querySelectorAll: () => reviewCards, querySelector: () => nav };
-const paginate = new Function('document', 'slug', paginateSource + '; return paginateReviews;')({ querySelector: () => reviewRoot }, () => 'book');
-for (let page = 0; page < 4; page++) {
-  reviewRoot.__arrPage = nav.__arrPage = page;
+const nav = {};
+const reviewRoot = { __arrSlug: 'book', __arrShown: 5, querySelectorAll: () => reviewCards, querySelector: () => nav };
+const paginate = new Function('document', 'slug', "var fullReviewSlug = '', fullReviews = [];\n" + paginateSource + '; return paginateReviews;')({ querySelector: () => reviewRoot }, () => 'book');
+for (const shown of [5, 10, 15, 18]) {
+  reviewRoot.__arrShown = shown;
   paginate();
-  assert.strictEqual(reviewCards.filter(card => !card.hidden).length, page === 3 ? 3 : 5);
-  assert.strictEqual(reviewCards[page * 5].hidden, false);
+  assert.strictEqual(reviewCards.filter(card => !card.hidden).length, shown);
+  assert.strictEqual(nav.hidden, shown === 18);
 }
 assert.match(snippet, /app-product-details app-all-reviews \.user-img-rev/);
-console.log('Review pagination checks passed (18 reviews: 5/5/5/3).');
+assert.match(snippet, /function recoverConvertedReviewImage/);
+console.log('Review show-more checks passed (18 reviews: 5/10/15/18), with live image recovery preserved.');

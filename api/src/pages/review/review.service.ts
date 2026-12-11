@@ -2,6 +2,9 @@
 import {
   BadRequestException,
   Injectable,
+  HttpException,
+  NotFoundException,
+  UnauthorizedException,
   InternalServerErrorException,
   Logger,
 } from '@nestjs/common';
@@ -42,32 +45,53 @@ export class ReviewService {
     user: User,
     addReviewDto: AddReviewDto,
   ): Promise<ResponsePayload> {
+    if (!user?._id || !Types.ObjectId.isValid(String(user._id))) {
+      throw new UnauthorizedException('Please sign in again to submit your review');
+    }
+    if (!addReviewDto.product || !/^[a-f0-9]{24}$/i.test(addReviewDto.product)) {
+      throw new BadRequestException('Please reopen the product before reviewing');
+    }
+    if (!addReviewDto.review?.trim()) {
+      throw new BadRequestException('Please write your review');
+    }
+    if (!Number.isInteger(addReviewDto.rating) || addReviewDto.rating < 1 || addReviewDto.rating > 5) {
+      throw new BadRequestException('Please select a rating from 1 to 5');
+    }
     try {
       const productData = await this.productModel
-        .findById({ _id: addReviewDto.product })
+        .findById(addReviewDto.product)
         .select('name slug images');
+      if (!productData) {
+        throw new NotFoundException('This product is no longer available for review');
+      }
 
       const userData = await this.userModel
-        .findById({ _id: user._id })
+        .findById(user._id)
         .select('name profileImg');
+      if (!userData) {
+        throw new UnauthorizedException('Please sign in again to submit your review');
+      }
 
-      const mData = {
-        ...addReviewDto,
-        ...{
-          product: {
-            _id: productData._id,
-            name: productData.name,
-            images: productData.images,
-            slug: productData.slug,
-          },
-          user: {
-            _id: userData._id,
-            name: addReviewDto.name,
-            profileImg: userData.profileImg,
-          },
+      // Customer submissions always await approval, even when the legacy form
+      // omits status. Never trust client-supplied identity or approval fields.
+      const newData = new this.reviewModel({
+        product: {
+          _id: productData._id,
+          name: productData.name,
+          images: productData.images,
+          slug: productData.slug,
         },
-      };
-      const newData = new this.reviewModel(mData);
+        user: {
+          _id: userData._id,
+          name: addReviewDto.name?.trim() || userData.name,
+          profileImg: userData.profileImg,
+        },
+        review: addReviewDto.review.trim(),
+        rating: addReviewDto.rating,
+        images: addReviewDto.images || [],
+        status: false,
+        reviewDate: new Date(),
+      });
       await newData.save();
 
       return {
@@ -75,7 +99,9 @@ export class ReviewService {
         message: 'review Added Successfully!',
       } as ResponsePayload;
     } catch (error) {
-      throw new InternalServerErrorException(error.message);
+      if (error instanceof HttpException) throw error;
+      this.logger.error('Customer review submission failed', error.stack);
+      throw new InternalServerErrorException('Unable to submit review. Please try again');
     }
   }
 

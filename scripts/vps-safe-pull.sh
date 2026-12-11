@@ -18,7 +18,7 @@ BRANCH="${AMOL_DEPLOY_BRANCH:-main}"
 REPO_ROOT="${AMOL_REPO_ROOT:-$(cd "$(dirname "$0")/.." && pwd)}"
 DEPLOY_SCOPE="${AMOL_DEPLOY_SCOPE:-all}"
 case "$DEPLOY_SCOPE" in
-  all|ihdah-import) ;;
+  all|ihdah-import|review-fix) ;;
   *) echo "[safe-pull] refusing unknown deployment scope '$DEPLOY_SCOPE'."; exit 1 ;;
 esac
 DEPLOYED_REF="refs/amolbooks/deployed"
@@ -47,6 +47,13 @@ DELETIONS_FILE="$(mktemp)"
 trap 'rm -f "$UPDATES_FILE" "$DELETIONS_FILE"' EXIT
 
 is_safe_path() {
+  if [ "$DEPLOY_SCOPE" = "review-fix" ]; then
+    case "$1" in
+      api/src/pages/review/review.service.ts|gtm-snippets/review-reliability.html|scripts/check-review-reliability.cjs|scripts/check-review-submission.cjs)
+        return 0 ;;
+      *) return 1 ;;
+    esac
+  fi
   if [ "$DEPLOY_SCOPE" = "ihdah-import" ]; then
     case "$1" in
       output/ihdah-import/*|output/pdf/ihdah-samples/*|output/pdf/ihdah-samples-compressed.zip|scripts/import-ihdah-books.cjs|scripts/check-ihdah-import.cjs)
@@ -118,6 +125,12 @@ while IFS= read -r FILE_PATH; do
     rm -f -- "$FILE_PATH"
   fi
 done < "$DELETIONS_FILE"
+
+# Review-only releases preserve all other application code and the release marker.
+if [ "$DEPLOY_SCOPE" = "review-fix" ]; then
+  echo "[safe-pull] done. Review source/snippet updated; rebuild the API and restart amolbooks-api."
+  exit 0
+fi
 
 # A catalogue package must not restore application builds or advance the full
 # release marker: its other code has deliberately not been deployed.
