@@ -1,5 +1,6 @@
 import { AMOL_COLLECTION_SLUGS } from './amol-collection.util';
 import { DUA_COLLECTION_SLUGS } from './dua-collection.util';
+import { PORO_COLLECTION_SLUGS, PORO_VOLUME_SLUGS } from './poro-collection.util';
 import { hasFreeDeliverySahabiSet } from './sahabi-collection.util';
 
 // This bundle grants free delivery to the entire website order, with no expiry.
@@ -78,6 +79,14 @@ export function hasFreeDeliveryAmolSet(items: any[]): boolean {
   return copies >= 2;
 }
 
+export function hasFreeDeliveryPoroSet(items: any[]): boolean {
+  const slugs = (Array.isArray(items) ? items : [])
+    .filter((item) => item && item.cartType !== 1 && hasQuantity(item))
+    .map((item) => item.product?.slug);
+  return slugs.includes(PORO_COLLECTION_SLUGS[0]) ||
+    PORO_VOLUME_SLUGS.every((slug) => slugs.includes(slug));
+}
+
 export function hasFreeDelivery(items: any[]): boolean {
-  return hasFreeDeliveryPackage(items) || hasFreeDeliveryBookSet(items) || hasFreeDeliveryJahangirSet(items) || hasFreeDeliverySahabiSet(items) || hasFreeDeliverySeeratSet(items) || hasFreeDeliveryDuaSet(items) || hasFreeDeliveryAmolSet(items);
+  return hasFreeDeliveryPoroSet(items) || hasFreeDeliveryPackage(items) || hasFreeDeliveryBookSet(items) || hasFreeDeliveryJahangirSet(items) || hasFreeDeliverySahabiSet(items) || hasFreeDeliverySeeratSet(items) || hasFreeDeliveryDuaSet(items) || hasFreeDeliveryAmolSet(items);
 }

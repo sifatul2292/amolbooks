@@ -78,7 +78,7 @@ module.exports = async function check({service,Orders,Products,config,shipping})
     const page=await context.newPage();page.on('pageerror',e=>errors.push(e.message));
     await page.goto(origin+'/product-list?collection=poro-series&utm_source=fixture&utm_campaign=poro-test&fbclid=fixture-click');
     await page.locator('.pr-hero [data-pr-buy]:not([disabled])').waitFor();
-    await page.waitForFunction(()=>document.querySelector('[data-pr-checkout-total]').textContent.includes('1,355'));
+    await page.waitForFunction(()=>document.querySelector('[data-pr-checkout-total]').textContent.includes('1,280'));
     return {page,context,state,errors,requests};
   }
   const events=(page)=>page.evaluate(()=>JSON.parse(sessionStorage.getItem('fixture-events')||'[]').concat((window.dataLayer||[]).filter(e=>e&&e.event)));
@@ -98,13 +98,27 @@ module.exports = async function check({service,Orders,Products,config,shipping})
   async function release(page) {await page.evaluate(()=>{window.__amolGtmReady=true;window.dispatchEvent(new Event('amol-gtm-ready'));});}
   try {
     let t=await setup({reducedMotion:true});
+    assert.equal(await t.page.locator('.pr-free-delivery').isVisible(),true);
+    assert.equal(await t.page.locator('[data-pr-delivery-options]').isVisible(),false,'free delivery removes the unnecessary zone chooser');
+    assert.ok((await t.page.locator('[data-pr-checkout-total]').textContent()).includes('ফ্রি'));
+    assert.equal(await t.page.locator('[data-pr-author-video]').count(),0,'author video has no media element/source until play');
+    await t.page.locator('[data-pr-play-author-video]').click();
+    await t.page.waitForFunction(()=>document.querySelector('[data-pr-author-video]')?.currentTime>.2);
+    const authorVideo=t.page.locator('[data-pr-author-video]');
+    assert.equal(await authorVideo.evaluate(v=>v.videoWidth),960);
+    assert.equal(await authorVideo.evaluate(v=>v.muted),false,'author speech is audible after explicit play');
+    assert.ok(await authorVideo.evaluate(v=>v.duration>75&&v.duration<76));
+    await t.page.evaluate(()=>{const video=document.querySelector('[data-pr-author-video]');Object.defineProperty(document,'hidden',{value:true,configurable:true});document.dispatchEvent(new Event('visibilitychange'));});
+    assert.equal(await authorVideo.evaluate(v=>v.paused),true,'background tabs pause the discussion');
+    await t.page.evaluate(()=>{delete document.hidden;});
+    await t.page.locator('.pr-photo-grid img').first().waitFor();
     assert.equal(await t.page.locator('.pr-photo-grid img').count(),6);
     assert.equal(await t.page.locator('.pr-reviews img').count(),6);
     assert.equal(await t.page.locator('[data-pr-reel]').count(),3);
     await t.page.locator('.pr-clips').scrollIntoViewIfNeeded();
     assert.equal(await t.page.locator('[data-pr-reel][src]').count(),0,'Reduced motion waits for explicit play');
     await t.page.locator('[data-pr-reel-toggle]').first().click();
-    await t.page.waitForFunction(()=>!document.querySelector('[data-pr-reel]').paused);
+    await t.page.waitForFunction(()=>document.querySelector('[data-pr-reel]').currentTime>.1);
     assert.equal(await t.page.locator('[data-pr-reel]').first().evaluate(v=>v.videoWidth),360);
     await t.page.locator('[data-pr-reel-toggle]').first().click();
     assert.equal(await t.page.locator('[data-pr-reel]').first().evaluate(v=>v.paused),true);
@@ -117,9 +131,9 @@ module.exports = async function check({service,Orders,Products,config,shipping})
     const photo=t.page.locator('.pr-photo-grid a').first();const opened=t.page.waitForEvent('popup');await photo.click();const imageTab=await opened;await imageTab.waitForLoadState();assert.match(imageTab.url(),/poro-photo-1.v1.webp$/);await imageTab.close();
     await t.context.close();
     t=await setup({saveData:true});await t.page.locator('.pr-clips').scrollIntoViewIfNeeded();assert.equal(await t.page.locator('[data-pr-reel][src]').count(),0,'Save-Data waits for explicit play');await t.context.close();
-    t=await setup();await t.page.locator('.pr-clips').scrollIntoViewIfNeeded();await t.page.waitForFunction(()=>!document.querySelector('[data-pr-reel]').paused);await t.page.locator('.pr-hero').scrollIntoViewIfNeeded();await t.page.waitForFunction(()=>[...document.querySelectorAll('[data-pr-reel]')].every(v=>v.paused));await t.context.close();
+    t=await setup();await t.page.locator('.pr-clips').scrollIntoViewIfNeeded();await t.page.waitForFunction(()=>document.querySelector('[data-pr-reel]').currentTime>.1);await t.page.locator('.pr-hero').scrollIntoViewIfNeeded();await t.page.waitForFunction(()=>[...document.querySelectorAll('[data-pr-reel]')].every(v=>v.paused));await t.context.close();
     t=await setup();
-    const initial=(await events(t.page)).filter(e=>e.event==='view_item');assert.equal(initial.length,1);assert.equal(initial[0].ecommerce.value,1280);assert.equal(initial[0].ecommerce.items[0].item_id,config.books[0].id);
+    const initial=(await events(t.page)).filter(e=>e.event==='view_item');assert.equal(initial.length,1);assert.equal(initial[0].ecommerce.value,1280);assert.deepEqual(initial[0].ecommerce.items.map(item=>item.item_id),config.books.slice(1,6).map(book=>book.id));
     assert.equal(await t.page.locator('.pr-fan img').count(),5);assert.equal(await t.page.locator('.pr-author img').getAttribute('width'),'145');assert.equal(await t.page.locator('[data-pr-online-payment] input').isEnabled(),true);
     await t.page.locator('.pr-nav a').click();await t.page.locator('.pr-book-sample').last().waitFor();
     assert.equal(await t.page.locator('.pr-book-sample').count(),3);assert.equal(await t.page.locator('button.pr-book-cover').count(),3);assert.equal(await t.page.locator('.pr-book .pr-sample-badge').count(),3);assert.equal(await t.page.locator('.pr-sample-unavailable').count(),2,'Unavailable and incorrect samples stay unadvertised');
@@ -128,11 +142,11 @@ module.exports = async function check({service,Orders,Products,config,shipping})
     for(const target of [t.page.locator('button.pr-book-cover').first(),sample,t.page.locator('button.pr-addon-cover').first(),t.page.locator('.pr-addon-sample').first(),t.page.locator('.pr-addon-sample').last()]){await target.click();await t.page.locator('#ab-pdf-dialog.is-open').waitFor();assert.match(await t.page.locator('#ab-pdf-dialog-title').innerText(),/নমুনা পৃষ্ঠা/);await t.page.locator('.ab-pdf-dialog-close').click();}
     assert.equal(await t.page.locator('[data-pr-addon]:checked').count(),0,'Reading samples never selects companion books');
     await fill(t.page);await t.page.locator('#pr-checkout [type=submit]').click();await thankYou(t.page);
-    const pending=await t.page.evaluate(()=>JSON.parse(sessionStorage.getItem('_pendingPurchase')));assert.equal(pending.ecommerce.value,1340);assert.equal(pending.ecommerce.shipping,60);assert.equal(pending.ecommerce.items.length,1);assert.equal(pending.event_id,'order_'+pending.ecommerce.transaction_id);
+    const pending=await t.page.evaluate(()=>JSON.parse(sessionStorage.getItem('_pendingPurchase')));assert.equal(pending.ecommerce.value,1280);assert.equal(pending.ecommerce.shipping,0);assert.equal(pending.ecommerce.items.length,5);assert.equal(pending.event_id,'order_'+pending.ecommerce.transaction_id);
     assert.match(pending.user_data.phone_number,/^[a-f0-9]{64}$/);assert.match(pending.user_data.first_name,/^[a-f0-9]{64}$/);
     for(const name of ['begin_checkout_stape','add_shipping_info_stape','add_payment_info_stape'])assert.equal((await events(t.page)).filter(e=>e.event===name).length,1,name+' fires once');assert.ok(!JSON.stringify(await events(t.page)).includes('01711123456'));
-    const order=await Orders.findById(t.page.url().match(/order-success\/([a-f0-9]{24})/)[1]).lean();assert.equal(order.attribution.lastTouch.source,'fixture');assert.equal(order.attribution.lastTouch.campaign,'poro-test');assert.equal(order.orderedItems.length,1);assert.ok(!order.orderedItems.some(i=>i.isGift));
-    await trackingService.sendWebsiteOrderToMeta(order);await trackingService.sendWebsiteOrderToMeta(order);const server=serverPurchases.filter(e=>e.payload.transaction_id===order.orderId);assert.equal(server.length,1);assert.equal(server[0].payload.event_id,pending.event_id);assert.equal(server[0].payload.value,1340);assert.equal(server[0].payload.user_data.sha256_phone_number,pending.user_data.phone_number);
+    const order=await Orders.findById(t.page.url().match(/order-success\/([a-f0-9]{24})/)[1]).lean();assert.equal(order.attribution.lastTouch.source,'fixture');assert.equal(order.attribution.lastTouch.campaign,'poro-test');assert.equal(order.orderedItems.length,5);assert.ok(!order.orderedItems.some(i=>i.isGift));
+    await trackingService.sendWebsiteOrderToMeta(order);await trackingService.sendWebsiteOrderToMeta(order);const server=serverPurchases.filter(e=>e.payload.transaction_id===order.orderId);assert.equal(server.length,1);assert.equal(server[0].payload.event_id,pending.event_id);assert.equal(server[0].payload.value,1280);assert.equal(server[0].payload.user_data.sha256_phone_number,pending.user_data.phone_number);
     await release(t.page);assert.equal((await events(t.page)).filter(e=>e.event==='purchase_stape').length,1);await t.page.reload();await thankYou(t.page);await release(t.page);assert.equal((await events(t.page)).filter(e=>e.event==='purchase_stape').length,1,'Purchase is deduplicated after refresh');assert.equal(t.state.cartWrites,0);assert.deepEqual(await t.page.evaluate(()=>JSON.parse(localStorage.getItem('Amolbooks_USER_CART_1'))),[{product:'000000000000000000000001',selectedQty:2}]);assert.deepEqual(t.errors,[]);await t.context.close();
     // Product-specific installed samples enable both formerly unavailable volumes.
     for(const [id,volume] of [[config.books[2].id,2],[config.books[4].id,4]])await Products.updateOne({_id:id},{$set:{pdfFile:origin+'/api/storefront-assets/poro-'+volume+'-sample.v1.pdf'}});
@@ -140,11 +154,40 @@ module.exports = async function check({service,Orders,Products,config,shipping})
     assert.equal(await t.page.locator('.pr-book-sample').count(),5);assert.equal(await t.page.locator('.pr-sample-unavailable').count(),0);
     for(const volume of [2,4]){const button=t.page.locator('.pr-book').nth(volume-1).locator('.pr-book-sample');assert.equal(await button.getAttribute('data-ab-pdf-file'),origin+'/api/storefront-assets/poro-'+volume+'-sample.v1.pdf');await button.click();await t.page.locator('#ab-pdf-dialog.is-open').waitFor();assert.equal(await t.page.locator('#ab-pdf-dialog-title').innerText(),'পড়ো '+(volume===2?'২':'৪')+' — নমুনা পৃষ্ঠা');await t.page.locator('#ab-pdf-dialog .ab-pdf-page canvas').first().waitFor();assert.equal(await t.page.locator('#ab-pdf-dialog .ab-pdf-page').count(),volume===2?13:16);await t.page.locator('.ab-pdf-dialog-close').click();}
     assert.equal(await t.page.locator('[data-pr-addon]:checked').count(),0);await t.context.close();
-    // Four combinations retain the bundle and use the quote's real selected items and delivery.
+    // Four combinations retain the five selected titles and use the quote's real selected items and delivery.
     for(const wanted of [[0],[1],[0,1]]){
       t=await setup();await fill(t.page);await t.page.locator('[data-pr-addon]:not([disabled])').last().waitFor();for(const i of wanted)await t.page.locator('[data-pr-addon="'+config.books[i+6].id+'"]').check();
-      const bookTotal=1280+wanted.reduce((n,i)=>n+(i===0?495:337),0);await t.page.waitForFunction(value=>document.querySelector('[data-pr-checkout-total]').textContent.includes(value.toLocaleString('en-US')),bookTotal);await t.page.locator('#pr-checkout [type=submit]:not([disabled])').click();await thankYou(t.page);const purchase=await t.page.evaluate(()=>JSON.parse(sessionStorage.getItem('_pendingPurchase')));assert.equal(purchase.ecommerce.items.length,1+wanted.length);assert.equal(purchase.ecommerce.value,bookTotal+purchase.ecommerce.shipping);const saved=await Orders.findById(t.page.url().match(/order-success\/([a-f0-9]{24})/)[1]).lean();assert.equal(saved.orderedItems.length,1+wanted.length);assert.ok(saved.orderedItems.every(i=>!i.isGift&&i.orderType!=='gift'));await t.context.close();
+      const bookTotal=1280+wanted.reduce((n,i)=>n+(i===0?495:337),0);await t.page.waitForFunction(value=>document.querySelector('[data-pr-checkout-total]').textContent.includes(value.toLocaleString('en-US')),bookTotal);await t.page.locator('#pr-checkout [type=submit]:not([disabled])').click();await thankYou(t.page);const purchase=await t.page.evaluate(()=>JSON.parse(sessionStorage.getItem('_pendingPurchase')));assert.equal(purchase.ecommerce.items.length,5+wanted.length);assert.equal(purchase.ecommerce.shipping,0);assert.equal(purchase.ecommerce.value,bookTotal);const saved=await Orders.findById(t.page.url().match(/order-success\/([a-f0-9]{24})/)[1]).lean();assert.equal(saved.orderedItems.length,5+wanted.length);assert.ok(saved.orderedItems.every(i=>!i.isGift&&i.orderType!=='gift'));await t.context.close();
     }
+    t=await setup();
+    assert.equal(await t.page.locator('[data-pr-volume]:checked').count(),5,'all five titles start selected');
+    await t.page.locator('.pr-nav a').click();
+    await t.page.locator('[data-pr-volume]').last().uncheck();
+    await t.page.waitForFunction(()=>document.querySelector('[data-pr-checkout-total]').textContent.includes('1,107'));
+    assert.equal(await t.page.locator('[data-pr-delivery-options]').isVisible(),true,'partial selection restores delivery choices');
+    assert.ok(!(await t.page.locator('[data-pr-checkout-total]').textContent()).includes('ফ্রি'));
+    await t.page.reload();
+    await t.page.locator('[data-pr-volume]:checked').last().waitFor();
+    assert.equal(await t.page.locator('[data-pr-volume]:checked').count(),4,'partial selections survive reload');
+    await fill(t.page);
+    await t.page.waitForFunction(()=>document.querySelector('[data-pr-checkout-total]').textContent.includes('1,092'));
+    await t.page.locator('#pr-checkout [type=submit]').click();await thankYou(t.page);
+    const partialOrder=await Orders.findById(t.page.url().match(/order-success\/([a-f0-9]{24})/)[1]).lean();
+    assert.equal(partialOrder.orderedItems.length,4);assert.equal(partialOrder.deliveryCharge,60);assert.equal(partialOrder.grandTotal,1092);
+    const partialPurchase=await t.page.evaluate(()=>JSON.parse(sessionStorage.getItem('_pendingPurchase')));
+    assert.equal(partialPurchase.ecommerce.items.length,4);assert.equal(partialPurchase.ecommerce.shipping,60);assert.equal(partialPurchase.ecommerce.value,1092);
+    await t.context.close();
+    t=await setup();await t.page.locator('.pr-nav a').click();
+    for(const choice of await t.page.locator('[data-pr-volume]').all())await choice.uncheck();
+    assert.equal(await t.page.locator('#pr-checkout [type=submit]').isEnabled(),false,'empty Poro selection cannot order');
+    assert.equal(await t.page.locator('.pr-hero [data-pr-buy]').isEnabled(),false);
+    await t.page.reload();await t.page.locator('[data-pr-volume]').last().waitFor();
+    assert.equal(await t.page.locator('[data-pr-volume]:checked').count(),0,'an intentionally empty selection stays empty on reload');
+    await t.page.locator('[data-pr-select-all]').click();
+    await t.page.waitForFunction(()=>document.querySelector('[data-pr-checkout-total]').textContent.includes('ফ্রি'));
+    assert.equal(await t.page.locator('[data-pr-volume]:checked').count(),5,'select-all restores the free-delivery offer');
+    assert.equal(await t.page.locator('[data-pr-delivery-options]').isVisible(),false);
+    await t.context.close();
     t=await setup();await fill(t.page);for(const width of [320,375,414,768,1440,1920]){await t.page.setViewportSize({width,height:900});await t.page.evaluate(()=>document.fonts.ready);assert.equal(await t.page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,'No overflow at '+width);assert.equal(await t.page.locator('#ab-poro-landing :is(.pr-button,.pr-link,.pr-summary,.pr-addon,.pr-book)').evaluateAll(es=>es.every(e=>!e.clientWidth||e.scrollWidth<=e.clientWidth)),true,'Actions and form fit '+width);}
     const contrast=await t.page.evaluate(()=>{const css=getComputedStyle(document.querySelector('#ab-poro-landing')),ctx=document.createElement('canvas').getContext('2d');function lum(t){ctx.fillStyle=css.getPropertyValue(t).trim();ctx.fillRect(0,0,1,1);const rgb=[...ctx.getImageData(0,0,1,1).data].slice(0,3).map(v=>{v/=255;return v<=.04045?v/12.92:Math.pow((v+.055)/1.055,2.4);});return .2126*rgb[0]+.7152*rgb[1]+.0722*rgb[2];}return [['--color-ink','--color-paper'],['--color-muted','--color-surface'],['--color-muted','--color-paper'],['--color-accent-ink','--color-accent'],['--color-accent-ink','--color-accent-hover']].map(([a,b])=>(Math.max(lum(a),lum(b))+.05)/(Math.min(lum(a),lum(b))+.05));});assert.ok(contrast.every(r=>r>=4.5));
     const checkoutContrast=await t.page.locator('.pr-checkout').evaluate(el=>{const css=getComputedStyle(el),ctx=document.createElement('canvas').getContext('2d');function lum(token){ctx.fillStyle=css.getPropertyValue(token).trim();ctx.fillRect(0,0,1,1);const rgb=[...ctx.getImageData(0,0,1,1).data].slice(0,3).map(v=>{v/=255;return v<=.04045?v/12.92:Math.pow((v+.055)/1.055,2.4);});return .2126*rgb[0]+.7152*rgb[1]+.0722*rgb[2];}return [['--color-ink','--color-paper'],['--color-muted','--color-surface'],['--color-muted','--color-white'],['--color-accent-ink','--color-accent'],['--color-header-muted','--color-accent']].map(([a,b])=>(Math.max(lum(a),lum(b))+.05)/(Math.min(lum(a),lum(b))+.05));});assert.ok(checkoutContrast.every(r=>r>=4.5),'Checkout text contrast');
@@ -159,6 +202,6 @@ module.exports = async function check({service,Orders,Products,config,shipping})
     t=await setup();await fill(t.page,'online_payment');t.state.failGateway=true;await t.page.locator('#pr-checkout [type=submit]').click();await t.page.locator('.pr-checkout-message.is-error').waitFor();assert.equal(await t.page.evaluate(()=>sessionStorage.getItem('_pendingPurchase')),null);const inline=await t.page.evaluate(()=>JSON.parse(sessionStorage.getItem('pr-inline-order-v1')));const unpaid=await Orders.findById(inline.saved._id).lean(),before=serverPurchases.length;await trackingService.sendWebsiteOrderToMeta(unpaid);assert.equal(serverPurchases.length,before);
     t.state.failGateway=false;await t.page.locator('[data-pr-pay]').click();await t.page.waitForURL('https://payment.poro.test/pay');t.state.payment='paid';t.state.gateway='success';await Orders.updateOne({_id:inline.saved._id},{$set:{paymentStatus:'paid'}});await t.page.goto(origin+'/checkout/order-success/'+inline.saved._id+'?payment=paid&collection=poro-series');await thankYou(t.page);await t.page.locator('.ab-eps-paid[data-state=paid]').waitFor();await t.page.waitForFunction(()=>!!sessionStorage.getItem('_pendingPurchase'));await release(t.page);assert.equal((await events(t.page)).filter(e=>e.event==='purchase_stape').length,1);await trackingService.sendWebsiteOrderToMeta(await Orders.findById(inline.saved._id).lean());assert.equal(serverPurchases.filter(e=>e.payload.transaction_id===inline.saved.orderId).length,1);assert.deepEqual(await t.page.evaluate(()=>JSON.parse(localStorage.getItem('Amolbooks_USER_CART_1'))),[{product:'000000000000000000000001',selectedQty:2}]);await t.page.reload();await thankYou(t.page);await release(t.page);assert.equal((await events(t.page)).filter(e=>e.event==='purchase_stape').length,1);assert.deepEqual(t.errors,[]);await t.context.close();
     t=await setup({enabled:false});await fill(t.page);assert.equal(await t.page.locator('[data-pr-online-payment] input').isEnabled(),false);assert.equal(await t.page.locator('#pr-checkout [type=submit]').isEnabled(),true);await t.context.close();
-    console.log('Poro browser passed: responsive author/book design, inline COD/online checkout, all companion combinations, delivery quotes, field validation, preserved cart, hashed matching/attribution, stable browser/server Purchase IDs, safe failed/lost-response retries and native thank-you. External transports blocked.');
+    console.log('Poro browser passed: five default choices, deselect/reselect fees, empty/reloaded selections, responsive author/book design, inline COD/online checkout, all companion combinations, delivery quotes, field validation, preserved cart, hashed matching/attribution, stable browser/server Purchase IDs, safe failed/lost-response retries and native thank-you. External transports blocked.');
   }finally{await browser.close();}
 };

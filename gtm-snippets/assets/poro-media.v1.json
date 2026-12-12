@@ -123,5 +123,23 @@
       "audio": false,
       "bytes": 286130
     }
-  ]
+  ],
+  "authorDiscussion": {
+    "source": "Owner-supplied পড়ো সিরিজ নিয়ে লেখকের কিছু কথা - Somokalin Prokashon (720p, h264).mp4",
+    "sourceBytes": 9409454,
+    "file": "poro-author-discussion.v1.mp4",
+    "poster": "poro-author-discussion-poster.v1.jpg",
+    "durationSeconds": 75.521406,
+    "width": 960,
+    "height": 540,
+    "fps": 24,
+    "audio": "AAC mono 64 kbps; original discussion retained",
+    "codec": "H.264 / yuv420p, faststart",
+    "bytes": 2446436,
+    "sha256": "f549cdba98af85fc4e0faad4c59e6cfe8e19aa2830aa48e895d0a264339a69e6",
+    "posterBytes": 52348,
+    "posterSha256": "4e8ee47223d7d8bb79dc991bafdc2db63568c872c13fedc03a2c911c12c75cd2",
+    "encoding": "libx264 preset slow CRF 29, 960x540 at 24 fps, AAC 64k mono, +faststart; full duration preserved",
+    "loading": "Poster first; no video source or preload before explicit play, as on the Abdullah Jahangir landing."
+  }
 }

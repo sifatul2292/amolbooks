@@ -40,6 +40,8 @@ body.ab-checkout-enhanced #ab-co-giftrow { display:none!important; }
   var BOOK_SET_IDS = ['6a04d8a16272179445d5efb9', '69d4d786f87b62b239b68d48', '6ac36c234a5f9c4fe4453004'];
   var JAHANGIR_IDS = ['6af586ca7c9ee7a9c7e699f9','6af586ca7c9ee7a9c7e69a02','6af586ca7c9ee7a9c7e69a05','6af586ca7c9ee7a9c7e69a0b','6af586ca7c9ee7a9c7e69a2c','6af586ca7c9ee7a9c7e69a29'];
   var SAHABI_IDS = ['6b0d2e2170784f8d468d6302','6a2296a3f058f729024bce05','6b0d2e2170784f8d468d630a','6a229797f058f729024bcfa0','6b0d2e2170784f8d468d6320'];
+  var PORO_ID = '6a200fbcf058f729024a239f';
+  var PORO_VOLUME_IDS = ['69d4d8c7f87b62b239b68daa','69d4d8d9f87b62b239b68dc2','69d4d98bf87b62b239b68dfb','69d4d9ecf87b62b239b68e20','69d4da87f87b62b239b68e41'];
   var AMOL_ID = '69d4af69f87b62b239b68a0f';
   var DUA_ID = '699306ee0d6f5e6e26335390';
   var SEERAT_IDS = ['69a7fcfcb32e6c3db373205f','69a7fe10b32e6c3db373209e','69a7fc12b32e6c3db3732017','69a7f884b32e6c3db3731ef2'];
@@ -55,6 +57,7 @@ body.ab-checkout-enhanced #ab-co-giftrow { display:none!important; }
       else { ids.push(id); if (id === DUA_ID) duaCopies += qty; if (id === AMOL_ID) amolCopies += qty; }
     });
     if (offer) return offer;
+    if (ids.indexOf(PORO_ID) !== -1 || PORO_VOLUME_IDS.every(function (id) { return ids.indexOf(id) !== -1; })) return 'poro';
     if (amolCopies >= 2) return 'amol';
     if (duaCopies >= 2) return 'dua';
     if (SEERAT_IDS.every(function (id) { return ids.indexOf(id) !== -1; })) return 'seerat';
@@ -65,7 +68,7 @@ body.ab-checkout-enhanced #ab-co-giftrow { display:none!important; }
   function notice(className, detail, offer) {
     var node = document.createElement('p');
     node.className = className;
-    if (offer === 'set' || offer === 'jahangir' || offer === 'sahabi' || offer === 'seerat' || offer === 'dua' || offer === 'amol') {
+    if (offer === 'poro' || offer === 'set' || offer === 'jahangir' || offer === 'sahabi' || offer === 'seerat' || offer === 'dua' || offer === 'amol') {
       var setKicker = document.createElement('span');
       setKicker.className = 'ab-double-offer-kicker';
       setKicker.textContent = 'বিশেষ অফার';
@@ -74,7 +77,7 @@ body.ab-checkout-enhanced #ab-co-giftrow { display:none!important; }
       setTitle.textContent = 'ফ্রি ডেলিভারি';
       node.appendChild(setTitle);
       var setDetail = document.createElement('small');
-      setDetail.textContent = offer === 'amol' ? 'প্রিয়জন অফার: আমল বিশ্বকোষের একাধিক কপি থাকায় ডেলিভারি ফ্রি।' : offer === 'dua' ? 'প্রিয়জন অফার: দুআ বিশ্বকোষের একাধিক কপি থাকায় ডেলিভারি ফ্রি।' : offer === 'seerat' ? 'সীরাত, সুন্নাহ ও আদবের চারটি বই একসাথে থাকায় ডেলিভারি ফ্রি।' : offer === 'sahabi' ? 'সাহাবি সিরিজের পাঁচটি বই একসাথে থাকায় ডেলিভারি ফ্রি।' : offer === 'jahangir' ? 'নির্বাচিত ছয়টি বই একসাথে থাকায় ডেলিভারি ফ্রি।' : 'তিনটি বই একসাথে থাকায় পুরো অর্ডারের ডেলিভারি ফ্রি।';
+      setDetail.textContent = offer === 'poro' ? 'পড়ো সিরিজের পাঁচটি বই একসাথে থাকায় পুরো অর্ডারের ডেলিভারি ফ্রি।' : offer === 'amol' ? 'প্রিয়জন অফার: আমল বিশ্বকোষের একাধিক কপি থাকায় ডেলিভারি ফ্রি।' : offer === 'dua' ? 'প্রিয়জন অফার: দুআ বিশ্বকোষের একাধিক কপি থাকায় ডেলিভারি ফ্রি।' : offer === 'seerat' ? 'সীরাত, সুন্নাহ ও আদবের চারটি বই একসাথে থাকায় ডেলিভারি ফ্রি।' : offer === 'sahabi' ? 'সাহাবি সিরিজের পাঁচটি বই একসাথে থাকায় ডেলিভারি ফ্রি।' : offer === 'jahangir' ? 'নির্বাচিত ছয়টি বই একসাথে থাকায় ডেলিভারি ফ্রি।' : 'তিনটি বই একসাথে থাকায় পুরো অর্ডারের ডেলিভারি ফ্রি।';
       node.appendChild(setDetail);
       return node;
     }
