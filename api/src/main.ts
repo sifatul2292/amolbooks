@@ -635,6 +635,7 @@ ${storefrontPurchaseExternalIdHelper}
     'cart-best-sellers.html',
     'product-review-video.html',
     'product-featured-videos.html',
+    'product-orthonity-videos.html',
     'blog-reading.html',
     'book-gift-card.html',
     'homepage-redesign.html',

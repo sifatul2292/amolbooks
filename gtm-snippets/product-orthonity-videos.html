@@ -1,0 +1,98 @@
+<!-- Product-specific footage. API_BASE follows localhost or the production API host. -->
+<style>
+#ab-orthonity-videos { max-width:1140px; margin:28px auto; padding:0 16px; font-family:"hind-siliguri","Hind Siliguri",sans-serif; color:#24372b; }
+#ab-orthonity-videos * { box-sizing:border-box; }
+#ab-orthonity-videos h2 { font-size:23px; font-weight:600; margin:0 0 6px; line-height:1.4; }
+#ab-orthonity-videos .ab-video-intro { font-size:14px; color:#667268; margin:0 0 16px; }
+#ab-orthonity-videos .ab-video-row { display:grid; grid-template-columns:repeat(3,minmax(0,210px)); gap:16px; }
+#ab-orthonity-videos figure { margin:0; min-width:0; }
+#ab-orthonity-videos .ab-video-frame { position:relative; border-radius:8px; overflow:hidden; background:#173a2b; aspect-ratio:9/16; }
+#ab-orthonity-videos video { display:block; width:100%; height:100%; object-fit:contain; }
+#ab-orthonity-videos figcaption { font-size:14px; margin-top:8px; }
+@media(max-width:767px) {
+  #ab-orthonity-videos { margin-block:22px; }
+  #ab-orthonity-videos h2 { font-size:21px; }
+  #ab-orthonity-videos .ab-video-row { display:flex; gap:12px; overflow-x:auto; scroll-snap-type:x mandatory; padding:0 0 10px; }
+  #ab-orthonity-videos figure { flex:0 0 190px; scroll-snap-align:start; }
+}
+@media(prefers-reduced-motion:reduce) { #ab-orthonity-videos .ab-video-row { scroll-behavior:auto; } }
+</style>
+<script>
+(function () {
+  'use strict';
+  if (window.__abOrthonityVideos) return;
+  window.__abOrthonityVideos = true;
+  var PATH = '/product-details/islami-orthonity-o-uddokta-47';
+  var local = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) || /^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(location.hostname);
+  var API_BASE = local ? location.origin + '/api' : 'https://apisub.amolbooks.com/api';
+  var MEDIA_BASE = API_BASE + '/storefront-assets/islami-orthonity-o-uddokta-47/';
+  var CLIPS = [
+    { file:'cover-display.v2', title:'বইটি এক ঝলকে' },
+    { file:'inside-pages.v2', title:'বইয়ের ভেতরের পাতায়' },
+    { file:'reading-highlight.v2', title:'পড়ুন, দাগিয়ে রাখুন' }
+  ];
+  var section = null, observer = null, entries = [];
+  var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  function active() { return location.pathname.replace(/\/$/, '') === PATH; }
+  function play(entry) {
+    if (entry.failed || entry.pending || !entry.video.paused) return;
+    if (!entry.video.getAttribute('src')) entry.video.src = MEDIA_BASE + entry.clip.file + '.mp4';
+    entry.video.muted = true;
+    var attempt = entry.video.play();
+    if (attempt && attempt.then) {
+      entry.pending = true;
+      attempt.then(function () { entry.pending = false; }, function () { entry.pending = false; });
+    }
+  }
+  function sync() {
+    var allowed = section && active() && !document.hidden && !reduceMotion.matches;
+    entries.forEach(function (entry) {
+      if (allowed && entry.ratio >= 0.35) play(entry);
+      else entry.video.pause();
+    });
+  }
+  function cleanup() {
+    if (observer) observer.disconnect();
+    entries.forEach(function (entry) { entry.video.pause(); entry.video.removeAttribute('src'); entry.video.load(); });
+    if (section) section.remove();
+    section = null; observer = null; entries = [];
+  }
+  function mount() {
+    if (!active()) { if (section) cleanup(); return; }
+    if (section && section.isConnected) return;
+    if (section) cleanup();
+    var area = document.querySelector('app-product-details app-product-details-area');
+    if (!area || !area.parentNode) return;
+    section = document.createElement('section'); section.id = 'ab-orthonity-videos'; section.setAttribute('aria-labelledby','ab-orthonity-videos-title');
+    section.innerHTML = '<h2 id="ab-orthonity-videos-title">বইটি দেখুন ভিডিওতে</h2><p class="ab-video-intro">বইয়ের প্রচ্ছদ ও ভেতরের পাতার ছোট্ট ঝলক।</p><div class="ab-video-row" role="region" aria-label="বইয়ের শব্দহীন ভিডিও। পাশে সোয়াইপ করে দেখুন।" tabindex="0"></div>';
+    var row = section.querySelector('.ab-video-row');
+    CLIPS.forEach(function (clip) {
+      var figure = document.createElement('figure');
+      figure.innerHTML = '<div class="ab-video-frame"><video muted loop playsinline preload="none" width="360" height="640" poster="' + MEDIA_BASE + clip.file + '.jpg" aria-label="' + clip.title + ' — শব্দহীন ভিডিও" disablepictureinpicture disableremoteplayback></video></div><figcaption>' + clip.title + '</figcaption>';
+      row.appendChild(figure);
+      var entry = { clip:clip, video:figure.querySelector('video'), ratio:0, failed:false, pending:false };
+      entry.video.muted = true; entry.video.defaultMuted = true;
+      entry.video.addEventListener('error', function () { entry.failed = true; });
+      entries.push(entry);
+    });
+    area.parentNode.insertBefore(section, area.nextSibling);
+    if (window.IntersectionObserver) {
+      observer = new IntersectionObserver(function (observations) {
+        observations.forEach(function (observation) { var entry = entries.find(function (item) { return item.video === observation.target; }); if (entry) entry.ratio = observation.intersectionRatio; });
+        sync();
+      }, { threshold:[0,0.35,0.75,1] });
+      entries.forEach(function (entry) { observer.observe(entry.video); });
+    }
+  }
+  document.addEventListener('visibilitychange', sync);
+  document.addEventListener('pointerdown', sync, { passive:true });
+  window.addEventListener('online', function () {
+    entries.forEach(function (entry) { if (entry.failed) { entry.failed = false; entry.video.load(); } });
+    sync();
+  });
+  if (reduceMotion.addEventListener) reduceMotion.addEventListener('change',sync);
+  window.addEventListener('popstate',mount);
+  setInterval(mount,500);
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded',mount); else mount();
+})();
+</script>

@@ -1,0 +1,27 @@
+{
+  "product": "islami-orthonity-o-uddokta-47",
+  "encoding": "H.264 Main, 360x640, 18 fps, two-pass 140 kbps (180 kbps peak), silent, faststart",
+  "clips": [
+    {
+      "file": "cover-display.v2.mp4",
+      "start": 0.5,
+      "duration": 5,
+      "bytes": 86615,
+      "source": "Video #3/20260901_135709.mp4"
+    },
+    {
+      "file": "inside-pages.v2.mp4",
+      "start": 80,
+      "duration": 8,
+      "bytes": 136518,
+      "source": "Video #4/20260805_174057.mp4"
+    },
+    {
+      "file": "reading-highlight.v2.mp4",
+      "start": 72,
+      "duration": 6,
+      "bytes": 107650,
+      "source": "Video #3/20260901_140911.mp4"
+    }
+  ]
+}
