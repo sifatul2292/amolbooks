@@ -30,7 +30,7 @@ export class PublicationReportController {
   @Version(VERSION_NEUTRAL)
   @AdminMetaRoles(AdminRoles.SUPER_ADMIN, AdminRoles.ADMIN)
   async pdf(
-    @Body() body: { publisherId?: string; date?: string },
+    @Body() body: { publisherId?: string; date?: string; section?: string },
     @Res() response: Response,
   ) {
     const { buffer, filename } = await this.reports.pdf(body);

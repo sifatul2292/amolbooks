@@ -65,6 +65,18 @@ let connection, app, browser;
   assert.equal(report.orderCount, 5, 'all pages, one Dhaka creation date and In Review only');
   assert.equal(report.discountPercent, 52, 'As Sunnah uses the requested discount without mutating saved costs');
   assert.equal(report.units, 9);
+  const ownSection = report.sections[0], mixedSection = report.sections[1];
+  assert.equal(ownSection.orderCount, 3); assert.equal(ownSection.units, 3);
+  assert.equal(mixedSection.orderCount, 2); assert.equal(mixedSection.units, 6);
+  assert.deepEqual(ownSection.rows.map((row) => row.orderId).sort(), ['FIRST', 'LAST', 'SNAPSHOT']);
+  assert.deepEqual(mixedSection.rows.map((row) => row.orderId).sort(), ['MIXED', 'PACKAGE']);
+  assert.equal(mixedSection.rows.find((row) => row.orderId === 'MIXED').otherItems[0].name, 'OTHER PRIVATE BOOK');
+  assert.equal(mixedSection.rows.find((row) => row.orderId === 'PACKAGE').otherItems[0].quantity, 2);
+  assert.ok(!ownSection.text.includes('328176357')); assert.ok(mixedSection.text.includes('328176357'));
+  assert.ok(!mixedSection.text.includes('328273522'));
+  assert.ok(mixedSection.text.includes('মিশ্র অর্ডার'));
+  assert.equal(ownSection.shareable, true); assert.equal(mixedSection.shareable, true);
+
   assert.equal(report.baseSaleTotal, 9000);
   assert.equal(report.revenue, 6560); assert.equal(report.cost, 4320); assert.equal(report.profit, 2240);
   assert.equal(report.rows.find((row) => row.orderId === 'MIXED').revenue, 1260, 'extra order discount allocated across both publishers');
@@ -117,6 +129,31 @@ let connection, app, browser;
   assert.ok(fullSets.text.includes('Steadfast IDs (৮টি অর্ডার):'));
   assert.ok(fullSets.text.includes('বান্ডেল বই 6'));
   assert.ok(!fullSets.text.includes('× 1'));
+  // Classify complete baskets, including snapshots, catalogue fallbacks and bundle components.
+  const ownPack = id(), incompletePack = id(), emptyPack = id();
+  await Packages.create([
+    { _id: ownPack, name: 'Own bundle', slug: 'own-bundle', salePrice: 1000, products: [{ product: a, quantity: 2 }] },
+    { _id: incompletePack, name: 'Incomplete bundle', slug: 'incomplete-bundle', salePrice: 1000, products: [{ product: a, quantity: 1 }, { product: id(), quantity: 1 }] },
+    { _id: emptyPack, name: 'Empty bundle', slug: 'empty-bundle', salePrice: 1000, products: [] },
+  ]);
+  const cases = [
+    makeOrder('OWN-MULTIPLE', { orderedItems: [line(), line(id(), { name: 'Second own book' })] }),
+    makeOrder('OWN-STRING', { orderedItems: [line(a, { publisher: String(pub) })] }),
+    makeOrder('OWN-CATALOGUE', { orderedItems: [line(a, { publisher: undefined })] }),
+    makeOrder('SAVED-FOREIGN', { orderedItems: [line(), line(a, { publisher: String(other), name: 'Historical foreign book' })] }),
+    makeOrder('UNKNOWN', { orderedItems: [line(), line(id(), { publisher: undefined, name: 'Unknown publication book' })] }),
+    makeOrder('FOREIGN-DELETED', { orderedItems: [line(), line(id(), { publisher: { _id: other }, name: 'Deleted foreign book' })] }),
+    makeOrder('OWN-PACKAGE', { orderedItems: [line(ownPack, { publisher: undefined })] }),
+    makeOrder('INCOMPLETE-PACKAGE', { orderedItems: [line(incompletePack, { publisher: undefined })] }),
+    makeOrder('EMPTY-PACKAGE', { orderedItems: [line(), line(emptyPack, { publisher: undefined })] }),
+  ];
+  await Orders.collection.insertMany(cases);
+  const classified = (await service.report(input)).data;
+  for (const orderId of ['OWN-MULTIPLE', 'OWN-STRING', 'OWN-CATALOGUE', 'OWN-PACKAGE']) assert.equal(classified.rows.find((row) => row.orderId === orderId).mixed, false, orderId);
+  for (const orderId of ['SAVED-FOREIGN', 'UNKNOWN', 'FOREIGN-DELETED', 'INCOMPLETE-PACKAGE', 'EMPTY-PACKAGE']) assert.equal(classified.rows.find((row) => row.orderId === orderId).mixed, true, orderId);
+  assert.equal(classified.rows.find((row) => row.orderId === 'OWN-PACKAGE').items[0].quantity, 2);
+  assert.equal(classified.rows.find((row) => row.orderId === 'SAVED-FOREIGN').items.length, 1, 'saved foreign publisher wins over changed catalogue');
+  await Orders.deleteMany({ _id: { $in: cases.map((order) => order._id) } });
   await Orders.collection.insertOne(makeOrder('FALLBACK', { orderedItems: [line(a, { regularPrice: undefined })] }));
   assert.equal((await service.report(input)).data.rows.find((row) => row.orderId === 'FALLBACK').cost, 480);
   await Orders.deleteOne({ orderId: 'FALLBACK' });
@@ -127,6 +164,7 @@ let connection, app, browser;
   assert.equal(otherReport.discountPercent, 20); assert.equal(otherReport.recipient, null);
   await Orders.collection.insertOne(makeOrder('MISSING', { orderedItems: [line(id(), { regularPrice: 1000 })], courierData: {} }));
   let incomplete = (await service.report(input)).data;
+  assert.equal(incomplete.sections[0].shareable, false); assert.equal(incomplete.sections[1].shareable, true);
   assert.equal(incomplete.cost, null); assert.equal(incomplete.profit, null); assert.equal(incomplete.shareable, false);
   assert.ok(incomplete.warnings.some((value) => value.includes('Steadfast ID')));
   await Orders.deleteOne({ orderId: 'MISSING' });
@@ -146,6 +184,17 @@ let connection, app, browser;
   assert.equal((await call('', 'admin', { ...input, date: '2026-02-30' })).status, 400);
   assert.equal((await call('/pdf', 'admin', { ...input, date: '2026-02-30' })).status, 400);
   assert.equal((await call('/pdf', 'admin', { ...input, date: '2026-12-05' })).status, 400);
+  assert.equal((await call('/pdf', 'admin', { ...input, section: 'invalid' })).status, 400);
+  await Orders.collection.insertOne(makeOrder('MIXED-MISSING-ID', { orderedItems: [line(), line(b, { publisher: { _id: other } })], courierData: {} }));
+  const isolated = (await service.report(input)).data;
+  assert.equal(isolated.sections[0].shareable, true); assert.equal(isolated.sections[1].shareable, false);
+  assert.equal((await call('/pdf', 'admin', { ...input, section: 'publication' })).status, 201);
+  assert.equal((await call('/pdf', 'admin', { ...input, section: 'mixed' })).status, 400);
+  await Orders.deleteOne({ orderId: 'MIXED-MISSING-ID' });
+  await Orders.collection.insertOne(makeOrder('OWN-MISSING-ID', { courierData: {} }));
+  assert.equal((await call('/pdf', 'admin', { ...input, section: 'mixed' })).status, 201);
+  assert.equal((await call('/pdf', 'admin', { ...input, section: 'publication' })).status, 400);
+  await Orders.deleteOne({ orderId: 'OWN-MISSING-ID' });
   const served = await (await fetch(origin + '/upload/static/custom-orders.html')).text();
   assert.ok(served.includes("amol:order-filters"));
   for (const [, script] of served.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g)) new Function(script);
@@ -173,38 +222,44 @@ let connection, app, browser;
   await page.waitForFunction(count => document.getElementById('pr-status').textContent.includes(count + ' orders'), defaultReport.orderCount);
   assert.equal(await page.locator('#pr-scope').inputValue(), 'all');
   assert.equal(await page.locator('#pr-date-field').isVisible(), false);
-  await page.locator('#pr-copy').click(); assert.equal(await page.evaluate(() => navigator.clipboard.readText()), defaultReport.text);
+  await page.locator('#pr-publication-copy').click(); assert.equal(await page.evaluate(() => navigator.clipboard.readText()), defaultReport.sections[0].text);
   fs.mkdirSync(path.join(root, 'tmp/publication-report'), { recursive: true });
   const allDownloadPromise = page.waitForEvent('download');
-  await page.locator('#pr-pdf').click(); const allDownload = await allDownloadPromise;
-  assert.equal(allDownload.suggestedFilename(), 'supplier-orders-all-in-review.pdf');
+  await page.locator('#pr-publication-pdf').click(); const allDownload = await allDownloadPromise;
+  assert.equal(allDownload.suggestedFilename(), 'supplier-orders-publication-all-in-review.pdf');
   await allDownload.saveAs(path.join(root, 'tmp/publication-report/all-dates.pdf'));
   await page.selectOption('#pr-scope', 'day');
   assert.equal(await page.locator('#pr-date-field').isVisible(), true);
   await page.waitForFunction(() => document.getElementById('pr-status').textContent.includes('5 orders'));
   assert.match(await page.locator('#pr-totals').textContent(), /2,240\.00/);
   assert.match(await page.locator('#pr-totals').textContent(), /9,000\.00/);
-  assert.match(await page.locator('#pr-orders tr').first().textContent(), /Sale Price ৳1,000\.00/);
-  assert.equal(await page.locator('#pr-orders tr').count(), 5);
-  await page.locator('#pr-copy').click(); assert.equal(await page.evaluate(() => navigator.clipboard.readText()), report.text);
-  await page.waitForFunction(() => document.getElementById('pr-copy').textContent === 'Copied ✓');
-  assert.equal(await page.locator('#pr-copy').evaluate(button => getComputedStyle(button).animationName), 'pr-copy-success');
-  await page.waitForFunction(() => document.getElementById('pr-copy').textContent === 'Copy text');
+  assert.match(await page.locator('.pr-orders tr').first().textContent(), /Sale Price ৳1,000\.00/);
+  assert.equal(await page.locator('#pr-publication-orders tr').count(), 3);
+  assert.equal(await page.locator('#pr-mixed-orders tr').count(), 2);
+  assert.ok(!(await page.locator('#pr-publication').textContent()).includes('OTHER PRIVATE BOOK'));
+  assert.ok((await page.locator('#pr-mixed-orders').textContent()).includes('OTHER PRIVATE BOOK'));
+  assert.ok((await page.locator('#pr-mixed-orders').textContent()).includes('Other book'));
+  assert.ok((await page.locator('#pr-publication .pr-count').textContent()).includes('3 orders · 3 books'));
+  assert.ok((await page.locator('#pr-mixed .pr-count').textContent()).includes('2 orders · 6 books'));
+  await page.locator('#pr-publication-copy').click(); assert.equal(await page.evaluate(() => navigator.clipboard.readText()), report.sections[0].text);
+  await page.waitForFunction(() => document.getElementById('pr-publication-copy').textContent === 'Copied ✓');
+  assert.equal(await page.locator('#pr-publication-copy').evaluate(button => getComputedStyle(button).animationName), 'pr-copy-success');
+  await page.waitForFunction(() => document.getElementById('pr-publication-copy').textContent === 'Copy text');
   await page.evaluate(() => { window.prClipboardWrite = navigator.clipboard.writeText.bind(navigator.clipboard); navigator.clipboard.writeText = () => Promise.reject(new Error('denied')); });
-  await page.locator('#pr-copy').click();
-  await page.waitForFunction(() => document.getElementById('pr-copy').textContent === 'Select & copy');
-  assert.equal(await page.locator('#pr-copy').evaluate(button => button.classList.contains('pr-copied')), false, 'copy failure never shows success');
+  await page.locator('#pr-publication-copy').click();
+  await page.waitForFunction(() => document.getElementById('pr-publication-copy').textContent === 'Select & copy');
+  assert.equal(await page.locator('#pr-publication-copy').evaluate(button => button.classList.contains('pr-copied')), false, 'copy failure never shows success');
   await page.evaluate(() => { navigator.clipboard.writeText = window.prClipboardWrite; });
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.locator('#pr-copy').click();
-  await page.waitForFunction(() => document.getElementById('pr-copy').textContent === 'Copied ✓');
-  assert.equal(await page.locator('#pr-copy').evaluate(button => getComputedStyle(button).animationName), 'none');
+  await page.locator('#pr-publication-copy').click();
+  await page.waitForFunction(() => document.getElementById('pr-publication-copy').textContent === 'Copied ✓');
+  assert.equal(await page.locator('#pr-publication-copy').evaluate(button => getComputedStyle(button).animationName), 'none');
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   fs.mkdirSync(path.join(root, 'tmp/publication-report'), { recursive: true });
   const beforeTabs = context.pages().length;
   const downloadPromise = page.waitForEvent('download');
-  await page.locator('#pr-pdf').click(); const download = await downloadPromise;
-  assert.equal(download.suggestedFilename(), 'supplier-orders-' + input.date + '.pdf');
+  await page.locator('#pr-publication-pdf').click(); const download = await downloadPromise;
+  assert.equal(download.suggestedFilename(), 'supplier-orders-publication-' + input.date + '.pdf');
   const pdfPath = path.join(root, 'tmp/publication-report/supplier-report.pdf');
   await download.saveAs(pdfPath);
   assert.equal(fs.readFileSync(pdfPath).subarray(0, 5).toString(), '%PDF-');
@@ -217,11 +272,18 @@ let connection, app, browser;
   assert.match(fullSetPdf.headers.get('content-disposition'), /attachment/);
   fs.writeFileSync(path.join(root, 'tmp/publication-report/eight-bundles.pdf'), Buffer.from(await fullSetPdf.arrayBuffer()));
   await page.evaluate(() => { window.prOriginalOpen = window.open; window.open = (url) => { window.prSharedUrl = url; return null; }; });
-  await page.locator('#pr-whatsapp').click();
+  await page.locator('#pr-publication-whatsapp').click();
   const shared = new URL(await page.evaluate(() => window.prSharedUrl));
-  assert.equal(shared.hostname, 'wa.me'); assert.equal(shared.pathname, '/8801730747001'); assert.equal(shared.searchParams.get('text'), report.text);
+  assert.equal(shared.hostname, 'wa.me'); assert.equal(shared.pathname, '/8801730747001'); assert.equal(shared.searchParams.get('text'), report.sections[0].text);
+  await page.locator('#pr-mixed-whatsapp').click();
+  assert.equal(new URL(await page.evaluate(() => window.prSharedUrl)).searchParams.get('text'), mixedSection.text);
+  await page.locator('#pr-mixed-copy').click(); assert.equal(await page.evaluate(() => navigator.clipboard.readText()), mixedSection.text);
   await page.evaluate(() => { window.open = window.prOriginalOpen; });
-  assert.equal(await page.locator('#pr-orders tr').first().evaluate(row => getComputedStyle(row).display), 'table-row', 'desktop retains the comparison table');
+  const mixedDownloadPromise = page.waitForEvent('download');
+  await page.locator('#pr-mixed-pdf').click(); const mixedDownload = await mixedDownloadPromise;
+  assert.equal(mixedDownload.suggestedFilename(), 'supplier-orders-mixed-' + input.date + '.pdf');
+  await mixedDownload.saveAs(path.join(root, 'tmp/publication-report/mixed-orders.pdf'));
+  assert.equal(await page.locator('.pr-orders tr').first().evaluate(row => getComputedStyle(row).display), 'table-row', 'desktop retains the comparison table');
   await page.locator('#publicationReport').screenshot({ path: path.join(root, 'tmp/publication-report/desktop.png') });
   await Orders.collection.insertMany(Array.from({ length: 45 }, (_, index) => makeOrder('QUEUE-' + String(index + 1).padStart(3, '0'), {
     orderedItems: setBooks.map((_id, book) => line(_id, { name: 'বান্ডেল বই ' + (book + 1), salePrice: setSellingPrices[book], unitPrice: setSellingPrices[book] })),
@@ -229,18 +291,18 @@ let connection, app, browser;
   })));
   await page.locator('#pr-reload').click();
   await page.waitForFunction(() => document.getElementById('pr-status').textContent.includes('50 orders'));
-  assert.equal(await page.locator('#pr-orders tr').count(), 50, 'all 50 orders remain available');
+  assert.equal(await page.locator('.pr-orders tr').count(), 50, 'all 50 orders remain available');
   for (const width of [320, 375, 390, 545]) {
     await page.setViewportSize({ width, height: 844 });
     const panelWidth = await page.locator('#publicationReport').boundingBox(); assert.ok(panelWidth.x >= 0 && panelWidth.x + panelWidth.width <= width);
-    const compact = page.locator('#pr-orders tr').first();
+    const compact = page.locator('.pr-orders tr').first();
     assert.equal(await compact.locator('.pr-books-cell').isVisible(), false, 'books are collapsed on mobile');
     assert.equal(await compact.locator('.pr-metric').first().isVisible(), false, 'price breakdown is collapsed on mobile');
     assert.equal(await compact.locator('.pr-compact-profit').isVisible(), true, 'profit stays visible while collapsed');
     assert.ok((await compact.boundingBox()).height < 170, 'collapsed orders are compact enough for a long queue');
     await compact.locator('.pr-details-toggle').click();
     assert.equal(await compact.locator('.pr-details-toggle').getAttribute('aria-expanded'), 'true');
-    const geometry = await page.locator('#pr-orders tr').first().evaluate(row => {
+    const geometry = await page.locator('.pr-orders tr').first().evaluate(row => {
       const card = row.getBoundingClientRect(), books = row.querySelector('.pr-books-cell').getBoundingClientRect();
       return { display: getComputedStyle(row).display, fullWidthBooks: books.width >= card.width - 32,
         fullWidthIdentity: row.querySelector('.pr-order-cell').getBoundingClientRect().width >= card.width - 32,
@@ -258,8 +320,15 @@ let connection, app, browser;
     assert.ok(await page.evaluate(() => document.getElementById('publicationReport').scrollWidth <= document.getElementById('publicationReport').clientWidth), 'report has no horizontal scroll');
     await compact.locator('.pr-details-toggle').press('Enter');
     assert.equal(await compact.locator('.pr-details-toggle').getAttribute('aria-expanded'), 'false');
+    const mixedCard = page.locator('#pr-mixed-orders tr').first();
+    assert.equal(await mixedCard.locator('.pr-books-cell').first().isVisible(), false);
+    await mixedCard.locator('.pr-details-toggle').click();
+    assert.equal(await mixedCard.locator('.pr-books-cell').count(), 2);
+    assert.ok((await mixedCard.innerText()).includes('OTHER PRIVATE BOOK'), 'expanded mixed cards show other publications’ books');
+    assert.ok(await mixedCard.evaluate(row => row.scrollWidth <= row.clientWidth), 'mixed order details fit the phone card');
+    await mixedCard.locator('.pr-details-toggle').click();
   }
-  const bundleCard = page.locator('#pr-orders tr').filter({ hasText: '#QUEUE-001' });
+  const bundleCard = page.locator('.pr-orders tr').filter({ hasText: '#QUEUE-001' });
   const collapsedHeight = (await bundleCard.boundingBox()).height;
   assert.ok(collapsedHeight < 170, 'six-book orders are just as compact when collapsed');
   await bundleCard.locator('.pr-details-toggle').click();
@@ -270,14 +339,24 @@ let connection, app, browser;
   await page.waitForFunction(() => document.getElementById('pr-status').textContent.includes('50 orders'));
   assert.equal(await bundleCard.locator('.pr-details-toggle').getAttribute('aria-expanded'), 'true', 'refresh preserves the order being read');
   await bundleCard.locator('.pr-details-toggle').click();
-  await page.locator('#pr-orders tr').first().screenshot({ path: path.join(root, 'tmp/publication-report/mobile-card.png') });
+  await page.locator('.pr-orders tr').first().screenshot({ path: path.join(root, 'tmp/publication-report/mobile-card.png') });
   await page.locator('#pr-date').fill('2026-12-05'); await page.locator('#pr-date').dispatchEvent('change');
-  await page.waitForFunction(() => document.getElementById('pr-status').textContent.includes('0 orders')); assert.equal(await page.locator('#pr-copy').isDisabled(), true);
+  await page.waitForFunction(() => document.getElementById('pr-status').textContent.includes('0 orders')); assert.equal(await page.locator('#pr-publication-copy').isDisabled(), true);
   await page.selectOption('#orderPublication', String(other)); await page.waitForFunction(() => document.getElementById('pr-status').textContent.includes('Other <Publication>'));
-  assert.equal(await page.locator('#pr-whatsapp').isDisabled(), true); assert.equal(await page.locator('#pr-orders script').count(), 0);
+  assert.equal(await page.locator('#pr-publication-whatsapp').isDisabled(), true); assert.equal(await page.locator('.pr-orders script').count(), 0);
+  await page.selectOption('#orderPublication', String(pub));
+  await page.locator('#pr-date').fill(input.date); await page.locator('#pr-date').dispatchEvent('change');
+  await page.waitForFunction(() => document.getElementById('pr-status').textContent.includes('50 orders'));
+  await Orders.collection.insertOne(makeOrder('UI-MIXED-MISSING', { orderedItems: [line(), line(b, { publisher: { _id: other } })], courierData: {} }));
+  await page.locator('#pr-reload').click();
+  await page.waitForFunction(() => document.getElementById('pr-status').textContent.includes('51 orders'));
+  assert.equal(await page.locator('#pr-publication-copy').isEnabled(), true);
+  assert.equal(await page.locator('#pr-mixed-copy').isDisabled(), true);
+  assert.equal(await page.locator('#pr-mixed-pdf').isDisabled(), true);
+  await Orders.deleteOne({ orderId: 'UI-MIXED-MISSING' });
   await page.locator('#tab-all').click(); assert.equal(await page.locator('#publicationReport').isVisible(), false);
   assert.deepEqual(errors, []);
-  console.log('Publication report checks passed: Dhaka day/status scope, grouping, snapshots, mixed publishers, bundles/quantities, gross profit/discount allocation, missing data, supplier privacy, guarded HTTP, WhatsApp destination, copy/PDF and desktop/mobile UI.');
+  console.log('Publication report checks passed: publication-only/mixed rows, independent copy/PDF/WhatsApp and missing-ID gates, all-date/Dhaka day scope, grouping, snapshots, mixed publishers, bundles/quantities, gross profit/discount allocation, missing data, supplier privacy, guarded HTTP, WhatsApp destination, copy/PDF and desktop/mobile UI.');
 })().catch((error) => { console.error(error); process.exitCode = 1; }).finally(async () => {
   if (browser) await browser.close(); if (app) await app.close(); if (connection) await connection.close();
   if (mongo.exitCode === null) await new Promise((resolve) => { mongo.once('exit', resolve); mongo.kill('SIGTERM'); });

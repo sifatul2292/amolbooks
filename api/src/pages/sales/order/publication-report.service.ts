@@ -97,13 +97,17 @@ export class PublicationReportService {
     const packageMap = new Map(
       packages.map((pack) => [String(pack._id), pack]),
     );
+    const publisherOf = (reference: any) =>
+      typeof reference === 'string' || reference instanceof Types.ObjectId
+        ? String(reference)
+        : String(reference?._id || '');
     const matches = (reference: any) =>
-      String(reference?._id || reference || '').toLowerCase() ===
-      publisherId.toLowerCase();
+      publisherOf(reference).toLowerCase() === publisherId.toLowerCase();
     const warnings = new Set<string>();
     const rows = [];
     for (const order of orders) {
       const items = [];
+      const otherItems = [];
       let allRevenue = 0;
       let invalidRevenue = false;
       for (const item of order.orderedItems || []) {
@@ -119,6 +123,13 @@ export class PublicationReportService {
         else allRevenue += lineRevenue;
         if (pack) {
           const components = pack.products || [];
+          if (!components.length)
+            otherItems.push({
+              name: String(item.name || pack.name),
+              quantity,
+              bundle: null,
+              publisherName: null,
+            });
           const weights = components.map((component) =>
             component.product &&
             number(component.product.salePrice) !== null &&
@@ -137,11 +148,19 @@ export class PublicationReportService {
             weights.every((weight) => weight !== null) && components.length > 0;
           components.forEach((component, index) => {
             const book = component.product;
-            if (!book || !matches(book.publisher)) return;
             const qty =
               quantity === null || quantityOf(component.quantity) === null
                 ? null
                 : quantity * component.quantity;
+            if (!book || !matches(book.publisher)) {
+              otherItems.push({
+                name: String(book?.name || 'Unavailable bundle component'),
+                quantity: qty,
+                bundle: String(item.name || pack.name),
+                publisherName: book?.publisher?.name || null,
+              });
+              return;
+            }
             items.push({
               name: String(book.name || 'Untitled book'),
               slug: String(book.slug || ''),
@@ -163,8 +182,9 @@ export class PublicationReportService {
               );
           });
         } else if (
-          matches(item.publisher) ||
-          (!item.publisher?._id && matches(product?.publisher))
+          matches(
+            publisherOf(item.publisher) ? item.publisher : product?.publisher,
+          )
         ) {
           // Supplier discount applies to the product's Sale Price field before customer discount.
           const baseSalePrice = number(product?.salePrice);
@@ -175,6 +195,15 @@ export class PublicationReportService {
             bundle: null,
             baseSalePrice,
             revenue: lineRevenue,
+          });
+        } else {
+          otherItems.push({
+            name: String(item.name || product?.name || 'Untitled book'),
+            quantity,
+            bundle: null,
+            publisherName: publisherOf(item.publisher)
+              ? item.publisher?.name || null
+              : product?.publisher?.name || null,
           });
         }
       }
@@ -236,6 +265,8 @@ export class PublicationReportService {
         orderId: order.orderId,
         steadfastId,
         items,
+        otherItems,
+        mixed: otherItems.length > 0,
         baseSaleTotal,
         revenue,
         cost,
@@ -245,7 +276,7 @@ export class PublicationReportService {
     }
     if (rows.some((row) => !row.steadfastId))
       warnings.add(
-        'Some orders have no Steadfast ID. Supplier sharing is blocked until they are assigned.',
+        'Some orders have no Steadfast ID. Sharing is blocked for the affected section until they are assigned.',
       );
     if (rows.some((row) => row.profit === null))
       warnings.add(
@@ -255,98 +286,129 @@ export class PublicationReportService {
       rows.some((row) => row[field] === null)
         ? null
         : money(rows.reduce((total, row) => total + row[field], 0));
-    const groups = new Map<string, any>();
-    for (const row of rows) {
-      const lines = row.items
-        .map(
-          (item) =>
-            (item.bundle ? item.bundle + ' — ' : '') +
-            item.name +
-            ' × ' +
-            (item.quantity ?? '?'),
-        )
-        .sort();
-      const key = JSON.stringify(lines);
-      const setCopies =
-        asSunnah(publisher.name) &&
-        row.items.length === JAHANGIR_COLLECTION_SLUGS.length &&
-        JAHANGIR_COLLECTION_SLUGS.every((slug) =>
-          row.items.some((item) => item.slug === slug),
-        ) &&
-        row.items.every((item) => item.quantity === row.items[0].quantity)
-          ? row.items[0].quantity
-          : 0;
-      if (!groups.has(key))
-        groups.set(key, { items: row.items, setCopies, ids: [] });
-      groups
-        .get(key)
-        .ids.push(
-          row.steadfastId || '[Steadfast ID missing: #' + row.orderId + ']',
-        );
-    }
-    const units = rows.reduce(
-      (total, row) =>
-        total +
-        row.items.reduce((count, item) => count + (item.quantity || 0), 0),
-      0,
-    );
-    const bn = (value: number) =>
-      new Intl.NumberFormat('bn-BD', { useGrouping: false }).format(value);
-    const supplierSections = [
-      publisher.name +
-        '\nবই সরবরাহের তালিকা' +
-        (date
-          ? '\nঅর্ডারের তারিখ: ' +
-            new Intl.DateTimeFormat('bn-BD', {
-              timeZone: 'Asia/Dhaka',
-              day: '2-digit',
-              month: 'long',
-              year: 'numeric',
-            }).format(start)
-          : '\nপরিসর: সব তারিখের In Review অর্ডার') +
-        '\nমোট অর্ডার: ' +
-        bn(rows.length) +
-        'টি | মোট বই: ' +
-        bn(units) +
-        ' কপি',
-      ...Array.from(groups.values())
-        .sort((a, b) => Number(b.setCopies > 0) - Number(a.setCopies > 0))
-        .map((group, index) => {
-          const fullSet = group.setCopies > 0;
-          const title = fullSet
-            ? bn(group.ids.length * group.setCopies) +
-              ' সেট — ৬টি বইয়ের পূর্ণ বান্ডেল'
-            : 'আলাদা বই — ' + bn(group.ids.length) + 'টি অর্ডার';
-          const books = group.items
-            .map(
-              (item, bookIndex) =>
-                bn(bookIndex + 1) +
-                '. ' +
-                item.name +
-                (fullSet
-                  ? ''
-                  : ' — ' +
-                    (item.quantity === null ? '?' : bn(item.quantity)) +
-                    ' কপি'),
-            )
-            .join('\n');
-          return (
-            bn(index + 1) +
-            ') ' +
-            title +
-            '\n' +
-            (fullSet ? 'প্রতি সেটে ১ কপি করে:' : 'প্রতি অর্ডারে বইসমূহ:') +
-            '\n' +
-            books +
-            '\n\n' +
-            (group.ids.length === 1
-              ? 'Steadfast ID: '
-              : 'Steadfast IDs (' + bn(group.ids.length) + 'টি অর্ডার):\n') +
-            group.ids.join('\n') +
-            (fullSet ? '\nপ্রতি ID-তে ' + bn(group.setCopies) + ' সেট।' : '')
+    const buildSection = (mixed: boolean) => {
+      const sectionRows = rows.filter((row) => row.mixed === mixed);
+      const title = mixed
+        ? 'মিশ্র অর্ডার — অন্য প্রকাশনীর বইও আছে'
+        : 'শুধু এই প্রকাশনীর বইয়ের অর্ডার';
+      const groups = new Map<string, any>();
+      for (const row of sectionRows) {
+        const lines = row.items
+          .map(
+            (item) =>
+              (item.bundle ? item.bundle + ' — ' : '') +
+              item.name +
+              ' × ' +
+              (item.quantity ?? '?'),
+          )
+          .sort();
+        const key = JSON.stringify(lines);
+        const setCopies =
+          asSunnah(publisher.name) &&
+          row.items.length === JAHANGIR_COLLECTION_SLUGS.length &&
+          JAHANGIR_COLLECTION_SLUGS.every((slug) =>
+            row.items.some((item) => item.slug === slug),
+          ) &&
+          row.items.every((item) => item.quantity === row.items[0].quantity)
+            ? row.items[0].quantity
+            : 0;
+        if (!groups.has(key))
+          groups.set(key, { items: row.items, setCopies, ids: [] });
+        groups
+          .get(key)
+          .ids.push(
+            row.steadfastId || '[Steadfast ID missing: #' + row.orderId + ']',
           );
-        }),
-    ];
+      }
+      const units = sectionRows.reduce(
+        (total, row) =>
+          total +
+          row.items.reduce((count, item) => count + (item.quantity || 0), 0),
+        0,
+      );
+      const bn = (value: number) =>
+        new Intl.NumberFormat('bn-BD', { useGrouping: false }).format(value);
+      const supplierSections = [
+        publisher.name +
+          '\n' +
+          title +
+          '\nবই সরবরাহের তালিকা' +
+          (date
+            ? '\nঅর্ডারের তারিখ: ' +
+              new Intl.DateTimeFormat('bn-BD', {
+                timeZone: 'Asia/Dhaka',
+                day: '2-digit',
+                month: 'long',
+                year: 'numeric',
+              }).format(start)
+            : '\nপরিসর: সব তারিখের In Review অর্ডার') +
+          '\nমোট অর্ডার: ' +
+          bn(sectionRows.length) +
+          'টি | মোট বই: ' +
+          bn(units) +
+          ' কপি',
+        ...Array.from(groups.values())
+          .sort((a, b) => Number(b.setCopies > 0) - Number(a.setCopies > 0))
+          .map((group, index) => {
+            const fullSet = group.setCopies > 0;
+            const title = fullSet
+              ? bn(group.ids.length * group.setCopies) +
+                ' সেট — ৬টি বইয়ের পূর্ণ বান্ডেল'
+              : 'আলাদা বই — ' + bn(group.ids.length) + 'টি অর্ডার';
+            const books = group.items
+              .map(
+                (item, bookIndex) =>
+                  bn(bookIndex + 1) +
+                  '. ' +
+                  item.name +
+                  (fullSet
+                    ? ''
+                    : ' — ' +
+                      (item.quantity === null ? '?' : bn(item.quantity)) +
+                      ' কপি'),
+              )
+              .join('\n');
+            return (
+              bn(index + 1) +
+              ') ' +
+              title +
+              '\n' +
+              (fullSet ? 'প্রতি সেটে ১ কপি করে:' : 'প্রতি অর্ডারে বইসমূহ:') +
+              '\n' +
+              books +
+              '\n\n' +
+              (group.ids.length === 1
+                ? 'Steadfast ID: '
+                : 'Steadfast IDs (' + bn(group.ids.length) + 'টি অর্ডার):\n') +
+              group.ids.join('\n') +
+              (fullSet ? '\nপ্রতি ID-তে ' + bn(group.setCopies) + ' সেট।' : '')
+            );
+          }),
+      ];
+      if (mixed)
+        supplierSections[0] +=
+          '\nনিচে শুধু এই প্রকাশনীর বই দেওয়া হয়েছে। এই অর্ডারগুলোতে অন্য প্রকাশনীর বইও আছে; একসাথে প্যাকিং প্রয়োজন।';
+      return {
+        key: mixed ? 'mixed' : 'publication',
+        title,
+        rows: sectionRows,
+        orderCount: sectionRows.length,
+        units,
+        supplierSections,
+        text: supplierSections.join('\n\n------------------------------\n\n'),
+        shareable:
+          sectionRows.length > 0 &&
+          sectionRows.every(
+            (row) =>
+              row.steadfastId &&
+              row.items.every((item) => item.quantity !== null),
+          ),
+      };
+    };
+    const sections = [buildSection(false), buildSection(true)];
+    const supplierSections = sections
+      .filter((section) => section.orderCount > 0)
+      .flatMap((section) => section.supplierSections);
     const text = supplierSections.join(
       '\n\n------------------------------\n\n',
     );
@@ -359,6 +421,7 @@ export class PublicationReportService {
         date: date || null,
         discountPercent,
         rows,
+        sections,
         warnings: Array.from(warnings),
         orderCount: rows.length,
         units: rows.reduce(
@@ -385,9 +448,17 @@ export class PublicationReportService {
     };
   }
 
-  async pdf(input: { publisherId?: string; date?: string }) {
+  async pdf(input: { publisherId?: string; date?: string; section?: string }) {
+    if (
+      input?.section !== undefined &&
+      !['publication', 'mixed'].includes(input.section)
+    )
+      throw new BadRequestException('Select a valid report section.');
     const { data } = await this.report(input);
-    if (!data.shareable)
+    const selected = input.section
+      ? data.sections.find((section) => section.key === input.section)
+      : data;
+    if (!selected.shareable)
       throw new BadRequestException(
         'No shareable orders. Check Steadfast IDs and book quantities.',
       );
@@ -413,7 +484,7 @@ export class PublicationReportService {
       document.on('error', reject);
       document.on('end', () => resolve(Buffer.concat(chunks)));
       document.font(font).fontSize(10.5);
-      data.supplierSections.forEach((section, index) => {
+      selected.supplierSections.forEach((section, index) => {
         const height = document.heightOfString(section, { lineGap: 3 });
         if (
           index &&
@@ -430,7 +501,11 @@ export class PublicationReportService {
     });
     return {
       buffer,
-      filename: 'supplier-orders-' + (data.date || 'all-in-review') + '.pdf',
+      filename:
+        'supplier-orders-' +
+        (input.section ? input.section + '-' : '') +
+        (data.date || 'all-in-review') +
+        '.pdf',
     };
   }
 }
