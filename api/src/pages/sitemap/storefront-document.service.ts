@@ -1,3 +1,5 @@
+import { AMOL_COLLECTION_SLUGS } from '../../shared/utils/amol-collection.util';
+import { renderAmolLandingSeo } from './amol-landing-seo.utils';
 import { DUA_COLLECTION_SLUGS } from '../../shared/utils/dua-collection.util';
 import { renderDuaLandingSeo } from './dua-landing-seo.utils';
 import { Injectable } from '@nestjs/common';
@@ -63,12 +65,12 @@ export const STOREFRONT_SEO_NAVIGATION = `<script>
     return location.pathname+(params.length?'?'+params.join('&'):'');
   }
   // Angular's generic book-list tags must not replace this landing's server metadata.
-  var duaKey='/product-list?collection=dua-bishwokosh',duaMetadata=[];
+  var duaKey='/product-list?collection=dua-bishwokosh',amolKey='/product-list?collection=amol-bissokosh',duaMetadata=[];
   function rememberDuaMetadata(){
-    duaMetadata=key===duaKey?Array.prototype.map.call(document.head.querySelectorAll('link[rel="canonical"],meta[name="description"],meta[name="robots"],meta[property^="og:"],meta[property^="product:"],meta[name^="twitter:"]'),function(node){return node.cloneNode(true);}):[];
+    duaMetadata=key===duaKey||key===amolKey?Array.prototype.map.call(document.head.querySelectorAll('link[rel="canonical"],meta[name="description"],meta[name="robots"],meta[property^="og:"],meta[property^="product:"],meta[name^="twitter:"]'),function(node){return node.cloneNode(true);}):[];
   }
   function restoreDuaMetadata(){
-    if(key!==duaKey||pageKey()!==key)return;
+    if((key!==duaKey&&key!==amolKey)||pageKey()!==key)return;
     duaMetadata.forEach(function(saved){
       var link=saved.tagName==='LINK',kind=link?'rel':saved.hasAttribute('name')?'name':'property';
       var selector=saved.tagName.toLowerCase()+'['+kind+'="'+saved.getAttribute(kind)+'"]',attribute=link?'href':'content';
@@ -193,7 +195,10 @@ export class StorefrontDocumentService {
         return capture;
       },
     };
-    if (path === 'product-list' && query.collection === 'dua-bishwokosh') {
+    if (path === 'product-list' && query.collection === 'amol-bissokosh') {
+      await this.products.getProductOgHtml(AMOL_COLLECTION_SLUGS[0], capture);
+      if (status === 200) page = renderAmolLandingSeo(page);
+    } else if (path === 'product-list' && query.collection === 'dua-bishwokosh') {
       await this.products.getProductOgHtml(DUA_COLLECTION_SLUGS[0], capture);
       if (status === 200) page = renderDuaLandingSeo(page);
     } else if (/^sahabi-series\/?$/.test(path) || (path === 'product-list' && ['abdullah-jahangir', 'sahabi-series', 'seerat-sunnah'].includes(query.collection))) {

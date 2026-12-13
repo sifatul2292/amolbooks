@@ -1,6 +1,7 @@
 // Run after npm run build in api/. Uses an isolated Nest app without a database.
 const assert = require('node:assert/strict');
 const path = require('node:path');
+const fs = require('node:fs');
 const { createRequire, Module } = require('node:module');
 const root = path.resolve(__dirname, '..');
 process.env.NODE_PATH = [path.join(root, 'api/dist'), process.env.NODE_PATH].filter(Boolean).join(path.delimiter);
@@ -10,7 +11,10 @@ const { NestFactory } = apiRequire('@nestjs/core');
 const { Module: NestModule, VersioningType } = apiRequire('@nestjs/common');
 const { SitemapController } = require('../api/dist/pages/sitemap/sitemap.controller');
 const { SitemapService } = require('../api/dist/pages/sitemap/sitemap.service');
-const { StorefrontDocumentService } = require('../api/dist/pages/sitemap/storefront-document.service');
+const { StorefrontDocumentService, STOREFRONT_SEO_NAVIGATION } = require('../api/dist/pages/sitemap/storefront-document.service');
+const { renderProductSeo } = require('../api/dist/pages/product/product-seo.utils');
+const { AMOL_LANDING_TITLE, AMOL_LANDING_PATH } = require('../api/dist/pages/sitemap/amol-landing-seo.utils');
+const { JSDOM } = apiRequire('jsdom');
 const seen = [];
 const products = {
   findAllPublished: async () => [{name:'Test book', slug:'50% / book'}],
@@ -21,6 +25,7 @@ const products = {
   },
   getProductOgHtml: async (slug, res) => {
     seen.push(slug);
+    if (slug === 'amolbissokosh') return res.status(200).send(renderProductSeo({slug,name:'আমল বিশ্বকোষ',salePrice:900,discountType:2,discountAmount:210,quantity:10,images:['https://example.com/amol.webp']}));
     res.status(slug === '50% / book' ? 200 : 404).send('<html><head><title>Test</title><meta name="robots" content="noindex"></head><body><h1>Test</h1></body></html>');
   },
 };
@@ -76,7 +81,33 @@ async function main() {
     const unknownAuthor = await fetch(base+'/api/storefront-document/author-list/author-details/nobody');
     assert.equal(unknownAuthor.status, 404);
     assert.match(await unknownAuthor.text(), /noindex/);
-    console.log('PASS: real Nest prefix/versioning, root route, encoded percent/slash, missing-book HTTP status, publisher query and author pages');
+    const amol = await fetch(base+'/api/storefront-document'+AMOL_LANDING_PATH+'&utm_source=fixture');
+    assert.equal(amol.status,200);
+    const dom = new JSDOM(await amol.text(),{url:'https://www.amolbooks.com'+AMOL_LANDING_PATH,runScripts:'outside-only'});
+    try {
+      const document=dom.window.document;
+      const snippet=fs.readFileSync(path.join(root,'gtm-snippets/amol-bissokosh-landing.html'),'utf8');
+      const headline=new JSDOM(snippet.match(/<h1>([\s\S]*?)<\/h1>/)[0].replace('<br>',' '));
+      assert.equal(AMOL_LANDING_TITLE,headline.window.document.querySelector('h1').textContent);headline.window.close();
+      assert.equal(snippet.match(/var TITLE = '([^']+)'/)[1],AMOL_LANDING_TITLE);
+      assert.equal(document.title,AMOL_LANDING_TITLE);
+      assert.equal(document.querySelector('h1').textContent,AMOL_LANDING_TITLE);
+      for(const selector of ['meta[property="og:title"]','meta[name="twitter:title"]'])assert.equal(document.querySelector(selector).content,AMOL_LANDING_TITLE);
+      assert.equal(document.querySelector('link[rel=canonical]').href,'https://www.amolbooks.com'+AMOL_LANDING_PATH);
+      const schemas=[...document.querySelectorAll('script[type="application/ld+json"]')].map(node=>JSON.parse(node.textContent));
+      const product=schemas.find(item=>Array.isArray(item['@type'])&&item['@type'].includes('Product'));
+      assert.equal(product.offers.price,'690.00');assert.equal(product.url,'https://www.amolbooks.com'+AMOL_LANDING_PATH);
+      dom.window.fetch=url=>fetch(base+url);
+      dom.window.eval(STOREFRONT_SEO_NAVIGATION.replace(/^<script>|<\/script>$/g,''));
+      document.title='Generic Angular title';document.querySelector('meta[property="og:title"]').content='Generic Angular title';
+      await new Promise(setImmediate);
+      assert.equal(document.title,AMOL_LANDING_TITLE);assert.equal(document.querySelector('meta[property="og:title"]').content,AMOL_LANDING_TITLE);
+      dom.window.history.pushState({},'','/product-list');await dom.window.__amolSeoTitleState.ready;
+      assert.equal(document.title,'ইসলামিক বইয়ের সংগ্রহ | Amolbooks');
+      dom.window.history.pushState({},'',AMOL_LANDING_PATH);await dom.window.__amolSeoTitleState.ready;
+      assert.equal(document.title,AMOL_LANDING_TITLE);
+    } finally { dom.window.close(); }
+    console.log('PASS: real Nest prefix/versioning, root route, encoded percent/slash, missing-book HTTP status, publisher/author pages and Amol headline/title/social matching with SPA restoration');
   } finally { await app.close(); }
 }
 main().catch((error)=>{console.error(error);process.exitCode=1;});

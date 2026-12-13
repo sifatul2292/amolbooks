@@ -230,7 +230,7 @@ body.ab-amol-page :is(#ab-sticky-product-actions, #ab-sticky-commerce) { display
   var CATALOG = local ? location.origin + '/storefront-catalog' : API_BASE;
   var ASSETS = API_BASE + '/storefront-assets/amol-bissokosh/';
   var root = null, product = null, loading = false, failed = false, serial = 0, previousTitle = null;
-  var TITLE = 'আমল বিশ্বকোষ — ৩৬৫ দিনের আমল, দাম ও নমুনা | Amolbooks';
+  var TITLE = 'আমল বিশ্বকোষ। ৩৬৫ দিনের আমল একসাথে';
   var selectedQuantity = 1, quantityInvalid = false, reelObserver = null;
  var inlineFunnel={},inlineQuote=null,inlineQuoteKey='',inlineQuoteSerial=0,inlineQuoteTimer=null,inlineQuoteError='',inlineSending=false,inlineOrder=null,inlineDraft={},inlineEpsEnabled=false,inlineEpsChecked=false,inlineEpsLoading=false;
  try{inlineOrder=JSON.parse(sessionStorage.getItem('am-inline-order-v1')||'null');inlineDraft=JSON.parse(sessionStorage.getItem('am-inline-draft-v1')||'{}');var storedQuantity=Number(inlineOrder&&inlineOrder.body?inlineOrder.body.quantity||1:inlineDraft.quantity||1);if(Number.isInteger(storedQuantity)&&storedQuantity>=1&&storedQuantity<=100)selectedQuantity=storedQuantity;}catch(_){}
