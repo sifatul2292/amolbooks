@@ -29,6 +29,10 @@ module.exports = async function check({ setup, fill, thankYou, Orders, Products,
   assert.equal(await t.page.locator('#du-addons').isVisible(), false);
   assert.equal(await t.page.locator('#rk-shelf-title').textContent(), 'আরও কিছু জনপ্রিয় বই');
   assert.equal(await t.page.locator('[data-rk-select]').isChecked(), false);
+  assert.equal(await t.page.locator('[data-rk-offer-title]').innerText(),'রুকইয়াহ যোগ করলেই 70 টাকার নোটবুক ফ্রি!');
+  assert((await t.page.locator('[data-rk-select-label]').innerText()).includes('ফ্রি নোটবুক পাব'));
+  await t.page.locator('.du-hero [data-du-buy]').click();
+  await t.page.waitForFunction(()=>Math.abs(document.querySelector('#du-rukaiyah-offer').getBoundingClientRect().top)<100);
   assert.equal(await t.page.locator('.du-band:has([data-du-video])').isVisible(), false);
   assert.equal(await t.page.locator('.du-arabic').first().evaluate((element) => getComputedStyle(element).color), 'rgb(22, 89, 184)');
   assert(!(await t.page.locator('#du-rukaiyah-offer').innerText()).includes('খসড়া'));
