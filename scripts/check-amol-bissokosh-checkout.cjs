@@ -18,6 +18,7 @@ const {ShippingChargeSchema} = require('../api/dist/schema/shipping-charge.schem
 const {DeliveryZoneService} = require('../api/dist/shared/delivery-zone/delivery-zone.service');
 const {UtilsService} = require('../api/dist/shared/utils/utils.service');
 const book = {_id:'69d4af69f87b62b239b68a0f',slug:'amolbissokosh',name:'আমল বিশ্বকোষ - ৩৬৫ দিনের আমল একসাথে',status:'publish',salePrice:900,discountType:2,discountAmount:270,costPrice:100,weight:700,quantity:19,trackQuantity:true,images:['https://apisub.amolbooks.com/api/upload/images/cover-amol-dbe7.webp'],pdfFile:'https://apisub.amolbooks.com/api/upload/files/amol-bissokosh-compressed-3527.pdf',publisher:{name:'দারুল ফালাহ'},author:[],category:[]};
+const salat = {...book,_id:'699308290d6f5e6e263353b9',slug:'moner moto salat',name:'মনের মতো সালাত',salePrice:275,discountAmount:63,weight:200,quantity:49,publisher:{name:'সন্দীপন প্রকাশন'}};
 const shipping = {deliveryInDhaka:60,deliveryOutsideDhaka:75,insideDhakaRules:[{fromGram:0,toGram:1000,cost:60}],outsideDhakaRules:[{fromGram:0,toGram:1000,cost:75}]};
 let connection, server;
 const database = 'amol_bissokosh_fixture_' + process.pid;
@@ -33,6 +34,7 @@ async function main() {
   await Orders.init();
   await Products.collection.insertOne({...book,_id:new mongoose.Types.ObjectId(book._id)});
   await Products.collection.insertOne({...book,_id:new mongoose.Types.ObjectId('699306ee0d6f5e6e26335390'),slug:'duwa bishhokosh',name:'দুআ বিশ্বকোষ'});
+  await Products.collection.insertOne({...salat,_id:new mongoose.Types.ObjectId(salat._id)});
   await Shipping.collection.insertOne(shipping);
   const service = Object.assign(Object.create(OrderService.prototype), {
     productModel:Products,orderModel:Orders,incompleteOrderModel:Incomplete,uniqueIdModel:Unique,utilsService:new UtilsService(Products),deliveryZoneService:new DeliveryZoneService(Shipping,Products),collectionCheckouts:new Map(),
@@ -90,8 +92,22 @@ async function main() {
     for(const outcome of ['paid','failed','cancel','pending'])assert.ok(PaymentService.prototype.epsResultUrl.call({storefrontUrl:()=> 'https://www.amolbooks.com'},{...persisted,orderedItems:[...persisted.orderedItems].reverse()},outcome).includes('collection='+collection));
     const oneEach=(await service.quoteCollection({...mixed,quantity:1})).data;assert.equal(oneEach.bookTotal,1260);assert.ok(oneEach.deliveryCharge>0,'One of each is not the same-book Priyojon offer');
   }
+  const salatSlugs=[book.slug,salat.slug];
+  assert.equal((await validate(plainToInstance(CollectionQuoteDto,quote({bookSlugs:salatSlugs})))).length,0);
+  for(const quantity of [1,2,3])for(const deliveryOptions of ['1','2']){
+    const data=(await service.quoteCollection(quote({bookSlugs:salatSlugs,quantity,deliveryOptions,shippingAddress:deliveryOptions==='1'?'Mirpur, Dhaka':'Chattogram'}))).data;
+    assert.equal(data.bookTotal,630*quantity+212);assert.equal(data.deliveryCharge,quantity>=2?0:deliveryOptions==='1'?60:75);assert.deepEqual(data.items.map(item=>item.quantity),[quantity,1]);
+  }
+  for(const paymentType of ['cash_on_delivery','online_payment']){
+    const body=order({bookSlugs:salatSlugs,paymentType,expectedTotal:902});
+    const saved=(await service.checkoutCollection(body)).data,persisted=await Orders.findById(saved._id).lean();
+    assert.equal(persisted.grandTotal,902);assert.equal(persisted.orderedItems.length,2);assert.equal(persisted.orderedItems.find(item=>item.slug===salat.slug).salePrice,212);
+    assert.equal(String((await service.checkoutCollection(body)).data._id),String(saved._id));
+  }
+  const allThree=(await service.quoteCollection(quote({bookSlugs:[book.slug,'duwa bishhokosh',salat.slug]}))).data;assert.equal(allThree.bookTotal,1472);assert.equal(allThree.items.length,3);
+  await Products.updateOne({slug:salat.slug},{$set:{quantity:0}});await assert.rejects(service.quoteCollection(quote({bookSlugs:salatSlugs})),/no longer available/);await Products.updateOne({slug:salat.slug},{$set:{quantity:49}});
   console.log('Amol checkout: allowlist, quantities, free-delivery totals, incomplete merge/cleanup, stock, persisted COD/online orders, idempotent retries and EPS routes passed.');
-  if (!process.argv.includes('--preview')) return;
+  if (!process.argv.includes('--preview')) {await require('./check-amol-upsell.cjs')({service,Products,Orders,book,salat,shipping});return;}
   await Orders.deleteMany({});await Incomplete.deleteMany({});
   const express = deps('express'), app = express();
   app.use(express.json());

@@ -1,4 +1,4 @@
-import { AMOL_COLLECTION_SLUGS } from '../../../shared/utils/amol-collection.util';
+import { AMOL_COLLECTION_SLUGS, AMOL_UPSELL_SLUGS } from '../../../shared/utils/amol-collection.util';
 import { DUA_COLLECTION_SLUGS, DUA_SHELF_SLUGS } from '../../../shared/utils/dua-collection.util';
 import { PORO_COLLECTION_SLUGS, PORO_VOLUME_SLUGS, PORO_SET_SLUG } from '../../../shared/utils/poro-collection.util';
 import { SAHABI_COLLECTION_SLUGS, applySahabiBundlePrice } from '../../../shared/utils/sahabi-collection.util';
@@ -586,7 +586,7 @@ export class OrderService {
   private async prepareCollection(body: CollectionQuoteDto & Partial<CollectionCheckoutDto>) {
     const slugs = body.bookSlugs;
     const collection = body.collection || 'abdullah-jahangir';
-    const allowedSlugs = collection === 'amol-bissokosh' ? [...AMOL_COLLECTION_SLUGS, DUA_COLLECTION_SLUGS[0]] : collection === 'dua-bishwokosh' ? [...DUA_COLLECTION_SLUGS, ...DUA_SHELF_SLUGS] : collection === 'poro-series' ? PORO_COLLECTION_SLUGS : collection === 'sahabi-series' ? SAHABI_COLLECTION_SLUGS : collection === 'seerat-sunnah' ? SEERAT_COLLECTION_SLUGS : JAHANGIR_CHECKOUT_SLUGS;
+    const allowedSlugs = collection === 'amol-bissokosh' ? [...AMOL_COLLECTION_SLUGS, ...AMOL_UPSELL_SLUGS, DUA_COLLECTION_SLUGS[0]] : collection === 'dua-bishwokosh' ? [...DUA_COLLECTION_SLUGS, ...DUA_SHELF_SLUGS] : collection === 'poro-series' ? PORO_COLLECTION_SLUGS : collection === 'sahabi-series' ? SAHABI_COLLECTION_SLUGS : collection === 'seerat-sunnah' ? SEERAT_COLLECTION_SLUGS : JAHANGIR_CHECKOUT_SLUGS;
     if (!Array.isArray(slugs) || !slugs.length || !['abdullah-jahangir', 'sahabi-series', 'seerat-sunnah', 'poro-series', 'dua-bishwokosh', 'amol-bissokosh'].includes(collection) || (collection === 'amol-bissokosh' && !slugs.includes(AMOL_COLLECTION_SLUGS[0])) || (collection === 'dua-bishwokosh' && !slugs.includes(DUA_COLLECTION_SLUGS[0])) || (collection === 'poro-series' && ((!slugs.includes(PORO_SET_SLUG) && !PORO_VOLUME_SLUGS.some((slug) => slugs.includes(slug))) || (slugs.includes(PORO_SET_SLUG) && PORO_VOLUME_SLUGS.some((slug) => slugs.includes(slug))))) || slugs.length > allowedSlugs.length || new Set(slugs).size !== slugs.length || slugs.some((slug) => !allowedSlugs.includes(slug))) {
       throw new BadRequestException('Select books from this collection');
     }
