@@ -7,12 +7,18 @@ const {OrderSchema}=require('../api/dist/schema/order.schema'),{ProductSchema}=r
 const {UtilsService}=require('../api/dist/shared/utils/utils.service'),{DeliveryZoneService}=require('../api/dist/shared/delivery-zone/delivery-zone.service'),{CollectionQuoteDto}=require('../api/dist/dto/collection-checkout.dto');
 const {DUA_COLLECTION_SLUGS}=require('../api/dist/shared/utils/dua-collection.util');
 const product={_id:'699306ee0d6f5e6e26335390',slug:'duwa bishhokosh',name:'দুআ বিশ্বকোষ (আরবি উচ্চারণসহ)',salePrice:900,discountType:2,discountAmount:270,quantity:19,trackQuantity:true,status:'publish',totalPages:672,currentVersion:'হার্ডকভার',weight:700,publisher:{_id:'69a545d0b32e6c3db3730fb2',name:'দারুল ফালাহ'},author:[],category:[],images:['/api/storefront-assets/dua-cover.v1.webp'],pdfFile:'https://dua.amolbooks.test/sample.pdf',videoUrl:'https://youtu.be/DkzXILgLH10',description:'দুআ ও যিকিরের সংকলন',shortDescription:'দুআ ও যিকিরের সংকলন',boughtTogetherProducts:[]};
-const ruqyah={...product,_id:'699309020d6f5e6e263353ea',name:'রুকইয়াহ',slug:'rukaiyah',salePrice:460,discountAmount:100,images:['/api/storefront-assets/dua-addon-rukaiyah.v1.webp'],pdfFile:'https://dua.amolbooks.test/ruqyah.pdf'};
-const hisnul={...product,_id:'69d4b8c8f87b62b239b68b19',name:'হিসনুল মুসলিম',slug:'hisnulmuslim',salePrice:200,discountAmount:50,images:['/api/storefront-assets/dua-addon-hisnulmuslim.v1.webp'],pdfFile:'https://dua.amolbooks.test/hisnul.pdf'};
-const fixture=[product,ruqyah,hisnul];
+const ruqyah={...product,weight:400,_id:'699309020d6f5e6e263353ea',name:'রুকইয়াহ',slug:'rukaiyah',salePrice:460,discountAmount:100,images:['/api/storefront-assets/dua-addon-rukaiyah.v1.webp'],pdfFile:'https://dua.amolbooks.test/ruqyah.pdf'};
+const hisnul={...product,weight:150,_id:'69d4b8c8f87b62b239b68b19',name:'হিসনুল মুসলিম',slug:'hisnulmuslim',salePrice:200,discountAmount:50,images:['/api/storefront-assets/dua-addon-hisnulmuslim.v1.webp'],pdfFile:'https://dua.amolbooks.test/hisnul.pdf'};
+const shelf=[
+ {...product,_id:'69d4af69f87b62b239b68a0f',slug:'amolbissokosh',name:'আমল বিশ্বকোষ',discountAmount:210,publisher:{name:'দারুল ফালাহ'}},
+ {...product,_id:'69a7f0d3b32e6c3db3731c6f',slug:'quran-bojhar-moja',name:'কুরআন বোঝার মজা',salePrice:265,discountAmount:65,weight:150,publisher:{name:'দারুল ফালাহ'}},
+ {...product,_id:'699308290d6f5e6e263353b9',slug:'moner moto salat',name:'মনের মতো সালাত',salePrice:275,discountAmount:63,weight:200,publisher:{name:'সন্দীপন প্রকাশন'}}
+];
+ruqyah.publisher={name:'সন্দীপন প্রকাশন'};hisnul.publisher={name:'সন্দীপন প্রকাশন'};
+const fixture=[product,ruqyah,hisnul,...shelf];
 const config={books:fixture.map(b=>({...b,id:b._id}))};
 const books=fixture.map(b=>({...b,quantity:100,costPrice:100}));
-const shipping={deliveryInDhaka:60,deliveryOutsideDhaka:75,insideDhakaRules:[{fromGram:0,toGram:1000,cost:60},{fromGram:1001,toGram:2000,cost:80}],outsideDhakaRules:[{fromGram:0,toGram:1000,cost:75},{fromGram:1001,toGram:2000,cost:95}]};
+const shipping={deliveryInDhaka:60,deliveryOutsideDhaka:75,insideDhakaRules:[{fromGram:0,toGram:1000,cost:60},{fromGram:1001,toGram:2000,cost:80},{fromGram:2001,toGram:3000,cost:100}],outsideDhakaRules:[{fromGram:0,toGram:1000,cost:75},{fromGram:1001,toGram:2000,cost:95},{fromGram:2001,toGram:3000,cost:115}]};
 let connection,server;
 (async()=>{
  const snippet=fs.readFileSync(path.join(root,'gtm-snippets/dua-book-landing.html'),'utf8');new vm.Script(snippet.match(/<script>([\s\S]*?)<\/script>/)[1]);
@@ -40,6 +46,17 @@ let connection,server;
  const q=(await service.quoteCollection(quote(DUA_COLLECTION_SLUGS))).data;const full=(await service.checkoutCollection(request({bookSlugs:DUA_COLLECTION_SLUGS,expectedTotal:q.grandTotal,paymentType:'online_payment'}))).data;const fullSaved=await Orders.findById(full._id).lean();assert.ok(fullSaved.deliveryCharge>0);assert.equal(fullSaved.grandTotal,1140+fullSaved.deliveryCharge);assert.equal(fullSaved.orderedItems.length,3);assert.ok(fullSaved.orderedItems.every(i=>!i.isGift));
  for(const outcome of ['paid','failed','cancel','pending']){const url=PaymentService.prototype.epsResultUrl.call({storefrontUrl:()=> 'https://www.amolbooks.com'},fullSaved,outcome);assert.match(url,/collection=dua-bishwokosh/);assert.ok(outcome==='paid'?url.includes('/checkout/order-success/'):url.includes('/product-list?'));}
  await Products.updateOne({slug:DUA_COLLECTION_SLUGS[0]},{$set:{quantity:0}});await assert.rejects(service.quoteCollection(quote()),/no longer available/);await Products.updateOne({slug:DUA_COLLECTION_SLUGS[0]},{$set:{quantity:100}});
+ const newSlugs=fixture.map(book=>book.slug);
+ assert.equal((await validate(plainToInstance(CollectionQuoteDto,quote(newSlugs)))).length,0,'DTO accepts every reviewed shelf title');
+ for(const zone of ['1','2']){
+  const data=(await service.quoteCollection(quote(newSlugs,{deliveryOptions:zone,shippingAddress:zone==='1'?'Mirpur, Dhaka':'Chattogram'}))).data;
+  assert.equal(data.bookTotal,2242);assert.equal(data.deliveryCharge,zone==='1'?100:115);assert.equal(data.items.length,6);
+ }
+ const mixed=(await service.quoteCollection(quote(newSlugs))).data;
+ const mixedOrder=(await service.checkoutCollection(request({bookSlugs:newSlugs,expectedTotal:mixed.grandTotal}))).data;
+ assert.equal((await Orders.findById(mixedOrder._id).lean()).orderedItems.length,6,'All reviewed shelf items persist in the real order');
+ await Products.updateOne({slug:'quran-bojhar-moja'},{$set:{quantity:0}});await assert.rejects(service.quoteCollection(quote(newSlugs)),/no longer available/);await Products.updateOne({slug:'quran-bojhar-moja'},{$set:{quantity:100}});
+ await assert.rejects(service.quoteCollection({...quote(newSlugs),collection:'amol-bissokosh'}),/collection/,'Dua companions do not widen other collection checkout lists');
  console.log('Dua server passed: validated main-book quantities, legacy companions, conditional free delivery, current totals, all notebook triggers excluded, stock validation, persisted orders, idempotent retries and EPS return URLs.');
  if(process.argv.includes('--preview')){
   const express=deps('express'),app=express();app.use(express.json());

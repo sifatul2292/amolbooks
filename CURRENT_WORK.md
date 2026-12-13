@@ -3808,3 +3808,11 @@ count even when tracking is perfect.
 
 - Fixed blank cart gift offer: Sunday cart eligibility referenced an undefined package helper; now checks the existing specialPackage field directly. Included eligibility in the render key so equal-value cart changes refresh the offer correctly.
 - Gift row now clones any ordinary cart row, including locally generated rows, rather than requiring an Angular-native row.
+
+## Dua and Rukaiyah production release — 13 December 2026
+
+- Published the reviewed optional Rukaiyah offer and four curated Darul Falah/Sondipon books through `dua-rukaiyah-offer.html`, loaded after the existing Dua landing snippet. The blue inline checkout reuses the real form and existing server-priced COD/EPS order flow, including payment recovery and Purchase deduplication.
+- Applied all six review edits: shelf title “আরও কিছু জনপ্রিয় বই”, online payment option, distinct checkout, lightweight Noto Bengali heading subset, blue Arabic text, and removal of the discussion-video section from view. Existing short reels retain their bandwidth/motion guards; publisher metadata and covers load near the shelf.
+- Extended only the Dua checkout allowlist for the exact reviewed titles; current server price/stock/delivery validation, idempotency and multiple-copy free delivery remain. Mixed selections on this landing page do not trigger an unadvertised notebook gift. Production API_BASE is `https://apisub.amolbooks.com/api`; localhost/private hosts use the current origin `/api`.
+- Validation passed: API build; disposable-Mongo Dua server/browser suite with six-book COD/EPS, lost-response retry, stock failures, paid-return tracking and 320–1440px layouts; shared collection checkout and package/free-delivery regressions; script syntax and focused whitespace checks. No live orders, payments or messages. Lint remains blocked by the existing all-source-files-ignored ESLint configuration.
+- Deployment instructions: `gtm-snippets/DUA_RUKAIYAH.md`. Compiled artifacts were restored from a pre-build backup; unrelated local prototype, quick-checkout and campaign work are preserved and excluded from the release. User requested push to `codex/rollback-sunday-20260927`; VPS deployment remains a separate safe-pull/build/restart.

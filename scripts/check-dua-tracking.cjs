@@ -48,7 +48,7 @@ module.exports = async function check({service,Orders,Products,config,shipping})
         if(/\/gtag\/|\/gtm\//.test(p))return json(route,{});
         if(p==='/api/storefront-assets/delivery-zone-core.js')return route.fulfill({contentType:'application/javascript',body:read('gtm-snippets/delivery-zone-core.js')});
         if(/\/dua-book-(preview|contents|pages)\.v1\.mp4$/.test(p)){state.previewLoads++;if(options.failPreview)return route.abort();}
-        if(p.startsWith('/api/storefront-assets/')){const f=path.join(root,'gtm-snippets/assets',path.basename(p));return fs.existsSync(f)?route.fulfill({path:f}):route.abort();}
+        if(p.startsWith('/api/storefront-assets/')){const f=path.join(root,'gtm-snippets/assets',decodeURIComponent(p.slice('/api/storefront-assets/'.length)));return fs.existsSync(f)?route.fulfill({path:f,headers:{'Access-Control-Allow-Origin':'*'}}):route.abort();}
         if(p.startsWith('/api/product/get-by-slug/'))return json(route,await Products.findOne({slug:decodeURIComponent(p.split('/').pop())}).lean());
         if(p==='/api/payment/eps/config')return json(route,{enabled:state.enabled});
         if(p.startsWith('/api/payment/eps/status/'))return json(route,{paymentStatus:state.payment,paymentGatewayStatus:state.gateway,amount:1200,paidAmount:state.payment==='paid'?1200:0,paidWith:'Sandbox'});
@@ -74,7 +74,7 @@ module.exports = async function check({service,Orders,Products,config,shipping})
       }
       if(u.origin==='https://payment.dua.test')return route.fulfill({contentType:'text/html',body:'<h1>Sandbox payment</h1>'});
       if(u.origin===origin) {
-        if(/^\/(?:product-list|checkout(?:\/order-success\/[a-f0-9]{24})?)$/.test(p))return route.fulfill({contentType:'text/html',body:html});
+        if(/^\/(?:product-list|checkout(?:\/order-success\/[a-f0-9]{24})?)$/.test(p))return route.fulfill({contentType:'text/html',body:options.upsell?html.replace('</head>',read('gtm-snippets/dua-rukaiyah-offer.html')+'</head>'):html});
         const f=path.join(assets,p);if(f.startsWith(assets+path.sep)&&fs.existsSync(f)&&fs.statSync(f).isFile())return route.fulfill({path:f});
       }
       return route.abort(); // Includes all external analytics, pixels, SMS and gateway traffic.
@@ -144,6 +144,7 @@ module.exports = async function check({service,Orders,Products,config,shipping})
     t=await setup();await t.page.locator('[data-du-qty-input]').fill('2');await fill(t.page,'online_payment');t.state.failGateway=true;await t.page.locator('#du-checkout [type=submit]').click();await t.page.locator('.du-checkout-message.is-error').waitFor();assert.equal(await t.page.evaluate(()=>sessionStorage.getItem('_pendingPurchase')),null);const inline=await t.page.evaluate(()=>JSON.parse(sessionStorage.getItem('du-inline-order-v1')));const unpaid=await Orders.findById(inline.saved._id).lean(),before=serverPurchases.length;await trackingService.sendWebsiteOrderToMeta(unpaid);assert.equal(serverPurchases.length,before);
     t.state.failGateway=false;await t.page.locator('[data-du-pay]').click();await t.page.waitForURL('https://payment.dua.test/pay');t.state.payment='paid';t.state.gateway='success';await Orders.updateOne({_id:inline.saved._id},{$set:{paymentStatus:'paid'}});await t.page.goto(origin+'/checkout/order-success/'+inline.saved._id+'?payment=paid&collection=dua-bishwokosh');await thankYou(t.page);await t.page.locator('.ab-eps-paid[data-state=paid]').waitFor();await t.page.waitForFunction(()=>!!sessionStorage.getItem('_pendingPurchase'));await release(t.page);assert.equal((await events(t.page)).filter(e=>e.event==='purchase_stape').length,1);await trackingService.sendWebsiteOrderToMeta(await Orders.findById(inline.saved._id).lean());assert.equal(serverPurchases.filter(e=>e.payload.transaction_id===inline.saved.orderId).length,1);assert.deepEqual(await t.page.evaluate(()=>JSON.parse(localStorage.getItem('Amolbooks_USER_CART_1'))),[{product:'000000000000000000000001',selectedQty:2}]);await t.page.reload();await thankYou(t.page);await release(t.page);assert.equal((await events(t.page)).filter(e=>e.event==='purchase_stape').length,1);assert.deepEqual(t.errors,[]);await t.context.close();
     t=await setup({enabled:false});await fill(t.page);assert.equal(await t.page.locator('[data-du-online-payment] input').isEnabled(),false);assert.equal(await t.page.locator('#du-checkout [type=submit]').isEnabled(),true);await t.context.close();
+    await require('./check-dua-upsell.cjs')({setup,fill,thankYou,Orders,Products,release,events,service});
     console.log('Dua browser passed: restored hero cover and three independent four-second clips below it, motion/data guards, highlighted sample CTA, Priyojon quantity offer with server-enforced free delivery and distinct teal checkout, three reading colors across all four duas and responsive copy controls, inline COD/online checkout, one/two/three-copy orders, delivery quotes, field validation, preserved cart, hashed matching/attribution, stable browser/server Purchase IDs, safe failed/lost-response retries and native thank-you. External transports blocked.');
   }finally{await browser.close();}
 };

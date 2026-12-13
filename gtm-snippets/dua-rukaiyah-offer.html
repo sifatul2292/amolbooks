@@ -1,0 +1,249 @@
+<!-- Dua collection: reviewed offer and presentation, using the existing server-priced checkout. -->
+<style>
+@font-face { font-family:"Amol Draft Noto Bengali"; font-style:normal; font-weight:600; font-display:swap; src:url('https://apisub.amolbooks.com/api/storefront-assets/fonts/dua-heading-noto-bengali.v1.woff2') format('woff2'); }
+html.ab-dua-upsell #ab-dua-landing :is(#du-addons,#du-order,#du-companion,.du-mobile) { display:none!important; }
+html.ab-dua-upsell #ab-dua-landing .du-band.du-section:has([data-du-video]) { display:none!important; }
+html.ab-dua-upsell #ab-dua-landing .du-arabic { color:#1659b8; }
+html.ab-dua-upsell #ab-dua-landing .du-library h2 { font-family:"Amol Draft Noto Bengali",sans-serif; font-weight:600; line-height:1.65; letter-spacing:normal; }
+#ab-dua-landing #du-rukaiyah-offer { padding-block:52px 64px; scroll-margin-top:20px; }
+#du-rukaiyah-offer .rk-offer { border:1px solid #b9c6af; border-radius:12px; overflow:hidden; background:#f1f0e4; }
+#du-rukaiyah-offer .rk-top { display:grid; grid-template-columns:minmax(0,1.12fr) minmax(0,1fr); gap:42px; padding:36px; align-items:center; }
+#du-rukaiyah-offer .rk-eyebrow { color:#64794b; font-size:14px; letter-spacing:.03em; margin-bottom:12px; }
+#ab-dua-landing #du-rukaiyah-offer h2 { font-size:clamp(28px,3.2vw,40px); line-height:1.45; color:#203f30; }
+#du-rukaiyah-offer .rk-copy { margin-top:16px; color:#53624e; max-width:42ch; line-height:1.85; }
+#du-rukaiyah-offer .rk-roles { display:grid; gap:12px; margin-top:24px; }
+#du-rukaiyah-offer .rk-role { display:grid; grid-template-columns:32px minmax(0,1fr); gap:10px; align-items:start; }
+#du-rukaiyah-offer .rk-role i { display:grid; place-items:center; width:28px; height:28px; border:1px solid #bbc9b0; border-radius:50%; color:#43603a; font-size:13px; font-style:normal; }
+#du-rukaiyah-offer .rk-role strong { display:block; color:#23422f; font-size:17px; }
+#du-rukaiyah-offer .rk-role p { color:#62705c; font-size:14px; }
+#du-rukaiyah-offer .rk-book { padding:24px; border:1px solid #d9dfce; border-radius:8px; background:#fffef8; }
+#du-rukaiyah-offer .rk-book-main { display:grid; grid-template-columns:110px minmax(0,1fr); gap:24px; align-items:center; }
+#du-rukaiyah-offer .rk-book img { width:110px; height:168px; object-fit:contain; filter:drop-shadow(4px 6px 3px #1f34251a); }
+#ab-dua-landing #du-rukaiyah-offer h3 { font-size:26px; color:#203f30; }
+#du-rukaiyah-offer .rk-meta { color:#63705d; font-size:13px; margin-top:4px; }
+#du-rukaiyah-offer .rk-price { display:flex; gap:10px; flex-wrap:wrap; align-items:baseline; margin-top:12px; color:#215739; }
+#du-rukaiyah-offer .rk-price strong { font-size:27px; }
+#du-rukaiyah-offer s { color:#6c7565; font-size:14px; }
+#du-rukaiyah-offer .rk-sample { display:inline-flex; align-items:center; min-height:44px; margin-top:8px; padding:3px 0; border:0; background:transparent; color:#2b5b36; text-decoration:underline; text-underline-offset:4px; cursor:pointer; font-size:14px; }
+#du-rukaiyah-offer .rk-select { display:flex; align-items:flex-start; gap:12px; margin-top:22px; padding:16px; border:1px solid #b4c6a8; border-radius:6px; background:#f1f5e9; cursor:pointer; }
+#du-rukaiyah-offer .rk-select:has(:checked) { border-color:#2e613e; background:#e3efdc; }
+#du-rukaiyah-offer .rk-select input { flex:none; width:22px; height:22px; margin:3px 0 0; accent-color:#285338; }
+#du-rukaiyah-offer .rk-select strong { color:#25452c; font-size:16px; font-weight:500; }
+#du-rukaiyah-offer .rk-select small { display:block; color:#5d6c56; font-size:12px; margin-top:3px; }
+#du-rukaiyah-offer .rk-bottom { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:36px; padding:26px 36px; border-top:1px solid #c7d1bb; background:#fffdf4; align-items:center; }
+#du-rukaiyah-offer .rk-lines { display:grid; gap:7px; font-size:14px; color:#53644c; }
+#du-rukaiyah-offer .rk-lines div { display:flex; justify-content:space-between; gap:20px; }
+#du-rukaiyah-offer .rk-lines .rk-extra-lines { display:grid; gap:7px; }
+#du-rukaiyah-offer .rk-lines b { font-weight:500; color:#2a4b32; white-space:nowrap; }
+#du-rukaiyah-offer .rk-total { display:flex; gap:12px; flex-wrap:wrap; align-items:baseline; margin-top:14px; color:#244b32; }
+#du-rukaiyah-offer .rk-total strong { font-size:32px; line-height:1.3; }
+#du-rukaiyah-offer .rk-saving { display:inline-block; margin-top:8px; color:#446236; font-size:13px; }
+#du-rukaiyah-offer .rk-cta { display:flex; align-items:center; justify-content:center; gap:10px; width:100%; min-height:52px; padding:12px 18px; background:#254e35; border:1px solid #254e35; border-radius:6px; color:#fffdf5; cursor:pointer; font-weight:500; }
+#du-rukaiyah-offer .rk-cta:hover { background:#183d27; }
+#du-rukaiyah-offer .rk-cta:disabled { opacity:.55; cursor:wait; }
+#du-rukaiyah-offer .rk-delivery { margin-top:9px; text-align:center; color:#68715f; font-size:13px; }
+#du-rukaiyah-offer .rk-message { margin-top:18px; color:#35583c; font-size:14px; }
+#du-rukaiyah-offer .rk-checkout { margin-top:42px; border:2px solid #91afc3; border-radius:12px; overflow:hidden; background:#e9f2f8; box-shadow:0 12px 32px #173c551a; scroll-margin-top:24px; }
+#du-rukaiyah-offer .rk-checkout-head { padding:24px 30px; background:#153b55; color:#f5fafc; }
+#ab-dua-landing #du-rukaiyah-offer .rk-checkout-head h2 { color:#fffdf4; font-size:28px; }
+#du-rukaiyah-offer .rk-checkout-head p { margin-top:5px; font-size:14px; color:#d6e7f2; }
+#du-rukaiyah-offer .rk-checkout-layout { display:grid; grid-template-columns:minmax(0,1.2fr) minmax(0,1fr); gap:34px; padding:30px; align-items:start; }
+#du-rukaiyah-offer .rk-fields { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:18px; }
+#du-rukaiyah-offer .rk-fields label { display:block; color:#23465f; font-size:15px; }
+#du-rukaiyah-offer .rk-fields label span { display:block; margin-bottom:6px; }
+#du-rukaiyah-offer .rk-wide { grid-column:1 / -1; }
+#du-rukaiyah-offer .rk-fields :is(input,textarea) { display:block; width:100%; min-width:0; min-height:48px; border:1px solid #a6bfce; border-radius:5px; padding:11px 12px; background:#fff; color:#17374d; font:inherit; }
+#du-rukaiyah-offer .rk-fields :is(input,textarea)::placeholder { color:#617786; opacity:1; }
+#du-rukaiyah-offer .rk-fields textarea { resize:vertical; min-height:108px; }
+#du-rukaiyah-offer .rk-options { margin:24px 0 0; padding:0; border:0; }
+#du-rukaiyah-offer .rk-options legend { margin-bottom:10px; font-size:15px; color:#23465f; }
+#du-rukaiyah-offer .rk-options label { display:flex; gap:10px; align-items:center; min-height:48px; padding:10px 12px; border:1px solid #adbfcc; border-radius:5px; margin-top:8px; background:#fff; color:#23465f; font-size:14px; cursor:pointer; }
+#du-rukaiyah-offer .rk-options label:has(:checked) { background:#dcebf4; border-color:#456f8b; }
+#du-rukaiyah-offer .rk-options input { width:18px; height:18px; flex:none; accent-color:#1c5273; }
+#du-rukaiyah-offer .rk-options small { display:block; color:#466176; font-size:12px; }
+#du-rukaiyah-offer .rk-zone-hint { margin-top:8px; font-size:12px; color:#466176; }
+#du-rukaiyah-offer .rk-summary { padding:22px; border:1px solid #173c55; border-radius:8px; background:#173c55; color:#e5f0f6; }
+#ab-dua-landing #du-rukaiyah-offer .rk-summary h3 { margin-bottom:16px; font-size:22px; color:#fff; }
+#du-rukaiyah-offer .rk-order-lines { list-style:none; padding:0; margin:0; display:grid; gap:12px; }
+#du-rukaiyah-offer .rk-order-lines li { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:14px; font-size:14px; color:#e5f0f6; }
+#du-rukaiyah-offer .rk-order-lines li span { min-width:0; }
+#du-rukaiyah-offer .rk-order-lines b { font-weight:500; color:#fff; white-space:nowrap; }
+#du-rukaiyah-offer .rk-summary dl { padding-top:16px; margin:18px 0; border-top:1px solid #507089; }
+#du-rukaiyah-offer .rk-summary dl div { display:flex; justify-content:space-between; gap:16px; margin-top:7px; font-size:14px; }
+#du-rukaiyah-offer .rk-summary :is(dt,dd) { margin:0; }
+#du-rukaiyah-offer .rk-summary dl :is(dt,dd) { color:#e5f0f6; }
+#du-rukaiyah-offer .rk-summary .rk-grand { margin-top:14px; padding-top:12px; border-top:1px solid #507089; font-size:21px; font-weight:600; color:#ffdf90; }
+#du-rukaiyah-offer .rk-summary .rk-grand :is(dt,dd) { color:#ffdf90; }
+#du-rukaiyah-offer .rk-summary .rk-cta { margin-top:20px; background:#f2d184; border-color:#f2d184; color:#19374c; }
+#du-rukaiyah-offer .rk-summary .rk-cta:hover { background:#ffe3a3; }
+#du-rukaiyah-offer .rk-summary .rk-message { color:#fff3cf; }
+#du-rukaiyah-offer .rk-summary .rk-sample { color:#ffdf90; }
+#du-rukaiyah-offer .rk-summary-note { margin-top:10px; font-size:12px; color:#d0e0ea; text-align:center; }
+#du-rukaiyah-offer .rk-shelf { margin-top:50px; padding-top:32px; border-top:1px solid #cbd4bf; }
+#ab-dua-landing #du-rukaiyah-offer .rk-shelf h2 { font-size:29px; }
+#du-rukaiyah-offer .rk-shelf-intro { margin-top:8px; max-width:66ch; font-size:15px; color:#66735e; }
+#du-rukaiyah-offer .rk-publishers { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:28px; margin-top:26px; }
+#ab-dua-landing #du-rukaiyah-offer .rk-publisher h3 { font-size:20px; margin-bottom:16px; }
+#du-rukaiyah-offer .rk-book-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; }
+#du-rukaiyah-offer .rk-shelf-card { display:flex; flex-direction:column; min-width:0; padding:18px 14px 14px; background:#fffef8; border:1px solid #d5ddcb; border-radius:7px; }
+#du-rukaiyah-offer .rk-shelf-card img { width:106px; height:154px; object-fit:contain; margin:0 auto 16px; }
+#ab-dua-landing #du-rukaiyah-offer .rk-shelf-card h4 { margin:0; font:500 17px/1.5 var(--font-body); color:#2b4832; }
+#du-rukaiyah-offer .rk-shelf-card p { margin-top:8px; color:#2c5838; font-size:16px; }
+#du-rukaiyah-offer .rk-shelf-card s { margin-left:6px; font-size:12px; }
+#du-rukaiyah-offer .rk-shelf-card button { width:100%; min-height:44px; margin-top:16px; padding:8px; border:1px solid #9bb18b; border-radius:5px; background:#edf3e5; color:#2d5134; cursor:pointer; font:500 14px/1.4 var(--font-body); }
+#du-rukaiyah-offer .rk-shelf-card button[aria-pressed=true] { background:#254e35; color:#fffdf4; border-color:#254e35; }
+#du-rukaiyah-offer .rk-shelf-card a { color:#345b38; text-decoration:none; }
+#du-rukaiyah-offer .rk-shelf-card button:disabled { opacity:.55; cursor:default; }
+#du-rukaiyah-offer .rk-shelf-card .rk-shelf-title { flex:1; }
+#du-rukaiyah-offer .rk-shelf-status { color:#53694c; font-size:14px; min-height:24px; margin-top:14px; }
+#du-rukaiyah-offer [hidden] { display:none!important; }
+#du-rukaiyah-offer :is(button,input,a):focus-visible { outline:3px solid #927a3b; outline-offset:4px; }
+@media(max-width:767px) {
+  #ab-dua-landing #du-rukaiyah-offer { padding-block:28px 40px; }
+  #du-rukaiyah-offer .rk-top { grid-template-columns:minmax(0,1fr); gap:24px; padding:24px 18px; }
+  #du-rukaiyah-offer .rk-book { padding:18px 14px; }
+  #du-rukaiyah-offer .rk-book-main { grid-template-columns:88px minmax(0,1fr); gap:18px; }
+  #du-rukaiyah-offer .rk-book img { width:88px; height:138px; }
+  #du-rukaiyah-offer .rk-bottom { grid-template-columns:minmax(0,1fr); padding:22px 18px; gap:20px; }
+  #du-rukaiyah-offer .rk-select { padding:13px 11px; }
+  #du-rukaiyah-offer .rk-checkout-head { padding:22px 18px; }
+  #du-rukaiyah-offer .rk-checkout-layout { grid-template-columns:minmax(0,1fr); gap:24px; padding:22px 18px; }
+  #du-rukaiyah-offer .rk-fields { grid-template-columns:minmax(0,1fr); gap:14px; }
+  #du-rukaiyah-offer .rk-summary { padding:18px 14px; }
+  #du-rukaiyah-offer .rk-publishers { grid-template-columns:minmax(0,1fr); gap:28px; }
+  #du-rukaiyah-offer .rk-shelf-card { padding:16px 10px 10px; }
+  #ab-dua-landing #du-rukaiyah-offer .rk-shelf-card h4 { font-size:15px; }
+  #du-rukaiyah-offer .rk-shelf-card img { width:88px; height:134px; }
+  #du-rukaiyah-offer .rk-shelf-card button { font-size:12px; }
+}
+#du-rukaiyah-offer .rk-live-total { padding-top:16px; margin-top:18px; border-top:1px solid #507089; }
+#du-rukaiyah-offer .rk-live-total > div { display:flex; justify-content:space-between; gap:16px; margin-top:8px; color:#e5f0f6; font-size:14px; }
+#du-rukaiyah-offer .rk-live-total > div:last-child { margin-top:14px; padding-top:12px; border-top:1px solid #507089; color:#ffdf90; font-size:21px; }
+#du-rukaiyah-offer .rk-order-lines li > span:last-child { color:#fff; white-space:nowrap; }
+#du-rukaiyah-offer .rk-recovery { margin:0 30px 26px; padding:18px; border:1px solid #a6bfce; border-radius:6px; color:#17374d; background:#fff; }
+#du-rukaiyah-offer .rk-recovery .is-error { color:#9d2525; }
+#du-rukaiyah-offer .rk-recovery .rk-cta { margin-top:12px; }
+#du-rukaiyah-offer .rk-summary .rk-message { color:#fff3cf; }
+#du-rukaiyah-offer .rk-summary [data-du-requote] { color:#ffdf90; background:transparent; border:0; cursor:pointer; }
+@media(max-width:767px) { #du-rukaiyah-offer .rk-recovery { margin-inline:18px; } }
+
+</style>
+<script>
+(function () {
+  'use strict';
+  if (window.__abDuaRukaiyahOffer) return;
+  window.__abDuaRukaiyahOffer = true;
+  var local = /^(localhost|127\.0\.0\.1|\[?::1\]?)$/.test(location.hostname) || /^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(location.hostname);
+  var API_BASE = local ? location.origin + '/api' : 'https://apisub.amolbooks.com/api';
+  var ASSETS = API_BASE + '/storefront-assets/';
+  var SHELF = [{slug:'amolbissokosh',publisher:'দারুল ফালাহ'},{slug:'quran-bojhar-moja',publisher:'দারুল ফালাহ'},{slug:'moner moto salat',publisher:'সন্দীপন প্রকাশন'},{slug:'hisnulmuslim',publisher:'সন্দীপন প্রকাশন'}];
+  var root = null, offer = null, records = {}, shelfObserver = null, shelfLoading = false, shelfReady = false, ruqyahLoading = false, ruqyahFailed = false;
+  function active() { return location.pathname === '/product-list' && new URLSearchParams(location.search).get('collection') === 'dua-bishwokosh'; }
+  function bridge() { return window.AmolDuaCheckout; }
+  function money(value) { return '৳' + Math.round(value).toLocaleString('en-US'); }
+  function escape(value) { return String(value == null ? '' : value).replace(/[&<>"']/g, function (c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+  function available(book) { return book && book.status === 'publish' && (book.trackQuantity !== true || Number(book.quantity) > 0); }
+  function price(book) { return bridge().price(book); }
+  function set(selector, value) { var element = offer && offer.querySelector(selector); if (element && element.textContent !== value) element.textContent = value; }
+  function selectedBooks(state) { return [state.product].concat(state.selectedSlugs.map(function (slug) { return records[slug]; }).filter(Boolean)); }
+  function safeUrl(value) { try { var url = new URL(value, location.origin); return /^https?:$/.test(url.protocol) ? url.href : ''; } catch (_) { return ''; } }
+  function readBook(slug) { return bridge().book(slug).then(function (book) { records[slug] = book; return book; }); }
+  function loadRuqyah() {
+    if (ruqyahLoading || records.rukaiyah) return;
+    ruqyahLoading = true; ruqyahFailed = false;
+    readBook('rukaiyah').then(function () { ruqyahLoading = false; sync(); }).catch(function () { ruqyahLoading = false; ruqyahFailed = true; sync(); });
+  }
+  function shelfHtml() { return '<section class="rk-shelf" id="rk-publisher-books" aria-labelledby="rk-shelf-title"><h2 id="rk-shelf-title">আরও কিছু জনপ্রিয় বই</h2><p class="rk-shelf-intro">দুআ, ইবাদত ও দৈনন্দিন আমলের সঙ্গে মিল রেখে বাছাই। চাইলে এই অর্ডারেই বই যোগ করুন।</p><div data-rk-shelf-content><p>বইগুলো আনা হচ্ছে…</p></div><p class="rk-shelf-status" data-rk-shelf-status role="status" aria-live="polite"></p><button type="button" class="rk-sample" data-rk-back-checkout>অর্ডারের সারাংশ দেখুন ↑</button></section>'; }
+  function loadShelf() {
+    if (!offer || shelfLoading) return;
+    if (shelfReady) { renderShelf(); return; }
+    shelfLoading = true;
+    Promise.all(SHELF.map(function (pick) { return readBook(pick.slug).then(function (book) { if (!book.publisher || book.publisher.name !== pick.publisher) throw Error('publisher'); return book; }); })).then(function () { shelfLoading = false; shelfReady = true; renderShelf(); }).catch(function () { shelfLoading = false; if (offer) offer.querySelector('[data-rk-shelf-content]').innerHTML = '<p>বইগুলোর তথ্য পাওয়া যায়নি। <button type="button" data-rk-shelf-retry>আবার চেষ্টা করুন</button></p>'; });
+  }
+  function renderShelf() {
+    if (!offer || !shelfReady) return;
+    offer.querySelector('[data-rk-shelf-content]').innerHTML = '<div class="rk-publishers">' + ['দারুল ফালাহ','সন্দীপন প্রকাশন'].map(function (publisher) {
+      return '<div class="rk-publisher"><h3>' + publisher + '</h3><div class="rk-book-grid">' + SHELF.filter(function (pick) { return pick.publisher === publisher; }).map(function (pick) {
+        var book = records[pick.slug], image = safeUrl(book.images && book.images[0]);
+        return '<article class="rk-shelf-card"><a href="/product-details/' + encodeURIComponent(book.slug) + '"><img src="' + escape(image) + '" alt="' + escape(book.name) + '" width="106" height="154" loading="lazy" decoding="async"></a><div class="rk-shelf-title"><h4><a href="/product-details/' + encodeURIComponent(book.slug) + '">' + escape(book.name) + '</a></h4><p>' + money(price(book)) + '<s>' + money(Math.max(price(book),Number(book.salePrice)||0)) + '</s></p></div><button type="button" data-rk-extra="' + escape(book.slug) + '" aria-pressed="false">+ এই অর্ডারে যোগ করুন</button></article>';
+      }).join('') + '</div></div>';
+    }).join('') + '</div>'; sync();
+  }
+  function restyleCheckout(container) {
+    var form = container.querySelector('#du-checkout-form'), selection = container.querySelector('[data-du-selection]');
+    var fields = form.querySelector('.du-checkout-grid'); fields.className = 'rk-fields';
+    fields.querySelectorAll('.du-wide').forEach(function (label) { label.className = 'rk-wide'; });
+    var name = form.querySelector('[name=name]'), address = form.querySelector('[name=shippingAddress]');
+    name.placeholder = 'পূর্ণ নাম লিখুন'; address.placeholder = 'বাসা / রোড, এলাকা, থানা ও জেলা';
+    var groups = Array.from(form.querySelectorAll('fieldset')); groups.forEach(function (group) { group.className = 'rk-options'; });
+    var totals = form.querySelector('[data-du-checkout-total]'); totals.className = 'rk-live-total';
+    var submit = form.querySelector('[type=submit]'); submit.className = 'rk-cta';
+    var retry = form.querySelector('[data-du-requote]'); retry.className = 'rk-sample';
+    var layout = document.createElement('div'); layout.className = 'rk-checkout-layout';
+    var inputs = document.createElement('div'); inputs.appendChild(fields); groups.forEach(function (group) { inputs.appendChild(group); });
+    var summary = document.createElement('aside'); summary.className = 'rk-summary'; summary.setAttribute('aria-label','আপনার অর্ডার');
+    var title = document.createElement('h3'); title.textContent = 'আপনার অর্ডার'; summary.appendChild(title);
+    selection.className = 'rk-order-lines'; summary.appendChild(selection); summary.appendChild(totals); summary.appendChild(retry); summary.appendChild(submit);
+    layout.appendChild(inputs); layout.appendChild(summary); form.replaceChildren(layout);
+    var recovery = document.createElement('div'); recovery.className = 'rk-recovery';
+    Array.from(container.children).forEach(function (child) { if (child !== form && child.tagName !== 'HEADER') recovery.appendChild(child); });
+    recovery.querySelectorAll('button').forEach(function (button) { button.className = 'rk-cta'; });
+    var head = document.createElement('div'); head.className = 'rk-checkout-head'; head.innerHTML = '<h2>এখানেই অর্ডার করুন</h2><p>আপনার তথ্য ও ডেলিভারির ঠিকানা দিন। নির্বাচিত সব বই একই অর্ডারে দেখুন।</p>';
+    container.className = 'rk-checkout'; container.replaceChildren(head,form,recovery);
+    offer.querySelector('[data-rk-checkout-slot]').replaceWith(container);
+  }
+  function sync() {
+    if (!offer || !bridge()) return;
+    var state = bridge().state(); if (!state.product) return;
+    var ruqyah = records.rukaiyah, selected = state.selectedSlugs.indexOf('rukaiyah') !== -1;
+    var list = selectedBooks(state), known = list.length === state.selectedSlugs.length + 1;
+    var total = list.reduce(function (sum,book) { return sum + price(book) * (book.slug === state.product.slug ? state.quantity : 1); },0);
+    var regular = list.reduce(function (sum,book) { return sum + Math.max(price(book),Number(book.salePrice)||0) * (book.slug === state.product.slug ? state.quantity : 1); },0);
+    var checkbox = offer.querySelector('[data-rk-select]'); checkbox.checked = selected; checkbox.disabled = state.locked || !available(ruqyah);
+    set('[data-rk-name]',ruqyah ? ruqyah.name : 'রুকইয়াহ');
+    set('[data-rk-price]',ruqyah ? money(price(ruqyah)) : '…'); set('[data-rk-regular]',ruqyah ? money(Math.max(price(ruqyah),Number(ruqyah.salePrice)||0)) : '');
+    set('[data-rk-select-label]',ruqyah ? available(ruqyah) ? 'হ্যাঁ, আরও ' + money(price(ruqyah)) + ' দিয়ে রুকইয়াহ বইটিও নেব' : 'এই মুহূর্তে রুকইয়াহ বইটি স্টকে নেই' : ruqyahFailed ? 'রুকইয়াহ বইয়ের তথ্য পাওয়া যায়নি' : 'বইয়ের বর্তমান মূল্য আনা হচ্ছে…');
+    var sample = offer.querySelector('[data-rk-sample]'); sample.classList.add('ab-book-action--preview'); sample.disabled = !ruqyah || !safeUrl(ruqyah.pdfFile);
+    if (ruqyah && safeUrl(ruqyah.pdfFile)) { sample.setAttribute('data-ab-pdf-file',safeUrl(ruqyah.pdfFile)); sample.setAttribute('data-ab-pdf-title',ruqyah.name); }
+    var retryRuqyah = offer.querySelector('[data-rk-ruqyah-retry]'); retryRuqyah.hidden = !ruqyahFailed;
+    set('[data-rk-dua-price]',money(price(state.product)*state.quantity)); set('[data-rk-line-price]',ruqyah ? money(price(ruqyah)) : '…'); offer.querySelector('[data-rk-line]').hidden = !selected;
+    offer.querySelector('[data-rk-dua-price]').previousElementSibling.textContent = 'দুআ বিশ্বকোষ · ' + state.quantity + ' কপি';
+    var extraLines = offer.querySelector('[data-rk-extra-lines]');
+    var html = list.filter(function (book) { return book.slug !== state.product.slug && book.slug !== 'rukaiyah'; }).map(function (book) { return '<div><span>' + escape(book.name) + ' · 1 কপি</span><b>' + money(price(book)) + '</b></div>'; }).join('');
+    if (extraLines.innerHTML !== html) extraLines.innerHTML = html;
+    set('[data-rk-count]',(state.quantity+state.selectedSlugs.length)+'টি বইয়ের মূল্য'); set('[data-rk-total]',known ? money(total) : 'তথ্য আনা হচ্ছে…'); set('[data-rk-total-regular]',known ? money(regular) : '');
+    set('[data-rk-saving]',known && regular > total ? 'বইয়ের নিয়মিত মূল্য থেকে সাশ্রয় ' + money(regular-total) : '');
+    set('[data-rk-continue]','নিচে অর্ডার ফর্ম পূরণ করুন →'); offer.querySelector('[data-rk-continue]').disabled = !known || state.locked || !available(state.product);
+    offer.querySelectorAll('[data-rk-extra]').forEach(function (button) { var slug=button.getAttribute('data-rk-extra'),checked=state.selectedSlugs.indexOf(slug)!==-1; button.disabled=state.locked||!available(records[slug]); button.setAttribute('aria-pressed',String(checked)); button.textContent=!available(records[slug])?'স্টকে নেই':checked?'যোগ হয়েছে ✓ · বাদ দিন':'+ এই অর্ডারে যোগ করুন'; });
+    var message=offer.querySelector('[data-du-checkout-message]'), recovery=offer.querySelector('.rk-recovery'); recovery.hidden=!state.saved && !(message && message.textContent);
+  }
+  function cleanup() { if (shelfObserver) shelfObserver.disconnect(); shelfObserver=null; if (offer) offer.remove(); offer=null; root=null; document.documentElement.classList.remove('ab-dua-upsell'); }
+  function mount() {
+    if (!active()) { if (offer) cleanup(); else document.documentElement.classList.remove('ab-dua-upsell'); return; }
+    document.documentElement.classList.add('ab-dua-upsell');
+    var next = document.getElementById('ab-dua-landing'), engine=bridge();
+    if (!next || !engine || !engine.state().product) return;
+    if (offer && offer.isConnected && root===next) { sync(); return; }
+    var checkout = next.querySelector('#du-checkout'); if (!checkout) return;
+    if (offer) cleanup(); root=next; document.documentElement.classList.add('ab-dua-upsell');
+    offer=document.createElement('section'); offer.id='du-rukaiyah-offer'; offer.className='du-shell'; offer.setAttribute('aria-labelledby','rk-title');
+    offer.innerHTML = '<div class="rk-offer"><div class="rk-top"><div><p class="rk-eyebrow">দুআ ও রুকইয়াহ · পাঠের দুই সঙ্গী</p><h2 id="rk-title">দৈনন্দিন দুআর পাশাপাশি<br>রুকইয়াহর পদ্ধতিও জানুন</h2><p class="rk-copy">দুআ বিশ্বকোষের সঙ্গে নিজের ও পরিবারের জন্য রুকইয়াহ করার পদ্ধতি জানতে সঙ্গে নিতে পারেন ‘রুকইয়াহ’ বইটি।</p><div class="rk-roles"><div class="rk-role"><i>1</i><div><strong>দুআ বিশ্বকোষ</strong><p>দৈনন্দিন দুআ খুঁজে পড়ার বড় সংগ্রহ।</p></div></div><div class="rk-role"><i>2</i><div><strong>রুকইয়াহ</strong><p>নিজের ও অন্যের জন্য রুকইয়াহ করার পদ্ধতি জানার পাঠ।</p></div></div></div></div>' +
+      '<div class="rk-book"><div class="rk-book-main"><img src="' + ASSETS + 'dua-addon-rukaiyah.v1.webp" alt="রুকইয়াহ বইয়ের প্রচ্ছদ" width="110" height="168" loading="lazy"><div><h3 data-rk-name></h3><p class="rk-meta">আব্দুল্লাহ আল মাহমুদ<br>সন্দীপন প্রকাশন · 312 পৃষ্ঠা</p><p class="rk-price"><strong data-rk-price></strong><s data-rk-regular></s></p><button class="rk-sample" type="button" data-rk-sample>কিছু পৃষ্ঠা পড়ে দেখুন ↗</button></div></div><label class="rk-select"><input type="checkbox" data-rk-select><span><strong data-rk-select-label></strong><small>বইটি যোগ করলে নিচে দুই বইয়ের মোট মূল্য দেখুন</small></span></label></div></div>' +
+      '<div class="rk-bottom"><div><div class="rk-lines"><div><span>দুআ বিশ্বকোষ · 1 কপি</span><b data-rk-dua-price></b></div><div data-rk-line hidden><span>রুকইয়াহ · 1 কপি</span><b data-rk-line-price></b></div></div><div class="rk-total"><span data-rk-count></span><strong data-rk-total aria-live="polite"></strong><s data-rk-total-regular></s></div><p class="rk-saving" data-rk-saving></p></div><div><button type="button" class="rk-cta" data-rk-continue></button><p class="rk-delivery">ডেলিভারি চার্জ আলাদা · কোনো অতিরিক্ত বান্ডেল ছাড় ধরা হয়নি</p></div></div></div>' + '<div data-rk-checkout-slot></div>' + shelfHtml();
+    var extras = document.createElement('div'); extras.className='rk-extra-lines'; extras.setAttribute('data-rk-extra-lines',''); offer.querySelector('.rk-bottom .rk-lines').appendChild(extras);
+    var retry=document.createElement('button'); retry.type='button'; retry.className='rk-sample'; retry.setAttribute('data-rk-ruqyah-retry',''); retry.textContent='আবার চেষ্টা করুন'; retry.hidden=true; offer.querySelector('.rk-book').appendChild(retry);
+    var anchor=next.querySelector('#du-order'); anchor.parentNode.insertBefore(offer,anchor); restyleCheckout(checkout); loadRuqyah();
+    engine.state().selectedSlugs.forEach(function(slug){readBook(slug).then(sync).catch(function(){sync();});});
+    if(shelfReady)renderShelf();else if(window.IntersectionObserver){shelfObserver=new IntersectionObserver(function(entries){if(entries[0].isIntersecting){shelfObserver.disconnect();loadShelf();}},{rootMargin:'160px'});shelfObserver.observe(offer.querySelector('.rk-shelf'));}else loadShelf();
+    sync();
+  }
+  document.addEventListener('change',function(event){if(!offer||!active()||!event.target.matches('#du-rukaiyah-offer [data-rk-select]'))return;bridge().setSelected('rukaiyah',event.target.checked);sync();});
+  document.addEventListener('click',function(event){var button=event.target.closest&&event.target.closest('#du-rukaiyah-offer button');if(!button||!active())return;
+    if(button.hasAttribute('data-rk-extra')){var slug=button.getAttribute('data-rk-extra'),checked=bridge().state().selectedSlugs.indexOf(slug)!==-1;if(bridge().setSelected(slug,!checked))set('[data-rk-shelf-status]',records[slug].name+(!checked?' অর্ডারের সারাংশে যোগ হয়েছে।':' অর্ডারের সারাংশ থেকে বাদ দেওয়া হয়েছে।'));sync();}
+    if(button.hasAttribute('data-rk-ruqyah-retry'))loadRuqyah();if(button.hasAttribute('data-rk-shelf-retry'))loadShelf();
+    if(button.hasAttribute('data-rk-continue')||button.hasAttribute('data-rk-back-checkout')){offer.querySelector('#du-checkout').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth',block:'start'});offer.querySelector('[name=name]').focus({preventScroll:true});}
+  });
+  window.addEventListener('popstate',mount);setInterval(mount,350);mount();
+})();
+
+</script>
