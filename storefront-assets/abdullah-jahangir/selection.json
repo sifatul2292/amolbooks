@@ -1,0 +1,24 @@
+{
+  "source": "20261125_174857.mp4",
+  "encoding": "Silent H.264 Main, 288x512, 16 fps, two-pass 110 kbps, 150 kbps peak, yuv420p, faststart",
+  "clips": [
+    {
+      "file": "collection-stack.v2",
+      "startSeconds": 9,
+      "durationSeconds": 4,
+      "title": "সম্পূর্ণ সংগ্রহ"
+    },
+    {
+      "file": "cover-reveal.v2",
+      "startSeconds": 30,
+      "durationSeconds": 4,
+      "title": "চেনা বই, কাছ থেকে"
+    },
+    {
+      "file": "inside-pages.v2",
+      "startSeconds": 70,
+      "durationSeconds": 4,
+      "title": "ভেতরের পাতায় এক ঝলক"
+    }
+  ]
+}

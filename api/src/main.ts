@@ -80,6 +80,14 @@ async function bootstrap() {
   app.use(customerManagerPages(join(__dirname, '../..')));
 
   app.use(
+    '/api/storefront-assets/abdullah-jahangir',
+    express.static(
+      join(__dirname, '../..', 'storefront-assets/abdullah-jahangir'),
+      { index: false, dotfiles: 'deny', maxAge: '1y', immutable: true }
+    )
+  );
+
+  app.use(
     '/upload/static',
     express.static(join(__dirname, '..', 'upload/static'))
   );
@@ -516,6 +524,7 @@ ${storefrontPurchaseExternalIdHelper}
   const staticAssetPattern =
     /\.(js|css|map|json|xml|txt|ico|svg|png|jpg|jpeg|gif|webp|woff2?|ttf|eot)$/i;
   const storefrontSnippetFiles = [
+    'collection-jahangir-polish.html',
     'product-startup-fallback.html',
     'password-reset-security.html',
     'google-auth.html',

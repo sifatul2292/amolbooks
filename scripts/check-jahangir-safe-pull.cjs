@@ -1,0 +1,100 @@
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const os = require('node:os');
+const { spawnSync } = require('node:child_process');
+const { integrate } = require('./install-jahangir-landing.cjs');
+const script = fs.readFileSync(path.join(__dirname, 'vps-safe-pull.sh'), 'utf8');
+const installer = fs.readFileSync(path.join(__dirname, 'install-jahangir-landing.cjs'), 'utf8');
+const work = fs.mkdtempSync(path.join(os.tmpdir(), 'jahangir-pull-'));
+const repo = path.join(work, 'repo');
+fs.mkdirSync(repo);
+const git = (...args) => {
+  const result = spawnSync('git', args, { cwd: repo, encoding: 'utf8' });
+  assert.equal(result.status, 0, result.stderr);
+  return result.stdout.trim();
+};
+const write = (file, value) => {
+  const target = path.join(repo, file);
+  fs.mkdirSync(path.dirname(target), { recursive: true });
+  fs.writeFileSync(target, value);
+};
+const read = (file) => fs.readFileSync(path.join(repo, file), 'utf8');
+const files = (directory) => fs.readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
+  const file = path.join(directory, entry.name);
+  return entry.isDirectory() ? files(file) : [file];
+});
+const main = `// Production-only feature stays intact.\nconst storefrontSnippetFiles = [\n  'newer-live-widget.html',\n];\n  app.use(\n    '/upload/static',\n    express.static(join(__dirname, '..', 'upload/static'))\n  );\n`;
+try {
+  git('init', '-b', 'main');
+  git('config', 'user.name', 'Fixture');
+  git('config', 'user.email', 'fixture@example.invalid');
+  write('api/src/main.ts', main);
+  write('api/src/unrelated.ts', 'old app');
+  write('api/upload/images/user.jpg', 'precious upload');
+  write('api/backup/db/user.bson', 'precious database backup');
+  write('ui/dist/angular-ui/browser/index.html', 'production storefront');
+  write('old-app-file', 'keep');
+  git('add', '.'); git('commit', '-m', 'fixture base');
+  const base = git('rev-parse', 'HEAD');
+  git('update-ref', 'refs/amolbooks/deployed', base);
+  write('api/src/main.ts', 'incompatible replacement from another release');
+  write('api/src/unrelated.ts', 'new app');
+  write('api/upload/images/user.jpg', 'bad tracked replacement');
+  write('api/backup/db/user.bson', 'bad tracked replacement');
+  write('ui/dist/angular-ui/browser/index.html', 'old storefront from release');
+  fs.unlinkSync(path.join(repo, 'old-app-file'));
+  write('gtm-snippets/collection-jahangir-polish.html', 'collection widget');
+  write('storefront-assets/abdullah-jahangir/collection-stack.v2.mp4', 'clip');
+  write('scripts/install-jahangir-landing.cjs', installer);
+  git('add', '-A'); git('commit', '-m', 'fixture landing release with unrelated changes');
+  const target = git('rev-parse', 'HEAD');
+  git('update-ref', 'refs/heads/codex/jahangir-landing-videos', target);
+  git('checkout', '--detach', base);
+  git('remote', 'add', 'origin', repo);
+  write('api/src/unrelated.ts', 'VPS local edit');
+  const run = (args = [], extra = {}) => spawnSync('bash', ['-s', '--', ...args], {
+    cwd: repo, input: script, encoding: 'utf8',
+    env: { ...process.env, AMOL_REPO_ROOT: repo, AMOL_DEPLOY_BRANCH: 'codex/jahangir-landing-videos', AMOL_DEPLOY_SCOPE: 'jahangir-landing', AMOL_SNAPSHOT_ROOT: work, ...extra },
+  });
+  const preview = run(['--dry-run']);
+  assert.equal(preview.status, 0, preview.stderr);
+  assert.equal(read('api/src/main.ts'), main);
+  assert.equal(fs.existsSync(path.join(repo, 'gtm-snippets/collection-jahangir-polish.html')), false);
+  assert.equal(fs.existsSync(path.join(work, 'upload-snapshots')), false);
+  const actual = run();
+  assert.equal(actual.status, 0, actual.stdout + actual.stderr);
+  const integrated = read('api/src/main.ts');
+  assert.equal(integrated, integrate(main));
+  assert.equal(integrate(integrated), integrated, 'source integration is idempotent');
+  assert.equal(read('api/src/unrelated.ts'), 'VPS local edit');
+  assert.equal(read('api/upload/images/user.jpg'), 'precious upload');
+  assert.equal(read('api/backup/db/user.bson'), 'precious database backup');
+  assert.equal(read('ui/dist/angular-ui/browser/index.html'), 'production storefront');
+  assert.equal(read('old-app-file'), 'keep');
+  assert.equal(read('gtm-snippets/collection-jahangir-polish.html'), 'collection widget');
+  assert.equal(read('storefront-assets/abdullah-jahangir/collection-stack.v2.mp4'), 'clip');
+  assert.equal(git('rev-parse', 'refs/amolbooks/deployed'), base);
+  assert.equal(git('rev-parse', 'HEAD'), base);
+  assert.ok(fs.readdirSync(path.join(work, 'upload-snapshots')).length);
+  const codeSnapshot = path.join(work, 'code-snapshots');
+  const backup = files(codeSnapshot).find((file) => file.endsWith('api/src/main.ts'));
+  assert.ok(backup, 'original production main.ts has a backup');
+  assert.equal(fs.readFileSync(backup, 'utf8'), main);
+  assert.equal(run().status, 0, 'repeating the scoped pull succeeds');
+  assert.equal(read('api/src/main.ts'), integrated);
+  fs.unlinkSync(path.join(repo, 'storefront-assets/abdullah-jahangir/collection-stack.v2.mp4'));
+  git('update-ref', 'refs/amolbooks/deployed', target);
+  assert.equal(run().status, 0, 'repair missing media even when release marker already equals target');
+  assert.equal(read('storefront-assets/abdullah-jahangir/collection-stack.v2.mp4'), 'clip');
+  assert.notEqual(run(['--force']).status, 0);
+  assert.notEqual(run([], { AMOL_DEPLOY_SCOPE: 'typo' }).status, 0);
+  write('api/src/main.ts', 'unknown production source');
+  write('gtm-snippets/collection-jahangir-polish.html', 'unchanged on failure');
+  assert.notEqual(run().status, 0, 'unknown source fails preflight');
+  assert.equal(read('api/src/main.ts'), 'unknown production source');
+  assert.equal(read('gtm-snippets/collection-jahangir-polish.html'), 'unchanged on failure');
+  console.log('Jahangir scoped pull passed: dry run, source integration/backup/idempotence, missing-media repair, uploads/database/local source/compiled storefront preservation, unchanged HEAD/release marker, and incompatible-source refusal.');
+} finally {
+  fs.rmSync(work, { recursive: true, force: true });
+}

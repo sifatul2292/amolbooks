@@ -1,0 +1,171 @@
+<!-- Collection-only presentation; prices and ordering remain owned by the existing widget. -->
+<style>
+#ab-jahangir-books .aj-motion-section { padding-block:28px 34px; }
+#ab-jahangir-books .aj-motion-section h2 { margin:0 0 6px; font-size:25px; line-height:1.4; font-weight:600; }
+#ab-jahangir-books .aj-motion-intro { margin-bottom:18px; color:var(--aj-muted); font-size:15px; }
+#ab-jahangir-books .aj-motion-row { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; max-width:720px; }
+#ab-jahangir-books .aj-motion-preview { margin:0; min-width:0; }
+#ab-jahangir-books .aj-motion-frame { position:relative; aspect-ratio:9/16; overflow:hidden; border-radius:8px; background:#e4dfd2; }
+#ab-jahangir-books .aj-motion-frame video { display:block; width:100%; height:100%; object-fit:contain; }
+#ab-jahangir-books .aj-motion-preview figcaption { margin-top:8px; text-align:center; color:var(--aj-muted); font-size:14px; }
+#ab-jahangir-books [data-aj-full-price] { font-size:32px; }
+#ab-jahangir-books [data-aj-full-price]::before { content:'এখন '; font-size:17px; font-weight:400; }
+#ab-jahangir-books .aj-discount-detail { display:inline-block; padding:3px 8px; border-radius:4px; background:#e1eee3; color:var(--aj-green); font-size:14px; font-weight:600; }
+#ab-jahangir-books .aj-delivery-highlight small { display:block; font-size:13px; font-weight:400; }
+@media(max-width:767px) {
+  #ab-jahangir-books .aj-motion-section { padding-block:22px 26px; }
+  #ab-jahangir-books .aj-motion-section h2 { font-size:22px; }
+  #ab-jahangir-books .aj-motion-row { gap:10px; }
+  #ab-jahangir-books .aj-motion-preview figcaption { font-size:12px; line-height:1.5; }
+}
+</style>
+<script>
+(function () {
+  'use strict';
+  if (window.__abJahangirPolish) return;
+  window.__abJahangirPolish = true;
+  var local = /^(localhost|127\.0\.0\.1|\[?::1\]?)$/.test(location.hostname) || /^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(location.hostname) || /\.trycloudflare\.com$/.test(location.hostname);
+  var API_BASE = local ? location.origin + '/api' : 'https://apisub.amolbooks.com/api';
+  var MEDIA = API_BASE + '/storefront-assets/abdullah-jahangir/';
+  var CLIPS = [
+    { file:'collection-stack.v2', title:'সম্পূর্ণ সংগ্রহ' },
+    { file:'cover-reveal.v2', title:'চেনা বই, কাছ থেকে' },
+    { file:'inside-pages.v2', title:'ভেতরের পাতায় এক ঝলক' }
+  ];
+  var root = null, section = null, observer = null, entries = [], queued = false, dirty = true;
+  var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  var digits = /[০-৯]/;
+  var attributes = ['aria-label', 'aria-valuetext', 'title', 'placeholder'];
+  function active() { return location.pathname.replace(/\/$/, '') === '/product-list' && new URLSearchParams(location.search).get('collection') === 'abdullah-jahangir'; }
+  function english(value) { return value.replace(/[০-৯]/g, function (digit) { return String(digit.charCodeAt(0) - 0x09e6); }); }
+  function normalize() {
+    if (!root || !active()) return;
+    // Disconnect while changing text so our own edits never trigger another pass.
+    changes.disconnect();
+    var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    var node;
+    while ((node = walker.nextNode())) {
+      if (!node.parentElement || node.parentElement.closest('script,style,textarea,input,[contenteditable]')) continue;
+      if (digits.test(node.nodeValue)) node.nodeValue = english(node.nodeValue);
+    }
+    root.querySelectorAll('[aria-label],[aria-valuetext],[title],[placeholder]').forEach(function (element) {
+      attributes.forEach(function (name) {
+        var value = element.getAttribute(name);
+        if (value && digits.test(value)) element.setAttribute(name, english(value));
+      });
+    });
+    changes.observe(root, { childList:true, subtree:true, characterData:true, attributes:true, attributeFilter:attributes });
+    dirty = false;
+  }
+  var changes = new MutationObserver(function () {
+    dirty = true;
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame(function () { queued = false; mount(); });
+  });
+  function allowed(entry) {
+    return active() && !document.hidden && !reduceMotion.matches && entry.ratio >= 0.25;
+  }
+  function play(entry) {
+    var player = entry.video;
+    if (entry.failed || entry.pending || !player.paused) return;
+    if (!player.getAttribute('src')) player.src = MEDIA + entry.clip.file + '.mp4';
+    player.muted = true;
+    var attempt = player.play();
+    if (attempt && attempt.then) {
+      entry.pending = true;
+      attempt.then(function () {
+        entry.pending = false;
+        if (entries.indexOf(entry) === -1 || !allowed(entry)) player.pause();
+      }, function () { entry.pending = false; });
+    }
+  }
+  function sync() {
+    entries.forEach(function (entry) {
+      if (allowed(entry)) play(entry);
+      else entry.video.pause();
+    });
+  }
+  function cleanup() {
+    changes.disconnect();
+    if (observer) observer.disconnect();
+    entries.forEach(function (entry) { entry.video.pause(); entry.video.removeAttribute('src'); entry.video.load(); });
+    if (section) section.remove();
+    root = null; section = null; entries = []; observer = null; dirty = true;
+  }
+  function setText(element, value) {
+    if (element && element.textContent !== value) element.textContent = value;
+  }
+  function offerCopy() {
+    var fullOffer = root.querySelector('[data-aj-full-offer]');
+    var delivery = root.querySelector('.aj-delivery-highlight');
+    if (delivery && !delivery.querySelector('[data-aj-delivery-saving-copy]')) {
+      delivery.innerHTML = '<span data-aj-delivery-saving-copy>আজকে অর্ডার করলেই 155 টাকা ডেলিভারি চার্জ সম্পূর্ণ ফ্রি</span><small>মূল 6টি বই একসঙ্গে অর্ডার করলে</small>';
+    }
+    // The existing widget controls when this full-set-only banner is visible.
+    setText(root.querySelector('[data-aj-mobile-offer]'), 'আজকে অর্ডার করলেই 155 টাকা ডেলিভারি চার্জ সম্পূর্ণ ফ্রি');
+    var regular = root.querySelector('[data-aj-full-regular]');
+    var price = root.querySelector('[data-aj-full-price]');
+    if (!fullOffer || fullOffer.hidden || !regular || !price) return;
+    function amount(element) { return Number(english(element.textContent).replace(/[^0-9.]/g, '')); }
+    var original = amount(regular), current = amount(price), saving = original - current;
+    var savingLine = root.querySelector('[data-aj-hero-saving]');
+    if (!savingLine) return;
+    var detail = savingLine.querySelector('.aj-discount-detail');
+    if (!detail) { detail = document.createElement('span'); detail.className = 'aj-discount-detail'; savingLine.appendChild(detail); }
+    detail.hidden = !(original > 0 && saving > 0);
+    if (!detail.hidden) setText(detail, 'প্রায় ' + Math.round(saving / original * 100) + '% ছাড়');
+  }
+  function mount() {
+    var next = active() && document.getElementById('ab-jahangir-books');
+    if (!next) { if (root) cleanup(); return; }
+    if (root !== next || (section && !section.isConnected)) { cleanup(); root = next; }
+    var hero = root.querySelector('.aj-hero');
+    if (hero && !section) {
+      section = document.createElement('section'); section.className = 'aj-shell aj-motion-section';
+      section.setAttribute('aria-labelledby', 'aj-motion-title');
+      section.innerHTML = '<h2 id="aj-motion-title">বইগুলো কাছ থেকে দেখুন</h2><p class="aj-motion-intro">প্রচ্ছদ থেকে ভেতরের পাতা—তিনটি ছোট্ট ঝলক।</p><div class="aj-motion-row"></div>';
+      var row = section.querySelector('.aj-motion-row');
+      CLIPS.forEach(function (clip) {
+        var figure = document.createElement('figure'); figure.className = 'aj-motion-preview';
+        figure.innerHTML = '<div class="aj-motion-frame"><video muted loop playsinline preload="none" width="288" height="512" aria-label="' + clip.title + ' — শব্দহীন ভিডিও" disablepictureinpicture disableremoteplayback></video></div><figcaption>' + clip.title + '</figcaption>';
+        row.appendChild(figure);
+        var entry = { clip:clip, video:figure.querySelector('video'), ratio:0, pending:false, failed:false };
+        entry.video.muted = true; entry.video.defaultMuted = true;
+        entry.video.addEventListener('error', function () { entry.failed = true; });
+        entries.push(entry);
+      });
+      hero.parentNode.insertBefore(section, hero.nextSibling);
+      dirty = true;
+      if (window.IntersectionObserver) {
+        observer = new IntersectionObserver(function (observations) {
+          observations.forEach(function (observation) {
+            var entry = entries.find(function (item) { return item.video === observation.target; });
+            if (!entry) return;
+            entry.ratio = observation.intersectionRatio;
+            // Even posters wait until the visitor reaches the video row.
+            if (entry.ratio > 0 && !entry.video.poster) entry.video.poster = MEDIA + entry.clip.file + '.jpg';
+          });
+          sync();
+        }, { threshold:[0,0.25,1] });
+        entries.forEach(function (entry) { observer.observe(entry.video); });
+      } else {
+        entries.forEach(function (entry) { entry.ratio = 1; entry.video.poster = MEDIA + entry.clip.file + '.jpg'; });
+        sync();
+      }
+    }
+    if (dirty) {
+      changes.disconnect();
+      offerCopy();
+      normalize();
+    }
+  }
+  document.addEventListener('visibilitychange', sync);
+  document.addEventListener('pointerdown', sync, { passive:true });
+  window.addEventListener('online', function () { entries.forEach(function (entry) { if (entry.failed) { entry.failed = false; entry.video.load(); } }); sync(); });
+  if (reduceMotion.addEventListener) reduceMotion.addEventListener('change', sync);
+  ['popstate', 'ab-route', 'amol-book-selection-ready'].forEach(function (name) { window.addEventListener(name, mount); });
+  setInterval(mount, 500);
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount); else mount();
+})();
+</script>

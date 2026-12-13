@@ -18,7 +18,7 @@ BRANCH="${AMOL_DEPLOY_BRANCH:-main}"
 REPO_ROOT="${AMOL_REPO_ROOT:-$(cd "$(dirname "$0")/.." && pwd)}"
 DEPLOY_SCOPE="${AMOL_DEPLOY_SCOPE:-all}"
 case "$DEPLOY_SCOPE" in
-  all|ihdah-import) ;;
+  all|ihdah-import|jahangir-landing) ;;
   *) echo "[safe-pull] refusing unknown deployment scope '$DEPLOY_SCOPE'."; exit 1 ;;
 esac
 DEPLOYED_REF="refs/amolbooks/deployed"
@@ -44,9 +44,17 @@ fi
 
 UPDATES_FILE="$(mktemp)"
 DELETIONS_FILE="$(mktemp)"
-trap 'rm -f "$UPDATES_FILE" "$DELETIONS_FILE"' EXIT
+INTEGRATION_SCRIPT="$(mktemp)"
+trap 'rm -f "$UPDATES_FILE" "$DELETIONS_FILE" "$INTEGRATION_SCRIPT"' EXIT
 
 is_safe_path() {
+  if [ "$DEPLOY_SCOPE" = "jahangir-landing" ]; then
+    case "$1" in
+      gtm-snippets/collection-jahangir-polish.html|storefront-assets/abdullah-jahangir/*|scripts/install-jahangir-landing.cjs)
+        return 0 ;;
+      *) return 1 ;;
+    esac
+  fi
   if [ "$DEPLOY_SCOPE" = "ihdah-import" ]; then
     case "$1" in
       output/ihdah-import/*|output/pdf/ihdah-samples/*|output/pdf/ihdah-samples-compressed.zip|scripts/import-ihdah-books.cjs|scripts/check-ihdah-import.cjs)
@@ -73,6 +81,18 @@ while IFS=$'\t' read -r STATUS FILE_PATH; do
     *) printf '%s\n' "$FILE_PATH" >> "$UPDATES_FILE" ;;
   esac
 done < <(git diff --no-renames --name-status "$BASE" "$TARGET")
+
+# This focused release repairs all of its own files on reruns, even if a full
+# release marker already points at the same target. Never replace VPS main.ts.
+if [ "$DEPLOY_SCOPE" = "jahangir-landing" ]; then
+  git ls-tree -r --name-only "$TARGET" -- \
+    gtm-snippets/collection-jahangir-polish.html \
+    storefront-assets/abdullah-jahangir \
+    scripts/install-jahangir-landing.cjs > "$UPDATES_FILE"
+  : > "$DELETIONS_FILE"
+  git show "$TARGET:scripts/install-jahangir-landing.cjs" > "$INTEGRATION_SCRIPT"
+  node "$INTEGRATION_SCRIPT" "$REPO_ROOT" --check
+fi
 
 echo "[safe-pull] baseline: $BASE ($(git rev-parse --short "$BASE"))"
 echo "[safe-pull] target:   $TARGET ($(git rev-parse --short "$TARGET"))"
@@ -118,6 +138,12 @@ while IFS= read -r FILE_PATH; do
     rm -f -- "$FILE_PATH"
   fi
 done < "$DELETIONS_FILE"
+
+if [ "$DEPLOY_SCOPE" = "jahangir-landing" ]; then
+  node "$INTEGRATION_SCRIPT" "$REPO_ROOT" --apply "$CODE_SNAP_DIR/jahangir-$(date +%s)-$$"
+  echo "[safe-pull] done. Jahangir media/snippet installed; rebuild the API and restart amolbooks-api."
+  exit 0
+fi
 
 # A catalogue package must not restore application builds or advance the full
 # release marker: its other code has deliberately not been deployed.
