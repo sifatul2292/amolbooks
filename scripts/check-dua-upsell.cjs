@@ -7,7 +7,7 @@ module.exports = async function check({ setup, fill, thankYou, Orders, Products,
   fs.mkdirSync(directory, { recursive: true });
   const ready = async (page) => {
     await page.locator('#du-rukaiyah-offer').waitFor();
-    await page.waitForFunction(() => document.querySelector('[data-rk-price]')?.textContent === '৳360');
+    await page.waitForFunction(() => document.querySelector('[data-rk-price]')?.textContent === '৳360' && document.querySelector('[data-rk-gift-copy]')?.textContent.includes('70 টাকা'));
   };
   const allBooks = async (page) => {
     await ready(page);
@@ -17,7 +17,8 @@ module.exports = async function check({ setup, fill, thankYou, Orders, Products,
     for (const button of await page.locator('[data-rk-extra]').all()) {
       if (await button.getAttribute('aria-pressed') !== 'true') await button.click();
     }
-    await page.waitForFunction(() => window.AmolDuaCheckout.state().quote?.items.length === 6);
+    await page.waitForFunction(() => window.AmolDuaCheckout.state().quote?.items.length === 7);
+    await page.locator('[data-rk-gift-line]:not([hidden])').waitFor();
   };
   let t = await setup({ upsell: true });
   await ready(t.page);
@@ -32,9 +33,19 @@ module.exports = async function check({ setup, fill, thankYou, Orders, Products,
   assert.equal(await t.page.locator('.du-arabic').first().evaluate((element) => getComputedStyle(element).color), 'rgb(22, 89, 184)');
   assert(!(await t.page.locator('#du-rukaiyah-offer').innerText()).includes('খসড়া'));
   await fill(t.page);
+  await t.page.locator('[data-rk-select]').check();
+  await t.page.waitForFunction(()=>window.AmolDuaCheckout.state().quote?.items.some(item=>item.isGift));
+  const pair=await t.page.evaluate(()=>window.AmolDuaCheckout.state().quote);
+  assert.equal(pair.bookTotal,990);assert.equal(pair.deliveryCharge,80);assert.equal(pair.items.filter(item=>item.isGift).length,1);
+  await t.page.locator('[data-rk-select]').uncheck();
+  await t.page.waitForFunction(()=>window.AmolDuaCheckout.state().quote?.items.length===1);
+  assert.equal(await t.page.locator('[data-du-gift]').count(),0);
+  assert.equal(await t.page.locator('[data-rk-gift-line]').isVisible(),false);
   await allBooks(t.page);
   assert.equal(await t.page.locator('[name=name]').inputValue(), 'Fixture Buyer');
-  assert.equal(await t.page.locator('[data-du-selection] li').count(), 6);
+  assert.equal(await t.page.locator('[data-du-selection] li').count(), 7);
+  assert.equal(await t.page.locator('[data-du-gift]').count(),1);
+  assert((await t.page.locator('[data-du-gift]').innerText()).includes('ফ্রি ✓'));
   assert.equal((await t.page.evaluate(() => window.AmolDuaCheckout.state().quote)).grandTotal, 2342);
   await t.page.locator('[name=deliveryOptions][value="2"]').check();
   await t.page.locator('[name=shippingAddress]').fill('House 10, Chattogram');
@@ -46,21 +57,24 @@ module.exports = async function check({ setup, fill, thankYou, Orders, Products,
     assert(await t.page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'No overflow at ' + width);
     assert.equal(await t.page.locator('.rk-summary').evaluate((element) => getComputedStyle(element).backgroundColor), 'rgb(23, 60, 85)');
     if (width === 390 || width === 1440) {
+      await t.page.locator('.rk-offer').screenshot({ path: path.join(directory, 'offer-gift-' + width + '.png') });
       await t.page.locator('#du-checkout').screenshot({ path: path.join(directory, 'checkout-' + width + '.png') });
       await t.page.locator('.rk-shelf').screenshot({ path: path.join(directory, 'shelf-' + width + '.png') });
     }
   }
   await t.page.locator('#du-checkout [type=submit]').click();
   await thankYou(t.page);
+  assert((await t.page.locator('.ab-order-summary').innerText()).includes('ফ্রি উপহার'));
   let order = await Orders.findById(t.page.url().match(/order-success\/([a-f0-9]{24})/)[1]).lean();
-  assert.equal(order.orderedItems.length, 6);
+  assert.equal(order.orderedItems.length, 7);
   assert.equal(order.grandTotal, 2342);
   assert.equal(order.deliveryCharge, 100);
-  assert(order.orderedItems.every((item) => !item.isGift && item.quantity === 1));
+  assert(order.orderedItems.every((item) => item.quantity === 1));
+  assert.equal(order.orderedItems.filter((item) => item.isGift && item.salePrice === 0).length,1);
   await release(t.page);
   let purchases = (await events(t.page)).filter((event) => event.event === 'purchase_stape');
   assert.equal(purchases.length, 1);
-  assert.equal(purchases[0].ecommerce.items.length, 6);
+  assert.equal(purchases[0].ecommerce.items.length, 7);
   assert.equal(purchases[0].ecommerce.value, 2342);
   assert.equal(t.state.cartWrites, 0);
   assert.deepEqual(t.errors, []);
@@ -98,7 +112,7 @@ module.exports = async function check({ setup, fill, thankYou, Orders, Products,
   await t.page.locator('#du-checkout [type=submit]').click();
   await t.page.locator('.du-checkout-message.is-error').waitFor();
   const saved = await t.page.evaluate(() => JSON.parse(sessionStorage.getItem('du-inline-order-v1')));
-  assert.equal(saved.quote.items.length, 6);
+  assert.equal(saved.quote.items.length, 7);
   assert.equal(await t.page.evaluate(() => sessionStorage.getItem('_pendingPurchase')), null);
   assert.equal(await t.page.locator('[data-rk-select]').isEnabled(), false);
   t.state.failGateway = false;
@@ -111,12 +125,20 @@ module.exports = async function check({ setup, fill, thankYou, Orders, Products,
   await t.page.waitForFunction(() => !!sessionStorage.getItem('_pendingPurchase'));
   await release(t.page);
   purchases = (await events(t.page)).filter((event) => event.event === 'purchase_stape');
-  assert.equal(purchases.length, 1); assert.equal(purchases[0].ecommerce.items.length, 6);
+  assert.equal(purchases.length, 1); assert.equal(purchases[0].ecommerce.items.length, 7);
   assert.deepEqual(t.errors, []); await t.context.close();
+
+  // Unavailable gifts never leave an active free-gift promise or an add checkbox.
+  await Products.updateOne({slug:'Amol Notebook'},{$set:{quantity:0}});
+  t=await setup({upsell:true});await t.page.locator('#du-rukaiyah-offer').waitFor();
+  await t.page.waitForFunction(()=>document.querySelector('[data-rk-gift-title]').textContent.includes('স্টকে নেই'));
+  assert.equal(await t.page.locator('[data-rk-select]').isEnabled(),false);
+  assert(!(await t.page.locator('[data-rk-gift-copy]').innerText()).includes('70 টাকা'));
+  await t.context.close();await Products.updateOne({slug:'Amol Notebook'},{$set:{quantity:100}});
 
   t = await setup({ upsell: true, enabled: false }); await ready(t.page); await fill(t.page);
   assert.equal(await t.page.locator('[data-du-online-payment] input').isEnabled(), false);
   assert.equal(await t.page.locator('#du-checkout [type=submit]').isEnabled(), true);
   await t.context.close();
-  console.log('Dua upsell release passed: real six-book quote/COD/EPS flows, stock guard, persisted selection, safe lost-response retry, Purchase deduplication, no cart writes and 320–1440px reviewed layout. All transports are local fixtures.');
+  console.log('Dua upsell release passed: six paid books plus one free notebook in quote/COD/EPS flows, stock guard, persisted selection, safe lost-response retry, Purchase deduplication, no cart writes and 320–1440px reviewed layout. All transports are local fixtures.');
 };

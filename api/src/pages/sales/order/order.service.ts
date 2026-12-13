@@ -615,6 +615,22 @@ export class OrderService {
     };
     const order = await this.newOrderMake(input);
     if (collection === 'sahabi-series') applySahabiBundlePrice(order);
+    // This landing-page offer is independent of the global notebook thresholds.
+    // The notebook is a fulfilment gift; it adds no price or delivery surcharge.
+    if (collection === 'dua-bishwokosh' && slugs.includes('rukaiyah')) {
+      const notebook = await this.productModel.findOne({ slug: 'Amol Notebook' }).lean();
+      if (!notebook || notebook.status !== 'publish' || (notebook.trackQuantity === true && !(Number(notebook.quantity) > 0))) {
+        throw new BadRequestException('The free Amol Notebook is no longer available. Please remove Rukaiyah or try again later.');
+      }
+      order.orderedItems = order.orderedItems.filter((item) => String(item._id) !== String(notebook._id));
+      order.orderedItems.push({
+        _id: notebook._id, name: notebook.name, nameEn: notebook.nameEn,
+        slug: notebook.slug, image: notebook.images?.[0] || null,
+        regularPrice: 0, unitPrice: 0, salePrice: 0, discountAmount: 0,
+        costPriceAtOrder: this.getProductUnitCostSnapshot(notebook),
+        quantity: 1, orderType: 'gift', isGift: true,
+      });
+    }
     return { input, order };
   }
 
@@ -623,7 +639,7 @@ export class OrderService {
     return { success: true, message: 'Success', data: {
       grandTotal: order.grandTotal, deliveryCharge: order.deliveryCharge,
       bookTotal: order.grandTotal - order.deliveryCharge,
-      items: order.orderedItems.map((item) => ({ item_id: String(item._id), item_name: item.name, price: item.salePrice, quantity: item.quantity })),
+      items: order.orderedItems.map((item) => ({ item_id: String(item._id), item_name: item.name, price: item.salePrice, quantity: item.quantity, ...(item.isGift ? { isGift: true } : {}) })),
     } } as ResponsePayload;
   }
 

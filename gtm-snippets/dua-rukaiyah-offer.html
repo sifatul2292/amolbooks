@@ -30,6 +30,12 @@ html.ab-dua-upsell #ab-dua-landing .du-library h2 { font-family:"Amol Draft Noto
 #du-rukaiyah-offer .rk-select input { flex:none; width:22px; height:22px; margin:3px 0 0; accent-color:#285338; }
 #du-rukaiyah-offer .rk-select strong { color:#25452c; font-size:16px; font-weight:500; }
 #du-rukaiyah-offer .rk-select small { display:block; color:#5d6c56; font-size:12px; margin-top:3px; }
+#du-rukaiyah-offer .rk-gift { display:flex; gap:14px; align-items:center; padding:16px 12px; margin-top:14px; border:1px solid #c8a754; border-radius:6px; background:#fff4d5; color:#4b3a18; }
+#du-rukaiyah-offer .rk-book .rk-gift img { flex:none; width:62px; height:80px; object-fit:contain; filter:none; }
+#du-rukaiyah-offer .rk-gift strong { display:block; font-size:17px; line-height:1.5; color:#4b3a18; }
+#du-rukaiyah-offer .rk-gift p { margin-top:5px; font-size:14px; line-height:1.75; }
+#du-rukaiyah-offer .rk-gift small { display:block; margin-top:6px; font-size:12px; color:#57461e; }
+#du-rukaiyah-offer [data-du-gift] span { color:#ffdf90; }
 #du-rukaiyah-offer .rk-bottom { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:36px; padding:26px 36px; border-top:1px solid #c7d1bb; background:#fffdf4; align-items:center; }
 #du-rukaiyah-offer .rk-lines { display:grid; gap:7px; font-size:14px; color:#53644c; }
 #du-rukaiyah-offer .rk-lines div { display:flex; justify-content:space-between; gap:20px; }
@@ -135,9 +141,10 @@ html.ab-dua-upsell #ab-dua-landing .du-library h2 { font-family:"Amol Draft Noto
   window.__abDuaRukaiyahOffer = true;
   var local = /^(localhost|127\.0\.0\.1|\[?::1\]?)$/.test(location.hostname) || /^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(location.hostname);
   var API_BASE = local ? location.origin + '/api' : 'https://apisub.amolbooks.com/api';
+  var CATALOG = local ? location.origin + '/storefront-catalog' : API_BASE;
   var ASSETS = API_BASE + '/storefront-assets/';
   var SHELF = [{slug:'amolbissokosh',publisher:'দারুল ফালাহ'},{slug:'quran-bojhar-moja',publisher:'দারুল ফালাহ'},{slug:'moner moto salat',publisher:'সন্দীপন প্রকাশন'},{slug:'hisnulmuslim',publisher:'সন্দীপন প্রকাশন'}];
-  var root = null, offer = null, records = {}, shelfObserver = null, shelfLoading = false, shelfReady = false, ruqyahLoading = false, ruqyahFailed = false;
+  var root = null, offer = null, records = {}, shelfObserver = null, shelfLoading = false, shelfReady = false, ruqyahLoading = false, ruqyahFailed = false, notebook = null, notebookLoading = false, notebookFailed = false;
   function active() { return location.pathname === '/product-list' && new URLSearchParams(location.search).get('collection') === 'dua-bishwokosh'; }
   function bridge() { return window.AmolDuaCheckout; }
   function money(value) { return '৳' + Math.round(value).toLocaleString('en-US'); }
@@ -152,6 +159,13 @@ html.ab-dua-upsell #ab-dua-landing .du-library h2 { font-family:"Amol Draft Noto
     if (ruqyahLoading || records.rukaiyah) return;
     ruqyahLoading = true; ruqyahFailed = false;
     readBook('rukaiyah').then(function () { ruqyahLoading = false; sync(); }).catch(function () { ruqyahLoading = false; ruqyahFailed = true; sync(); });
+  }
+  function loadNotebook() {
+    if (notebookLoading || notebook) return;
+    notebookLoading = true; notebookFailed = false;
+    fetch(CATALOG + '/product/get-by-slug/' + encodeURIComponent('Amol Notebook'), {credentials:'omit',cache:'no-store'}).then(function(response){if(!response.ok)throw Error('notebook');return response.json();}).then(function(result){
+      var book=result.data;if(!book||book.slug!=='Amol Notebook'||!Number.isFinite(Number(book.salePrice)))throw Error('notebook');notebook=book;
+    }).catch(function(){notebookFailed=true;}).finally(function(){notebookLoading=false;sync();});
   }
   function shelfHtml() { return '<section class="rk-shelf" id="rk-publisher-books" aria-labelledby="rk-shelf-title"><h2 id="rk-shelf-title">আরও কিছু জনপ্রিয় বই</h2><p class="rk-shelf-intro">দুআ, ইবাদত ও দৈনন্দিন আমলের সঙ্গে মিল রেখে বাছাই। চাইলে এই অর্ডারেই বই যোগ করুন।</p><div data-rk-shelf-content><p>বইগুলো আনা হচ্ছে…</p></div><p class="rk-shelf-status" data-rk-shelf-status role="status" aria-live="polite"></p><button type="button" class="rk-sample" data-rk-back-checkout>অর্ডারের সারাংশ দেখুন ↑</button></section>'; }
   function loadShelf() {
@@ -199,12 +213,21 @@ html.ab-dua-upsell #ab-dua-landing .du-library h2 { font-family:"Amol Draft Noto
     var list = selectedBooks(state), known = list.length === state.selectedSlugs.length + 1;
     var total = list.reduce(function (sum,book) { return sum + price(book) * (book.slug === state.product.slug ? state.quantity : 1); },0);
     var regular = list.reduce(function (sum,book) { return sum + Math.max(price(book),Number(book.salePrice)||0) * (book.slug === state.product.slug ? state.quantity : 1); },0);
-    var checkbox = offer.querySelector('[data-rk-select]'); checkbox.checked = selected; checkbox.disabled = state.locked || !available(ruqyah);
+    var checkbox = offer.querySelector('[data-rk-select]'); checkbox.checked = selected; checkbox.disabled = state.locked || !available(ruqyah) || !selected && !available(notebook);
     set('[data-rk-name]',ruqyah ? ruqyah.name : 'রুকইয়াহ');
     set('[data-rk-price]',ruqyah ? money(price(ruqyah)) : '…'); set('[data-rk-regular]',ruqyah ? money(Math.max(price(ruqyah),Number(ruqyah.salePrice)||0)) : '');
     set('[data-rk-select-label]',ruqyah ? available(ruqyah) ? 'হ্যাঁ, আরও ' + money(price(ruqyah)) + ' দিয়ে রুকইয়াহ বইটিও নেব' : 'এই মুহূর্তে রুকইয়াহ বইটি স্টকে নেই' : ruqyahFailed ? 'রুকইয়াহ বইয়ের তথ্য পাওয়া যায়নি' : 'বইয়ের বর্তমান মূল্য আনা হচ্ছে…');
     var sample = offer.querySelector('[data-rk-sample]'); sample.classList.add('ab-book-action--preview'); sample.disabled = !ruqyah || !safeUrl(ruqyah.pdfFile);
     if (ruqyah && safeUrl(ruqyah.pdfFile)) { sample.setAttribute('data-ab-pdf-file',safeUrl(ruqyah.pdfFile)); sample.setAttribute('data-ab-pdf-title',ruqyah.name); }
+    var giftReady=available(notebook), gift=offer.querySelector('[data-rk-gift]');
+    set('[data-rk-gift-title]',giftReady?'রুকইয়াহ যোগ করুন, ফ্রি নোটবুক পান!':notebookFailed?'নোটবুকের তথ্য পাওয়া যায়নি':notebook?'ফ্রি নোটবুকটি আপাতত স্টকে নেই':'ফ্রি উপহারের তথ্য আনা হচ্ছে…');
+    set('[data-rk-gift-copy]',giftReady?'এই অর্ডারে রুকইয়াহ বইটি যোগ করলেই পাবেন '+Math.round(price(notebook))+' টাকা মূল্যের '+(Number(notebook.totalPages)||72)+' পৃষ্ঠার আমল নোটবুক সম্পূর্ণ ফ্রি।':'উপহারের তথ্য নিশ্চিত হলে রুকইয়াহ যোগ করতে পারবেন।');
+    var giftImage=gift.querySelector('img'),giftUrl=notebook&&safeUrl(notebook.images&&notebook.images[0]);
+    giftImage.hidden=!giftUrl;if(giftUrl&&giftImage.getAttribute('src')!==giftUrl)giftImage.src=giftUrl;
+    set('[data-rk-gift-status]',selected&&giftReady?'আপনার অর্ডারে 1টি আমল নোটবুক ফ্রি যোগ হবে ✓':'প্রতি অর্ডারে 1টি ফ্রি নোটবুক');
+    offer.querySelector('[data-rk-gift-retry]').hidden=!notebookFailed;
+    var confirmedGift=state.quote&&state.quote.items.some(function(item){return item.isGift;});
+    offer.querySelector('[data-rk-gift-line]').hidden=!selected||!confirmedGift;
     var retryRuqyah = offer.querySelector('[data-rk-ruqyah-retry]'); retryRuqyah.hidden = !ruqyahFailed;
     set('[data-rk-dua-price]',money(price(state.product)*state.quantity)); set('[data-rk-line-price]',ruqyah ? money(price(ruqyah)) : '…'); offer.querySelector('[data-rk-line]').hidden = !selected;
     offer.querySelector('[data-rk-dua-price]').previousElementSibling.textContent = 'দুআ বিশ্বকোষ · ' + state.quantity + ' কপি';
@@ -228,11 +251,11 @@ html.ab-dua-upsell #ab-dua-landing .du-library h2 { font-family:"Amol Draft Noto
     if (offer) cleanup(); root=next; document.documentElement.classList.add('ab-dua-upsell');
     offer=document.createElement('section'); offer.id='du-rukaiyah-offer'; offer.className='du-shell'; offer.setAttribute('aria-labelledby','rk-title');
     offer.innerHTML = '<div class="rk-offer"><div class="rk-top"><div><p class="rk-eyebrow">দুআ ও রুকইয়াহ · পাঠের দুই সঙ্গী</p><h2 id="rk-title">দৈনন্দিন দুআর পাশাপাশি<br>রুকইয়াহর পদ্ধতিও জানুন</h2><p class="rk-copy">দুআ বিশ্বকোষের সঙ্গে নিজের ও পরিবারের জন্য রুকইয়াহ করার পদ্ধতি জানতে সঙ্গে নিতে পারেন ‘রুকইয়াহ’ বইটি।</p><div class="rk-roles"><div class="rk-role"><i>1</i><div><strong>দুআ বিশ্বকোষ</strong><p>দৈনন্দিন দুআ খুঁজে পড়ার বড় সংগ্রহ।</p></div></div><div class="rk-role"><i>2</i><div><strong>রুকইয়াহ</strong><p>নিজের ও অন্যের জন্য রুকইয়াহ করার পদ্ধতি জানার পাঠ।</p></div></div></div></div>' +
-      '<div class="rk-book"><div class="rk-book-main"><img src="' + ASSETS + 'dua-addon-rukaiyah.v1.webp" alt="রুকইয়াহ বইয়ের প্রচ্ছদ" width="110" height="168" loading="lazy"><div><h3 data-rk-name></h3><p class="rk-meta">আব্দুল্লাহ আল মাহমুদ<br>সন্দীপন প্রকাশন · 312 পৃষ্ঠা</p><p class="rk-price"><strong data-rk-price></strong><s data-rk-regular></s></p><button class="rk-sample" type="button" data-rk-sample>কিছু পৃষ্ঠা পড়ে দেখুন ↗</button></div></div><label class="rk-select"><input type="checkbox" data-rk-select><span><strong data-rk-select-label></strong><small>বইটি যোগ করলে নিচে দুই বইয়ের মোট মূল্য দেখুন</small></span></label></div></div>' +
-      '<div class="rk-bottom"><div><div class="rk-lines"><div><span>দুআ বিশ্বকোষ · 1 কপি</span><b data-rk-dua-price></b></div><div data-rk-line hidden><span>রুকইয়াহ · 1 কপি</span><b data-rk-line-price></b></div></div><div class="rk-total"><span data-rk-count></span><strong data-rk-total aria-live="polite"></strong><s data-rk-total-regular></s></div><p class="rk-saving" data-rk-saving></p></div><div><button type="button" class="rk-cta" data-rk-continue></button><p class="rk-delivery">ডেলিভারি চার্জ আলাদা · কোনো অতিরিক্ত বান্ডেল ছাড় ধরা হয়নি</p></div></div></div>' + '<div data-rk-checkout-slot></div>' + shelfHtml();
+      '<div class="rk-book"><div class="rk-book-main"><img src="' + ASSETS + 'dua-addon-rukaiyah.v1.webp" alt="রুকইয়াহ বইয়ের প্রচ্ছদ" width="110" height="168" loading="lazy"><div><h3 data-rk-name></h3><p class="rk-meta">আব্দুল্লাহ আল মাহমুদ<br>সন্দীপন প্রকাশন · 312 পৃষ্ঠা</p><p class="rk-price"><strong data-rk-price></strong><s data-rk-regular></s></p><button class="rk-sample" type="button" data-rk-sample>কিছু পৃষ্ঠা পড়ে দেখুন ↗</button></div></div><label class="rk-select"><input type="checkbox" data-rk-select><span><strong data-rk-select-label></strong><small>বইটি যোগ করলে নিচে মোট মূল্য ও ফ্রি উপহার দেখুন</small></span></label><div class="rk-gift" data-rk-gift><img alt="ফ্রি আমল নোটবুক" width="62" height="80" loading="lazy" decoding="async" hidden><div><strong data-rk-gift-title></strong><p data-rk-gift-copy></p><small data-rk-gift-status></small><button type="button" class="rk-sample" data-rk-gift-retry hidden>আবার চেষ্টা করুন</button></div></div></div></div>' +
+      '<div class="rk-bottom"><div><div class="rk-lines"><div><span>দুআ বিশ্বকোষ · 1 কপি</span><b data-rk-dua-price></b></div><div data-rk-line hidden><span>রুকইয়াহ · 1 কপি</span><b data-rk-line-price></b></div><div data-rk-gift-line hidden><span>আমল নোটবুক · 1টি</span><b>ফ্রি ✓</b></div></div><div class="rk-total"><span data-rk-count></span><strong data-rk-total aria-live="polite"></strong><s data-rk-total-regular></s></div><p class="rk-saving" data-rk-saving></p></div><div><button type="button" class="rk-cta" data-rk-continue></button><p class="rk-delivery">ডেলিভারি চার্জ আলাদা · কোনো অতিরিক্ত বান্ডেল ছাড় ধরা হয়নি</p></div></div></div>' + '<div data-rk-checkout-slot></div>' + shelfHtml();
     var extras = document.createElement('div'); extras.className='rk-extra-lines'; extras.setAttribute('data-rk-extra-lines',''); offer.querySelector('.rk-bottom .rk-lines').appendChild(extras);
     var retry=document.createElement('button'); retry.type='button'; retry.className='rk-sample'; retry.setAttribute('data-rk-ruqyah-retry',''); retry.textContent='আবার চেষ্টা করুন'; retry.hidden=true; offer.querySelector('.rk-book').appendChild(retry);
-    var anchor=next.querySelector('#du-order'); anchor.parentNode.insertBefore(offer,anchor); restyleCheckout(checkout); loadRuqyah();
+    var anchor=next.querySelector('#du-order'); anchor.parentNode.insertBefore(offer,anchor); restyleCheckout(checkout); loadRuqyah(); loadNotebook();
     engine.state().selectedSlugs.forEach(function(slug){readBook(slug).then(sync).catch(function(){sync();});});
     if(shelfReady)renderShelf();else if(window.IntersectionObserver){shelfObserver=new IntersectionObserver(function(entries){if(entries[0].isIntersecting){shelfObserver.disconnect();loadShelf();}},{rootMargin:'160px'});shelfObserver.observe(offer.querySelector('.rk-shelf'));}else loadShelf();
     sync();
@@ -240,7 +263,7 @@ html.ab-dua-upsell #ab-dua-landing .du-library h2 { font-family:"Amol Draft Noto
   document.addEventListener('change',function(event){if(!offer||!active()||!event.target.matches('#du-rukaiyah-offer [data-rk-select]'))return;bridge().setSelected('rukaiyah',event.target.checked);sync();});
   document.addEventListener('click',function(event){var button=event.target.closest&&event.target.closest('#du-rukaiyah-offer button');if(!button||!active())return;
     if(button.hasAttribute('data-rk-extra')){var slug=button.getAttribute('data-rk-extra'),checked=bridge().state().selectedSlugs.indexOf(slug)!==-1;if(bridge().setSelected(slug,!checked))set('[data-rk-shelf-status]',records[slug].name+(!checked?' অর্ডারের সারাংশে যোগ হয়েছে।':' অর্ডারের সারাংশ থেকে বাদ দেওয়া হয়েছে।'));sync();}
-    if(button.hasAttribute('data-rk-ruqyah-retry'))loadRuqyah();if(button.hasAttribute('data-rk-shelf-retry'))loadShelf();
+    if(button.hasAttribute('data-rk-ruqyah-retry'))loadRuqyah();if(button.hasAttribute('data-rk-gift-retry'))loadNotebook();if(button.hasAttribute('data-rk-shelf-retry'))loadShelf();
     if(button.hasAttribute('data-rk-continue')||button.hasAttribute('data-rk-back-checkout')){offer.querySelector('#du-checkout').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth',block:'start'});offer.querySelector('[name=name]').focus({preventScroll:true});}
   });
   window.addEventListener('popstate',mount);setInterval(mount,350);mount();
