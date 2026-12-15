@@ -1,0 +1,78 @@
+<!-- Offers directory: existing dedicated landing pages; no prices or checkout changes. -->
+<style id="ab-offer-landings-style">
+#ab-offer-landings { max-width:1408px; margin:32px auto 40px; padding:0 16px; color:#203b2b; font-family:hind-siliguri,"Hind Siliguri",sans-serif; }
+#ab-offer-landings * { box-sizing:border-box; }
+#ab-offer-landings .ab-ol-heading { margin-bottom:22px; }
+#ab-offer-landings h2 { margin:0 0 6px; font-size:clamp(25px,3vw,34px); line-height:1.35; font-weight:600; }
+#ab-offer-landings .ab-ol-heading p { margin:0; color:#536659; font-size:16px; line-height:1.65; }
+#ab-offer-landings .ab-ol-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:22px; list-style:none; margin:0; padding:0; }
+#ab-offer-landings .ab-ol-grid > li { min-width:0; margin:0; padding:0; }
+#ab-offer-landings .ab-ol-card { display:flex; height:100%; flex-direction:column; overflow:hidden; border:1px solid #dce5dc; border-radius:12px; background:#fff; color:inherit; text-decoration:none; transition:border-color .18s,box-shadow .18s; }
+#ab-offer-landings .ab-ol-art { display:flex; height:218px; align-items:center; justify-content:center; gap:9px; padding:24px 20px; background:#f2f4eb; overflow:hidden; }
+#ab-offer-landings li:nth-child(2n) .ab-ol-art { background:#f7f1e5; }
+#ab-offer-landings .ab-ol-art img { display:block; width:calc((100% - 27px)/4); max-width:94px; height:150px; min-width:0; object-fit:contain; filter:drop-shadow(0 5px 4px #18332426); }
+#ab-offer-landings .ab-ol-art--single img { width:auto; max-width:80%; height:178px; }
+#ab-offer-landings .ab-ol-copy { display:flex; flex:1; flex-direction:column; padding:20px 22px; }
+#ab-offer-landings h3 { margin:0 0 8px; font-size:22px; font-weight:600; line-height:1.45; overflow-wrap:anywhere; }
+#ab-offer-landings .ab-ol-copy p { margin:0 0 18px; color:#536659; font-size:16px; line-height:1.65; }
+#ab-offer-landings .ab-ol-cta { margin-top:auto; color:#175c36; font-size:16px; font-weight:600; }
+#ab-offer-landings .ab-ol-cta span { display:inline-block; margin-left:7px; }
+#ab-offer-landings .ab-ol-card:focus-visible { outline:3px solid #175c36; outline-offset:4px; }
+@media(hover:hover) { #ab-offer-landings .ab-ol-card:hover { border-color:#43805a; box-shadow:0 7px 20px #18332412; } }
+@media(max-width:999px) { #ab-offer-landings .ab-ol-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media(max-width:599px) {
+  #ab-offer-landings { margin-top:24px; padding:0 14px; }
+  #ab-offer-landings .ab-ol-grid { grid-template-columns:minmax(0,1fr); gap:18px; }
+  #ab-offer-landings .ab-ol-art { height:204px; }
+  #ab-offer-landings .ab-ol-copy { padding:18px 20px; }
+}
+@media(prefers-reduced-motion:reduce) { #ab-offer-landings .ab-ol-card { transition:none; } }
+</style>
+<script>
+(function () {
+  if (window.__amolOfferLandings) return;
+  window.__amolOfferLandings = true;
+  // Catalogue artwork is already public on this production API host.
+  var API_BASE = 'https://apisub.amolbooks.com/api';
+  var cards = [{"href":"/product-list?collection=amol-bissokosh","title":"আমল বিশ্বকোষ","description":"৩৬৫ দিনের আমল নিয়ে এক বছরের গোছানো পাঠ।","covers":[{"src":"https://apisub.amolbooks.com/api/upload/images/cover-amol-dbe7.webp","alt":"আমল বিশ্বকোষ - ৩৬৫ দিনের আমল একসাথে বইয়ের প্রচ্ছদ"}]},{"href":"/product-list?collection=dua-bishwokosh","title":"দুআ বিশ্বকোষ","description":"আরবি উচ্চারণসহ দৈনন্দিন জীবনের দুআর সংগ্রহ।","covers":[{"src":"https://apisub.amolbooks.com/api/upload/images/dua-bissokos-uccharon-03-copy-4c14.webp","alt":"দুআ বিশ্বকোষ (আরবি উচ্চারণসহ) ~ ১২০০ দুআ দেয়া আছে বইয়ের প্রচ্ছদ"}]},{"href":"/product-list?collection=abdullah-jahangir","title":"আব্দুল্লাহ জাহাঙ্গীর (রহ.)-এর বই","description":"ঈমান, আমল ও আত্মশুদ্ধি বিষয়ে নির্বাচিত ৬টি বই।","covers":[{"src":"https://apisub.amolbooks.com/api/upload/images/book-rahe-belayat-6491.webp","alt":"রাহে বেলায়াত বইয়ের প্রচ্ছদ"},{"src":"https://apisub.amolbooks.com/api/upload/images/book-hadiser-name-jaliyati-7399.webp","alt":"হাদীসের নামে জালিয়াতি বইয়ের প্রচ্ছদ"},{"src":"https://apisub.amolbooks.com/api/upload/images/book-quran-sunnahr-aloke-poshak-porda-o-deho-sojja-41a2.webp","alt":"কুরআন-সুন্নাহর আলোকে পোশাক, পর্দা ও দেহ-সজ্জা বইয়ের প্রচ্ছদ"},{"src":"https://apisub.amolbooks.com/api/upload/images/book-quran-sunnahr-aloke-islami-aqidah-147e.webp","alt":"কুরআন-সুন্নাহর আলোকে ইসলামী আকীদা বইয়ের প্রচ্ছদ"}]},{"href":"/product-list?collection=poro-series","title":"পড়ো সিরিজ","description":"ওমর আল জাবিরের পড়ো সিরিজের পাঁচটি বই।","covers":[{"src":"https://apisub.amolbooks.com/api/storefront-assets/poro-series-1.v1.webp","alt":"পড়ো 1 বইয়ের প্রচ্ছদ"},{"src":"https://apisub.amolbooks.com/api/storefront-assets/poro-series-2.v1.webp","alt":"পড়ো 2 বইয়ের প্রচ্ছদ"},{"src":"https://apisub.amolbooks.com/api/storefront-assets/poro-series-3.v1.webp","alt":"পড়ো 3 বইয়ের প্রচ্ছদ"},{"src":"https://apisub.amolbooks.com/api/storefront-assets/poro-series-4.v1.webp","alt":"পড়ো 4 বইয়ের প্রচ্ছদ"}]},{"href":"/sahabi-series","title":"সাহাবি সিরিজ","description":"সাহাবি ও নারী সাহাবিদের জীবন ও ত্যাগের পাঁচটি বই।","covers":[{"src":"https://apisub.amolbooks.com/api/upload/images/ihdah-469837-cover-e24211a70ee5a7d6.webp","alt":"মজলুম সাহাবি বইয়ের প্রচ্ছদ"},{"src":"https://apisub.amolbooks.com/api/upload/images/mojlum-nari-sahabi-38b5.webp","alt":"মজলুম নারী সাহাবি বইয়ের প্রচ্ছদ"},{"src":"https://apisub.amolbooks.com/api/upload/images/ihdah-479162-cover-59f2a5b251a6fa11.webp","alt":"সাহাবিদের ইসলাম গ্রহণ বইয়ের প্রচ্ছদ"},{"src":"https://apisub.amolbooks.com/api/upload/images/nari-sahabider-islam-grohon-6b64.webp","alt":"নারী সাহাবিদের ইসলাম গ্রহণ বইয়ের প্রচ্ছদ"}]},{"href":"/product-list?collection=seerat-sunnah","title":"সীরাত, সুন্নাহ ও আদবের সংগ্রহ","description":"চারটি শিরোনামে সাত খণ্ডের হার্ডকভার সংগ্রহ।","covers":[{"src":"https://apisub.amolbooks.com/api/upload/images/shamayele-tirmiji-3f46.webp","alt":"শামায়েলে তিরমিজি [নবিজি এমন ছিলেন] (দুই খণ্ড) বইয়ের প্রচ্ছদ"},{"src":"https://apisub.amolbooks.com/api/upload/images/are-rahikul-makhtum-27ab.webp","alt":"আর রাহিকুল মাখতুম (তাহকিক সংস্করণ) বইয়ের প্রচ্ছদ"},{"src":"https://apisub.amolbooks.com/api/upload/images/riadus-salihin-510cc.webp","alt":"রিয়াদুস সালিহীন (প্রথম ও দ্বিতীয় খণ্ড) বইয়ের প্রচ্ছদ"},{"src":"https://apisub.amolbooks.com/api/upload/images/al-adabul-mufrad-d138.webp","alt":"আল-আদাবুল মুফরাদ (দুই খণ্ড) বইয়ের প্রচ্ছদ"}]}];
+  function escape(value) {
+    return String(value || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+  function sync() {
+    var root = document.getElementById('ab-offer-landings');
+    if (!/^\/offers\/?$/.test(location.pathname)) {
+      if (root) root.remove();
+      return;
+    }
+    var host = document.querySelector('app-offers');
+    if (!host || root && root.parentElement === host) return;
+    if (root) root.remove();
+    root = document.createElement('section');
+    root.id = 'ab-offer-landings';
+    root.setAttribute('aria-labelledby', 'ab-offer-landings-title');
+    root.innerHTML = '<header class="ab-ol-heading"><h2 id="ab-offer-landings-title">নির্বাচিত বইয়ের সংগ্রহ</h2><p>আপনার পছন্দের সংগ্রহটি বেছে নিয়ে বিস্তারিত দেখুন।</p></header><ul class="ab-ol-grid">' + cards.map(function (card) {
+      return '<li><a class="ab-ol-card" href="' + escape(card.href) + '"><div class="ab-ol-art' + (card.covers.length === 1 ? ' ab-ol-art--single' : '') + '">' + card.covers.map(function (cover) {
+        return '<img src="' + escape(cover.src.replace('https://apisub.amolbooks.com/api', API_BASE)) + '" alt="' + escape(cover.alt) + '" width="126" height="178" loading="lazy" decoding="async">';
+      }).join('') + '</div><div class="ab-ol-copy"><h3>' + escape(card.title) + '</h3><p>' + escape(card.description) + '</p><span class="ab-ol-cta">বিস্তারিত দেখুন <span aria-hidden="true">→</span></span></div></a></li>';
+    }).join('') + '</ul>';
+    host.insertBefore(root, host.firstChild);
+  }
+  var pending = false;
+  function schedule() {
+    if (pending) return;
+    pending = true;
+    requestAnimationFrame(function () { pending = false; sync(); });
+  }
+  function start() {
+    sync();
+    new MutationObserver(schedule).observe(document.querySelector('app-root') || document.body, { childList:true, subtree:true });
+    window.addEventListener('popstate', schedule);
+    ['pushState', 'replaceState'].forEach(function (name) {
+      var original = history[name];
+      history[name] = function () { var result = original.apply(this, arguments); schedule(); return result; };
+    });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, { once:true });
+  else start();
+})();
+</script>

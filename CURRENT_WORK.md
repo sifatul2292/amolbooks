@@ -1,5 +1,13 @@
 # CURRENT_WORK
 
+## Offers collection directory (2026-12-15)
+
+- Added six real collection landing links above the existing package banners on /offers: Amol Bissokosh, Dua Bishwokosh, Abdullah Jahangir, Poro, Sahabi (canonical /sahabi-series) and Seerat/Sunnah. Uses current catalogue artwork and scoped desktop/tablet/mobile styling. No prices, discount claims or checkout behavior are introduced.
+- New GTM snippet is idempotent, waits for Angular's offer component and cleans up/remounts on SPA navigation. Added one entry to the existing source-owned snippet loader; compiled UI/admin files are not edited.
+- Added a guarded installer and offer-landings safe-pull scope. It patches the current VPS main.ts instead of replacing its newer source, snapshots uploads/current source, and preserves HEAD/full-deployment marker. Deployment steps and rollback: gtm-snippets/OFFER_LANDING_PAGES.md.
+- API build and focused DOM/integration/safe-pull checks pass. Verified all six destinations and 18 cover images, desktop and 390px preview without overflow. Lint has the existing ignored-source-glob failure. The parent workspace records production verification separately; no unrelated dirty files are included in this release.
+
+
 ## Campaign-to-product pairing and product ROAS (2026-12-08)
 
 - Preview follow-up: dev server started on `http://localhost:3000` in watch mode with `AMOL_DISABLE_TRACKING=1` and a process-only `/tmp/amolbooks-local-dev-db.cjs` preload targeting the existing local `amolbooks` MongoDB. The Profit & Growth page returns HTTP 200 with the campaign snippet/range hook injected, and the browser's existing admin session successfully displays the new section. Local database has 34 products, no orders and no Meta spend, so the preview correctly shows an empty campaign report. Opened the real dashboard in the in-app browser; the raw snippet file is not a standalone preview. Log: `/tmp/amolbooks-dev-server.log`. No production data or credentials were changed.

@@ -18,7 +18,7 @@ BRANCH="${AMOL_DEPLOY_BRANCH:-main}"
 REPO_ROOT="${AMOL_REPO_ROOT:-$(cd "$(dirname "$0")/.." && pwd)}"
 DEPLOY_SCOPE="${AMOL_DEPLOY_SCOPE:-all}"
 case "$DEPLOY_SCOPE" in
-  all|ihdah-import) ;;
+  all|ihdah-import|offer-landings) ;;
   *) echo "[safe-pull] refusing unknown deployment scope '$DEPLOY_SCOPE'."; exit 1 ;;
 esac
 DEPLOYED_REF="refs/amolbooks/deployed"
@@ -36,6 +36,36 @@ echo "[safe-pull] fetching origin/$BRANCH ..."
 git fetch origin "$BRANCH"
 
 TARGET="origin/$BRANCH"
+
+# Offers-only release: preserve the newer deployed application and its release marker.
+if [ "$DEPLOY_SCOPE" = "offer-landings" ]; then
+  OFFER_DIR="$(mktemp -d)"
+  trap 'rm -rf "$OFFER_DIR"' EXIT
+  git show "$TARGET:scripts/install-offer-landings.cjs" > "$OFFER_DIR/install.cjs"
+  git show "$TARGET:gtm-snippets/offers-landing-pages.html" > "$OFFER_DIR/snippet.html"
+  node "$OFFER_DIR/install.cjs" "$REPO_ROOT" --check
+  if [ "${1:-}" = "--dry-run" ]; then
+    echo "[safe-pull] offers-only dry-run: snippet and loader entry; no files written."
+    exit 0
+  fi
+  OFFER_SNAPSHOT="$SNAPSHOT_ROOT/code-snapshots/offers-$(date +%Y%m%d-%H%M%S)-$$"
+  mkdir -p "$OFFER_SNAPSHOT/gtm-snippets"
+  if [ -d api/upload ]; then
+    mkdir -p "$OFFER_SNAPSHOT/runtime"
+    cp -al api/upload "$OFFER_SNAPSHOT/runtime/upload" 2>/dev/null || cp -a api/upload "$OFFER_SNAPSHOT/runtime/upload"
+  fi
+  if [ -e gtm-snippets/offers-landing-pages.html ]; then
+    cp -a gtm-snippets/offers-landing-pages.html "$OFFER_SNAPSHOT/gtm-snippets/"
+  else
+    touch "$OFFER_SNAPSHOT/new-snippet"
+  fi
+  mkdir -p gtm-snippets
+  cp "$OFFER_DIR/snippet.html" gtm-snippets/offers-landing-pages.html
+  node "$OFFER_DIR/install.cjs" "$REPO_ROOT" --apply "$OFFER_SNAPSHOT"
+  echo "[safe-pull] offers-only release installed; recovery: $OFFER_SNAPSHOT"
+  echo "[safe-pull] build the API and restart amolbooks-api."
+  exit 0
+fi
 if git rev-parse --verify --quiet "$DEPLOYED_REF" >/dev/null; then
   BASE="$DEPLOYED_REF"
 else
