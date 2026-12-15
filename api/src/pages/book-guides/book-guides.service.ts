@@ -72,6 +72,13 @@ export class BookGuidesService {
   constructor(@InjectModel('Product') private readonly products: Model<any>) {}
 
   async send(path: string, res: Response): Promise<void> {
+    const key = process.env.AMOL_INDEXNOW_KEY;
+    if (/^[a-f0-9]{32}$/.test(key || '') && path === `/${key}.txt`) {
+      res.setHeader('X-Robots-Tag', 'noindex');
+      res.setHeader('Cache-Control', 'public, max-age=3600');
+      res.status(200).type('text/plain').send(key);
+      return;
+    }
     const root = join(__dirname, '../../../..');
     try {
       const data = JSON.parse(readFileSync(join(root, 'gtm-snippets/assets/book-discovery.v1.json'), 'utf8'));

@@ -1,0 +1,12 @@
+{
+  "checkedAt": "2026-12-16T00:00:21.167753+06:00",
+  "property": "amolbooks.com",
+  "status": "Indexing requested",
+  "scope": "Google accepted all four URLs into its priority crawl queue; not proof of indexing or ranking.",
+  "urls": [
+    "https://www.amolbooks.com/islamic-books",
+    "https://www.amolbooks.com/guides/islamic-books-for-beginners",
+    "https://www.amolbooks.com/guides/dua-and-dhikr-books",
+    "https://www.amolbooks.com/guides/seerah-books"
+  ]
+}

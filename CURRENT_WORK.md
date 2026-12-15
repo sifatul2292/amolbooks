@@ -4,10 +4,13 @@
 
 - Added four original Bengali Islamic book selection/reading guides, plus an English business summary on the hub. Public HTML is identical for readers and crawlers and contains live published-book prices/stock, canonical URLs, structured business/editorial/list/breadcrumb data, verified contact details and policy links.
 - Added homepage guide cards, crawlable navigation and sitemap entries. Guarded scoped installer preserves the newer deployed source and all unrelated work; runtime uploads are snapshotted. No Angular dist edits or database writes.
+- IndexNow notification support prepared: private environment-only ownership key and a manual public-sitemap notification script. Actual notification/deployment is pending; no automatic schedule.
 - Added a manual existing-nginx-log report for ChatGPT/Claude referrers/UTMs, emitting aggregate public route counts only. No new tracking or automatic outreach.
 - Existing robots allows provider search crawlers; training preferences remain independent. Indexing and recommendations cannot be guaranteed.
 - Focused route/rendering/cache/error/SPA/integration/backup checks pass. API build passes; npm run lint remains blocked by the existing all-files-ignored ESLint configuration.
-- Deployment and final live validation are pending on branch `codex/ai-book-discovery`; see `gtm-snippets/BOOK_DISCOVERY.md`.
+- Deployed release `5d3281f5` to the VPS via the `ai-discovery` safe-pull scope; production API build and PM2 restart succeeded. Source/upload/build recovery: `/root/amol-ai-discovery.Bpjzk2`. Git HEAD/full release marker were preserved.
+- Live checks: all four guides return 200 and valid canonical/schema data, all 23 linked books/artwork URLs return 200, HEAD/301/404 behavior passes, sitemap retains all 516 products plus all four guides, and homepage includes crawlable navigation/Organization data. Browser: desktop, 390px guide and 320px homepage pass without horizontal overflow. Google accepted indexing requests for all four guides (priority crawl queue); this is not confirmation they are indexed. Actual ChatGPT/Claude indexing/recommendation remains unverified.
+- Baseline existing nginx log: one ChatGPT-attributed public product request among 131,145 parsed GET/HEAD requests; this is not proof of a customer, recommendation or conversion. External web retrieval could read cached existing homepage/product content but could not yet retrieve the new guides; it does not establish a cause. See `gtm-snippets/BOOK_DISCOVERY.md`.
 
 ## Offers collection directory (2026-12-15)
 

@@ -1,0 +1,177 @@
+{
+  "checkedAt": "2026-12-15",
+  "guides": [
+    {
+      "url": "https://www.amolbooks.com/islamic-books",
+      "status": 200,
+      "books": 6,
+      "schema_types": [
+        "Organization",
+        "CollectionPage",
+        "ItemList",
+        "BreadcrumbList"
+      ],
+      "price_labels": [
+        "৳310",
+        "৳150",
+        "৳685",
+        "৳690",
+        "৳450",
+        "৳550"
+      ]
+    },
+    {
+      "url": "https://www.amolbooks.com/guides/islamic-books-for-beginners",
+      "status": 200,
+      "books": 4,
+      "schema_types": [
+        "Organization",
+        "Article",
+        "ItemList",
+        "BreadcrumbList"
+      ],
+      "price_labels": [
+        "৳310",
+        "৳150",
+        "৳270",
+        "৳218"
+      ]
+    },
+    {
+      "url": "https://www.amolbooks.com/guides/dua-and-dhikr-books",
+      "status": 200,
+      "books": 4,
+      "schema_types": [
+        "Organization",
+        "Article",
+        "ItemList",
+        "BreadcrumbList"
+      ],
+      "price_labels": [
+        "৳150",
+        "৳38",
+        "৳685",
+        "৳149"
+      ]
+    },
+    {
+      "url": "https://www.amolbooks.com/guides/seerah-books",
+      "status": 200,
+      "books": 3,
+      "schema_types": [
+        "Organization",
+        "Article",
+        "ItemList",
+        "BreadcrumbList"
+      ],
+      "price_labels": [
+        "৳450",
+        "৳349",
+        "৳550"
+      ]
+    }
+  ],
+  "published_product_urls_preserved_in_sitemap": 516,
+  "linked_books_and_artwork": [
+    {
+      "url": "https://apisub.amolbooks.com/api/upload/images/amolbook-logo-removebg-preview-8bd2.png",
+      "status": 200
+    },
+    {
+      "url": "https://apisub.amolbooks.com/api/upload/images/amolbooks-2--113a.webp",
+      "status": 200
+    },
+    {
+      "url": "https://apisub.amolbooks.com/api/upload/images/are-rahikul-makhtum-27ab.webp",
+      "status": 200
+    },
+    {
+      "url": "https://apisub.amolbooks.com/api/upload/images/bela-furabar-agey-1708.webp",
+      "status": 200
+    },
+    {
+      "url": "https://apisub.amolbooks.com/api/upload/images/book-salat-dua-o-zikr-fb4f.webp",
+      "status": 200
+    },
+    {
+      "url": "https://apisub.amolbooks.com/api/upload/images/book-salat-o-sokal-sondhar-dua-7da9.webp",
+      "status": 200
+    },
+    {
+      "url": "https://apisub.amolbooks.com/api/upload/images/book-sirate-ibne-hisham-c8a4.webp",
+      "status": 200
+    },
+    {
+      "url": "https://apisub.amolbooks.com/api/upload/images/cover-amol-dbe7.webp",
+      "status": 200
+    },
+    {
+      "url": "https://apisub.amolbooks.com/api/upload/images/dua-bissokos-uccharon-03-copy-4c14.webp",
+      "status": 200
+    },
+    {
+      "url": "https://apisub.amolbooks.com/api/upload/images/hisnul-muslim-c7c7.webp",
+      "status": 200
+    },
+    {
+      "url": "https://apisub.amolbooks.com/api/upload/images/shamayele-tirmiji-3f46.webp",
+      "status": 200
+    },
+    {
+      "url": "https://apisub.amolbooks.com/api/upload/images/tinie-amar-rob-3db6.webp",
+      "status": 200
+    },
+    {
+      "url": "https://www.amolbooks.com/product-details/500%20shobder%20kuraner%2075%25",
+      "status": 200
+    },
+    {
+      "url": "https://www.amolbooks.com/product-details/Bela%20Furabar%20Age",
+      "status": 200
+    },
+    {
+      "url": "https://www.amolbooks.com/product-details/Tinii%20Amar%20Rob",
+      "status": 200
+    },
+    {
+      "url": "https://www.amolbooks.com/product-details/amolbissokosh",
+      "status": 200
+    },
+    {
+      "url": "https://www.amolbooks.com/product-details/are-rahikul-makhtum",
+      "status": 200
+    },
+    {
+      "url": "https://www.amolbooks.com/product-details/duwa%20bishhokosh",
+      "status": 200
+    },
+    {
+      "url": "https://www.amolbooks.com/product-details/hisnulmuslim",
+      "status": 200
+    },
+    {
+      "url": "https://www.amolbooks.com/product-details/salat-dua-o-zikr",
+      "status": 200
+    },
+    {
+      "url": "https://www.amolbooks.com/product-details/salat-o-sokal-sondhar-dua",
+      "status": 200
+    },
+    {
+      "url": "https://www.amolbooks.com/product-details/shamayele-tirmiji",
+      "status": 200
+    },
+    {
+      "url": "https://www.amolbooks.com/product-details/sirate-ibne-hisham",
+      "status": 200
+    }
+  ],
+  "notes": "UA tests are simulated and do not prove actual provider crawling or recommendation.",
+  "browserVerification": {
+    "desktop": true,
+    "guide390pxNoOverflow": true,
+    "homepage320pxNoOverflow": true,
+    "homepageGuideCards": 4
+  },
+  "externalRetrievalLimitation": "Existing cached homepage/product readable through web tool; new guide URLs unavailable through that tool. Actual provider crawl/index/recommendation not established."
+}

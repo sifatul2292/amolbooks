@@ -66,6 +66,13 @@ async function main() {
     response = await request('/guides/seerah-books', {headers:{Host:'apisub.amolbooks.com'}});
     assert.equal(response.status, 301); assert.equal(response.headers.get('location'), data.business.url + '/guides/seerah-books');
     response = await request('/guides/missing'); assert.equal(response.status, 404); assert.equal(response.headers.get('x-robots-tag'), 'noindex');
+    const oldKey = process.env.AMOL_INDEXNOW_KEY;
+    try {
+      process.env.AMOL_INDEXNOW_KEY = 'a'.repeat(32);
+      response = await request('/' + 'a'.repeat(32) + '.txt');
+      assert.equal(response.status, 200); assert.equal(await response.text(), 'a'.repeat(32)); assert.equal(response.headers.get('x-robots-tag'), 'noindex');
+      assert.equal((await request('/' + 'b'.repeat(32) + '.txt')).status, 418);
+    } finally { if (oldKey == null) delete process.env.AMOL_INDEXNOW_KEY; else process.env.AMOL_INDEXNOW_KEY = oldKey; }
     for (const route of ['/api/product/get-all', '/cart', '/product-list']) assert.equal((await request(route)).status, 418);
     assert.equal((await request('/islamic-books', {method:'POST'})).status, 418);
     const failing = new BookGuidesService({find() { throw Error('private database detail'); }});

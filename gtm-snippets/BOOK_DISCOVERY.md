@@ -23,6 +23,14 @@ Push the focused branch, then on the VPS extract and run its `scripts/vps-safe-p
 
 `python3 scripts/report-ai-discovery.py /var/log/nginx/access.log` reports aggregate public-document requests attributed by exact ChatGPT/Claude referrer domains or UTM sources. Run manually against the desired log files, including `.gz` files if necessary. It outputs no IPs, product slugs, private routes or query strings. These counts are not unique visitors, sales, verified crawlers or proof of recommendations. Referrers can be missing or spoofed. No new visitor tracking or scheduled task is installed.
 
+## IndexNow notifications
+
+`AMOL_INDEXNOW_KEY` is a random 32-character lowercase hex value kept only in the VPS gitignored `api/.env`. Never print, commit or embed it in the public editorial JSON. GET/HEAD of its exact root text-file path serves the ownership proof; other keys do not get that response. The file is noindex and grants no application/account permissions. The value is only disclosed where required for IndexNow ownership verification.
+
+After deploying and restarting, run `python3 scripts/notify-indexnow.py --env api/.env` for a dry-run, then add `--submit` for one notification batch. The script verifies the public key file, reads the canonical sitemap and includes the homepage, published product URLs and four guides only. It rejects foreign hosts, query variants and private routes. It does not print the key. HTTP 200 means received, 202 means ownership validation is pending; neither proves indexing or recommendation. No background schedule is installed. Only notify for newly added, changed or removed pages; the first release changed public business schema on every product page.
+
+[IndexNow protocol and response meanings](https://www.indexnow.org/documentation)
+
 ## Search eligibility
 
 Existing production robots allows both providers' search crawlers. Preserve the independent training-crawler preference; do not equate training consent with search visibility. A request using a crawler User-Agent alone does not prove the provider visited. Real crawler verification requires matching its published IP ranges. There is no special instruction file or schema that guarantees inclusion.

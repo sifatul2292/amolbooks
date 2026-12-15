@@ -9,6 +9,7 @@ const files = [
   'gtm-snippets/book-guide-page.html',
   'gtm-snippets/book-guides-discovery.html',
   'scripts/report-ai-discovery.py',
+  'scripts/notify-indexnow.py',
   'scripts/install-book-discovery.cjs',
 ];
 function once(source, anchor, replacement) {
