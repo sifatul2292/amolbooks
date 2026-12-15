@@ -1,5 +1,14 @@
 # CURRENT_WORK
 
+## AI book discovery — 15 December 2026
+
+- Added four original Bengali Islamic book selection/reading guides, plus an English business summary on the hub. Public HTML is identical for readers and crawlers and contains live published-book prices/stock, canonical URLs, structured business/editorial/list/breadcrumb data, verified contact details and policy links.
+- Added homepage guide cards, crawlable navigation and sitemap entries. Guarded scoped installer preserves the newer deployed source and all unrelated work; runtime uploads are snapshotted. No Angular dist edits or database writes.
+- Added a manual existing-nginx-log report for ChatGPT/Claude referrers/UTMs, emitting aggregate public route counts only. No new tracking or automatic outreach.
+- Existing robots allows provider search crawlers; training preferences remain independent. Indexing and recommendations cannot be guaranteed.
+- Focused route/rendering/cache/error/SPA/integration/backup checks pass. API build passes; npm run lint remains blocked by the existing all-files-ignored ESLint configuration.
+- Deployment and final live validation are pending on branch `codex/ai-book-discovery`; see `gtm-snippets/BOOK_DISCOVERY.md`.
+
 ## Offers collection directory (2026-12-15)
 
 - Added six real collection landing links above the existing package banners on /offers: Amol Bissokosh, Dua Bishwokosh, Abdullah Jahangir, Poro, Sahabi (canonical /sahabi-series) and Seerat/Sunnah. Uses current catalogue artwork and scoped desktop/tablet/mobile styling. No prices, discount claims or checkout behavior are introduced.

@@ -18,7 +18,7 @@ BRANCH="${AMOL_DEPLOY_BRANCH:-main}"
 REPO_ROOT="${AMOL_REPO_ROOT:-$(cd "$(dirname "$0")/.." && pwd)}"
 DEPLOY_SCOPE="${AMOL_DEPLOY_SCOPE:-all}"
 case "$DEPLOY_SCOPE" in
-  all|ihdah-import|offer-landings) ;;
+  all|ihdah-import|ai-discovery|offer-landings) ;;
   *) echo "[safe-pull] refusing unknown deployment scope '$DEPLOY_SCOPE'."; exit 1 ;;
 esac
 DEPLOYED_REF="refs/amolbooks/deployed"
@@ -36,6 +36,32 @@ echo "[safe-pull] fetching origin/$BRANCH ..."
 git fetch origin "$BRANCH"
 
 TARGET="origin/$BRANCH"
+
+# AI discovery release: merge only guarded integration points into deployed source.
+if [ "$DEPLOY_SCOPE" = "ai-discovery" ]; then
+  DISCOVERY_DIR="$(mktemp -d)"
+  trap 'rm -rf "$DISCOVERY_DIR"' EXIT
+  git show "$TARGET:scripts/install-book-discovery.cjs" > "$DISCOVERY_DIR/install.cjs"
+  node -e 'require(process.argv[1]).files.forEach(file => console.log(file))' "$DISCOVERY_DIR/install.cjs" > "$DISCOVERY_DIR/files.txt"
+  while IFS= read -r FILE_PATH; do
+    mkdir -p "$DISCOVERY_DIR/release/$(dirname "$FILE_PATH")"
+    git show "$TARGET:$FILE_PATH" > "$DISCOVERY_DIR/release/$FILE_PATH"
+  done < "$DISCOVERY_DIR/files.txt"
+  node "$DISCOVERY_DIR/install.cjs" "$REPO_ROOT" --check unused "$DISCOVERY_DIR/release"
+  if [ "${1:-}" = "--dry-run" ]; then
+    echo "[safe-pull] AI discovery dry-run passed; no application files written."
+    exit 0
+  fi
+  DISCOVERY_SNAPSHOT="$SNAPSHOT_ROOT/code-snapshots/ai-discovery-$(date +%Y%m%d-%H%M%S)-$$"
+  mkdir -p "$DISCOVERY_SNAPSHOT/runtime"
+  if [ -d api/upload ]; then
+    cp -al api/upload "$DISCOVERY_SNAPSHOT/runtime/upload" 2>/dev/null || cp -a api/upload "$DISCOVERY_SNAPSHOT/runtime/upload"
+  fi
+  node "$DISCOVERY_DIR/install.cjs" "$REPO_ROOT" --apply "$DISCOVERY_SNAPSHOT" "$DISCOVERY_DIR/release"
+  echo "[safe-pull] AI discovery installed; recovery: $DISCOVERY_SNAPSHOT"
+  echo "[safe-pull] Build the API and restart amolbooks-api; full release marker and HEAD preserved."
+  exit 0
+fi
 
 # Offers-only release: preserve the newer deployed application and its release marker.
 if [ "$DEPLOY_SCOPE" = "offer-landings" ]; then

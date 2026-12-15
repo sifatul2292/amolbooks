@@ -1,3 +1,5 @@
+import { BookGuidesService } from './pages/book-guides/book-guides.service';
+import { bookGuidesRouting } from './pages/book-guides/book-guides.routing';
 import { customerManagerPages } from './pages/customer-manager/customer-manager-pages';
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
@@ -76,6 +78,8 @@ async function bootstrap() {
       return redirectMiddlewareRef.use(req, res, next);
     }
   );
+
+  app.use(bookGuidesRouting((path, res) => app.get(BookGuidesService).send(path, res)));
 
   app.use(customerManagerPages(join(__dirname, '../..')));
 
@@ -516,6 +520,7 @@ ${storefrontPurchaseExternalIdHelper}
   const staticAssetPattern =
     /\.(js|css|map|json|xml|txt|ico|svg|png|jpg|jpeg|gif|webp|woff2?|ttf|eot)$/i;
   const storefrontSnippetFiles = [
+    'book-guides-discovery.html',
     'offers-landing-pages.html',
     'product-startup-fallback.html',
     'password-reset-security.html',

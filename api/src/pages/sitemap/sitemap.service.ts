@@ -1,3 +1,5 @@
+import { readFileSync } from 'fs';
+import { join } from 'path';
 // src/sitemap/sitemap.service.ts
 import { Injectable } from '@nestjs/common';
 import { SitemapStream, streamToPromise } from 'sitemap';
@@ -46,6 +48,10 @@ export class SitemapService {
         priority: 0.6,
       }),
     );
+
+    // book-discovery sitemap: dates describe editorial changes, not request time.
+    const guides = JSON.parse(readFileSync(join(__dirname, '../../../..', 'gtm-snippets/assets/book-discovery.v1.json'), 'utf8'));
+    guides.guides.forEach((guide) => smStream.write({ url: guide.path, lastmod: guides.updatedAt, changefreq: 'monthly', priority: 0.7 }));
 
     smStream.end();
     const xml = await streamToPromise(smStream);

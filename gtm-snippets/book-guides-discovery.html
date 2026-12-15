@@ -1,0 +1,48 @@
+<!-- Editorial guide entry points. No API requests, pricing or checkout mutations. -->
+<style>
+#ab-book-guides { max-width:1408px; margin:32px auto; padding:24px 20px; color:#203b2b; background:#f4f5ec; border-radius:12px; font-family:hind-siliguri,"Hind Siliguri",sans-serif; }
+#ab-book-guides * { box-sizing:border-box; }
+#ab-book-guides h2 { font-size:28px; line-height:1.4; margin:0 0 6px; }
+#ab-book-guides p { font-size:16px; line-height:1.7; margin:0 0 18px; color:#465b49; }
+#ab-book-guides ul { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:14px; list-style:none; margin:0; padding:0; }
+#ab-book-guides li { margin:0; padding:0; min-width:0; }
+#ab-book-guides a { display:block; height:100%; padding:20px 16px; border:1px solid #d6dfd2; border-radius:8px; background:#fff; color:#21472e; text-decoration:none; font-size:19px; line-height:1.55; font-weight:600; }
+#ab-book-guides a span { display:block; margin-top:12px; font-size:15px; font-weight:400; }
+#ab-book-guides a:hover { border-color:#357446; }
+#ab-book-guides a:focus-visible { outline:3px solid #357446; outline-offset:3px; }
+@media(max-width:999px) { #ab-book-guides ul { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media(max-width:599px) { #ab-book-guides { padding:22px 14px; border-radius:0; } #ab-book-guides ul { grid-template-columns:minmax(0,1fr); } #ab-book-guides h2 { font-size:25px; } }
+</style>
+<script>
+(function () {
+  if (window.__amolBookGuides) return;
+  window.__amolBookGuides = true;
+  var cards = [
+    ['/islamic-books', 'ইসলামিক বই বেছে নেওয়ার সহায়িকা'],
+    ['/guides/islamic-books-for-beginners', 'নতুন পাঠকের জন্য পড়ার শুরু'],
+    ['/guides/dua-and-dhikr-books', 'দুআ ও যিকরের বই বাছাই'],
+    ['/guides/seerah-books', 'সীরাতের বই ও পাঠের পরিকল্পনা']
+  ];
+  function sync() {
+    var section = document.getElementById('ab-book-guides');
+    if (location.pathname !== '/') { if (section) section.remove(); return; }
+    var host = document.getElementById('ab-homepage-redesign') || document.querySelector('app-home');
+    if (!host || section && section.parentElement === host) return;
+    if (section) section.remove();
+    section = document.createElement('section');
+    section.id = 'ab-book-guides';
+    section.setAttribute('aria-labelledby', 'ab-book-guides-title');
+    section.innerHTML = '<h2 id="ab-book-guides-title">কোন বই দিয়ে শুরু করবেন?</h2><p>বিষয়, সংস্করণ ও পড়ার প্রয়োজন মিলিয়ে বই বেছে নিতে আমাদের পাঠ-সহায়িকা দেখুন।</p><ul>' + cards.map(function (card) { return '<li><a href="' + card[0] + '">' + card[1] + '<span>সহায়িকাটি পড়ুন →</span></a></li>'; }).join('') + '</ul>';
+    host.insertBefore(section, host.children[1] || null);
+  }
+  var pending = false;
+  function schedule() { if (pending) return; pending = true; requestAnimationFrame(function () { pending = false; sync(); }); }
+  function start() {
+    sync();
+    new MutationObserver(schedule).observe(document.documentElement, { childList:true, subtree:true });
+    window.addEventListener('popstate', schedule);
+    ['pushState', 'replaceState'].forEach(function (name) { var original = history[name]; history[name] = function () { var result = original.apply(this, arguments); schedule(); return result; }; });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, { once:true }); else start();
+})();
+</script>
