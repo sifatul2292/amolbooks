@@ -54,7 +54,7 @@ def main():
     urls = public_urls(get(ORIGIN + '/sitemap.xml'))
     result = {'host':'www.amolbooks.com', 'url_count':len(urls), 'product_urls':sum('/product-details/' in url for url in urls), 'guide_urls':len(GUIDES), 'submitted':False}
     if args.submit:
-        payload = json.dumps({'host':'www.amolbooks.com', 'key':key, 'urlList':urls}).encode()
+        payload = json.dumps({'host':'www.amolbooks.com', 'key':key, 'keyLocation':ORIGIN + '/' + key + '.txt', 'urlList':urls}).encode()
         request = urllib.request.Request('https://api.indexnow.org/indexnow', data=payload, headers={'Content-Type':'application/json; charset=utf-8','User-Agent':'Amolbooks-IndexNow/1.0'}, method='POST')
         with urllib.request.urlopen(request, timeout=60) as response:
             result.update(submitted=True, http_status=response.status, status='Notification received; indexing/ranking not guaranteed.' if response.status == 200 else 'Received; ownership validation pending.' if response.status == 202 else 'Unexpected response')

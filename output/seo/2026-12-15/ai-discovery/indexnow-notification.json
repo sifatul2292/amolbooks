@@ -1,0 +1,11 @@
+{
+  "host": "www.amolbooks.com",
+  "url_count": 521,
+  "product_urls": 516,
+  "guide_urls": 4,
+  "submitted": true,
+  "http_status": 200,
+  "status": "Notification received; indexing/ranking not guaranteed.",
+  "checkedAt": "2026-12-16T00:03:56.352897+06:00",
+  "scope": "One catalogue update batch, received by IndexNow. This does not prove search indexing, ranking or AI recommendation. Ownership key omitted."
+}

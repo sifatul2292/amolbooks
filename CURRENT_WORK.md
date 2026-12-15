@@ -4,7 +4,7 @@
 
 - Added four original Bengali Islamic book selection/reading guides, plus an English business summary on the hub. Public HTML is identical for readers and crawlers and contains live published-book prices/stock, canonical URLs, structured business/editorial/list/breadcrumb data, verified contact details and policy links.
 - Added homepage guide cards, crawlable navigation and sitemap entries. Guarded scoped installer preserves the newer deployed source and all unrelated work; runtime uploads are snapshotted. No Angular dist edits or database writes.
-- IndexNow notification support prepared: private environment-only ownership key and a manual public-sitemap notification script. Actual notification/deployment is pending; no automatic schedule.
+- IndexNow follow-up deployed as release `0ff232b8` on 16 December; production build/restart and post-deploy guide/link/sitemap checks passed. Recovery: `/root/amol-ai-discovery.EMJHJA`; original gitignored .env backed up privately before adding the ownership key. The final notifier includes explicit keyLocation. IndexNow returned HTTP 200 for 521 URLs (516 books + four guides + homepage). This acknowledges notification only, not indexing/ranking. No automatic schedule.
 - Added a manual existing-nginx-log report for ChatGPT/Claude referrers/UTMs, emitting aggregate public route counts only. No new tracking or automatic outreach.
 - Existing robots allows provider search crawlers; training preferences remain independent. Indexing and recommendations cannot be guaranteed.
 - Focused route/rendering/cache/error/SPA/integration/backup checks pass. API build passes; npm run lint remains blocked by the existing all-files-ignored ESLint configuration.

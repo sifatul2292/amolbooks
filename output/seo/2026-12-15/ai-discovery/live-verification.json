@@ -1,5 +1,5 @@
 {
-  "checkedAt": "2026-12-15",
+  "checkedAt": "2026-12-16T00:03:56.356387+06:00",
   "guides": [
     {
       "url": "https://www.amolbooks.com/islamic-books",
@@ -173,5 +173,6 @@
     "homepage320pxNoOverflow": true,
     "homepageGuideCards": 4
   },
-  "externalRetrievalLimitation": "Existing cached homepage/product readable through web tool; new guide URLs unavailable through that tool. Actual provider crawl/index/recommendation not established."
+  "existingPolicyContactCartOffersCataloguePages": "All 10 checked public routes, including robots.txt, returned HTTP 200.",
+  "externalRetrievalLimitation": "Existing cached homepage/product readable through web tool; fresh guide URLs unavailable through that tool. Actual provider crawl/index/recommendation not established."
 }
