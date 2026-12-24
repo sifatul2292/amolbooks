@@ -39,3 +39,6 @@ api/upload/csv/*
 
 # Claude Code session data
 .claude/
+
+# Generated TikTok catalog JPEG cache (not product uploads)
+api/.tiktok-catalog-cache/

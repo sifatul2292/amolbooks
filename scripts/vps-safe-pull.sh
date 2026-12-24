@@ -15,7 +15,12 @@
 set -euo pipefail
 
 BRANCH="${AMOL_DEPLOY_BRANCH:-main}"
-REPO_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+REPO_ROOT="${AMOL_REPO_ROOT:-$(cd "$(dirname "$0")/.." && pwd)}"
+DEPLOY_SCOPE="${AMOL_DEPLOY_SCOPE:-all}"
+case "$DEPLOY_SCOPE" in
+  all|tiktok-catalog) ;;
+  *) echo "[safe-pull] refusing unsupported deployment scope"; exit 1 ;;
+esac
 DEPLOYED_REF="refs/amolbooks/deployed"
 SNAPSHOT_ROOT="${AMOL_SNAPSHOT_ROOT:-/home/amolbooks}"
 cd "$REPO_ROOT"
@@ -31,6 +36,37 @@ echo "[safe-pull] fetching origin/$BRANCH ..."
 git fetch origin "$BRANCH"
 
 TARGET="origin/$BRANCH"
+
+# TikTok-only deployment. Never overwrite a newer live AppModule or advance
+# the full release marker; use an exact, reviewed Sunday release commit.
+if [ "$DEPLOY_SCOPE" = "tiktok-catalog" ]; then
+  if [ "$BRANCH" != "codex/rollback-sunday-20260927" ] || [ -z "${AMOL_EXPECTED_COMMIT:-}" ] || [ "$(git rev-parse "$TARGET")" != "$AMOL_EXPECTED_COMMIT" ]; then
+    echo "[safe-pull] refusing unexpected TikTok release branch/commit."
+    exit 1
+  fi
+  TIKTOK_DIR="$(mktemp -d)"
+  trap 'rm -rf "$TIKTOK_DIR"' EXIT
+  git show "$TARGET:scripts/install-tiktok-catalog.cjs" > "$TIKTOK_DIR/install.cjs"
+  node -e 'require(process.argv[1]).releaseFiles.forEach(file => console.log(file))' "$TIKTOK_DIR/install.cjs" > "$TIKTOK_DIR/files.txt"
+  while IFS= read -r FILE_PATH; do
+    mkdir -p "$TIKTOK_DIR/release/$(dirname "$FILE_PATH")"
+    git show "$TARGET:$FILE_PATH" > "$TIKTOK_DIR/release/$FILE_PATH"
+  done < "$TIKTOK_DIR/files.txt"
+  node "$TIKTOK_DIR/install.cjs" "$REPO_ROOT" --check "$TIKTOK_DIR/release"
+  if [ "${1:-}" = "--dry-run" ]; then
+    echo "[safe-pull] TikTok-only dry-run passed; no application data written."
+    exit 0
+  fi
+  TIKTOK_SNAPSHOT="$SNAPSHOT_ROOT/code-snapshots/tiktok-catalog-$(date +%Y%m%d-%H%M%S)-$$"
+  mkdir -p "$TIKTOK_SNAPSHOT/runtime"
+  if [ -d api/upload ]; then
+    cp -al api/upload "$TIKTOK_SNAPSHOT/runtime/upload" 2>/dev/null || cp -a api/upload "$TIKTOK_SNAPSHOT/runtime/upload"
+  fi
+  node "$TIKTOK_DIR/install.cjs" "$REPO_ROOT" --apply "$TIKTOK_DIR/release" "$TIKTOK_SNAPSHOT"
+  echo "[safe-pull] TikTok-only source installed; recovery: $TIKTOK_SNAPSHOT"
+  echo "[safe-pull] Full deployment marker and HEAD preserved. Build in staging before restarting."
+  exit 0
+fi
 if git rev-parse --verify --quiet "$DEPLOYED_REF" >/dev/null; then
   BASE="$DEPLOYED_REF"
 else

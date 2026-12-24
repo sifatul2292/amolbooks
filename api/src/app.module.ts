@@ -71,6 +71,7 @@ import { SeoPageModule } from './pages/seo-page/seo-page.module';
 import { join } from 'path';
 import { ServeStaticModule } from '@nestjs/serve-static';
 import { SitemapModule } from './pages/sitemap/sitemap.module';
+import { TiktokCatalogModule } from './pages/tiktok-catalog/tiktok-catalog.module';
 import { RedirectUrlModule } from './pages/redirect-url/redirect-url.module';
 import { SettingModule } from './pages/customization/setting/setting.module';
 import { FbCatalogModule } from './shared/fb-catalog/fb-catalog.module';
@@ -188,6 +189,7 @@ import { MetaAdsModule } from './pages/meta-ads/meta-ads.module';
     ActivitiesCommentModule,
     SeoPageModule,
     SitemapModule,
+    TiktokCatalogModule,
     RedirectUrlModule,
     SettingModule,
     AnalyticsModule,

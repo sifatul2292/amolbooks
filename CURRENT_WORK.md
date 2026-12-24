@@ -1,3 +1,10 @@
+## TikTok catalog feed on authoritative Sunday branch (2026-12-24)
+
+- Owner explicitly requested the Sunday rollback branch and production safety. Ported only the isolated TikTok feed and derivative JPEG cache to codex/rollback-sunday-20260927 (base 84fc1be5), preserving all unrelated source and uploads.
+- Added a guarded, exact-SHA TikTok-only safe-pull scope. Installer splices only the two AppModule registration lines into existing live source and refuses conflicting paths, preserving newer production hotfixes and the full deployed ref. Recovery manifest and prior bytes are captured before applying; dry-run is read-only.
+- Sunday build, TikTok fixture, guarded installer fixture, catalogue routing, catalogue SEO and cart-state regression checks passed. Lint remains blocked by the missing ESLint configuration.
+- No production change made: remote GitHub DNS/network access is blocked in the current environment. See scripts/TIKTOK_CATALOG.md for scoped release instructions and validation.
+
 ## Abdullah Jahangir English digits and three videos on Sunday (2026-12-13)
 
 - Owner requested moving this task from the separate release branch onto the authoritative Sunday checkout and `codex/rollback-sunday-20260927`. Added only `collection-jahangir-polish.html`, its asset folder and loader registration beside the existing collection widget. Reused Sunday's shared `/api/storefront-assets/` route; no separate installer, deployment-helper changes or replacement of current collection/checkout source are needed. Preserved the local-only quick-checkout registration and unrelated work.
