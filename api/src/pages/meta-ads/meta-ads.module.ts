@@ -24,6 +24,6 @@ import { MetaAdSpendSchema, MetaTokenSchema } from './schema/meta-ad-spend.schem
   ],
   controllers: [MetaAdsController],
   providers: [MetaAdsService, CampaignProductService],
-  exports: [MetaAdsService],
+  exports: [MetaAdsService, CampaignProductService],
 })
 export class MetaAdsModule {}

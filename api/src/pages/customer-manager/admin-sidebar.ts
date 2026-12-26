@@ -29,6 +29,7 @@ export const ADMIN_NAV: NavSection[] = [
       { label: 'Customer Manager', href: 'customer-manager.html', icon: 'fa-address-book', id: 'navCustomerManager' },
       { label: 'WhatsApp Inbox', href: 'whatsapp-inbox.html', icon: 'fa-comments', id: 'navWhatsappInbox' },
       { label: 'Staff Performance', href: 'staff-performance.html', icon: 'fa-trophy', id: 'navStaffPerformance' },
+      { label: 'Team Tasks', href: 'team-tasks.html', icon: 'fa-list-check', id: 'navTeamTasks' },
     ],
   },
   {

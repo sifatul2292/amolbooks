@@ -1,0 +1,1410 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="theme-color" content="#f3f1fc" />
+    <meta name="apple-mobile-web-app-title" content="Team Tasks" />
+    <title>Team Tasks · Amolbooks</title>
+    <style>
+      :root {
+        font-family: Inter, system-ui, -apple-system, sans-serif;
+        color: #182039;
+        background: #f3f1fc;
+        font-size: 14px;
+        --purple: #7135e8;
+        --purple-soft: #efe9ff;
+        --muted: #5d6b8a;
+        --border: #e3e6f1;
+        --line: #edf0f6;
+        --red: #b42318;
+        --green: #16763b;
+      }
+      * { box-sizing: border-box; }
+      [hidden] { display: none !important; }
+      body { margin: 0; }
+      button, input, select, textarea {
+        font: inherit;
+        border: 1px solid var(--border);
+        border-radius: 9px;
+        padding: 10px 12px;
+        background: #fff;
+        color: inherit;
+        touch-action: manipulation;
+      }
+      textarea { resize: vertical; min-height: 76px; }
+      button { cursor: pointer; }
+      button:hover:not(:disabled) { border-color: var(--purple); }
+      button:disabled { opacity: 0.5; cursor: default; }
+      :focus-visible { outline: 3px solid #bba0fa; outline-offset: 2px; }
+      a { color: var(--purple); }
+      h1, h2, h3, p, ul { margin: 0; }
+      ul { padding: 0; list-style: none; }
+      h1 { font-size: 28px; letter-spacing: -0.8px; }
+      h2 { font-size: 17px; }
+      h3 { font-size: 14px; }
+      .muted, small { color: var(--muted); }
+      small { font-size: 12px; }
+      label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+      .workspace { min-height: 100vh; }
+      main { min-width: 0; padding: 28px 24px 60px; max-width: 1280px; }
+      .card { border: 1px solid var(--border); border-radius: 14px; background: #fff; padding: 19px; }
+      .primary { background: var(--purple); border-color: var(--purple); color: #fff; font-weight: 650; }
+      .plain { border-color: transparent; background: none; color: var(--purple); font-weight: 600; }
+      .danger { color: var(--red); }
+      .heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 18px; }
+      .heading p { margin-top: 7px; }
+      .heading-actions { display: flex; gap: 8px; white-space: nowrap; }
+      .menu { display: none; }
+      .account { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; max-width: 190px; padding: 7px 13px 7px 8px; }
+      .account span:last-child { overflow: hidden; text-overflow: ellipsis; }
+      .add-fab { display: none; }
+
+      .bar { display: flex; align-items: center; gap: 10px 14px; flex-wrap: wrap; margin-bottom: 16px; }
+      .tabs { display: inline-flex; padding: 4px; border-radius: 12px; background: #e5dffa; }
+      .tabs button { border: 0; background: none; padding: 8px 18px; border-radius: 9px; font-weight: 650; color: #4b3a80; }
+      .tabs button[aria-selected='true'] { background: #fff; color: #5b21b6; box-shadow: 0 1px 4px rgba(60, 30, 130, 0.16); }
+      .stepper { display: inline-flex; align-items: center; gap: 6px; }
+      .stepper strong { min-width: 172px; text-align: center; font-size: 15px; }
+      .stepper button { min-width: 40px; }
+      .stepper input { width: 42px; padding: 10px 8px; color: transparent; }
+      .stepper input::-webkit-datetime-edit { display: none; }
+      .stepper input::-webkit-calendar-picker-indicator { margin: 0; padding: 2px; cursor: pointer; }
+
+      /* Who has finished what: each chip also filters the list. */
+      .people { display: flex; gap: 10px; overflow-x: auto; padding: 3px 3px 6px; margin: 0 -3px 12px; }
+      .who { flex: 0 0 auto; min-width: 158px; padding: 11px 13px; text-align: left; border-radius: 12px; }
+      .who[aria-pressed='true'] { border-color: var(--purple); box-shadow: inset 0 0 0 1px var(--purple); background: #fbf9ff; }
+      .who-top { min-height: 26px; display: flex; align-items: center; gap: 8px; font-weight: 650; }
+      .who-top b { margin-left: auto; font-variant-numeric: tabular-nums; }
+      .avatar { flex: none; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: var(--purple-soft); color: #5b21b6; font-size: 11px; font-weight: 750; }
+      .avatar.none { background: #f0f3f8; color: #52627e; }
+      .meter { display: block; height: 6px; margin-top: 10px; border-radius: 3px; background: #e9e4f8; overflow: hidden; }
+      .meter i { display: block; height: 100%; border-radius: 3px; background: var(--purple); }
+
+      .day-grid { display: grid; grid-template-columns: minmax(0, 1fr) 270px; gap: 16px; align-items: start; }
+      .rail { display: grid; gap: 16px; }
+      .quick { display: grid; grid-template-columns: minmax(0, 1fr) 160px 180px auto; gap: 8px; }
+      .quick select { min-width: 0; }
+      .quick-more { margin: 4px 0 0 -12px; }
+      .group { margin-top: 20px; }
+      .group > h2 { display: flex; align-items: center; gap: 8px; font-size: 14px; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+      .group > h2 span { color: var(--muted); font-weight: 500; }
+      .task { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 4px 12px; padding: 13px 0; border-bottom: 1px solid var(--line); }
+      .task:last-child { border-bottom: 0; }
+      .check { width: 26px; height: 26px; margin-top: -2px; padding: 0; border: 2px solid #a99bd1; border-radius: 50%; color: transparent; font-size: 12px; display: grid; place-items: center; position: relative; }
+      .check::after { content: ''; position: absolute; inset: -10px; }
+      .check:hover:not(:disabled) { color: var(--purple); }
+      .check[aria-pressed='true'] { background: var(--purple); border-color: var(--purple); color: #fff; }
+      .title { font-weight: 600; font-size: 15px; line-height: 1.45; overflow-wrap: anywhere; }
+      .done .title { color: var(--muted); font-weight: 500; }
+      .meta { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 12px; margin-top: 5px; font-size: 12.5px; color: var(--muted); }
+      .meta > span, .meta > a { display: inline-flex; align-items: center; gap: 6px; min-width: 0; }
+      .meta i { font-size: 11px; }
+      .book { max-width: 100%; color: #3d4763; }
+      .book em { font-style: normal; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .cover { flex: none; width: 18px; height: 25px; border-radius: 3px; object-fit: cover; background: var(--purple-soft); }
+      .late-text { color: var(--red); font-weight: 650; }
+      .note { margin-top: 6px; font-size: 13px; line-height: 1.5; color: #3d4763; white-space: pre-line; overflow-wrap: anywhere; }
+      .side { display: flex; align-items: center; gap: 8px; align-self: start; }
+      .side button { padding: 6px 11px; font-size: 12.5px; }
+      .side .edit { padding: 6px 9px; color: var(--muted); }
+      .doing-pill { background: var(--purple-soft); border-color: transparent; color: #5b21b6; font-weight: 650; }
+      .owner { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; color: #3d4763; white-space: nowrap; }
+      .owner .avatar { width: 22px; height: 22px; font-size: 10px; }
+      .empty { padding: 34px 10px; text-align: center; color: var(--muted); line-height: 1.6; }
+      .mini { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 14px 0 10px; }
+      .mini strong { display: block; font-size: 24px; }
+      .soon li { padding: 9px 0; border-bottom: 1px solid var(--line); font-size: 13px; line-height: 1.45; overflow-wrap: anywhere; }
+      .soon li:last-child { border: 0; padding-bottom: 0; }
+      .soon small { display: block; }
+      .soon button { all: unset; cursor: pointer; }
+      .soon button:focus-visible { outline: 3px solid #bba0fa; }
+
+      /* Books: working on now, next, done */
+      .books-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+      .board { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+      .lane h2 { display: flex; align-items: center; gap: 8px; font-size: 15px; }
+      .lane h2 span { color: var(--muted); font-weight: 500; }
+      .lane .empty { padding: 22px 6px; }
+      .work { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 13px; padding: 15px 0; border-bottom: 1px solid var(--line); }
+      .work:last-child { border-bottom: 0; padding-bottom: 0; }
+      .work .cover { width: 44px; height: 62px; border-radius: 5px; font-size: 15px; }
+      span.cover { display: inline-grid; place-items: center; color: #a99bd1; }
+      .work .title { display: flex; align-items: flex-start; gap: 6px; justify-content: space-between; }
+      .work .edit { flex: none; margin: -5px -4px 0 0; padding: 6px 9px; color: var(--muted); font-size: 12.5px; }
+      .work .meter { margin: 9px 0 0; }
+      .work .meta .avatar { width: 22px; height: 22px; font-size: 10px; }
+      .work-acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 11px; }
+      .work-acts button { padding: 7px 13px; font-size: 13px; font-weight: 600; }
+      .work-acts .plain { padding-inline: 6px; }
+      .lane.finished .cover { width: 30px; height: 42px; font-size: 12px; }
+      .extra { color: #5b21b6; font-weight: 600; }
+      .finished-books { display: flex; flex-wrap: wrap; gap: 10px 22px; }
+      .finished-books li { display: flex; align-items: center; gap: 10px; max-width: 100%; line-height: 1.4; }
+      .finished-books strong { overflow-wrap: anywhere; }
+      .finished-books small { display: block; }
+      .finished-books .cover { width: 30px; height: 42px; }
+
+      /* Month */
+      .stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 16px; }
+      .stat strong { display: block; font-size: 28px; margin: 5px 0 3px; letter-spacing: -0.5px; }
+      .stat .meter { margin: 9px 0 6px; }
+      .month-grid { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 16px; margin-bottom: 16px; align-items: start; }
+      .card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+      .card-head p { margin-top: 5px; font-size: 13px; line-height: 1.5; max-width: 74ch; }
+      .card-head select { padding: 8px 10px; }
+      .month-grid.solo { grid-template-columns: minmax(0, 1fr); }
+      .section { margin-bottom: 16px; }
+      .chart svg { display: block; width: 100%; overflow: visible; }
+      .chart text { font-size: 11px; fill: var(--muted); font-variant-numeric: tabular-nums; }
+      .tip { position: fixed; z-index: 60; pointer-events: none; padding: 8px 11px; border: 1px solid var(--border); border-radius: 10px; background: #fff; box-shadow: 0 10px 28px rgba(24, 32, 57, 0.16); font-size: 12px; }
+      .tip strong { display: block; margin-bottom: 2px; }
+      .person { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; padding: 11px 0; border-bottom: 1px solid var(--line); }
+      .person:last-child { border-bottom: 0; padding-bottom: 0; }
+      .person .meter, .person small { grid-column: 1 / -1; }
+      .person .meter { margin: 6px 0 4px; }
+      .person b { font-variant-numeric: tabular-nums; }
+      .tops { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; margin-bottom: 18px; }
+      .top { border-radius: 12px; background: #f8f6fe; padding: 15px; }
+      .top h3 { font-size: 13px; color: #4b3a80; margin-bottom: 9px; }
+      .top li + li { margin-top: 10px; }
+      .top li { display: flex; gap: 10px; align-items: center; }
+      .top li > div { min-width: 0; flex: 1; }
+      .top strong { display: block; line-height: 1.4; overflow-wrap: anywhere; }
+      .top .cover { width: 30px; height: 42px; }
+      .top button { padding: 6px 10px; font-size: 12.5px; flex: none; }
+      table { width: 100%; border-collapse: collapse; font-size: 13px; }
+      th { background: #f5f4fc; color: var(--muted); font-size: 12px; font-weight: 600; text-align: left; padding: 11px 10px; }
+      th.num, td.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+      td { padding: 12px 10px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+      td small { display: block; margin-top: 3px; }
+      .book-cell { display: flex; gap: 10px; align-items: center; min-width: 210px; line-height: 1.4; font-weight: 600; }
+      .book-cell .cover { width: 30px; height: 42px; }
+      .up { color: var(--green); font-weight: 650; }
+      .down { color: var(--red); font-weight: 650; }
+      .day-done { padding: 14px 0; border-bottom: 1px solid var(--line); display: grid; grid-template-columns: 118px minmax(0, 1fr); gap: 6px 14px; }
+      .day-done:last-child { border-bottom: 0; }
+      .day-done li + li { margin-top: 10px; }
+      .day-done li { line-height: 1.45; overflow-wrap: anywhere; }
+      .day-done .meta { margin-top: 3px; }
+      .filters { display: flex; gap: 8px; flex-wrap: wrap; }
+
+      dialog { border: 0; border-radius: 16px; padding: 0; width: min(540px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); color: inherit; box-shadow: 0 24px 70px rgba(20, 16, 50, 0.35); }
+      dialog::backdrop { background: rgba(20, 20, 38, 0.6); }
+      dialog form { padding: 22px; display: grid; gap: 15px; }
+      dialog input:not([type='checkbox']), dialog select, dialog textarea { width: 100%; }
+      .two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+      .foot { display: flex; gap: 8px; justify-content: flex-end; align-items: center; flex-wrap: wrap; }
+      .foot .danger { margin-right: auto; }
+      .tick { display: flex; gap: 9px; align-items: center; margin: 0; font-size: 13px; color: inherit; }
+      .tick input { width: 18px; height: 18px; accent-color: var(--purple); }
+      .chosen { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 7px; }
+      .chosen:empty { display: none; }
+      .chosen span { display: inline-flex; align-items: center; gap: 7px; max-width: 100%; padding: 4px 5px 4px 9px; border-radius: 9px; background: var(--purple-soft); font-size: 13px; line-height: 1.35; }
+      .chosen button { border: 0; background: none; padding: 3px 7px; color: #5b21b6; }
+      .results { border: 1px solid var(--border); border-radius: 9px; margin-top: 6px; max-height: 216px; overflow-y: auto; }
+      .results button { display: flex; align-items: center; gap: 10px; width: 100%; border: 0; border-radius: 0; text-align: left; padding: 8px 11px; line-height: 1.35; }
+      .results button:hover, .results button:focus-visible { background: #f8f6fe; outline-offset: -3px; }
+      .results p { padding: 11px; color: var(--muted); }
+      .error { color: var(--red); font-size: 13px; }
+      .error:empty { display: none; }
+      .ask { border-radius: 10px; background: #fef3f2; padding: 14px; display: grid; gap: 11px; }
+      .ask .foot { justify-content: flex-start; }
+      .picks { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+      .picks button { display: flex; align-items: center; justify-content: center; gap: 9px; min-height: 58px; font-weight: 650; font-size: 16px; }
+      .picks button[aria-pressed='true'] { border-color: var(--purple); box-shadow: inset 0 0 0 1px var(--purple); background: #fbf9ff; }
+      .sheet { padding: 22px; display: grid; gap: 15px; }
+      .sheet h3 + p { margin-top: 5px; line-height: 1.5; font-size: 13px; }
+      .switches label { display: flex; align-items: center; gap: 10px; min-height: 48px; margin: 0; color: inherit; font-size: 14.5px; cursor: pointer; border-bottom: 1px solid var(--line); }
+      .switches label span:nth-child(2) { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+      .switches input { appearance: none; flex: none; width: 46px !important; height: 27px; padding: 0; border: 0; border-radius: 14px; background: #c5cbdb; position: relative; cursor: pointer; }
+      .switches input::after { content: ''; position: absolute; top: 3px; left: 3px; width: 21px; height: 21px; border-radius: 50%; background: #fff; }
+      .switches input:checked { background: var(--purple); }
+      .switches input:checked::after { left: 22px; }
+      .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 400; max-width: calc(100vw - 32px); padding: 11px 17px; border-radius: 11px; background: #1a1730; color: #fff; font-size: 13.5px; }
+      .login { position: fixed; inset: 0; background: #141426cc; display: grid; place-items: center; z-index: 50; padding: 16px; }
+      .login form { background: #fff; border-radius: 16px; padding: 26px; width: min(360px, 100%); display: grid; gap: 12px; }
+
+      @media (max-width: 1100px) {
+        .day-grid, .month-grid { grid-template-columns: minmax(0, 1fr); }
+        .rail { grid-template-columns: 1fr 1fr; align-items: start; }
+        .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .board { grid-template-columns: minmax(0, 1fr); }
+      }
+      @media (max-width: 900px) {
+        .menu { display: inline-block; }
+        h1 { font-size: 24px; }
+        main { padding: 20px 16px 60px; }
+      }
+      @media (max-width: 640px) {
+        /* 16px stops iPhones zooming into a field. */
+        input, select, textarea { font-size: 16px; }
+        main { padding: 14px 14px calc(104px + env(safe-area-inset-bottom)); }
+        .heading { margin-bottom: 12px; }
+        .heading p { display: none; }
+        h1 { font-size: 21px; letter-spacing: -0.4px; }
+        .heading-actions button { min-height: 44px; }
+        .heading-actions .menu { min-width: 44px; }
+        .bar { gap: 8px; margin-bottom: 10px; }
+        .tabs { width: 100%; }
+        .tabs button { flex: 1; min-height: 42px; padding-inline: 8px; }
+        .stepper { width: 100%; }
+        .stepper strong { flex: 1; min-width: 0; }
+        .stepper button, .stepper input { min-height: 44px; }
+        .card { padding: 15px; }
+        .rail { grid-template-columns: minmax(0, 1fr); }
+        /* One thumb-sized button instead of the add row. */
+        .quick, .quick-more { display: none; }
+        .add-fab { display: block; position: fixed; right: 16px; bottom: calc(18px + env(safe-area-inset-bottom)); z-index: 40; min-height: 54px; padding: 0 23px; border-radius: 27px; font-size: 16px; box-shadow: 0 8px 24px rgba(70, 30, 160, 0.35); }
+        .toast { bottom: calc(84px + env(safe-area-inset-bottom)); }
+        #list > .group:first-child { margin-top: 0; }
+        .task { grid-template-columns: auto minmax(0, 1fr); gap: 4px 14px; }
+        .check { width: 32px; height: 32px; font-size: 14px; }
+        .side { grid-column: 2; margin-top: 5px; }
+        .side .owner { margin-right: auto; }
+        .side:empty { display: none; }
+        .side button { min-height: 44px; min-width: 44px; padding: 6px 15px; }
+        button, label, a { -webkit-tap-highlight-color: transparent; }
+        .side button:first-child { margin-left: auto; }
+        .stat strong { font-size: 24px; }
+        .books-head { display: none; }
+        .work-acts button { min-height: 44px; }
+        .work .edit { min-width: 44px; min-height: 44px; margin: -11px -6px -8px 0; border-color: transparent; }
+        .day-done { grid-template-columns: minmax(0, 1fr); }
+        /* Forms slide over the bottom of the screen, with Save always in reach. */
+        dialog { width: 100%; max-width: 100%; margin: auto 0 0; border-radius: 18px 18px 0 0; max-height: 94dvh; }
+        dialog .foot button { min-height: 46px; }
+        #editor-foot, #book-foot { position: sticky; bottom: 0; margin: 0 -22px -22px; padding: 12px 22px calc(12px + env(safe-area-inset-bottom)); background: #fff; border-top: 1px solid var(--line); }
+        #editor-save, #finish-save, #book-save { flex: 1; }
+        .sheet { padding-bottom: calc(22px + env(safe-area-inset-bottom)); }
+        /* Each book becomes a small card instead of a wide table row. */
+        .books thead { display: none; }
+        .books tr { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px 8px; padding: 14px 0; border-bottom: 1px solid var(--line); }
+        .books td { padding: 0; border: 0; }
+        .books td:first-child { grid-column: 1 / -1; }
+        .books td.num { text-align: left; white-space: normal; }
+        .books td.num::before { content: attr(data-label); display: block; font-size: 11.5px; color: var(--muted); }
+      }
+      @media (prefers-reduced-motion: no-preference) {
+        .meter i { transition: width 0.25s ease-out; }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- AB_ADMIN_SIDEBAR -->
+    <div class="workspace">
+      <main>
+        <header class="heading">
+          <div>
+            <h1>Team Tasks</h1>
+            <p class="muted">Plan each day, see who is doing what, and look back at the month</p>
+          </div>
+          <div class="heading-actions">
+            <button class="menu" id="menu" aria-label="Toggle navigation">☰</button>
+            <button class="account" id="account" aria-haspopup="dialog" hidden></button>
+          </div>
+        </header>
+
+        <div class="bar">
+          <div class="tabs" role="tablist">
+            <button role="tab" id="tab-day" aria-controls="day-view" aria-selected="true">Day</button>
+            <button role="tab" id="tab-books" aria-controls="books-view" aria-selected="false">Books</button>
+            <button role="tab" id="tab-month" aria-controls="month-view" aria-selected="false">Month</button>
+          </div>
+          <div class="stepper" id="stepper">
+            <button id="prev" aria-label="Previous">‹</button>
+            <strong id="period" aria-live="polite">—</strong>
+            <button id="next" aria-label="Next">›</button>
+            <input type="date" id="pick-day" aria-label="Pick a date" />
+            <button class="plain" id="now" hidden>Today</button>
+          </div>
+        </div>
+
+        <section id="day-view" role="tabpanel" aria-labelledby="tab-day">
+          <div class="people" id="people" aria-label="Progress by person"></div>
+          <div class="day-grid">
+            <div class="card">
+              <form class="quick" id="quick" hidden>
+                <input id="quick-title" maxlength="200" placeholder="Add a task" aria-label="New task" autocomplete="off" required />
+                <select id="quick-type" aria-label="Type of task"></select>
+                <select id="quick-who" aria-label="Assign to"></select>
+                <button class="primary" id="quick-add">Add</button>
+              </form>
+              <button class="plain quick-more" id="quick-more" hidden>Add book, date, repeat or note</button>
+              <div id="list"><p class="empty">Loading…</p></div>
+            </div>
+            <div class="rail" id="rail"></div>
+          </div>
+        </section>
+
+        <section id="books-view" role="tabpanel" aria-labelledby="tab-books" hidden>
+          <div class="books-head">
+            <p class="muted">Which books you are working on, which come next, and which are finished</p>
+            <button class="primary" id="add-book" hidden>+ Add book</button>
+          </div>
+          <div class="board" id="board"><p class="empty">Loading…</p></div>
+        </section>
+
+        <section id="month-view" role="tabpanel" aria-labelledby="tab-month" hidden>
+          <div id="month"><p class="empty">Loading…</p></div>
+        </section>
+      </main>
+    </div>
+    <button class="primary add-fab" id="add-fab" hidden>+ Add task</button>
+    <div class="tip" id="tip" role="tooltip" hidden></div>
+    <div class="toast" id="toast" role="status" hidden></div>
+
+    <dialog id="editor" aria-labelledby="editor-title">
+      <form id="editor-form" novalidate>
+        <h2 id="editor-title">New task</h2>
+        <div><label for="f-title">What needs to be done</label><input id="f-title" maxlength="200" autocomplete="off" /></div>
+        <div class="two">
+          <div><label for="f-type">Type</label><select id="f-type"></select></div>
+          <div id="f-who-box"><label for="f-who">Assign to</label><select id="f-who"></select></div>
+        </div>
+        <div>
+          <label for="f-book">Books (optional)</label>
+          <div class="chosen" id="f-chosen"></div>
+          <input id="f-book" placeholder="Search a book by name" autocomplete="off" />
+          <div class="results" id="f-results" hidden></div>
+        </div>
+        <div id="f-quantity-box"><label for="f-quantity">How many videos</label><input id="f-quantity" type="number" min="1" max="50" inputmode="numeric" /></div>
+        <div class="two">
+          <div><label for="f-date">Date</label><input id="f-date" type="date" /></div>
+          <div id="f-repeat-box">
+            <label for="f-repeat">Repeat</label>
+            <select id="f-repeat">
+              <option value="">Does not repeat</option>
+              <option value="daily">Every day</option>
+              <option value="workdays">Every day except Friday</option>
+              <option value="weekly">Every week on this day</option>
+            </select>
+          </div>
+        </div>
+        <label class="tick" id="f-next-box"><input type="checkbox" id="f-next" checked /> Use these changes for the coming days too</label>
+        <div><label for="f-note">Note (optional)</label><textarea id="f-note" maxlength="2000"></textarea></div>
+        <p class="error" id="editor-error" role="alert"></p>
+        <div class="ask" id="delete-ask" hidden>
+          <strong id="delete-text">Delete this task?</strong>
+          <div class="foot">
+            <button type="button" class="danger" id="delete-one">Delete</button>
+            <button type="button" class="danger" id="delete-all">Delete and stop repeating</button>
+            <button type="button" id="delete-no">Keep it</button>
+          </div>
+        </div>
+        <div class="foot" id="editor-foot">
+          <button type="button" class="plain danger" id="editor-delete">Delete</button>
+          <button type="button" data-close>Cancel</button>
+          <button class="primary" id="editor-save">Save task</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="book" aria-labelledby="book-title">
+      <form id="book-form" novalidate>
+        <h2 id="book-title">Add a book</h2>
+        <div id="b-book-box">
+          <label for="b-book">Book</label>
+          <div class="chosen" id="b-chosen"></div>
+          <input id="b-book" placeholder="Search, or write the name of a new book" autocomplete="off" maxlength="200" />
+          <div class="results" id="b-results" hidden></div>
+        </div>
+        <div class="two">
+          <div>
+            <label for="b-status">Where is it now</label>
+            <select id="b-status">
+              <option value="doing">Working now</option>
+              <option value="next">Next</option>
+              <option value="done">Done</option>
+            </select>
+          </div>
+          <div id="b-who-box"><label for="b-who">In charge</label><select id="b-who"></select></div>
+        </div>
+        <div><label for="b-note">What are you doing for this book (optional)</label><textarea id="b-note" maxlength="2000"></textarea></div>
+        <p class="error" id="book-error" role="alert"></p>
+        <div class="ask" id="book-ask" hidden>
+          <strong>Remove this book from the list? Its tasks stay.</strong>
+          <div class="foot">
+            <button type="button" class="danger" id="book-remove-yes">Remove</button>
+            <button type="button" id="book-remove-no">Keep it</button>
+          </div>
+        </div>
+        <div class="foot" id="book-foot">
+          <button type="button" class="plain danger" id="book-remove">Remove</button>
+          <button type="button" data-close>Cancel</button>
+          <button class="primary" id="book-save">Save book</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="me" aria-labelledby="me-title">
+      <div class="sheet">
+        <h2 id="me-title">Account</h2>
+        <div id="me-owners">
+          <p class="muted" style="margin-bottom: 10px">Who is using this phone or computer?</p>
+          <div class="picks" id="me-picks"></div>
+        </div>
+        <div id="me-access">
+          <h3>Let employees see everyone’s tasks and books</h3>
+          <p class="muted">When off, a person sees only their own. When on, they can also look at everyone else’s, but still change only their own.</p>
+          <div class="switches" id="me-switches"></div>
+        </div>
+        <div class="foot" id="me-foot">
+          <button type="button" class="plain danger" id="logout">Sign out</button>
+          <button type="button" data-close>Close</button>
+        </div>
+      </div>
+    </dialog>
+
+    <dialog id="finish" aria-labelledby="finish-title">
+      <form id="finish-form" novalidate>
+        <h2 id="finish-title">Video finished</h2>
+        <p class="muted" id="finish-task"></p>
+        <div><label for="d-quantity">Videos made</label><input id="d-quantity" type="number" min="1" max="50" inputmode="numeric" /></div>
+        <div><label for="d-link">Link to the video (optional)</label><input id="d-link" inputmode="url" autocomplete="off" placeholder="Facebook, YouTube, TikTok or Drive link" /></div>
+        <p class="error" id="finish-error" role="alert"></p>
+        <div class="foot">
+          <button type="button" data-close>Cancel</button>
+          <button class="primary" id="finish-save">Mark done</button>
+        </div>
+      </form>
+    </dialog>
+
+    <div class="login" id="login" hidden>
+      <form id="login-form">
+        <h2>Sign in</h2>
+        <p class="muted">Use your admin username and password.</p>
+        <input id="username" autocomplete="username" placeholder="Username" aria-label="Username" required />
+        <input id="password" type="password" autocomplete="current-password" placeholder="Password" aria-label="Password" required />
+        <button id="login-button" class="primary">Sign in</button>
+        <p id="login-status" class="error" role="status"></p>
+      </form>
+    </div>
+
+    <script>
+      (function () {
+        'use strict';
+        // Same-origin on local previews; production uses the current API environment.
+        const API_BASE = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)
+          ? location.origin
+          : 'https://apisub.amolbooks.com';
+        const $ = (id) => document.getElementById(id);
+        const esc = (v) =>
+          String(v == null ? '' : v).replace(
+            /[&<>"']/g,
+            (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]
+          );
+        const TYPES = {
+          video: ['Marketing video', 'fa-video'],
+          post: ['Post & design', 'fa-image'],
+          ads: ['Ad campaign', 'fa-bullhorn'],
+          orders: ['Orders & calls', 'fa-phone'],
+          stock: ['Books & stock', 'fa-boxes-stacked'],
+          website: ['Website', 'fa-globe'],
+          other: ['Other', 'fa-circle-check'],
+        };
+        const REPEATS = { daily: 'Every day', workdays: 'Every day except Friday', weekly: 'Every week' };
+        const num = (v) => Number(v || 0).toLocaleString('en-US');
+        const copies = (n) => num(n) + (Number(n) === 1 ? ' copy' : ' copies');
+        const money = (v) => '৳' + Math.round(Number(v || 0)).toLocaleString('en-US');
+        const plural = (n, word) => num(n) + ' ' + word + (Number(n) === 1 ? '' : 's');
+        const icon = (name) => '<i class="fas ' + name + '" aria-hidden="true"></i>';
+
+        let view = { '#month': 'month', '#books': 'books' }[location.hash] || 'day';
+        let day = null; // null follows today
+        let month = null;
+        let data = null;
+        let report = null;
+        let board = null;
+        let who = '';
+        let request = 0;
+        let editing = null;
+        let finishing = null;
+        let chosen = [];
+
+        const token = () => localStorage.getItem('co_admin_token') || '';
+        const today = () => new Date(Date.now() + 21600000).toISOString().slice(0, 10);
+        function shift(value, days) {
+          const d = new Date(value + 'T00:00:00Z');
+          d.setUTCDate(d.getUTCDate() + days);
+          return d.toISOString().slice(0, 10);
+        }
+        const format = (value, options) =>
+          new Date(value + 'T00:00:00Z').toLocaleDateString('en-GB', { timeZone: 'UTC', ...options });
+        const shortDay = (value) => format(value, { day: 'numeric', month: 'short' });
+        const longDay = (value) => format(value, { weekday: 'short', day: 'numeric', month: 'short' });
+        const monthName = (value) => format(value + '-01', { month: 'long', year: 'numeric' });
+
+        // Sifat and Ridom share one login, so each device remembers who holds it.
+        const ownerHere = () => localStorage.getItem('ab_task_owner') || '';
+        async function api(path, method, body) {
+          const as = ownerHere() ? (path.includes('?') ? '&' : '?') + 'as=' + encodeURIComponent(ownerHere()) : '';
+          const response = await fetch(API_BASE + '/api/team-tasks' + path + as, {
+            method: method || 'GET',
+            headers: { 'Content-Type': 'application/json', administrator: token() },
+            body: body ? JSON.stringify(body) : undefined,
+          });
+          const payload = await response.json().catch(() => ({}));
+          if (response.status === 401) $('login').hidden = false;
+          if (!response.ok || payload.success === false) {
+            const message = Array.isArray(payload.message) ? payload.message.join(' ') : payload.message;
+            throw new Error(response.status === 401 ? 'Please sign in again.' : message || 'That did not work. Please try again.');
+          }
+          return payload.data;
+        }
+        let toastTimer;
+        function toast(text) {
+          $('toast').textContent = text;
+          $('toast').hidden = false;
+          clearTimeout(toastTimer);
+          toastTimer = setTimeout(() => ($('toast').hidden = true), 4000);
+        }
+        const avatar = (name) =>
+          name
+            ? '<span class="avatar" aria-hidden="true">' + esc([...name.trim()].slice(0, 1).join('').toUpperCase()) + '</span>'
+            : '<span class="avatar none" aria-hidden="true">?</span>';
+        const cover = (book) =>
+          /^https?:\/\//i.test(book.image || '')
+            ? '<img class="cover" loading="lazy" alt="" src="' + esc(book.image) + '" />'
+            : '<span class="cover" aria-hidden="true"></span>';
+        const meter = (part, whole) =>
+          '<span class="meter"><i style="width:' + (whole ? Math.round((part / whole) * 100) : 0) + '%"></i></span>';
+        // A cover that fails to load leaves its tinted box.
+        document.addEventListener('error', (event) => {
+          if (event.target.classList && event.target.classList.contains('cover')) event.target.removeAttribute('src');
+        }, true);
+
+        /* ---------- Day ---------- */
+        const belongs = (task) => !who || (who === 'none' ? !task.assignee : task.assignee && task.assignee.id === who);
+
+        function renderPeople() {
+          const rows = new Map();
+          const add = (id, name) => rows.set(id, { id, name, done: 0, total: 0 });
+          data.people.forEach((p) => add(p.id, p.name));
+          data.tasks.forEach((t) => {
+            const id = t.assignee ? t.assignee.id : 'none';
+            if (!rows.has(id)) add(id, t.assignee ? t.assignee.name : 'Not assigned');
+            rows.get(id).total++;
+            if (t.status === 'done') rows.get(id).done++;
+          });
+          const list = [...rows.values()].filter((r) => r.total || r.id === who);
+          const first = data.me.seeAll ? 'Everyone' : 'My tasks';
+          const chip = (id, name, done, total, mark) =>
+            '<button class="who" data-who="' + esc(id) + '" aria-pressed="' + (who === id) + '"><span class="who-top">' + mark +
+            esc(name) + '<b>' + done + '/' + total + '</b></span>' + meter(done, total) + '</button>';
+          $('people').innerHTML = data.tasks.length
+            ? chip('', first, data.tasks.filter((t) => t.status === 'done').length, data.tasks.length, '') +
+              (data.me.seeAll ? list : []).map((r) => chip(r.id, r.id === data.me.id ? r.name + ' (you)' : r.name, r.done, r.total, avatar(r.id === 'none' ? '' : r.name))).join('')
+            : '';
+        }
+
+        function bookChips(books) {
+          return books.map((b) => '<span class="book">' + cover(b) + '<em title="' + esc(b.name) + '">' + esc(b.name) + '</em></span>').join('');
+        }
+        function taskRow(t) {
+          const done = t.status === 'done';
+          const type = TYPES[t.type] || TYPES.other;
+          const meta =
+            (t.late ? '<span class="late-text">Late, was for ' + shortDay(t.dueDate) + '</span>' : '') +
+            '<span>' + icon(type[1]) + (t.type === 'video' && t.quantity > 1 ? num(t.quantity) + ' marketing videos' : esc(type[0])) + '</span>' +
+            bookChips(t.books) +
+            (t.repeat ? '<span>' + icon('fa-repeat') + REPEATS[t.repeat] + '</span>' : '') +
+            (t.link ? '<a href="' + esc(t.link) + '" target="_blank" rel="noopener noreferrer">' + icon('fa-arrow-up-right-from-square') + 'Open link</a>' : '') +
+            (done && t.type === 'video' && t.canWork ? '<a href="#" data-act="finish">' + (t.link ? 'Change link' : 'Add link') + '</a>' : '') +
+            (done && t.doneDate !== data.date ? '<span>Done ' + shortDay(t.doneDate) + '</span>' : '') +
+            (done && t.doneBy && t.assignee && t.doneBy.id !== t.assignee.id ? '<span>Ticked by ' + esc(t.doneBy.name) + '</span>' : '');
+          const work =
+            done || !t.canWork ? (t.status === 'doing' ? '<span class="owner">Working on it</span>' : '')
+              : t.status === 'doing'
+                ? '<button class="doing-pill" data-act="todo" title="Tap to stop working on it">Working on it</button>'
+                : '<button data-act="doing">Start</button>';
+          return (
+            '<li class="task ' + t.status + '" data-id="' + t.id + '">' +
+            '<button class="check" data-act="toggle" aria-pressed="' + done + '" aria-label="' + (done ? 'Mark as not done: ' : 'Mark as done: ') + esc(t.title) + '"' + (t.canWork ? '' : ' disabled') + '>' + icon('fa-check') + '</button>' +
+            '<div><div class="title">' + esc(t.title) + '</div><div class="meta">' + meta + '</div>' +
+            (t.note && !done ? '<p class="note">' + esc(t.note) + '</p>' : '') + '</div>' +
+            '<div class="side">' + (data.me.seeAll ? '<span class="owner">' + (t.assignee ? avatar(t.assignee.name) + esc(t.assignee.name) : avatar('') + 'Not assigned') + '</span>' : '') + work +
+            (t.canEdit ? '<button class="edit" data-act="edit" aria-label="Edit: ' + esc(t.title) + '">' + icon('fa-pen') + '</button>' : '') + '</div></li>'
+          );
+        }
+        function group(title, tasks) {
+          return tasks.length
+            ? '<section class="group"><h2>' + title + ' <span>' + tasks.length + '</span></h2><ul>' + tasks.map(taskRow).join('') + '</ul></section>'
+            : '';
+        }
+        function renderDay() {
+          const tasks = data.tasks.filter(belongs);
+          const open = tasks.filter((t) => t.status !== 'done');
+          const past = data.date < data.today;
+          renderPeople();
+          $('list').innerHTML =
+            group('Working on it', open.filter((t) => t.status === 'doing')) +
+              group(past ? 'Not done' : 'Late', open.filter((t) => t.status === 'todo' && t.late)) +
+              group('To do', open.filter((t) => t.status === 'todo' && !t.late)) +
+              group('Done', tasks.filter((t) => t.status === 'done')) ||
+            '<p class="empty">' + (who ? 'No tasks for this person on this day.' : past ? 'No tasks were planned for this day.' : data.me.owner ? 'Nothing planned yet. Add the first task.' : 'No tasks for you on this day.') + '</p>';
+          const upcoming = data.upcoming.filter(belongs);
+          $('rail').innerHTML =
+            '<div class="card"><h2>' + monthName(data.today.slice(0, 7)) + ' so far</h2><div class="mini"><div><strong>' + num(data.month.done) +
+            '</strong><small>tasks done</small></div><div><strong>' + num(data.month.videos) + '</strong><small>marketing videos</small></div></div>' +
+            '<button data-open-month>See the month</button></div>' +
+            (data.date === data.today
+              ? '<div class="card"><h2>Coming up</h2>' +
+                (upcoming.length
+                  ? '<ul class="soon">' + upcoming.map((t) => '<li><button data-day="' + t.dueDate + '">' + esc(t.title) + '<small>' + longDay(t.dueDate) + (t.assignee && data.me.seeAll ? ', ' + esc(t.assignee.name) : '') + '</small></button></li>').join('') + '</ul>'
+                  : '<p class="muted" style="margin-top:8px">Nothing in the next 7 days.</p>') + '</div>'
+              : '');
+        }
+        function fillPeople() {
+          $('account').hidden = false;
+          $('account').innerHTML = avatar(data.me.name) + '<span>' + esc(data.me.name) + '</span>';
+          $('account').setAttribute('aria-label', 'Account: ' + data.me.name);
+          $('quick').hidden = $('quick-more').hidden = $('add-fab').hidden = $('add-book').hidden = !data.me.owner;
+          const people = data.people.concat({ id: '', name: 'Not assigned' });
+          const options = people.map((p) => '<option value="' + esc(p.id) + '">' + esc(p.name) + (p.id === data.me.id ? ' (you)' : '') + '</option>').join('');
+          if ($('quick-who').dataset.options === options) return;
+          $('quick-who').dataset.options = options;
+          $('quick-who').innerHTML = $('f-who').innerHTML = $('b-who').innerHTML = options;
+          $('quick-who').value = data.me.id;
+        }
+
+        /* Who is using this device, and what employees may see. */
+        const knownOwner = () => !data.me.owner || data.owners.some((o) => o.id === data.me.id);
+        function openMe() {
+          const known = knownOwner();
+          $('me-title').textContent = known ? data.me.name : 'Who are you?';
+          $('me-owners').hidden = !data.me.owner;
+          $('me-access').hidden = !data.me.owner || !known;
+          $('me-foot').hidden = !known;
+          $('me-picks').innerHTML = data.owners
+            .map((o) => '<button type="button" data-owner="' + esc(o.id) + '" aria-pressed="' + (o.id === data.me.id) + '">' + avatar(o.name) + esc(o.name) + '</button>')
+            .join('');
+          const staff = data.people.filter((p) => !p.owner);
+          $('me-switches').innerHTML = staff.length
+            ? staff.map((p) => '<label>' + avatar(p.name) + '<span>' + esc(p.name) + '</span><input type="checkbox" role="switch" data-staff="' + esc(p.id) + '"' + (p.seeAll ? ' checked' : '') + ' /></label>').join('')
+            : '<p class="muted">No employee accounts yet.</p>';
+          if (!$('me').open) $('me').showModal();
+        }
+        $('account').onclick = openMe;
+        // The first choice cannot be skipped: tasks need to know which owner it is.
+        $('me').addEventListener('cancel', (event) => !knownOwner() && event.preventDefault());
+        $('me-picks').onclick = (event) => {
+          const button = event.target.closest('[data-owner]');
+          if (!button) return;
+          localStorage.setItem('ab_task_owner', button.dataset.owner);
+          $('me').close();
+          data = null;
+          load();
+        };
+        $('me-switches').onchange = async (event) => {
+          const input = event.target;
+          const person = data.people.find((p) => p.id === input.dataset.staff);
+          input.disabled = true;
+          try {
+            await api('/access/' + person.id, 'PUT', { seeAll: input.checked });
+            person.seeAll = input.checked;
+            toast(person.name + (input.checked ? ' can now see everyone’s tasks' : ' now sees only their own tasks'));
+          } catch (error) {
+            input.checked = !input.checked;
+            toast(error.message);
+          } finally {
+            input.disabled = false;
+          }
+        };
+
+        function renderPeriod() {
+          const isDay = view === 'day';
+          for (const name of ['day', 'books', 'month']) {
+            $('tab-' + name).setAttribute('aria-selected', view === name);
+            $(name + '-view').hidden = view !== name;
+          }
+          $('add-fab').textContent = view === 'books' ? '+ Add book' : '+ Add task';
+          $('stepper').hidden = view === 'books';
+          $('pick-day').hidden = !isDay;
+          const current = isDay ? day || today() : month || today().slice(0, 7);
+          const isNow = isDay ? current === today() : current === today().slice(0, 7);
+          $('period').textContent = isDay ? (isNow ? 'Today, ' + shortDay(current) : format(current, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })) : monthName(current);
+          if (isDay) $('pick-day').value = current;
+          $('now').hidden = isNow;
+          $('now').textContent = isDay ? 'Today' : 'This month';
+          $('next').disabled = !isDay && isNow;
+        }
+
+        async function load(quiet) {
+          renderPeriod();
+          if (!token()) {
+            $('login').hidden = false;
+            return;
+          }
+          const id = ++request;
+          const wanted = view;
+          const box = { day: $('list'), books: $('board'), month: $('month') }[wanted];
+          if (!quiet) box.style.opacity = 0.5;
+          try {
+            if (!data) {
+              const first = await api('?date=' + (day || today()));
+              if (id !== request) return;
+              data = first;
+              fillPeople();
+              if (!knownOwner()) {
+                box.innerHTML = '';
+                return openMe();
+              }
+            }
+            const result = await api({ day: '?date=' + (day || today()), books: '/working-books', month: '/month?month=' + (month || today().slice(0, 7)) }[wanted]);
+            if (id !== request) return;
+            if (wanted === 'day') {
+              data = result;
+              fillPeople();
+              renderDay();
+            } else if (wanted === 'books') {
+              board = result;
+              renderBoard();
+            } else {
+              report = result;
+              renderMonth();
+            }
+          } catch (error) {
+            if (id !== request) return;
+            if (quiet) toast(error.message);
+            else box.innerHTML = '<p class="empty">' + esc(error.message) + '</p>';
+          } finally {
+            if (id === request) box.style.opacity = '';
+          }
+        }
+
+        async function setStatus(task, status, extra, button) {
+          if (button) button.disabled = true;
+          try {
+            await api('/' + task.id + '/status', 'PUT', { status, ...extra });
+          } catch (error) {
+            toast(error.message);
+          }
+          await load(true);
+        }
+        $('list').onclick = (event) => {
+          const button = event.target.closest('[data-act]');
+          if (!button) return;
+          event.preventDefault();
+          const task = data.tasks.find((t) => t.id === button.closest('[data-id]').dataset.id);
+          const act = button.dataset.act;
+          if (act === 'edit') return openEditor(task);
+          if (act === 'finish') return openFinish(task);
+          if (act !== 'toggle') return setStatus(task, act, {}, button);
+          if (task.status === 'done') return setStatus(task, 'todo', {}, button);
+          return task.type === 'video' ? openFinish(task) : setStatus(task, 'done', {}, button);
+        };
+        $('people').onclick = (event) => {
+          const chip = event.target.closest('[data-who]');
+          if (!chip) return;
+          who = who === chip.dataset.who ? '' : chip.dataset.who;
+          renderDay();
+        };
+        $('rail').onclick = (event) => {
+          if (event.target.closest('[data-open-month]')) return show('month');
+          const soon = event.target.closest('[data-day]');
+          if (!soon) return;
+          day = soon.dataset.day;
+          load();
+        };
+        $('quick').onsubmit = async (event) => {
+          event.preventDefault();
+          if (!data || !$('quick-title').value.trim()) return;
+          $('quick-add').disabled = true;
+          try {
+            await api('', 'POST', { title: $('quick-title').value, type: $('quick-type').value, assigneeId: $('quick-who').value, dueDate: day || today() });
+            $('quick-title').value = '';
+            await load(true);
+          } catch (error) {
+            toast(error.message);
+          } finally {
+            $('quick-add').disabled = false;
+            $('quick-title').focus();
+          }
+        };
+        $('add-fab').onclick = () => data && (view === 'books' ? openBook(null) : openEditor(null));
+        $('quick-more').onclick = () =>
+          data && openEditor(null, { title: $('quick-title').value, type: $('quick-type').value, assigneeId: $('quick-who').value });
+
+        /** Someone who has left can still hold an old task or book. */
+        function choosePerson(select, id, person) {
+          select.querySelectorAll('[data-gone]').forEach((option) => option.remove());
+          if (id && person && ![...select.options].some((option) => option.value === id)) {
+            const option = new Option(person.name + ' (no access)', id);
+            option.dataset.gone = '1';
+            select.add(option);
+          }
+          select.value = id;
+        }
+
+        /* ---------- Task form ---------- */
+        function openEditor(task, preset) {
+          const from = task || preset || {};
+          editing = task;
+          $('editor-title').textContent = task ? 'Edit task' : 'New task';
+          $('f-title').value = from.title || '';
+          $('f-type').value = from.type || 'other';
+          const assigned = task ? (task.assignee ? task.assignee.id : '') : from.assigneeId === undefined ? data.me.id : from.assigneeId;
+          choosePerson($('f-who'), assigned, task && task.assignee);
+          $('f-quantity').value = from.quantity || 1;
+          $('f-date').value = task ? task.dueDate : view === 'day' ? day || today() : today();
+          $('f-date').disabled = Boolean(task && task.repeat);
+          $('f-repeat').value = from.repeat || '';
+          $('f-note').value = from.note || '';
+          $('f-next').checked = true;
+          $('f-who-box').hidden = $('f-repeat-box').hidden = !data.me.owner;
+          $('f-next-box').hidden = !(task && task.repeat && data.me.owner);
+          $('f-book').value = '';
+          $('f-results').hidden = true;
+          $('editor-error').textContent = '';
+          $('editor-delete').hidden = !(task && task.canDelete);
+          askDelete(false);
+          chosen = (from.books || []).slice();
+          renderChosen();
+          typeChanged();
+          $('editor').showModal();
+          if (!task) $('f-title').focus();
+        }
+        const typeChanged = () => ($('f-quantity-box').hidden = $('f-type').value !== 'video');
+        $('f-type').onchange = typeChanged;
+        function askDelete(ask) {
+          $('delete-ask').hidden = !ask;
+          $('editor-foot').hidden = ask;
+          const repeats = Boolean(editing && editing.repeat);
+          $('delete-text').textContent = repeats ? 'This task repeats. What should be deleted?' : 'Delete this task? It cannot be brought back.';
+          $('delete-one').textContent = repeats ? 'Only this day' : 'Delete';
+          $('delete-all').hidden = !repeats;
+        }
+        function renderChosen() {
+          $('f-chosen').innerHTML = chosen
+            .map((b, i) => '<span>' + esc(b.name) + '<button type="button" data-remove="' + i + '" aria-label="Remove ' + esc(b.name) + '">✕</button></span>')
+            .join('');
+        }
+        $('f-chosen').onclick = (event) => {
+          const button = event.target.closest('[data-remove]');
+          if (!button) return;
+          chosen.splice(Number(button.dataset.remove), 1);
+          renderChosen();
+          $('f-book').focus();
+        };
+        /** Book search under a text field; `skip` hides books already chosen, `extra` may add a last choice. */
+        function bookPicker(form, input, results, errorBox, options) {
+          let timer;
+          let latest = 0;
+          let shownFor = '';
+          let found = [];
+          async function search() {
+            const id = ++latest;
+            const text = input.value.trim();
+            try {
+              const result = await api('/books?q=' + encodeURIComponent(text));
+              if (id !== latest) return;
+              shownFor = text;
+              found = result.filter((b) => !options.skip(b));
+              const extra = text && options.extra ? options.extra(text) : null;
+              const rows = found.map((b, i) => '<button type="button" data-pick="' + i + '">' + cover(b) + '<span>' + esc(b.name) + (b.kind === 'package' ? ' <small>package</small>' : '') + '</span></button>');
+              if (extra) {
+                rows.push('<button type="button" class="extra" data-pick="' + found.length + '">' + icon('fa-plus') + '<span>' + esc(extra.label) + '</span></button>');
+                found.push(extra.book);
+              }
+              results.innerHTML = rows.join('') || '<p>No book found.</p>';
+              results.hidden = false;
+            } catch (error) {
+              errorBox.textContent = error.message;
+            }
+          }
+          input.oninput = () => {
+            clearTimeout(timer);
+            timer = setTimeout(search, 220);
+          };
+          input.onfocus = () => results.hidden && search();
+          input.onkeydown = (event) => {
+            if (event.key !== 'Enter') return;
+            event.preventDefault();
+            const first = results.querySelector('[data-pick]');
+            // Never take a result that belongs to what was typed before.
+            if (first && !results.hidden && input.value.trim() && input.value.trim() === shownFor) first.click();
+          };
+          results.onclick = (event) => {
+            const button = event.target.closest('[data-pick]');
+            if (!button) return;
+            input.value = '';
+            results.hidden = true;
+            options.pick(found[Number(button.dataset.pick)]);
+          };
+          form.addEventListener('focusin', (event) => {
+            if (event.target === input || results.contains(event.target)) return;
+            latest++;
+            clearTimeout(timer);
+            results.hidden = true;
+          });
+        }
+        bookPicker($('editor'), $('f-book'), $('f-results'), $('editor-error'), {
+          skip: (b) => chosen.some((c) => c.productId === b.productId),
+          pick: (b) => {
+            chosen.push(b);
+            renderChosen();
+          },
+        });
+        async function saveDialog(dialog, button, errorBox, work, message) {
+          button.disabled = true;
+          errorBox.textContent = '';
+          try {
+            await work();
+            dialog.close();
+            toast(message);
+            await load(true);
+          } catch (error) {
+            errorBox.textContent = error.message;
+          } finally {
+            button.disabled = false;
+          }
+        }
+        $('editor-form').onsubmit = (event) => {
+          event.preventDefault();
+          if (!$('f-title').value.trim()) {
+            $('editor-error').textContent = 'Write what needs to be done.';
+            return $('f-title').focus();
+          }
+          const body = {
+            title: $('f-title').value,
+            type: $('f-type').value,
+            assigneeId: $('f-who').value,
+            bookIds: chosen.map((b) => b.productId),
+            quantity: Number($('f-quantity').value),
+            dueDate: $('f-date').value,
+            repeat: $('f-repeat').value,
+            note: $('f-note').value,
+            applyNext: $('f-next').checked,
+          };
+          const task = editing;
+          saveDialog($('editor'), $('editor-save'), $('editor-error'), async () => {
+            await api(task ? '/' + task.id : '', task ? 'PUT' : 'POST', body);
+            if (!task) $('quick-title').value = '';
+          }, task ? 'Task saved' : 'Task added for ' + (body.dueDate === today() ? 'today' : longDay(body.dueDate)));
+        };
+        $('editor-delete').onclick = () => {
+          askDelete(true);
+          $('delete-no').focus();
+        };
+        $('delete-no').onclick = () => askDelete(false);
+        const remove = (stop, button) =>
+          saveDialog($('editor'), button, $('editor-error'), () => api('/' + editing.id + (stop ? '?stop=1' : ''), 'DELETE'), stop ? 'Deleted, and it will not repeat' : 'Task deleted');
+        $('delete-one').onclick = () => remove(false, $('delete-one'));
+        $('delete-all').onclick = () => remove(true, $('delete-all'));
+
+        function openFinish(task) {
+          finishing = task;
+          const done = task.status === 'done';
+          $('finish-title').textContent = done ? 'Video details' : 'Video finished';
+          $('finish-save').textContent = done ? 'Save' : 'Mark done';
+          $('finish-task').textContent = task.title;
+          $('d-quantity').value = task.quantity;
+          $('d-link').value = task.link;
+          $('finish-error').textContent = '';
+          $('finish').showModal();
+        }
+        $('finish-form').onsubmit = (event) => {
+          event.preventDefault();
+          const task = finishing;
+          saveDialog($('finish'), $('finish-save'), $('finish-error'),
+            () => api('/' + task.id + '/status', 'PUT', { status: 'done', quantity: Number($('d-quantity').value), link: $('d-link').value }),
+            task.status === 'done' ? 'Saved' : 'Marked done');
+        };
+        document.querySelectorAll('[data-close]').forEach((button) => (button.onclick = () => button.closest('dialog').close()));
+
+        /* ---------- Books ---------- */
+        let editingBook = null;
+        let pickedBook = null;
+        let allDone = false;
+        const bookCover = (b) => (/^https?:\/\//i.test(b.image) ? cover(b) : '<span class="cover" aria-hidden="true">' + icon('fa-book') + '</span>');
+        function workCard(b) {
+          const progress =
+            b.status === 'done'
+              ? [b.tasksDone && plural(b.tasksDone, 'task'), b.videos && plural(b.videos, 'video')].filter(Boolean).join(', ')
+              : b.tasks
+                ? num(b.tasksDone) + ' of ' + plural(b.tasks, 'task') + ' done' + (b.videos ? ', ' + plural(b.videos, 'video') + ' made' : '')
+                : '';
+          const act = (status, label, kind) => '<button data-stage="' + status + '"' + (kind ? ' class="' + kind + '"' : '') + '>' + label + '</button>';
+          const acts =
+            (!b.canWork ? '' : b.status === 'next' ? act('doing', 'Start') : b.status === 'doing' ? act('done', 'Mark done', 'primary') : '') +
+            (data.me.owner && b.productId && b.status !== 'done' ? '<button class="plain" data-task>+ Task</button>' : '');
+          return (
+            '<li class="work" data-id="' + b.id + '">' + bookCover(b) + '<div><div class="title"><span>' + esc(b.name) + '</span>' +
+            (b.canEdit ? '<button class="edit" data-edit aria-label="Edit: ' + esc(b.name) + '">' + icon('fa-pen') + '</button>' : '') + '</div><div class="meta">' +
+            (data.me.seeAll ? '<span>' + avatar(b.assignee ? b.assignee.name : '') + esc(b.assignee ? b.assignee.name : 'Nobody in charge') + '</span>' : '') +
+            (b.status === 'done' ? '<span>Done ' + shortDay(b.doneDate) + '</span>' : b.startedDate ? '<span>Since ' + shortDay(b.startedDate) + '</span>' : '') +
+            (progress ? '<span>' + progress + '</span>' : '') + '</div>' +
+            (b.status === 'doing' && b.tasks ? meter(b.tasksDone, b.tasks) : '') +
+            (b.note && b.status !== 'done' ? '<p class="note">' + esc(b.note) + '</p>' : '') +
+            (acts ? '<div class="work-acts">' + acts + '</div>' : '') + '</div></li>'
+          );
+        }
+        function renderBoard() {
+          const lane = (title, list, total, empty, kind) =>
+            '<section class="card lane ' + (kind || '') + '"><h2>' + title + ' <span>' + num(total) + '</span></h2>' +
+            (list.length ? '<ul>' + list.map(workCard).join('') + '</ul>' : '<p class="empty">' + empty + '</p>');
+          const owner = data.me.owner;
+          const shown = allDone ? board.done : board.done.slice(0, 8);
+          $('board').innerHTML =
+            lane('Working on now', board.doing, board.doing.length, owner ? 'No book right now. Start one from Next, or add a book.' : 'No book for you right now.') + '</section>' +
+            lane('Next', board.next, board.next.length, 'No book is waiting.') + '</section>' +
+            lane('Done', shown, board.doneTotal, 'Finished books show here.', 'finished') +
+            (board.done.length > shown.length ? '<button data-all-done style="margin-top:14px">Show ' + num(board.done.length - shown.length) + ' more</button>' : '') + '</section>';
+        }
+        const boardBook = (id) => [...board.doing, ...board.next, ...board.done].find((b) => b.id === id);
+        $('board').onclick = async (event) => {
+          if (event.target.closest('[data-all-done]')) {
+            allDone = true;
+            return renderBoard();
+          }
+          const button = event.target.closest('button');
+          const card = event.target.closest('[data-id]');
+          if (!button || !card) return;
+          const book = boardBook(card.dataset.id);
+          if ('edit' in button.dataset) return openBook(book);
+          if ('task' in button.dataset) return openEditor(null, { books: [book], assigneeId: book.assignee ? book.assignee.id : '' });
+          button.disabled = true;
+          try {
+            await api('/working-books/' + book.id, 'PUT', { status: button.dataset.stage });
+            toast(button.dataset.stage === 'done' ? 'Moved to Done' : 'Moved to Working on now');
+          } catch (error) {
+            toast(error.message);
+          }
+          await load(true);
+        };
+        function renderPicked() {
+          $('b-chosen').innerHTML = pickedBook
+            ? '<span>' + esc(pickedBook.name) + (pickedBook.productId ? '' : ' (not in the shop)') + '<button type="button" data-remove aria-label="Choose another book">✕</button></span>'
+            : '';
+          $('b-book').hidden = Boolean(pickedBook);
+        }
+        $('b-chosen').onclick = (event) => {
+          if (!event.target.closest('[data-remove]')) return;
+          pickedBook = null;
+          renderPicked();
+          $('b-book').focus();
+        };
+        bookPicker($('book'), $('b-book'), $('b-results'), $('book-error'), {
+          skip: () => false,
+          extra: (text) => ({ label: 'Add “' + text + '” as a book not in the shop', book: { name: text, productId: '' } }),
+          pick: (b) => {
+            pickedBook = b;
+            renderPicked();
+            $('book-error').textContent = '';
+            $('b-status').focus();
+          },
+        });
+        function askRemove(ask) {
+          $('book-ask').hidden = !ask;
+          $('book-foot').hidden = ask;
+        }
+        function openBook(book) {
+          editingBook = book;
+          pickedBook = book;
+          $('book-title').textContent = !book ? 'Add a book' : data.me.owner ? 'Edit book' : book.name;
+          $('b-book-box').hidden = $('b-who-box').hidden = !data.me.owner;
+          $('b-book').value = '';
+          $('b-results').hidden = true;
+          renderPicked();
+          $('b-status').value = book ? book.status : 'doing';
+          choosePerson($('b-who'), book ? (book.assignee ? book.assignee.id : '') : data.me.id, book && book.assignee);
+          $('b-note').value = book ? book.note : '';
+          $('book-error').textContent = '';
+          $('book-remove').hidden = !(book && data.me.owner);
+          askRemove(false);
+          $('book').showModal();
+          if (!book) $('b-book').focus();
+        }
+        $('add-book').onclick = () => data && openBook(null);
+        $('book-form').onsubmit = (event) => {
+          event.preventDefault();
+          const book = editingBook;
+          const body = { status: $('b-status').value, note: $('b-note').value };
+          if (data.me.owner) {
+            if (!pickedBook) {
+              $('book-error').textContent = $('b-book').value.trim() ? 'Tap the book in the list under its name.' : 'Choose a book.';
+              return $('b-book').focus();
+            }
+            Object.assign(body, { assigneeId: $('b-who').value }, pickedBook.productId ? { bookId: pickedBook.productId } : { title: pickedBook.name });
+          }
+          saveDialog($('book'), $('book-save'), $('book-error'), () => api('/working-books' + (book ? '/' + book.id : ''), book ? 'PUT' : 'POST', body), book ? 'Book saved' : 'Book added');
+        };
+        $('book-remove').onclick = () => {
+          askRemove(true);
+          $('book-remove-no').focus();
+        };
+        $('book-remove-no').onclick = () => askRemove(false);
+        $('book-remove-yes').onclick = () =>
+          saveDialog($('book'), $('book-remove-yes'), $('book-error'), () => api('/working-books/' + editingBook.id, 'DELETE'), 'Removed from the list');
+
+        /* ---------- Month ---------- */
+        let sort = 'copies';
+        let doneType = '';
+        let donePerson = '';
+        let showAll = false;
+        const change = (b) => b.copies - b.previousCopies;
+        const changeText = (b) => {
+          const d = change(b);
+          return d === 0 ? 'same as before' : '<span class="' + (d > 0 ? 'up">▲ ' : 'down">▼ ') + num(Math.abs(d)) + '</span> from ' + num(b.previousCopies);
+        };
+
+        function niceTop(value) {
+          for (const top of [4, 8, 12, 20, 40, 60, 80, 100, 200, 400]) if (value <= top) return top;
+          return Math.ceil(value / 200) * 200;
+        }
+        function drawDays() {
+          const box = $('days-chart');
+          if (!box) return;
+          const series = report.daily;
+          const W = Math.max(280, box.clientWidth || 600);
+          const H = 270;
+          const m = { l: 28, r: 4, t: 8, b: 24 };
+          const top = niceTop(Math.max(...series.map((d) => d.done)));
+          const y = (v) => m.t + (H - m.t - m.b) * (1 - v / top);
+          const band = (W - m.l - m.r) / series.length;
+          const bw = Math.min(20, band - 3);
+          let svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" height="' + H + '" role="img" aria-label="Tasks done each day of the month">';
+          svg += '<rect class="band" y="' + m.t + '" width="' + band + '" height="' + (H - m.t - m.b) + '" fill="#f3efff" visibility="hidden" />';
+          for (let i = 0; i <= 4; i++) {
+            const v = (top / 4) * i;
+            svg += '<line x1="' + m.l + '" x2="' + (W - m.r) + '" y1="' + y(v) + '" y2="' + y(v) + '" stroke="' + (i ? '#edf0f6' : '#d7dbe6') + '" />' +
+              '<text x="' + (m.l - 7) + '" y="' + (y(v) + 4) + '" text-anchor="end">' + v + '</text>';
+          }
+          const step = band < 14 ? 7 : band < 24 ? 5 : 3;
+          series.forEach((d, i) => {
+            const cx = m.l + band * (i + 0.5);
+            if (d.done) {
+              const y0 = y(d.done);
+              const r = Math.min(4, bw / 2, y(0) - y0);
+              const x = cx - bw / 2;
+              svg += '<path fill="#7135e8" d="M' + x + ',' + y(0) + 'V' + (y0 + r) + 'Q' + x + ',' + y0 + ' ' + (x + r) + ',' + y0 + 'H' + (x + bw - r) + 'Q' + (x + bw) + ',' + y0 + ' ' + (x + bw) + ',' + (y0 + r) + 'V' + y(0) + 'Z" />';
+            }
+            if (i % step === 0) svg += '<text x="' + cx + '" y="' + (H - 6) + '" text-anchor="middle">' + (i + 1) + '</text>';
+          });
+          box.innerHTML = svg + '</svg>';
+          const mark = box.querySelector('.band');
+          const hide = () => {
+            mark.setAttribute('visibility', 'hidden');
+            $('tip').hidden = true;
+          };
+          box.onpointerleave = hide;
+          box.onpointermove = (event) => {
+            const rect = box.querySelector('svg').getBoundingClientRect();
+            const i = Math.floor((((event.clientX - rect.left) / rect.width) * W - m.l) / band);
+            if (!series[i]) return hide();
+            mark.setAttribute('x', m.l + band * i);
+            mark.setAttribute('visibility', 'visible');
+            const tip = $('tip');
+            tip.innerHTML = '<strong>' + longDay(series[i].day) + '</strong>' + plural(series[i].done, 'task') + ' done';
+            tip.hidden = false;
+            tip.style.left = Math.min(event.clientX + 14, window.innerWidth - tip.offsetWidth - 8) + 'px';
+            tip.style.top = Math.max(8, event.clientY - tip.offsetHeight - 12) + 'px';
+          };
+        }
+
+        function highlights() {
+          const books = report.books;
+          const item = (b, detail, button) => '<li>' + cover(b) + '<div><strong>' + esc(b.name) + '</strong><small>' + detail + '</small></div>' + (button || '') + '</li>';
+          const block = (title, items) => (items.length ? '<div class="top"><h3>' + title + '</h3><ul>' + items.join('') + '</ul></div>' : '');
+          const none = books.filter((b) => !b.videos && !b.videosPlanned && b.copies).sort((a, b) => b.copies - a.copies).slice(0, 3);
+          const slower = books.filter((b) => b.videos && b.previousCopies >= 5 && change(b) <= -0.2 * b.previousCopies).sort((a, b) => change(a) - change(b)).slice(0, 3);
+          const best = books.filter((b) => b.videos && b.copies && !slower.includes(b)).sort((a, b) => b.copies - a.copies).slice(0, 3);
+          const html =
+            block('Best sellers with a video', best.map((b) => item(b, copies(b.copies) + ' sold, ' + plural(b.videos, 'video')))) +
+            block('Selling well, no video this month', none.map((b) =>
+              item(b, copies(b.copies) + ' sold' + (b.lastVideo ? ', last video ' + shortDay(b.lastVideo) : ''),
+                '<button data-plan="' + esc(b.productId) + '">Plan video</button>'))) +
+            block('Has videos, but selling less', slower.map((b) => item(b, num(b.copies) + ' sold, ' + num(b.previousCopies) + ' before')));
+          return html ? '<div class="tops">' + html + '</div>' : '';
+        }
+        function bookTable() {
+          const sales = report.sales;
+          const books = report.books.slice();
+          if (sales) {
+            const by = { copies: (b) => b.copies, videos: (b) => b.videos * 1000 + b.videosPlanned, sales: (b) => b.sales, change }[sort];
+            books.sort((a, b) => by(b) - by(a) || b.copies - a.copies);
+          }
+          const cell = (label, value) => '<td class="num" data-label="' + label + '">' + value + '</td>';
+          return (
+            '<table class="books"><thead><tr><th>Book</th><th class="num">Videos made</th>' +
+            (sales ? '<th class="num">Copies sold</th><th class="num">Sales</th><th class="num">Ad spend</th><th class="num">ROAS</th>' : '<th class="num">Still to make</th>') +
+            '</tr></thead><tbody>' +
+            books.map((b) =>
+              '<tr><td><div class="book-cell">' + cover(b) + '<span>' + esc(b.name) + '</span></div></td>' +
+              cell('Videos made', num(b.videos) + (sales && b.videosPlanned ? '<small>' + num(b.videosPlanned) + ' planned</small>' : '')) +
+              (sales
+                ? cell('Copies sold', num(b.copies) + '<small>' + changeText(b) + '</small>') +
+                  cell('Sales', money(b.sales)) +
+                  cell('Ad spend', b.adSpend == null ? '—' : money(b.adSpend) + (b.adBooks > 1 ? '<small>shared by ' + b.adBooks + ' books</small>' : '')) +
+                  cell('ROAS', b.roas == null ? '—' : b.roas.toFixed(2) + '×')
+                : cell('Still to make', num(b.videosPlanned))) +
+              '</tr>').join('') +
+            '</tbody></table>'
+          );
+        }
+        function doneList() {
+          const rows = report.done.filter((t) => (!doneType || t.type === doneType) && (!donePerson || t.personId === donePerson));
+          if (!rows.length) return '<p class="empty">Nothing marked done here yet.</p>';
+          const shown = showAll ? rows : rows.slice(0, 40);
+          const days = new Map();
+          shown.forEach((t) => days.set(t.doneDate, (days.get(t.doneDate) || []).concat(t)));
+          return (
+            [...days].map(([date, tasks]) =>
+              '<div class="day-done"><strong>' + longDay(date) + '</strong><ul>' +
+              tasks.map((t) => '<li>' + esc(t.title) + '<div class="meta"><span>' + icon(TYPES[t.type][1]) + (t.type === 'video' && t.quantity > 1 ? num(t.quantity) + ' marketing videos' : esc(TYPES[t.type][0])) + '</span>' +
+                (t.person ? '<span>' + esc(t.person) + '</span>' : '') + (t.books.length ? '<span class="book">' + esc(t.books.join(', ')) + '</span>' : '') +
+                (t.link ? '<a href="' + esc(t.link) + '" target="_blank" rel="noopener noreferrer">Open link</a>' : '') + '</div></li>').join('') +
+              '</ul></div>').join('') +
+            (rows.length > shown.length ? '<button data-all>Show all ' + num(rows.length) + '</button>' : '')
+          );
+        }
+        function renderMonth() {
+          const s = report.summary;
+          const sales = report.sales;
+          const running = report.month === report.today.slice(0, 7);
+          const stat = (label, value, detail, bar) => '<div class="card stat"><small>' + label + '</small><strong>' + value + '</strong>' + (bar || '') + '<small>' + detail + '</small></div>';
+          const select = (id, label, options, value) =>
+            '<select id="' + id + '" aria-label="' + label + '">' + options.map(([v, l]) => '<option value="' + esc(v) + '"' + (v === value ? ' selected' : '') + '>' + esc(l) + '</option>').join('') + '</select>';
+          const people = report.people;
+          if (donePerson && !people.some((p) => p.id === donePerson)) donePerson = '';
+          if (doneType && !report.types.some((t) => t.type === doneType)) doneType = '';
+          $('month').innerHTML =
+            '<div class="stats">' +
+            stat('Tasks done', num(s.done), running ? 'so far this month' : 'in this month') +
+            stat('Plan finished', s.planned ? Math.round((s.plannedDone / s.planned) * 100) + '%' : '—', s.planned ? num(s.plannedDone) + ' of ' + num(s.planned) + ' planned tasks' : 'nothing was planned', meter(s.plannedDone, s.planned)) +
+            stat('Marketing videos', num(s.videos), s.videos ? 'for ' + plural(s.videoBooks, 'book') + (s.videosWithoutBook ? ', ' + num(s.videosWithoutBook) + ' without a book' : '') : 'none marked done') +
+            stat('Not done in time', num(s.late), s.late ? 'the day passed without a tick' : 'nothing missed') + '</div>' +
+            '<div class="month-grid' + (data.me.seeAll ? '' : ' solo') + '"><section class="card"><div class="card-head"><div><h2>Tasks done each day</h2></div></div>' +
+            (s.done ? '<div class="chart" id="days-chart"></div>' : '<p class="empty">No tasks done in this month.</p>') + '</section>' +
+            (data.me.seeAll ? '<section class="card"><h2>By person</h2>' +
+            (people.length
+              ? people.map((p) => '<div class="person"><strong>' + esc(p.name) + '</strong><b>' + num(p.done) + ' done</b>' + meter(p.plannedDone, p.planned) +
+                  '<small>' + num(p.plannedDone) + ' of ' + num(p.planned) + ' planned' + (p.videos ? ', ' + plural(p.videos, 'video') : '') + (p.late ? ', <span class="late-text">' + num(p.late) + ' not done in time</span>' : '') + '</small></div>').join('')
+              : '<p class="empty">No tasks in this month.</p>') + '</section>' : '') + '</div>' +
+            (report.booksDone.length
+              ? '<section class="card section"><div class="card-head"><h2>Books finished (' + num(report.booksDone.length) + ')</h2></div><ul class="finished-books">' +
+                report.booksDone.map((b) => '<li>' + bookCover(b) + '<div><strong>' + esc(b.name) + '</strong><small>' + shortDay(b.doneDate) + (b.person && data.me.seeAll ? ', ' + esc(b.person) : '') + '</small></div></li>').join('') + '</ul></section>'
+              : '') +
+            '<section class="card section"><div class="card-head"><div><h2>' + (sales ? 'Videos and book sales' : 'Videos by book') + '</h2>' +
+            (sales
+              ? '<p class="muted">Sales count every order from ' + shortDay(sales.from) + ' to ' + shortDay(sales.to) + ', not only customers who saw a video. Compared with ' + shortDay(sales.previousFrom) + ' to ' + shortDay(sales.previousTo) + '. Ad spend comes from campaigns paired on Profit & Growth' +
+                (sales.adsComplete ? ', up to ' + shortDay(sales.adsTo) + '.' : '; some days are not synced yet, so ROAS is left blank.') + '</p>'
+              : '') + '</div>' +
+            (sales && report.books.length > 1 ? select('sort', 'Sort books', [['copies', 'Most copies sold'], ['videos', 'Most videos'], ['sales', 'Highest sales'], ['change', 'Growing most']], sort) : '') + '</div>' +
+            (sales ? highlights() : '') +
+            (report.books.length ? '<div id="book-table">' + bookTable() + '</div>' : '<p class="empty">No videos in this month yet. ' + (data.me.owner ? 'Choose “Marketing video” and a book when you add a task.' : '') + '</p>') + '</section>' +
+            '<section class="card section"><div class="card-head"><div><h2>Everything done</h2></div><div class="filters">' +
+            (report.types.length > 1 ? select('done-type', 'Type', [['', 'All types']].concat(report.types.map((t) => [t.type, TYPES[t.type][0] + ' (' + t.done + ')'])), doneType) : '') +
+            (people.filter((p) => p.done).length > 1 ? select('done-person', 'Person', [['', 'Everyone']].concat(people.filter((p) => p.done).map((p) => [p.id, p.name])), donePerson) : '') +
+            '</div></div><div id="done-list">' + doneList() + '</div></section>';
+          drawDays();
+        }
+        $('month').onchange = (event) => {
+          if (event.target.id === 'sort') {
+            sort = event.target.value;
+            $('book-table').innerHTML = bookTable();
+          } else {
+            if (event.target.id === 'done-type') doneType = event.target.value;
+            if (event.target.id === 'done-person') donePerson = event.target.value;
+            showAll = false;
+            $('done-list').innerHTML = doneList();
+          }
+        };
+        $('month').onclick = (event) => {
+          const plan = event.target.closest('[data-plan]');
+          if (plan) {
+            const book = report.books.find((b) => b.productId === plan.dataset.plan);
+            return openEditor(null, { title: 'Marketing video: ' + book.name.slice(0, 180), type: 'video', books: [book] });
+          }
+          if (event.target.closest('[data-all]')) {
+            showAll = true;
+            $('done-list').innerHTML = doneList();
+          }
+        };
+        let resizeTimer;
+        window.addEventListener('resize', () => {
+          clearTimeout(resizeTimer);
+          resizeTimer = setTimeout(() => view === 'month' && report && drawDays(), 150);
+        });
+
+        /* ---------- Navigation ---------- */
+        function show(next) {
+          if (view === next) return;
+          view = next;
+          history.replaceState(null, '', next === 'day' ? location.pathname + location.search : '#' + next);
+          load();
+          window.scrollTo(0, 0);
+        }
+        $('tab-day').onclick = () => show('day');
+        $('tab-books').onclick = () => show('books');
+        $('tab-month').onclick = () => show('month');
+        function step(by) {
+          if (view === 'day') {
+            day = shift(day || today(), by);
+            if (day === today()) day = null;
+          } else {
+            const current = (month || today().slice(0, 7)) + '-01';
+            month = (by < 0 ? shift(current, -1) : shift(current, 32)).slice(0, 7);
+            if (month >= today().slice(0, 7)) month = null;
+            showAll = false;
+          }
+          load();
+        }
+        $('prev').onclick = () => step(-1);
+        $('next').onclick = () => step(1);
+        $('now').onclick = () => {
+          if (view === 'day') day = null;
+          else month = null;
+          load();
+        };
+        $('pick-day').onchange = () => {
+          if (!$('pick-day').value) return;
+          day = $('pick-day').value === today() ? null : $('pick-day').value;
+          load();
+        };
+        // Other people tick tasks too: keep an open page current.
+        const refresh = () => {
+          if (view !== 'month' && data && !document.hidden && token() && !document.querySelector('dialog[open]')) load(true);
+        };
+        setInterval(refresh, 60000);
+        document.addEventListener('visibilitychange', refresh);
+
+        const typeOptions = Object.entries(TYPES).map(([key, [label]]) => '<option value="' + key + '">' + esc(label) + '</option>').join('');
+        $('quick-type').innerHTML = $('f-type').innerHTML = typeOptions;
+        $('quick-type').value = 'other';
+
+        $('menu').onclick = () => $('navigation').classList.toggle('open');
+        $('logout').onclick = () => {
+          localStorage.removeItem('co_admin_token');
+          location.reload();
+        };
+        $('login-form').onsubmit = async (event) => {
+          event.preventDefault();
+          $('login-button').disabled = true;
+          $('login-status').textContent = '';
+          try {
+            const response = await fetch(API_BASE + '/api/admin/login', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ username: $('username').value, password: $('password').value }),
+            });
+            const payload = await response.json();
+            if (!response.ok || !payload.token) throw new Error(payload.message || 'Sign in failed');
+            localStorage.setItem('co_admin_token', payload.token);
+            $('password').value = '';
+            $('login').hidden = true;
+            data = report = board = null;
+            await load();
+          } catch (error) {
+            $('login-status').textContent = error.message;
+          } finally {
+            $('login-button').disabled = false;
+          }
+        };
+        load();
+      })();
+    </script>
+  </body>
+</html>
