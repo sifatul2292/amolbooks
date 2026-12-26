@@ -304,6 +304,42 @@ assert.match(html, /cataloguePromise = withRetries\(requestCatalogue, \[700, 200
   const fresh = loader(session, async () => { throw new Error('Fresh session cache must be reused'); }, { now: () => now });
   assert.equal((await fresh()).data[0].slug, 'raber-sathe-alapon');
 })().catch(error => { console.error(error); process.exitCode = 1; });
+// Nor may it keep a bundle's old books and price for the whole session (owner, 2026-12-26).
+(async () => {
+  const source = script.slice(script.indexOf('function shelfPackageIds()'), script.indexOf('var PACKAGE_OFFERS'));
+  const loader = new Function('sessionStorage', 'fetch', 'Date', 'setTimeout',
+    'var packagesPromise = null, packagesExpires = 0, PACKAGE_API = "/api", PACKAGE_WAIT_MS = 1500, shelves = [{ packages: ["p1"] }];' +
+    source + '; return fetchShelfPackages;');
+  let now = 2000000000, requests = 0, price = 984, answer = 'ok';
+  const storage = new Map([['ab-home-packages-v1:p1', JSON.stringify([{ _id: 'p1', salePrice: 929 }])]]);
+  const session = { getItem: key => storage.get(key), setItem: (key, value) => storage.set(key, value) };
+  const request = async () => {
+    requests++;
+    if (answer === 'slow') return new Promise(() => {});
+    return { ok: answer === 'ok', json: async () => ({ success: true, data: { _id: 'p1', salePrice: price } }) };
+  };
+  // The wait only ends when the shop does not answer at all.
+  const wait = callback => { if (answer === 'slow') callback(); };
+  const open = () => loader(session, request, { now: () => now }, wait);
+  const load = open();
+  assert.equal((await load())[0].salePrice, 984, 'A copy saved by the old code is not used');
+  price = 1000;
+  await load(); await open()();
+  assert.equal(requests, 1, 'A fresh copy avoids repeat requests, also after a reload');
+  now += 300001;
+  assert.equal((await load())[0].salePrice, 1000, 'An open page gets the new bundle after five minutes');
+  now += 300001; price = 1100;
+  assert.equal((await open()())[0].salePrice, 1100, 'So does a reload');
+  now += 300001; answer = 'error';
+  const retry = open();
+  assert.equal((await retry())[0].salePrice, 1100, 'The last known card stays when the shop answers with an error');
+  answer = 'ok'; price = 1200;
+  assert.equal((await retry())[0].salePrice, 1200, 'A failed request is tried again');
+  now += 300001; answer = 'slow';
+  assert.equal((await open()())[0].salePrice, 1200, 'The last known card stays when the shop is slow');
+  storage.clear();
+  assert.deepEqual(await open()(), [], 'Without any copy a slow request does not hold the page up');
+})().catch(error => { console.error(error); process.exitCode = 1; });
 assert.match(html, /shelfPicksPromise = withRetries\(function \(\) \{ return addShelfPicks\(result\); \}, \[700, 2000\]\)/);
 assert.match(html, /render\(products\);\s*if \(!result\.shelfPicks\) \{\s*loadShelfPicks\(result\)\.then[\s\S]*?upgradeShelves\(full\.data\)/, 'Late picks never hold up the first render');
 // One rating row per book card: where the text-star row is added, the card's own icon stars are hidden.

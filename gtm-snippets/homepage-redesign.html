@@ -317,6 +317,7 @@ app-product-card-one .heart.active {
   var shelfPicksPromise = null;
   var shelfPackages = [];
   var packagesPromise = null;
+  var packagesExpires = 0;
   var coverDataRequested = false;
   var localHost = /^(localhost|127\.0\.0\.1|\[?::1\]?)$/.test(location.hostname) || /^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(location.hostname);
   function wantsRedesign() {
@@ -985,12 +986,21 @@ app-product-card-one .heart.active {
   function fetchShelfPackages() {
     var ids = shelfPackageIds();
     if (!ids.length) return Promise.resolve([]);
-    if (packagesPromise) return packagesPromise;
-    var key = 'ab-home-packages-v1:' + ids.join(',');
+    if (packagesPromise && Date.now() < packagesExpires) return packagesPromise;
+    // Kept for five minutes like the catalogue, so a changed book or price reaches tabs that stay open.
+    var key = 'ab-home-packages-v2:' + ids.join(',');
+    var lastKnown = [];
     try {
       var cached = JSON.parse(sessionStorage.getItem(key) || 'null');
-      if (Array.isArray(cached) && cached.length) return (packagesPromise = Promise.resolve(cached));
+      if (cached && cached.cachedAt && Array.isArray(cached.data) && cached.data.length) {
+        lastKnown = cached.data;
+        if (Date.now() - cached.cachedAt < 300000) {
+          packagesExpires = cached.cachedAt + 300000;
+          return (packagesPromise = Promise.resolve(cached.data));
+        }
+      }
     } catch (error) { /* Fetch when storage is unavailable. */ }
+    packagesExpires = Date.now() + 300000;
     var load = Promise.all(ids.map(function (id) {
       return fetch(PACKAGE_API + '/special-package/' + encodeURIComponent(id), { credentials: 'omit', headers: { Accept: 'application/json' } })
         .then(function (response) { return response.ok ? response.json() : null; })
@@ -999,14 +1009,14 @@ app-product-card-one .heart.active {
     })).then(function (found) {
       var packages = found.filter(Boolean);
       if (packages.length === ids.length) {
-        try { sessionStorage.setItem(key, JSON.stringify(packages)); } catch (error) { /* Cache is optional. */ }
-      } else {
-        packagesPromise = null;
+        try { sessionStorage.setItem(key, JSON.stringify({ cachedAt: Date.now(), data: packages })); } catch (error) { /* Cache is optional. */ }
+        return packages;
       }
-      return packages;
+      packagesPromise = null;
+      return packages.length ? packages : lastKnown;
     });
     packagesPromise = load;
-    return Promise.race([load, new Promise(function (resolve) { setTimeout(function () { resolve([]); }, PACKAGE_WAIT_MS); })]);
+    return Promise.race([load, new Promise(function (resolve) { setTimeout(function () { resolve(lastKnown); }, PACKAGE_WAIT_MS); })]);
   }
   var PACKAGE_OFFERS = { '6abe2123b1f44997b7ca5950': 'ফ্রি ডেলিভারি + ফ্রি নোটবুক' };
   function packagesForShelf(shelf) {
