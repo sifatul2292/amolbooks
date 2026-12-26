@@ -78,6 +78,7 @@ export class ManuscriptController {
    */
   @Version(VERSION_NEUTRAL)
   @Post('/get-all')
+  @UseGuards(AdminJwtAuthGuard)
   @UsePipes(ValidationPipe)
   async getAllManuscripts(
     @Body() filterManuscriptDto: FilterAndPaginationManuscriptDto,
@@ -88,12 +89,14 @@ export class ManuscriptController {
 
   @Version(VERSION_NEUTRAL)
   @Get('/get-all-basic')
+  @UseGuards(AdminJwtAuthGuard)
   async getAllManuscriptsBasic(): Promise<ResponsePayload> {
     return await this.manuscriptService.getAllManuscriptsBasic();
   }
 
   @Version(VERSION_NEUTRAL)
   @Get('/:id')
+  @UseGuards(AdminJwtAuthGuard)
   async getManuscriptById(
     @Param('id', MongoIdValidationPipe) id: string,
     @Query() select: string,

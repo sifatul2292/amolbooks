@@ -7,6 +7,7 @@ import { hasFreeDelivery, JAHANGIR_CHECKOUT_SLUGS, SEERAT_COLLECTION_SLUGS } fro
 import { CollectionQuoteDto, CollectionCheckoutDto } from '../../../dto/collection-checkout.dto';
 import { DeliveryZoneService } from '../../../shared/delivery-zone/delivery-zone.service';
 import { giftOrderDetails, giftFulfilmentNote } from '../../../shared/utils/gift-order.util';
+import { invoiceLink } from '../../../shared/utils/invoice-link';
 import {
   BadRequestException,
   ConflictException,
@@ -937,7 +938,7 @@ export class OrderService {
 
   /** Order-confirmed SMS (once per order) and email with the invoice link. */
   async sendOrderPlacedNotifications(saveData: any, options: { sms?: boolean; email?: boolean } = {}): Promise<void> {
-    const pdfLink = `https://apisub.amolbooks.com/invoice/invoice-${saveData.orderId}.pdf`;
+    const pdfLink = invoiceLink(saveData.orderId, this.configService.get<string>('adminJwtSecret') || '');
     // Check from database if SMS has already been sent to prevent duplicate SMS
     // Check database to see if SMS was already sent (prevents race condition)
     const orderCheck: any = await this.orderModel
@@ -3666,14 +3667,18 @@ export class OrderService {
     }
   }
 
-  async getOrderByOrderId(
-    orderId: string,
-    select: string,
-  ): Promise<ResponsePayload> {
+  /**
+   * Public, and order numbers can be counted through: new orders only, without the customer's
+   * details or the _id that opens the full order.
+   */
+  async getOrderByOrderId(orderId: string): Promise<ResponsePayload> {
     try {
       const data = await this.orderModel
-        .findOne({ orderId: orderId })
-        .select(select);
+        .findOne({
+          orderId: String(orderId),
+          createdAt: { $gte: new Date(Date.now() - 60 * 60 * 1000) },
+        })
+        .select('orderId orderedItems grandTotal -_id');
       return {
         success: true,
         message: 'Success! Order fetch successfully.',

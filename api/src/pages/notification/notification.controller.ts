@@ -81,6 +81,7 @@ export class NotificationController {
    */
   @Version(VERSION_NEUTRAL)
   @Post('/get-all')
+  @UseGuards(AdminJwtAuthGuard)
   @UsePipes(ValidationPipe)
   async getAllNotifications(
     @Body() filterNotificationDto: FilterAndPaginationNotificationDto,

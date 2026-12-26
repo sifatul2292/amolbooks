@@ -1,6 +1,8 @@
 // One menu for every custom admin page (orders, customer manager, staff
 // performance, WhatsApp inbox, book gift offers, profit dashboard, customer searches, WooCommerce import).
 // Add or move a menu item here only; pages receive it when they are served.
+import { ADMIN_PAGE_SESSION_SCRIPT } from './admin-page-gate';
+
 const ADMIN_DASHBOARD = 'https://adminsub.amolbooks.com/dashboard';
 
 interface NavItem {
@@ -201,6 +203,6 @@ export function withSharedSidebar(page: string, config: SharedSidebarPage): stri
   page = page.replace('</head>', () => head + '</head>');
   const end = page.lastIndexOf('</body>');
   return end === -1
-    ? page + SIDEBAR_SCRIPT
-    : page.slice(0, end) + SIDEBAR_SCRIPT + page.slice(end);
+    ? page + SIDEBAR_SCRIPT + ADMIN_PAGE_SESSION_SCRIPT
+    : page.slice(0, end) + SIDEBAR_SCRIPT + ADMIN_PAGE_SESSION_SCRIPT + page.slice(end);
 }

@@ -6,6 +6,7 @@ import {
   SharedSidebarPage,
   withSharedSidebar,
 } from './admin-sidebar';
+import { ADMIN_PAGE_SESSION_SCRIPT } from './admin-page-gate';
 
 // Custom admin pages, each served with the one shared sidebar. Tracked sources
 // only; runtime uploads and the compiled admin stay untouched.
@@ -113,7 +114,8 @@ export function customerManagerPages(root: string) {
         page = page.replace(
           /<\/body>\s*<\/html>\s*$/i,
           () => readFileSync(join(root, 'gtm-snippets/order-publication-filter.html'), 'utf8') +
-          readFileSync(join(root, 'gtm-snippets/order-publication-report.html'), 'utf8') + '</body></html>',
+          readFileSync(join(root, 'gtm-snippets/order-publication-report.html'), 'utf8') +
+          ADMIN_PAGE_SESSION_SCRIPT + '</body></html>',
         );
         // Gift orders use the same order list, with their saved fulfilment details.
         const giftDetails = readFileSync(join(root, 'gtm-snippets', 'gift-order-admin.html'), 'utf8');

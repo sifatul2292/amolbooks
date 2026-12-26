@@ -78,6 +78,7 @@ export class ContactController {
    */
   @Version(VERSION_NEUTRAL)
   @Post('/get-all')
+  @UseGuards(AdminJwtAuthGuard)
   @UsePipes(ValidationPipe)
   async getAllContacts(
     @Body() filterContactDto: FilterAndPaginationContactDto,
@@ -88,12 +89,14 @@ export class ContactController {
 
   @Version(VERSION_NEUTRAL)
   @Get('/get-all-basic')
+  @UseGuards(AdminJwtAuthGuard)
   async getAllContactsBasic(): Promise<ResponsePayload> {
     return await this.contactService.getAllContactsBasic();
   }
 
   @Version(VERSION_NEUTRAL)
   @Get('/:id')
+  @UseGuards(AdminJwtAuthGuard)
   async getContactById(
     @Param('id', MongoIdValidationPipe) id: string,
     @Query() select: string,

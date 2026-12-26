@@ -1,8 +1,9 @@
-import { Controller, Post, Get, Put, Delete, Body, Param, Query, UsePipes, ValidationPipe } from '@nestjs/common';
+import { Controller, Post, Get, Put, Delete, Body, Param, Query, UseGuards, UsePipes, ValidationPipe } from '@nestjs/common';
 import { PreOrderService } from './pre-order.service';
 import { ResponsePayload } from '../../interfaces/core/response-payload.interface';
 import { AddPreOrderDto, FilterAndPaginationPreOrderDto, UpdatePreOrderStatusDto } from '../../dto/pre-order.dto';
 import { MongoIdValidationPipe } from '../../pipes/mongo-id-validation.pipe';
+import { AdminJwtAuthGuard } from '../../guards/admin-jwt-auth.guard';
 
 @Controller('pre-order')
 export class PreOrderController {
@@ -17,6 +18,7 @@ export class PreOrderController {
   }
 
   @Post('/get-all')
+  @UseGuards(AdminJwtAuthGuard)
   @UsePipes(ValidationPipe)
   async getAllPreOrders(
     @Body() filterPreOrderDto: FilterAndPaginationPreOrderDto,
@@ -26,6 +28,7 @@ export class PreOrderController {
   }
 
   @Get('/:id')
+  @UseGuards(AdminJwtAuthGuard)
   async getSinglePreOrderById(
     @Param('id', MongoIdValidationPipe) id: string,
     @Query('select') select: string,
@@ -34,6 +37,7 @@ export class PreOrderController {
   }
 
   @Put('/update-status/:id')
+  @UseGuards(AdminJwtAuthGuard)
   @UsePipes(ValidationPipe)
   async updatePreOrderStatus(
     @Param('id', MongoIdValidationPipe) id: string,
@@ -43,6 +47,7 @@ export class PreOrderController {
   }
 
   @Delete('/:id')
+  @UseGuards(AdminJwtAuthGuard)
   async deletePreOrderById(
     @Param('id', MongoIdValidationPipe) id: string,
   ): Promise<ResponsePayload> {

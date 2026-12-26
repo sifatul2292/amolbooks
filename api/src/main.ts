@@ -1,6 +1,9 @@
 import { optimizeStorefrontHtml } from './storefront-performance';
 import { storefrontImages } from './storefront-images';
 import { customerManagerPages } from './pages/customer-manager/customer-manager-pages';
+import { adminPageGate } from './pages/customer-manager/admin-page-gate';
+import { invoiceGate } from './shared/utils/invoice-link';
+import { ConfigService } from '@nestjs/config';
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
 import { Logger, VersioningType } from '@nestjs/common';
@@ -112,6 +115,9 @@ async function bootstrap() {
   });
   app.use('/api/storefront-assets', express.static(join(__dirname, '../..', 'gtm-snippets/assets'), { maxAge: '1y', immutable: true }));
 
+  const adminSecret = () => app.get(ConfigService).get<string>('adminJwtSecret');
+  app.use(adminPageGate(adminSecret));
+  app.use(invoiceGate(adminSecret));
   app.use(customerManagerPages(join(__dirname, '../..')));
 
   app.use(

@@ -163,6 +163,7 @@ export class OrderController {
   }
 
   @Put('/updateDate')
+  @UseGuards(AdminJwtAuthGuard)
   // @UsePipes(ValidationPipe)
   // @AdminMetaRoles(AdminRoles.SUPER_ADMIN)
   // @UseGuards(AdminRolesGuard)
@@ -175,6 +176,7 @@ export class OrderController {
 
   @Version(VERSION_NEUTRAL)
   @Post('/check-fraud-spy')
+  @UseGuards(AdminJwtAuthGuard)
   async checkFraudSpy(
     @Body() body: { phone: string },
   ): Promise<ResponsePayload> {
@@ -191,6 +193,7 @@ export class OrderController {
 
   @Version(VERSION_NEUTRAL)
   @Post('/repeat-customers')
+  @UseGuards(AdminJwtAuthGuard)
   async getRepeatCustomers(): Promise<ResponsePayload> {
     return await this.orderService.getRepeatCustomers();
   }
@@ -256,6 +259,7 @@ export class OrderController {
    */
 
   @Post('/generate-invoices')
+  @UseGuards(AdminJwtAuthGuard)
   @UsePipes(ValidationPipe)
   async generateInvoices(
     @Body() dto: GenerateInvoicesDto,
@@ -269,6 +273,7 @@ export class OrderController {
    */
   @Version(VERSION_NEUTRAL)
   @Post('/get-all')
+  @UseGuards(AdminJwtAuthGuard)
   @UsePipes(ValidationPipe)
   async getAllOrders(
     @Body() filterOrderDto: FilterAndPaginationOrderDto,
@@ -301,6 +306,7 @@ export class OrderController {
 
   @Version(VERSION_NEUTRAL)
   @Get('/sales-stats/:filterType/:filterId')
+  @UseGuards(AdminJwtAuthGuard)
   async getSalesStatsByFilter(
     @Param('filterType') filterType: 'publisher' | 'category',
     @Param('filterId', MongoIdValidationPipe) filterId: string,
@@ -419,6 +425,7 @@ export class OrderController {
    * generateInvoiceById()
    */
   @Get('/generate-invoice/:id')
+  @UseGuards(AdminJwtAuthGuard)
   @UsePipes(ValidationPipe)
   // @UseGuards(VendorAuthGuard)
   async generateInvoiceById(
@@ -428,12 +435,12 @@ export class OrderController {
     return this.orderService.generateInvoiceById(shop, id);
   }
 
+  // The shop reads this once, right after an order is placed.
   @Get('/get-order-by-order-id/:orderId')
   async getOrderByOrderId(
     @Param('orderId') orderId: string,
-    @Query('select') select: string,
   ): Promise<ResponsePayload> {
-    return await this.orderService.getOrderByOrderId(orderId, select);
+    return await this.orderService.getOrderByOrderId(orderId);
   }
   /**
    * deleteOrderById
@@ -441,6 +448,7 @@ export class OrderController {
    */
   @Version(VERSION_NEUTRAL)
   @Delete('/delete/:id')
+  @UseGuards(AdminJwtAuthGuard)
   @UsePipes(ValidationPipe)
   // @AdminMetaRoles(AdminRoles.SUPER_ADMIN)
   // @UseGuards(AdminRolesGuard)

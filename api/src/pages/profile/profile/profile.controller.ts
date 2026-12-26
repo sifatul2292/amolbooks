@@ -82,6 +82,7 @@ export class ProfileController {
    */
   @Version(VERSION_NEUTRAL)
   @Post('/get-all')
+  @UseGuards(AdminJwtAuthGuard)
   @UsePipes(ValidationPipe)
   async getAllProfiles(
     @Body() filterProfileDto: FilterAndPaginationProfileDto,
@@ -92,12 +93,14 @@ export class ProfileController {
 
   @Version(VERSION_NEUTRAL)
   @Get('/get-all-basic')
+  @UseGuards(AdminJwtAuthGuard)
   async getAllProfilesBasic(): Promise<ResponsePayload> {
     return await this.profileService.getAllProfilesBasic();
   }
 
   @Version(VERSION_NEUTRAL)
   @Get('/:id')
+  @UseGuards(AdminJwtAuthGuard)
   async getProfileById(
     @Param('id', MongoIdValidationPipe) id: string,
     @Query() select: string,

@@ -84,6 +84,7 @@ export class NewsletterController {
    */
   @Version(VERSION_NEUTRAL)
   @Post('/get-all')
+  @UseGuards(AdminJwtAuthGuard)
   @UsePipes(ValidationPipe)
   async getAllNewsletters(
     @Body() filterNewsletterDto: FilterAndPaginationNewsletterDto,
@@ -97,12 +98,14 @@ export class NewsletterController {
 
   @Version(VERSION_NEUTRAL)
   @Get('/get-all-basic')
+  @UseGuards(AdminJwtAuthGuard)
   async getAllNewslettersBasic(): Promise<ResponsePayload> {
     return await this.newsletterService.getAllNewslettersBasic();
   }
 
   @Version(VERSION_NEUTRAL)
   @Get('/:id')
+  @UseGuards(AdminJwtAuthGuard)
   async getNewsletterById(
     @Param('id', MongoIdValidationPipe) id: string,
     @Query() select: string,

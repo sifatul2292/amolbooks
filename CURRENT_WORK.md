@@ -1,3 +1,16 @@
+## Sign-in for admin pages (2026-12-26)
+
+- Owner asked that nothing of the admin pages shows before signing in. `admin-page-gate.ts` sends visitors only a sign-in form for every `/upload/static` page. The pages keep the token in localStorage, so a cookie `ab_admin_page` (path `/upload/static`, never used by the API) carries it. Staff already signed in go straight in; an expired login keeps the open page so typed work is not lost.
+- Admin data routes use `AdminJwtAuthGuard`; the compiled admin sends its token on every request. The shop still reads `setting/get` (fields in `public-setting.ts`), `order/get-order-by-order-id` (right after ordering) and `order/:id` (thank-you page).
+- Invoice links carry a key (`invoice-link.ts`); links in older emails stop working.
+- Checked: `node scripts/check-admin-access.cjs` (real controllers over HTTP; `--serve` shows the pages on port 3124), a Chrome walk of sign-in, sign-out and expiry, and the existing admin page, order and checkout checks. Not deployed yet.
+
+## Homepage bundle card refresh (2026-12-26)
+
+- Owner changed the live bundle `6abe2123b1f44997b7ca5950` (admin panel, live data only): Productive Muslim out, সম্পদ ও রিজিকের গোপন রহস্য in, new banner and description, price ৳929 → ৳984. The separate three-book free-delivery offer still uses Productive Muslim.
+- Tabs opened before the change kept the old card and price, also after a reload: `homepage-redesign.html` kept the package in `sessionStorage` with no time limit. It now keeps it five minutes like the catalogue, under a new key (`ab-home-packages-v2`) so old copies are ignored. If the shop is slow or fails, the last known card stays.
+- Checked: `check-homepage-redesign.cjs` (new cases) and the live homepage in Chrome with only this code swapped in, for a new visitor, an old tab and an expired copy. Not deployed yet.
+
 ## Team Tasks: daily to-do list and monthly report (2026-12-26)
 
 - Owner asked for a to-do list in the admin panel: everyday tasks, assigning to a person, current progress, and a month view with marketing videos per book and what sells well. Built on branch `claude/team-tasks`, based on `codex/rollback-sunday-20260927` (7d011bb7). Owner approved pushing it to that branch on 2026-12-26; not deployed yet.

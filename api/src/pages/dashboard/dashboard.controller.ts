@@ -56,6 +56,7 @@ export class DashboardController {
 
   @Version(VERSION_NEUTRAL)
   @Get('/admin-dashboard')
+  @UseGuards(AdminJwtAuthGuard)
   // @AdminMetaRoles(AdminRoles.SUPER_ADMIN, AdminRoles.ADMIN)
   // @UseGuards(AdminRolesGuard)
   // @UseGuards(AdminJwtAuthGuard)
@@ -86,11 +87,13 @@ export class DashboardController {
   }
 
   @Get('/graph')
+  @UseGuards(AdminJwtAuthGuard)
   async getSalesData(@Query('period') period: string) {
     return this.dashboardService.getSalesData(period);
   }
 
   @Get('sales')
+  @UseGuards(AdminJwtAuthGuard)
   async getSales(@Query('period') period: string) {
     try {
       return await this.dashboardService.getSalesData(period);
