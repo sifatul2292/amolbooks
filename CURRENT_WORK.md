@@ -37,6 +37,9 @@
 - On a phone (same Wi-Fi): `npm run dev:phone` in `storefront/` prints the address to open. The API's CORS list must also allow that address; the local test backend does.
 - Left out: the live cart's "win points" line (no customer points exist in the API), widgets the owner hid on the live shop, app-store links (empty on live).
 - Not checked: a real online payment, Google login (left out), tracking in Meta Test Events, live server set-up. After a switch, signed-in customers must sign in again. The offer's saved notebook picture (`free-notebook-a015.webp`) is missing on the live server; the new shop shows the notebook product's own photo.
+- Delivery area for "Dhaka" with no area named (owner, 2026-12-27, order #19931): inside Dhaka, as the old checkout did, on landing pages, Orders page and AI Assist. A shopper's own pick still wins. `delivery-zone-core.js` (both copies) splits glued words, so "NewEskaton" is read.
+- Next opens a page at its top by scrolling to the page's first element. Never render `<meta>`/`<title>`/`<link>` first in a page component: React moves it to `<head>` and Next then does not scroll at all (book pages opened half way down until 2026-12-27). Keep them last.
+- Speed (2026-12-27): logo through the resizer (`Logo.tsx`, 73 KB before), fewer picture widths in `next.config.ts`, and the `EARLY` script in `layout.tsx`: holds presses made before the page's code has arrived, `data-lite` (no blur on phones with 2 GB or data saving), `data-first` (homepage draws only the rows near the screen on a first visit; off when going back, so the old place is found). Splitting the district list out of shared code saved nothing.
 
 ## Sign-in for admin pages (2026-12-26)
 

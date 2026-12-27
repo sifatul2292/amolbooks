@@ -3,7 +3,7 @@
 import Link from '@/components/common/Link';
 import { useState, useEffect } from 'react';
 import { ShopInfo } from '@/types';
-import { imgUrl } from '@/lib/api';
+import Logo from './Logo';
 import { getShopInfo } from '@/lib/shopData';
 import { onlinePaymentOn } from '@/lib/onlinePayment';
 import { SUBJECTS, subjectHref } from '@/lib/subjects';
@@ -66,7 +66,7 @@ export default function Footer() {
       <div className="bk-wrap bk-foot-grid">
         <div className="bk-foot-brand">
           <Link href="/" className="bk-logo" aria-label={`${siteName} হোম`}>
-            {logo ? <img src={imgUrl(logo)!} alt={siteName} width="148" height="180" loading="lazy" /> : <span>{siteName}</span>}
+            <Logo src={logo} name={siteName} lazy />
           </Link>
           {shopInfo?.shortDescription && <p>{shopInfo.shortDescription}</p>}
           {socials.length > 0 && (

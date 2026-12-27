@@ -61,7 +61,7 @@ export default function LandingOrder({ landing, lines, pack = false, onGift, chi
   const { user, token } = useAuthStore();
   const [form, setForm] = useState(EMPTY);
   const [errors, setErrors] = useState(EMPTY);
-  const [area, setArea] = useState<DeliveryArea>('outside');
+  const [area, setArea] = useState<DeliveryArea | null>(null);
   const [onlineOn, setOnlineOn] = useState(false);
   const [pay, setPay] = useState<string>(COD);
   const [quote, setQuote] = useState<Quote | null>(null);
@@ -80,7 +80,8 @@ export default function LandingOrder({ landing, lines, pack = false, onGift, chi
   useEffect(() => { onlinePaymentOn().then(setOnlineOn); }, []);
 
   const place = useMemo(() => placeOf(form.address), [form.address]);
-  const zone: DeliveryArea = place?.zone ?? area;
+  // "Dhaka" with no area named is Dhaka city, as at the checkout, unless the shopper says otherwise.
+  const zone: DeliveryArea = place?.zone ?? area ?? (place?.district === 'dhaka' ? 'inside' : 'outside');
   const cart = lines.map((l) => ({ _id: l.product._id, ...l }));
   const books = {
     collection: landing.key,
@@ -153,12 +154,12 @@ export default function LandingOrder({ landing, lines, pack = false, onGift, chi
 
   // What was typed is still there after a reload or a look at another page.
   useEffect(() => {
-    const old = readDraft<{ form?: Partial<typeof EMPTY>; area?: DeliveryArea }>(draftKey);
+    const old = readDraft<{ form?: Partial<typeof EMPTY>; picked?: DeliveryArea }>(draftKey);
     if (old?.form) setForm((d) => ({ ...d, ...old.form }));
-    if (old?.area) setArea(old.area);
+    if (old?.picked) setArea(old.picked);
     setRestored(true);
   }, [draftKey]);
-  useEffect(() => { if (restored && !sending) saveDraft(draftKey, { form, area }); }, [restored, sending, draftKey, form, area]);
+  useEffect(() => { if (restored && !sending) saveDraft(draftKey, { form, picked: area ?? undefined }); }, [restored, sending, draftKey, form, area]);
 
   // On phones the bar at the bottom leads to the form, and sends it once the form is on screen.
   useEffect(() => {

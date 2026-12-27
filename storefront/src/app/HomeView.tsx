@@ -130,7 +130,7 @@ export default function HomeView({ books, packages, authors, publishers, blogs, 
   return (
     <div className="bk">
       <Header />
-      <main className="bk-calm">
+      <main className="bk-calm bk-home">
         <h1 className="sr-only">আমল বুকস — {SLOGAN}</h1>
 
         <div className="bk-wrap">

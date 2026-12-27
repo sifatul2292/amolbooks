@@ -30,19 +30,20 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
   return (
     <>
       {product && (
-        <>
-          <meta property="product:price:amount" content={String(sellingPrice(product))} />
-          <meta property="product:price:currency" content="BDT" />
-          <meta property="product:availability" content={isOutOfStock(product) ? 'out of stock' : 'in stock'} />
-        </>
-      )}
-      {product && (
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: jsonLdString(buildProductJsonLd(product, product.slug || slug, authors)) }}
         />
       )}
       <ProductDetailPage params={resolvedParams} initialProduct={product || undefined} initialAuthors={authors} boughtWith={boughtWith} />
+      {/* Last on purpose: React moves these into <head>, and Next scrolls a new page to its first element. */}
+      {product && (
+        <>
+          <meta property="product:price:amount" content={String(sellingPrice(product))} />
+          <meta property="product:price:currency" content="BDT" />
+          <meta property="product:availability" content={isOutOfStock(product) ? 'out of stock' : 'in stock'} />
+        </>
+      )}
     </>
   );
 }

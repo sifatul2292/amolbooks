@@ -5,9 +5,9 @@ import Link from '@/components/common/Link';
 import { usePathname, useRouter } from 'next/navigation';
 import { cartTotal, useCartStore } from '@/store/useCartStore';
 import HeaderSearch from './HeaderSearch';
+import Logo from './Logo';
 import { useAuthStore } from '@/store/useAuthStore';
 import { GiftOffer, ShippingCharge, ShopInfo } from '@/types';
-import { imgUrl } from '@/lib/api';
 import { getGiftOffer, getShipping, getShopInfo } from '@/lib/shopData';
 import { CART_ADDED, OPEN_MENU } from '@/lib/catalog';
 import { COLLECTIONS, OWN_PUBLISHER, SUBJECTS, collectionHref, subjectHref } from '@/lib/subjects';
@@ -115,7 +115,6 @@ export default function Header() {
     router.push('/');
   };
 
-  const logo = imgUrl(shopInfo?.navLogo || shopInfo?.siteLogo);
   const phone = shopInfo?.phones?.find((p) => p.value)?.value;
   const offers = [
     offer?.giftEnabled && offer.giftProduct && offer.giftMinAmount ? `${taka(offer.giftMinAmount)}+ অর্ডারে ৭২ পৃষ্ঠার নোটবুক ফ্রি` : '',
@@ -128,7 +127,7 @@ export default function Header() {
 
   const logoLink = (
     <Link href="/" className="bk-logo" aria-label={`${shopInfo?.siteName || 'Amol Books'} হোম`} onClick={() => setDrawerOpen(false)}>
-      {logo ? <img src={logo} alt={shopInfo?.siteName || 'Amol Books'} width="148" height="180" /> : <span>Amol Books</span>}
+      <Logo src={shopInfo?.navLogo || shopInfo?.siteLogo} name={shopInfo?.siteName || 'Amol Books'} />
     </Link>
   );
 

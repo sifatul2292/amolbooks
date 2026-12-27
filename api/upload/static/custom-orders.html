@@ -2314,7 +2314,7 @@
   </div>
 </div>
 
-<script src="/api/storefront-assets/delivery-zone-core.js?v=20261227"></script>
+<script src="/api/storefront-assets/delivery-zone-core.js?v=20261227b"></script>
 <script>
 (function () {
   'use strict';
@@ -4169,7 +4169,9 @@
     var district = found && Z.district(found.district);
     if (!district) return { ask: 'জেলা লেখা নেই' };
     var where = Z.zoneFor(found.district, found.area);
-    if (!where) return { ask: district[1] + ' · কোন এলাকা?' };
+    // "Dhaka" alone counts as Dhaka city, as at the checkout; asked about only when more was charged.
+    if (!where && Number(order.deliveryCharge || 0) > 60) return { ask: district[1] + ' · কোন এলাকা?' };
+    if (!where) where = 'inside';
     var area = found.district === 'dhaka' ? Z.area(found.area) : null;
     return { districtName: district[1], areaName: area ? area[1] : '', zone: where, read: true };
   }
@@ -5823,10 +5825,10 @@
       var both = Z.detect(address + ', ' + city);
       if (both.district) place = both;
     }
-    var zone = place.district ? Z.zoneFor(place.district, place.area) : null;
+    var zone = place.district ? Z.zoneFor(place.district, place.area) || 'inside' : null; // "Dhaka" alone: the city
     if (!zone) {
       if (!aiChargeByHand) document.getElementById('aiDelivery').value = 60; // the form's own start, not the last place's charge
-      note.textContent = place.district ? 'ঢাকার কোন এলাকা, লেখা নেই। সিটির ভেতরে না বাইরে, জেনে চার্জ লিখুন।' : 'ঠিকানায় জেলা লেখা নেই। জেনে চার্জ লিখুন।';
+      note.textContent = 'ঠিকানায় জেলা লেখা নেই। জেনে চার্জ লিখুন।';
       return;
     }
     var books = aiSelectedProducts.slice();

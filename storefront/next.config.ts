@@ -23,6 +23,10 @@ const nextConfig: NextConfig = {
   images: {
     // No AVIF: it takes several times the work, and the live server's two processors also run the APIs.
     formats: ['image/webp'],
+    // Fewer steps than Next's own list: that list was a third of the homepage's size. All of these are in
+    // Next's list too, so copies already made on the server stay useful.
+    deviceSizes: [640, 828, 1200, 1920],
+    imageSizes: [64, 96, 128, 256, 384],
     // Upload filenames are unique per upload, so cached copies can live long.
     minimumCacheTTL: 60 * 60 * 24 * 30,
     qualities: [75, 88],

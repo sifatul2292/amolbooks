@@ -310,6 +310,7 @@
     return String(value == null ? '' : value)
       .normalize('NFC') // ড়, ঢ়, য় come out the same whichever way they were typed
       .replace(/[\u200c\u200d]/g, '')
+      .replace(/([a-z])(?=[A-Z][a-z])/g, '$1 ') // NewEskaton -> New Eskaton
       .toLowerCase()
       .replace(/[.,;:!?()[\]{}"'`\u2018\u2019/\\|_\-\u2013\u2014\u2022\u0964\u0965#*+=<>~^@&%$\u09e6-\u09ef0-9]+/g, ' ')
       .replace(/[a-z]+/g, banglish)
