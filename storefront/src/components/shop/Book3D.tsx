@@ -20,8 +20,9 @@ const ARC = [[-32, .5, .36], [-16, .36, .2], [0, .2, .08], [16, .08, .02], [32, 
 /**
  * Reads the picture: the colour along its spine side, whether white or dark letters read on that, and
  * whether it is a cover at all. A box or a set photographed on white is empty all around its edge.
+ * 'empty' when nothing was drawn: iPhones call a picture loaded a moment before it can be read.
  */
-function readCover(img: HTMLImageElement): { skin: string; ink: string; photo: boolean } | null {
+function readCover(img: HTMLImageElement): { skin: string; ink: string; photo: boolean } | 'empty' | null {
   try {
     const N = 16;
     const canvas = document.createElement('canvas');
@@ -31,6 +32,7 @@ function readCover(img: HTMLImageElement): { skin: string; ink: string; photo: b
     if (!ctx) return null;
     ctx.drawImage(img, 0, 0, N, N);
     const { data } = ctx.getImageData(0, 0, N, N);
+    if (data.every((v, k) => k % 4 !== 3 || v === 0)) return 'empty';
     const side = [0, 0, 0];
     let clear = 0;
     let white = 0;
@@ -89,16 +91,25 @@ export default function Book3D({ src, title, sizes, eager, pages, binding, insid
   useEffect(() => {
     const img = book.current?.querySelector<HTMLImageElement>('.bk-b3-front img');
     if (!img) return;
-    const paint = () => {
-      const read = img.naturalWidth ? readCover(img) : null;
-      if (!read) return;
-      book.current?.style.setProperty('--skin', read.skin);
-      book.current?.style.setProperty('--ink', read.ink);
-      if (read.photo) tellPhoto.current?.();
+    let turn = 0;
+    const paint = async () => {
+      const mine = ++turn;
+      for (const wait of [0, 60, 250, 900]) {
+        if (wait) await new Promise((done) => { setTimeout(done, wait); });
+        await img.decode().catch(() => {}); // refuses when the picture is swapped meanwhile; its own load follows
+        if (mine !== turn) return;
+        const read = img.naturalWidth ? readCover(img) : null;
+        if (read === 'empty') continue;
+        if (!read) return;
+        book.current?.style.setProperty('--skin', read.skin);
+        book.current?.style.setProperty('--ink', read.ink);
+        if (read.photo) tellPhoto.current?.();
+        return;
+      }
     };
     if (img.complete) paint();
     img.addEventListener('load', paint);
-    return () => img.removeEventListener('load', paint);
+    return () => { turn = -1; img.removeEventListener('load', paint); };
   }, [src]);
 
   // Too thin a spine has no room for letters, as in print. "(হার্ডকভার)" and lines after "~" stay off it.
