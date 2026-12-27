@@ -143,13 +143,13 @@ export const trackSearch = (term: string) => {
 
 // ── Purchase: prepared when the order is placed, sent from the thank-you page. ──
 const PENDING = '_pendingPurchase';
-interface Placed { orderId: string; grandTotal: number; shipping: number; items: Item[]; name: string; phone: string; email?: string; city?: string }
+interface Placed { orderId: string; grandTotal: number; shipping: number; items: Item[]; name: string; phone: string; email?: string; city?: string; online: boolean }
 
 export const preparePurchase = (order: Placed) => {
   const [first = '', ...rest] = order.name.trim().toLowerCase().split(/\s+/);
   const { fbc, fbp } = metaIds();
   const payload = {
-    event: 'purchase_stape', event_id: `order_${order.orderId}`, __stape: true,
+    online: order.online, event: 'purchase_stape', event_id: `order_${order.orderId}`, __stape: true,
     ecommerce: { currency: 'BDT', value: order.grandTotal, shipping: order.shipping, transaction_id: order.orderId, items: order.items },
     user_data: {
       country: 'bd', phone_number: order.phone ? `88${order.phone}` : undefined, first_name: first, last_name: rest.join(' ') || undefined,
@@ -161,7 +161,7 @@ export const preparePurchase = (order: Placed) => {
 };
 export const forgetPurchase = () => { try { sessionStorage.removeItem(PENDING); } catch { /* storage blocked */ } };
 
-interface Purchase { event_id: string; ecommerce: { value: number; transaction_id: string; items: Item[] } }
+interface Purchase { online?: boolean; event_id: string; ecommerce: { value: number; transaction_id: string; items: Item[] } }
 
 // Meta hears of the sale from the browser as well as from the server. Both carry the same event id,
 // so it counts once. The pixel comes with the tag container, which may still be loading.
@@ -179,13 +179,16 @@ const metaPurchase = ({ event_id, ecommerce }: Purchase, tries = 0) => {
   try { sessionStorage.setItem(key, '1'); } catch { /* storage blocked */ }
 };
 
-export const sendPurchase = () => {
-  let payload: Purchase | null = null;
+/** A cash order is a sale as soon as it is placed; one paid online only once the server says `paid`. */
+export const sendPurchase = (paid: boolean) => {
+  let saved: Purchase | null = null;
   try {
-    payload = JSON.parse(sessionStorage.getItem(PENDING) || 'null');
+    saved = JSON.parse(sessionStorage.getItem(PENDING) || 'null');
+    if (!saved || (saved.online !== false && !paid)) return;
     sessionStorage.removeItem(PENDING);
   } catch { /* storage blocked */ }
-  if (!payload) return;
+  if (!saved) return;
+  const { online: _online, ...payload } = saved;
   send({ ecommerce: null }, payload);
   metaPurchase(payload);
   // Tells the shop's server the browser reported this order, so it does not send it a second time.

@@ -41,6 +41,8 @@ function OrderSuccessContent() {
   useEffect(() => {
     if (!isOrderId(id)) { setLoading(false); return; }
     let current = true;
+    // Not after the order details below: on slow internet people leave before those arrive.
+    sendPurchase(false);
     api.get(`/order/${id}`).then((res) => {
       const found: FullOrder | null = res.data?.data ?? null;
       if (!current || !found) return;
@@ -51,8 +53,7 @@ function OrderSuccessContent() {
         if (!collection) emptyPaidCart(id);
       }
       setOrder(found);
-      document.title = 'ধন্যবাদ | Amolbooks';
-      sendPurchase();
+      sendPurchase(true);
     }).catch(() => {}).finally(() => { if (current) setLoading(false); });
     return () => { current = false; };
   }, [id, router, collection]);

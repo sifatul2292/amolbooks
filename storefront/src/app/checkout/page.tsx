@@ -232,6 +232,7 @@ function Checkout() {
       if (!res.data?.success || !order?._id) throw new Error(res.data?.message || '');
       forgetPurchase();
       preparePurchase({
+        online,
         orderId: order.orderId || order._id, grandTotal, shipping: deliveryFee, items: items.map((i) => itemOf(i.product, i.quantity)),
         name: gift ? senderName : formData.name, phone: gift ? senderPhone : formData.phone, email, city: metaCityOf(formData.address),
       });

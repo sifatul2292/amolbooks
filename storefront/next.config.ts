@@ -7,6 +7,8 @@ const nextConfig: NextConfig = {
   allowedDevOrigins: [api.hostname],
   // The developer badge sits on top of the phone's bottom bar.
   devIndicators: false,
+  // The PDF reader's build for older phones; its normal one needs iOS 17.4 or Chrome 119.
+  turbopack: { resolveAlias: { 'pdfjs-dist': 'pdfjs-dist/legacy/build/pdf.mjs' } },
   // Used on the server to draw the first page of a sample PDF (lib/firstPage.ts).
   serverExternalPackages: ['pdfjs-dist', '@napi-rs/canvas'],
   async redirects() {

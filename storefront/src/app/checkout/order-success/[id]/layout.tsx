@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: 'অর্ডার সম্পন্ন | Amolbooks',
+  title: 'ধন্যবাদ | Amolbooks',
   robots: { index: false, follow: true },
 };
 

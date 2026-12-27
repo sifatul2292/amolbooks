@@ -218,6 +218,7 @@ export default function LandingOrder({ landing, lines, pack = false, onGift, chi
       const order: { _id: string; orderId: string; grandTotal?: number } = res.data.data;
       forgetPurchase();
       preparePurchase({
+        online: pay === ONLINE_PAYMENT,
         ...shopper, orderId: order.orderId, grandTotal: order.grandTotal ?? quote.grandTotal, shipping: quote.deliveryCharge,
         items: quote.items.filter((i) => !i.isGift).map((i) => {
           const line = lines.find((l) => l.product._id === i.item_id);

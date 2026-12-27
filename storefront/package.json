@@ -38,5 +38,6 @@
     "postcss": "^8",
     "tailwindcss": "^4",
     "typescript": "^5"
-  }
+  },
+  "browserslist": ["chrome 80", "edge 80", "firefox 78", "safari 14", "ios_saf 14", "samsung 13"]
 }
