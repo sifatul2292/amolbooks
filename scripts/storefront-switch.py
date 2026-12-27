@@ -2,6 +2,7 @@
 """Choose which shop www.amolbooks.com shows: the old one (port 3000) or the new one (port 3010).
 
     python3 scripts/storefront-switch.py status    say what is set, change nothing
+    python3 scripts/storefront-switch.py test      try both shops in a separate private nginx, change nothing
     python3 scripts/storefront-switch.py preview   everybody old; a private link shows the new one
     python3 scripts/storefront-switch.py new       everybody new; a private link shows the old one
     python3 scripts/storefront-switch.py old       everybody old again (the way back)
@@ -18,6 +19,8 @@ import secrets
 import shutil
 import subprocess
 import sys
+import tempfile
+import time
 import urllib.request
 
 FILE = Path(os.environ.get('AMOL_NGINX_FILE', '/etc/nginx/sites-enabled/amolbooks.com'))
@@ -25,6 +28,7 @@ SNIPPETS = Path(os.environ.get('AMOL_NGINX_ROOT', '/etc/nginx'))
 BACKUPS = Path(os.environ.get('AMOL_NGINX_BACKUPS', '/root'))
 NGINX = os.environ.get('AMOL_NGINX', 'nginx').split()
 RELOAD = os.environ.get('AMOL_NGINX_RELOAD', 'systemctl reload nginx').split()
+TEST_PORT = 18443
 NEW_SHOP = os.environ.get('AMOL_NEW_SHOP', '127.0.0.1:3010')
 BEGIN, END = '# >>> amol shop switch', '# <<< amol shop switch'
 BLOCK = re.compile(r'[ \t]*' + re.escape(BEGIN) + r'.*?' + re.escape(END) + r'[^\n]*\n', re.S)
@@ -149,9 +153,144 @@ def apply(config, before, after):
     print('Copy of the file before this change:', backup)
 
 
+def fetch(path, cookie=''):
+    """(status, headers, body) of one page from the private test nginx."""
+    done = subprocess.run(
+        ['curl', '-sk', '-m', '40', '-i', '--http1.1', '--noproxy', '*', '--resolve', f'www.amolbooks.com:{TEST_PORT}:127.0.0.1',
+         '-H', 'Host: www.amolbooks.com', '-A', 'Mozilla/5.0 (shop switch test)',
+         *(['-H', f'Cookie: amol_shop={cookie}'] if cookie else []),
+         f'https://www.amolbooks.com:{TEST_PORT}{path}'], stdout=subprocess.PIPE)
+    head, _, body = done.stdout.decode('utf-8', 'replace').partition('\r\n\r\n')
+    status = re.match(r'HTTP/\S+ (\d+)', head)
+    return int(status[1]) if status else 0, head, body
+
+
+def shop_of(answer):
+    status, _, body = answer
+    if status != 200:
+        return f'error {status}'
+    return 'new' if '/_next/' in body else 'old' if '<app-root' in body else 'neither shop'
+
+
+def rehearse(text):
+    """Run the changed file in a second nginx that only this server can reach. The live one is not involved."""
+    word = secrets.token_hex(6)
+    folder = Path(tempfile.mkdtemp(prefix='amol-shop-test-'))
+    folder.chmod(0o755)  # its workers need to get in; the settings file itself stays private
+    main_conf = SNIPPETS / 'nginx.conf'
+    user = re.search(r'(?m)^\s*user\s+[^;]+;', main_conf.read_text()) if main_conf.exists() else None
+    temp = '\n'.join(f'    {kind}_temp_path {folder}/{kind};' for kind in ('client_body', 'proxy', 'fastcgi', 'uwsgi', 'scgi'))
+    failed = []
+
+    def check(name, right, got=''):
+        print(('  ok    ' if right else '  WRONG ') + name + ('' if right else f'  ({got})'))
+        if not right:
+            failed.append(name)
+
+    def run(default):
+        site = patched(text, default, word)
+        site = re.sub(r'(?m)^\s*listen\s+\[::\][^\n]*\n', '', site)
+        site = re.sub(r'(?m)^(\s*listen\s+)443\b', rf'\g<1>127.0.0.1:{TEST_PORT}', site)
+        site = re.sub(r'(?m)^(\s*listen\s+)80\b', rf'\g<1>127.0.0.1:{TEST_PORT + 1}', site)
+        if re.search(rf'(?m)^\s*listen\s+(?!127\.0\.0\.1:(?:{TEST_PORT}|{TEST_PORT + 1})\b)', site):
+            raise SystemExit('The file listens on an address this test does not know. Nothing changed.')
+        conf = folder / 'nginx.conf'
+        conf.touch(mode=0o600)
+        conf.write_text(f"""{user[0] if user else ''}
+include /etc/nginx/modules-enabled/*.conf;
+pid {folder}/nginx.pid;
+error_log {folder}/error.log;
+daemon off;
+events {{}}
+http {{
+    include /etc/nginx/mime.types;
+    default_type application/octet-stream;
+    access_log off;
+{temp}
+{site}
+}}
+""")
+        base = [*NGINX, '-c', str(conf)]
+        subprocess.run([*base, '-t'], check=True)
+        return subprocess.Popen(base)
+
+    def stop(server):
+        server.terminate()
+        try:
+            server.wait(10)
+        except subprocess.TimeoutExpired:
+            server.kill()
+            server.wait()
+
+    def ready(server):
+        for _ in range(40):
+            if server.poll() is not None:
+                break
+            if fetch('/robots.txt')[0]:
+                return
+            time.sleep(0.25)
+        raise SystemExit('The private test nginx did not start. The live site is unchanged.')
+
+    book, new, old = '/product-details/raber-sathe-alapon', f'new-{word}', f'old-{word}'
+    try:
+        print('Preview: everybody old, private link new')
+        server = run('old')
+        try:
+            ready(server)
+            home_old, home_new = fetch('/'), fetch('/', new)
+            for name, answer, want in (
+                ('visitor, home', home_old, 'old'), ('visitor, book', fetch(book), 'old'),
+                ('visitor, checkout', fetch('/checkout'), 'old'),
+                ('you, home', home_new, 'new'), ('you, book', fetch(book, new), 'new'),
+                ('you, search', fetch('/product-list?searchQuery=quran', new), 'new'),
+                ('you, cart', fetch('/cart', new), 'new'), ('you, checkout', fetch('/checkout', new), 'new'),
+            ):
+                check(name, shop_of(answer) == want, shop_of(answer))
+            status, head, _ = fetch(f'/shop-new-{word}')
+            check('private link opens', status == 302 and f'amol_shop={new}' in head, status)
+            check('wrong private link does not', fetch('/shop-new-000000000000')[0] == 404)
+            for path in ('/api/product/bought-with/x', '/api/tiktok-feed.xml', '/api/fb-feed.xml'):
+                status, head, _ = fetch(path, new)
+                check(path, status == 200 and not re.search(r'(?im)^content-type:\s*text/html', head), status)
+            for name, page, pattern in (('old shop file', home_old, r'main\.[0-9a-z]+\.js'), ('new shop file', home_new, r'/_next/static/[^"\'\\ ]+\.js')):
+                found = re.search(pattern, page[2])
+                status, head, _ = fetch('/' + found[0].lstrip('/'), new) if found else (0, '', '')
+                check(name, status == 200 and 'javascript' in head.lower(), status)
+        finally:
+            stop(server)
+        print('Switched: everybody new, private link old')
+        server = run('new')
+        try:
+            ready(server)
+            for name, answer, want in (
+                ('visitor, home', fetch('/'), 'new'), ('visitor, book', fetch(book), 'new'),
+                ('visitor, checkout', fetch('/checkout'), 'new'), ('you, home', fetch('/', old), 'old'),
+                ('you, book', fetch(book, old), 'old'), ('unknown cookie', fetch('/', 'new-nonsense'), 'new'),
+            ):
+                check(name, shop_of(answer) == want, shop_of(answer))
+            for path, target in (('/home', 'https://www.amolbooks.com/'), ('/product/khushu-khuju-96', 'https://www.amolbooks.com/product-details/khushu-khuju-96')):
+                status, head, _ = fetch(path)
+                check(f'old link {path}', status == 301 and re.search(rf'(?im)^location:\s*{re.escape(target)}\s*$', head), status)
+            for path in ('/sitemap.xml', '/robots.txt'):
+                check(path, fetch(path)[0] == 200)
+            check('page that does not exist', fetch('/no-such-page')[0] == 404)
+            check('hidden files stay closed', fetch('/.env')[0] in (403, 404))
+        finally:
+            stop(server)
+        if failed:
+            log = folder / 'error.log'
+            print(log.read_text()[-1500:] if log.exists() else '')
+    finally:
+        shutil.rmtree(folder, ignore_errors=True)
+    print('Nothing on the live site was changed.')
+    if failed:
+        raise SystemExit(f'NOT READY: {len(failed)} checks went wrong. Do not switch.')
+    print('ALL GOOD: ready for preview.')
+
+
 def main():
     command = sys.argv[1] if len(sys.argv) == 2 else ''
-    if command not in ('status', 'preview', 'new', 'old', 'remove'):
+    if command not in ('status', 'test', 'preview', 'new', 'old', 'remove'):
         raise SystemExit(__doc__)
     config = FILE.resolve()
     before = config.read_text()
@@ -159,6 +298,11 @@ def main():
     if command == 'status':
         print('Visitors see:', {'new': 'the NEW shop', 'old': 'the old shop'}.get(default, 'the old shop (switch not installed)'))
         print('New shop is running:', 'yes' if shop_answers() else 'NO')
+    elif command == 'test':
+        if not shop_answers():
+            raise SystemExit(f'The new shop does not answer on {NEW_SHOP}. Nothing changed. Try: pm2 logs amolbooks-storefront')
+        rehearse(clean(before))
+        return
     elif command == 'remove':
         apply(config, before, clean(before))
         print('Switch removed. Everybody sees the old shop.')
