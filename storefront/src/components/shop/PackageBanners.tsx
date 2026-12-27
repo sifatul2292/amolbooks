@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/components/common/Link';
 import BookCover from './BookCover';
 import Shelf, { ShelfHead } from './Shelf';
 import { FREE_DELIVERY_PACKAGE_ID } from '@/lib/freeDelivery';

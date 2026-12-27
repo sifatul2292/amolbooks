@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/components/common/Link';
 import PageShell from '@/components/shop/PageShell';
 import { pageMeta } from '@/lib/seo';
 import { GUIDES } from '@/lib/guides';

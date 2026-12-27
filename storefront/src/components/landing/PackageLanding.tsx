@@ -1,6 +1,6 @@
 'use client';
 
-import Link from 'next/link';
+import Link from '@/components/common/Link';
 import { useEffect, useMemo, useState, type CSSProperties, type ReactNode } from 'react';
 import BookReader from '@/components/common/BookReader';
 import Book3D from '@/components/shop/Book3D';

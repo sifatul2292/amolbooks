@@ -1,6 +1,6 @@
 'use client';
 
-import Link from 'next/link';
+import Link from '@/components/common/Link';
 import BookCover from './BookCover';
 import { productHref, taka } from '@/lib/product';
 import type { Gift } from '@/lib/useGift';

@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/components/common/Link';
 import BookCard from '@/components/shop/BookCard';
 import PageShell from '@/components/shop/PageShell';
 import { getBookIndex, getListPage } from '@/lib/bookIndex';

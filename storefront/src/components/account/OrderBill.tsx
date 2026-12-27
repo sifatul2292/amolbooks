@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/components/common/Link';
 import BookCover from '@/components/shop/BookCover';
 import { bnNum, taka } from '@/lib/product';
 import type { ShopperOrder } from '@/lib/account';

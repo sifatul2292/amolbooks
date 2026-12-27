@@ -1,5 +1,5 @@
 import { SLOGAN } from '@/lib/seo';
-import Link from 'next/link';
+import Link from '@/components/common/Link';
 import { Fragment, type CSSProperties } from 'react';
 import Header from '@/components/layout/Header';
 import { GoalEvents, ListEvents } from '@/components/common/ListEvents';

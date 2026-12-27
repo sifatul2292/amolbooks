@@ -1,6 +1,6 @@
 'use client';
 
-import Link from 'next/link';
+import Link from '@/components/common/Link';
 import { useEffect, useState, type FormEvent } from 'react';
 import AuthPage from '@/components/account/AuthPage';
 import PasswordInput from '@/components/account/PasswordInput';

@@ -1,6 +1,6 @@
 'use client';
 
-import Link from 'next/link';
+import Link from '@/components/common/Link';
 import Book3D from '@/components/shop/Book3D';
 import BookCover from '@/components/shop/BookCover';
 import { IcCheck, IcPlus, IcTruck } from '@/components/shop/icons';

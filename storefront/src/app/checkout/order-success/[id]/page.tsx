@@ -2,7 +2,7 @@
 
 import { Suspense, useEffect, useState } from 'react';
 import { useParams, useRouter, useSearchParams } from 'next/navigation';
-import Link from 'next/link';
+import Link from '@/components/common/Link';
 import Header from '@/components/layout/Header';
 import Footer from '@/components/layout/Footer';
 import OrderBill, { isPaid, paysCash, type FullOrder } from '@/components/account/OrderBill';

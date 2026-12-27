@@ -1,6 +1,6 @@
 'use client';
 
-import Link from 'next/link';
+import Link from '@/components/common/Link';
 import { useState, type ChangeEvent, type FormEvent } from 'react';
 import Field from '@/components/shop/Field';
 import { IcCheck } from '@/components/shop/icons';

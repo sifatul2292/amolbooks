@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import Link from 'next/link';
+import Link from '@/components/common/Link';
 import { usePathname } from 'next/navigation';
 import { cartCount, cartTotal, useCartStore } from '@/store/useCartStore';
 import BookCover from '@/components/shop/BookCover';

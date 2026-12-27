@@ -1,7 +1,7 @@
 'use client';
 
 import PublisherHead from './PublisherHead';
-import Link from 'next/link';
+import Link from '@/components/common/Link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState, useTransition, type FormEvent, type MouseEvent, type ReactNode } from 'react';
 import Header from '@/components/layout/Header';

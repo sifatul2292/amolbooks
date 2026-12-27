@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/components/common/Link';
 import PackageCard from '@/components/shop/PackageCard';
 import PageShell from '@/components/shop/PageShell';
 import { getPackages } from '@/lib/packages';

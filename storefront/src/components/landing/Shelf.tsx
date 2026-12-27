@@ -1,6 +1,6 @@
 'use client';
 
-import Link from 'next/link';
+import Link from '@/components/common/Link';
 import BookCover from '@/components/shop/BookCover';
 import { IcCheck, IcPlus } from '@/components/shop/icons';
 import type { Landing } from '@/lib/landings';

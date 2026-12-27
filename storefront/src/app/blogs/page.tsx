@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/components/common/Link';
 import PageShell from '@/components/shop/PageShell';
 import { IcBook } from '@/components/shop/icons';
 import { API_BASE, absoluteImage, stripHtml, pageMeta } from '@/lib/seo';

@@ -1,6 +1,6 @@
 'use client';
 
-import Link from 'next/link';
+import Link from '@/components/common/Link';
 import { useParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import OrderBill, { type FullOrder } from '@/components/account/OrderBill';

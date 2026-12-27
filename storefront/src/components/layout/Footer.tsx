@@ -1,6 +1,6 @@
 'use client';
 
-import Link from 'next/link';
+import Link from '@/components/common/Link';
 import { useState, useEffect } from 'react';
 import { ShopInfo } from '@/types';
 import { imgUrl } from '@/lib/api';

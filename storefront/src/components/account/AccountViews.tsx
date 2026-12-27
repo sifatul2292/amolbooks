@@ -1,6 +1,6 @@
 'use client';
 
-import Link from 'next/link';
+import Link from '@/components/common/Link';
 import { useEffect, useState, type ReactNode } from 'react';
 import BookCover from '@/components/shop/BookCover';
 import { IcStar } from '@/components/shop/icons';

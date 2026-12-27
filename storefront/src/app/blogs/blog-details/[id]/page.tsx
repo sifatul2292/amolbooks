@@ -1,5 +1,5 @@
 import { Metadata } from 'next';
-import Link from 'next/link';
+import Link from '@/components/common/Link';
 import { notFound } from 'next/navigation';
 import { cache } from 'react';
 import Header from '@/components/layout/Header';

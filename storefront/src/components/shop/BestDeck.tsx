@@ -1,6 +1,6 @@
 'use client';
 
-import Link from 'next/link';
+import Link from '@/components/common/Link';
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import Book3D from './Book3D';
 import { coverImage, discountPercent, listPrice, productHref, sellingPrice, taka } from '@/lib/product';

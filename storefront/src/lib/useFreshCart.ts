@@ -12,10 +12,15 @@ export async function refreshCart(): Promise<void> {
   if (items.length === 0) return;
   const books = items.filter((l) => !l.product.isPackage).map((l) => l._id);
   const packages = items.filter((l) => l.product.isPackage).map((l) => l._id);
-  const [found, packs] = await Promise.all([booksByIds(books), Promise.all(packages.map(findPackage))]);
+  // A package that cannot be read stays as it is, and does not stop the books from being refreshed.
+  const unread = new Set<string>();
+  const [found, packs] = await Promise.all([
+    booksByIds(books),
+    Promise.all(packages.map((id) => findPackage(id).catch(() => { unread.add(id); return null; }))),
+  ]);
   const fresh: Product[] = [...found, ...packs.flatMap((p) => (p && p.status !== 'draft' ? [packageAsProduct(p)] : []))];
   const ids = new Set(fresh.map((p) => p._id));
-  refreshProducts(fresh, items.filter((l) => !ids.has(l._id)).map((l) => l._id));
+  refreshProducts(fresh, items.filter((l) => !ids.has(l._id) && !unread.has(l._id)).map((l) => l._id));
 }
 
 /** Once, when a cart or checkout page opens. */

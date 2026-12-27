@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useRef } from 'react';
+import { bringOldCart } from '@/lib/oldCart';
 import { pullCart, pushCart, mergeCarts } from '@/lib/serverCart';
 import { useAuthStore } from '@/store/useAuthStore';
 import { useCartStore } from '@/store/useCartStore';
@@ -9,6 +10,8 @@ export default function CartSync() {
   const token = useAuthStore((s) => s.token);
   const items = useCartStore((s) => s.items);
   const ready = useRef('');
+
+  useEffect(() => { bringOldCart().catch(() => {}); }, []);
 
   useEffect(() => {
     ready.current = '';
