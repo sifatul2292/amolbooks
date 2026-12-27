@@ -440,6 +440,9 @@
     .zone-chip.zone-in { background: #e6f1fd; color: #1d63c9; }
     .zone-chip.zone-out { background: #f1ecfd; color: #5b21b6; }
     .zone-flag { background: #fdecec; color: #b91c1c; }
+    .zone-chip.zone-ask { background: #fef3c7; color: #92400e; }
+    .ai-zone { margin-top: 6px; font-size: 12.5px; line-height: 1.5; color: #475569; }
+    .ai-zone button { border: 0; padding: 0; background: none; color: #5b21b6; font: inherit; font-weight: 700; text-decoration: underline; cursor: pointer; }
     a.wa-badge[href]:hover { filter: brightness(0.94); }
     .wa-badge.is-sent { background: #f1f3f2; color: #5b6b62; }
     .wa-badge.is-read { background: #e6f1fd; color: #1d63c9; }
@@ -2110,6 +2113,7 @@
           <div class="ai-field" style="flex:1">
             <label>Delivery Charge (৳)</label>
             <input type="number" id="aiDelivery" value="60" min="0">
+            <div class="ai-zone" id="aiZone" role="status"></div>
           </div>
         </div>
         <div class="ai-field-row full">
@@ -2310,6 +2314,7 @@
   </div>
 </div>
 
+<script src="/api/storefront-assets/delivery-zone-core.js?v=20261227"></script>
 <script>
 (function () {
   'use strict';
@@ -3564,7 +3569,7 @@
 
       document.getElementById('modalAddress').textContent = rowAddress(order);
       var dc = Number(order.deliveryCharge||0);
-      var loc = order.deliveryLocation;
+      var loc = zoneLoc(order);
       document.getElementById('modalShippingMethod').textContent = loc && loc.zone
         ? (loc.zone === 'inside' ? 'ঢাকা সিটির ভেতর' : 'ঢাকা সিটির বাইরে') + ' · ' + zoneText(order) + (loc.mismatch ? ' (ঠিকানায় ' + loc.mismatch + ')' : '')
         : order.shippingMethod||order.deliveryZone||(dc<=60?'ঢাকার ভিতরে':'ঢাকার বাইরে');
@@ -4153,18 +4158,43 @@
 
   /* District the customer picked at checkout (api/src/shared/delivery-zone): it set the inside /
      outside Dhaka charge. Flagged when the typed address names another place. */
+  /* Orders staff add carry no district, so it is read from the address with the same rules
+     (gtm-snippets/delivery-zone-core.js). `ask` = the address does not say enough to charge by. */
+  function zoneLoc(order) {
+    var Z = window.AbDeliveryZone;
+    if (!order || (order.deliveryLocation && order.deliveryLocation.districtName) || !Z) return order && order.deliveryLocation;
+    var address = rowAddress(order);
+    if (address === '—') return null;
+    var found = Z.detect(address);
+    var district = found && Z.district(found.district);
+    if (!district) return { ask: 'জেলা লেখা নেই' };
+    var where = Z.zoneFor(found.district, found.area);
+    if (!where) return { ask: district[1] + ' · কোন এলাকা?' };
+    var area = found.district === 'dhaka' ? Z.area(found.area) : null;
+    return { districtName: district[1], areaName: area ? area[1] : '', zone: where, read: true };
+  }
   function zoneText(order) {
-    var loc = order && order.deliveryLocation;
+    var loc = zoneLoc(order);
     if (!loc || !loc.districtName) return '';
     return loc.areaName ? loc.areaName + ', ' + loc.districtName : loc.districtName;
   }
   function zoneChip(order) {
     var place = zoneText(order);
+    var loc = zoneLoc(order);
+    var charge = Number(order.deliveryCharge || 0);
+    // Only while the charge can still be put right: before the parcel goes out.
+    var open = [0, 1, 2, 3].indexOf(Number(order.orderStatus || 0)) !== -1;
+    if (loc && loc.ask && open) {
+      return '<div class="zone-line"><span class="zone-chip zone-ask" title="'+esc('The address does not say enough to check the delivery charge. Ask the customer for the area and district.')+'">'+
+        esc(loc.ask)+(charge > 0 ? ' · ৳'+charge+' ধরা আছে' : '')+'</span></div>';
+    }
     if (!place) return '';
-    var loc = order.deliveryLocation;
     var inside = loc.zone === 'inside';
     var html = '<div class="zone-line"><span class="zone-chip '+(inside ? 'zone-in' : 'zone-out')+'" title="'+
       (inside ? 'Inside Dhaka city charge' : 'Outside Dhaka city charge')+'">'+esc(place)+' · '+(inside ? 'ঢাকা সিটি' : 'বাইরে')+'</span>';
+    if (loc.read && open && !inside && charge > 0 && charge < 75) {
+      html += '<span class="zone-flag" title="Outside Dhaka city, but the order has a lower delivery charge. Check with the customer.">চার্জ কম: ৳'+charge+'</span>';
+    }
     if (loc.mismatch) {
       html += '<span class="zone-flag" title="'+esc('The address names '+loc.mismatch+' but the customer picked '+place+
         (loc.confirmed ? ' (and confirmed it)' : '')+'. Check before sending to the courier.')+'">ঠিকানা মিলছে না: '+esc(loc.mismatch)+'</span>';
@@ -5510,6 +5540,8 @@
   window.openAiAssist = function() {
     document.getElementById('aiOrderText').value = '';
     document.getElementById('aiDelivery').value = 60;
+    document.getElementById('aiZone').textContent = '';
+    aiChargeByHand = false;
     aiRenderReview([], '', []);
     document.getElementById('aiStep1').classList.add('active');
     document.getElementById('aiStep2').classList.remove('active');
@@ -5573,6 +5605,8 @@
     document.getElementById('aiCity').value = d.city || '';
     aiSetPayment(d.paymentType || 'COD');
     if (d.deliveryCharge != null) document.getElementById('aiDelivery').value = d.deliveryCharge;
+    // A charge the customer was told stands. The reader's own flat 60 / 75 is only a start.
+    aiChargeByHand = d.quotedTotal != null || (d.deliveryCharge != null && d.deliveryCharge !== (d.insideDhaka ? 60 : 75));
     var note = [];
     if (d.quotedTotal != null) note.push('Customer quoted: ৳' + d.quotedTotal);
     if (d.altPhones && d.altPhones.length) note.push('Other number: ' + d.altPhones.join(', '));
@@ -5671,6 +5705,7 @@
     document.getElementById('aiName').value = name;
     document.getElementById('aiAddress').value = address;
     document.getElementById('aiCity').value = city;
+    aiChargeByHand = Boolean(price);
     document.getElementById('aiNote').value = price ? ('Customer quoted: ৳' + price) : '';
     var sel = document.getElementById('aiPaymentType');
     for (var j = 0; j < sel.options.length; j++) {
@@ -5764,7 +5799,60 @@
     renderAiSelected();
   };
 
+  /* Delivery charge from the address, by the checkout's own rules (district, weight, ৳100 for a
+     small order outside Dhaka). It fills the box until staff type a charge or the customer was
+     already told one; then it only says what the address would cost. */
+  var aiChargeByHand = false;
+  var aiShipping = null;
+  var aiWeights = {};
+  var aiQuoteTurn = 0;
+  var aiQuoteTimer = 0;
+  function aiGetData(path) {
+    return fetch(API + path).then(function (r) { return r.json(); }).then(function (j) { return j && j.data; });
+  }
+  function aiQuoteSoon() { clearTimeout(aiQuoteTimer); aiQuoteTimer = setTimeout(aiQuote, 300); }
+  function aiQuote() {
+    var Z = window.AbDeliveryZone;
+    var note = document.getElementById('aiZone');
+    var address = document.getElementById('aiAddress').value.trim();
+    var city = document.getElementById('aiCity').value.trim();
+    var turn = ++aiQuoteTurn;
+    if (!Z || !(address || city)) { note.textContent = ''; return; }
+    var place = Z.detect(address);
+    if (!place.district || !Z.zoneFor(place.district, place.area)) {
+      var both = Z.detect(address + ', ' + city);
+      if (both.district) place = both;
+    }
+    var zone = place.district ? Z.zoneFor(place.district, place.area) : null;
+    if (!zone) {
+      if (!aiChargeByHand) document.getElementById('aiDelivery').value = 60; // the form's own start, not the last place's charge
+      note.textContent = place.district ? 'ঢাকার কোন এলাকা, লেখা নেই। সিটির ভেতরে না বাইরে, জেনে চার্জ লিখুন।' : 'ঠিকানায় জেলা লেখা নেই। জেনে চার্জ লিখুন।';
+      return;
+    }
+    var books = aiSelectedProducts.slice();
+    var total = books.reduce(function (sum, p) { return sum + p.price * p.qty; }, 0);
+    Promise.all([aiShipping || aiGetData('/api/shipping-charge/get')].concat(books.map(function (p) {
+      return aiWeights[p._id] === undefined ? aiGetData('/api/product/' + p._id).then(function (d) { aiWeights[p._id] = (d && d.weight) || 0; }) : null;
+    }))).then(function (got) {
+      if (turn !== aiQuoteTurn) return;
+      aiShipping = got[0];
+      var grams = books.reduce(function (sum, p) { return sum + Z.weightGram(aiWeights[p._id]) * p.qty; }, 0);
+      var charge = Z.chargeFor(zone, grams, aiShipping, books.length ? total : undefined);
+      if (!(charge > 0)) { note.textContent = ''; return; }
+      var box = document.getElementById('aiDelivery');
+      if (!aiChargeByHand) box.value = charge;
+      var same = Number(box.value) === charge;
+      note.innerHTML = aiEsc(Z.label(place)) + ', ঢাকা সিটির ' + (zone === 'inside' ? 'ভেতরে' : 'বাইরে') + ': ৳' + charge +
+        (same ? '' : ' <button type="button">৳' + charge + ' বসান</button>');
+      var use = note.querySelector('button');
+      if (use) use.addEventListener('click', function () { aiChargeByHand = false; aiQuote(); });
+    }).catch(function () { if (turn === aiQuoteTurn) note.textContent = 'চার্জ মেলানো গেল না। নিজে দেখে লিখুন।'; });
+  }
+  ['aiAddress', 'aiCity'].forEach(function (id) { document.getElementById(id).addEventListener('input', aiQuoteSoon); });
+  document.getElementById('aiDelivery').addEventListener('input', function () { aiChargeByHand = true; aiQuoteSoon(); });
+
   function renderAiSelected() {
+    aiQuoteSoon();
     var box = document.getElementById('aiSelectedProducts');
     if (!aiSelectedProducts.length) {
       box.innerHTML = '<span style="color:#94a3b8">No product selected yet</span>';
