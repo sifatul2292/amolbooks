@@ -1,5 +1,5 @@
 import { AMOL_COLLECTION_SLUGS } from './amol-collection.util';
-import { DUA_COLLECTION_SLUGS } from './dua-collection.util';
+import { DUA_COLLECTION_SLUGS, DUA_UPSELL_SLUG } from './dua-collection.util';
 import { PORO_COLLECTION_SLUGS, PORO_VOLUME_SLUGS } from './poro-collection.util';
 import { hasFreeDeliverySahabiSet } from './sahabi-collection.util';
 
@@ -66,10 +66,15 @@ export function hasFreeDeliveryBookSet(items: any[]): boolean {
 }
 
 export function hasFreeDeliveryDuaSet(items: any[]): boolean {
-  const copies = (Array.isArray(items) ? items : [])
-    .filter((item) => item && item.cartType !== 1 && hasQuantity(item) && item.product?.slug === DUA_COLLECTION_SLUGS[0])
+  const books = (Array.isArray(items) ? items : [])
+    .filter((item) => item && item.cartType !== 1 && hasQuantity(item));
+  const mainBooks = books.filter((item) => item.product?.slug === DUA_COLLECTION_SLUGS[0]);
+  const copies = mainBooks
     .reduce((sum, item) => sum + Number(item.selectedQty), 0);
-  return copies >= 2;
+  return copies >= 2 || (
+    mainBooks.some((item) => item.collectionSource === 'dua-bishwokosh') &&
+    books.some((item) => item.collectionSource === 'dua-bishwokosh' && item.product?.slug === DUA_UPSELL_SLUG)
+  );
 }
 
 export function hasFreeDeliveryAmolSet(items: any[]): boolean {

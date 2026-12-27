@@ -1,5 +1,5 @@
 import { AMOL_COLLECTION_SLUGS, AMOL_UPSELL_SLUGS } from '../../../shared/utils/amol-collection.util';
-import { DUA_COLLECTION_SLUGS, DUA_SHELF_SLUGS } from '../../../shared/utils/dua-collection.util';
+import { DUA_COLLECTION_CHECKOUT_SLUGS, DUA_COLLECTION_SLUGS, DUA_LEGACY_UPSELL_SLUG, DUA_SHELF_SLUGS, DUA_UPSELL_SLUG } from '../../../shared/utils/dua-collection.util';
 import { PORO_COLLECTION_SLUGS, PORO_VOLUME_SLUGS, PORO_SET_SLUG } from '../../../shared/utils/poro-collection.util';
 import { SAHABI_COLLECTION_SLUGS, applySahabiBundlePrice } from '../../../shared/utils/sahabi-collection.util';
 import { orderPhoneAliases, unbookedOrderFilter } from '../../guest-orders/guest-orders.policy';
@@ -587,7 +587,7 @@ export class OrderService {
   private async prepareCollection(body: CollectionQuoteDto & Partial<CollectionCheckoutDto>) {
     const slugs = body.bookSlugs;
     const collection = body.collection || 'abdullah-jahangir';
-    const allowedSlugs = collection === 'amol-bissokosh' ? [...AMOL_COLLECTION_SLUGS, ...AMOL_UPSELL_SLUGS, DUA_COLLECTION_SLUGS[0]] : collection === 'dua-bishwokosh' ? [...DUA_COLLECTION_SLUGS, ...DUA_SHELF_SLUGS] : collection === 'poro-series' ? PORO_COLLECTION_SLUGS : collection === 'sahabi-series' ? SAHABI_COLLECTION_SLUGS : collection === 'seerat-sunnah' ? SEERAT_COLLECTION_SLUGS : JAHANGIR_CHECKOUT_SLUGS;
+    const allowedSlugs = collection === 'amol-bissokosh' ? [...AMOL_COLLECTION_SLUGS, ...AMOL_UPSELL_SLUGS, DUA_COLLECTION_SLUGS[0]] : collection === 'dua-bishwokosh' ? DUA_COLLECTION_CHECKOUT_SLUGS : collection === 'poro-series' ? PORO_COLLECTION_SLUGS : collection === 'sahabi-series' ? SAHABI_COLLECTION_SLUGS : collection === 'seerat-sunnah' ? SEERAT_COLLECTION_SLUGS : JAHANGIR_CHECKOUT_SLUGS;
     if (!Array.isArray(slugs) || !slugs.length || !['abdullah-jahangir', 'sahabi-series', 'seerat-sunnah', 'poro-series', 'dua-bishwokosh', 'amol-bissokosh'].includes(collection) || (collection === 'amol-bissokosh' && !slugs.includes(AMOL_COLLECTION_SLUGS[0])) || (collection === 'dua-bishwokosh' && !slugs.includes(DUA_COLLECTION_SLUGS[0])) || (collection === 'poro-series' && ((!slugs.includes(PORO_SET_SLUG) && !PORO_VOLUME_SLUGS.some((slug) => slugs.includes(slug))) || (slugs.includes(PORO_SET_SLUG) && PORO_VOLUME_SLUGS.some((slug) => slugs.includes(slug))))) || slugs.length > allowedSlugs.length || new Set(slugs).size !== slugs.length || slugs.some((slug) => !allowedSlugs.includes(slug))) {
       throw new BadRequestException('Select books from this collection');
     }
@@ -599,7 +599,7 @@ export class OrderService {
     if (products.length !== slugs.length || products.some((book) => book.status !== 'publish' || (book.trackQuantity === true && !(Number(book.quantity) > 0)))) {
       throw new BadRequestException('A selected book is no longer available. Please refresh the selection.');
     }
-    const rows = slugs.map((slug) => ({ product: products.find((book) => book.slug === slug), selectedQty: (collection === 'dua-bishwokosh' && slug === DUA_COLLECTION_SLUGS[0]) || (collection === 'amol-bissokosh' && slug === AMOL_COLLECTION_SLUGS[0]) ? quantity : 1, cartType: 0 }));
+    const rows = slugs.map((slug) => ({ product: products.find((book) => book.slug === slug), selectedQty: (collection === 'dua-bishwokosh' && slug === DUA_COLLECTION_SLUGS[0]) || (collection === 'amol-bissokosh' && slug === AMOL_COLLECTION_SLUGS[0]) ? quantity : 1, cartType: 0, collectionSource: collection }));
     if (rows.some((row) => row.product.trackQuantity === true && row.selectedQty > Number(row.product.quantity))) {
       throw new BadRequestException('The selected quantity exceeds available stock. Please choose fewer copies.');
     }
@@ -612,16 +612,15 @@ export class OrderService {
       deliveryOptions: body.deliveryOptions, note: body.note?.trim(), country: 'Bangladesh',
       orderFrom: 'Website', orderOrigin: 'website', attribution: body.attribution,
       carts: products.map((book) => String(book._id)),
-      cartData: rows.map((row) => ({ product: String(row.product._id), selectedQty: row.selectedQty, cartType: 0, collectionSource: collection })),
+      cartData: rows.map((row) => ({ ...row, product: String(row.product._id) })),
     };
     const order = await this.newOrderMake(input);
     if (collection === 'sahabi-series') applySahabiBundlePrice(order);
-    // This landing-page offer is independent of the global notebook thresholds.
-    // The notebook is a fulfilment gift; it adds no price or delivery surcharge.
-    if (collection === 'dua-bishwokosh' && slugs.includes('rukaiyah')) {
+    // Preserve the notebook for checkouts started with the retired Rukaiyah offer.
+    if (collection === 'dua-bishwokosh' && slugs.includes(DUA_LEGACY_UPSELL_SLUG) && !slugs.includes(DUA_UPSELL_SLUG)) {
       const notebook = await this.productModel.findOne({ slug: 'Amol Notebook' }).lean();
       if (!notebook || notebook.status !== 'publish' || (notebook.trackQuantity === true && !(Number(notebook.quantity) > 0))) {
-        throw new BadRequestException('The free Amol Notebook is no longer available. Please remove Rukaiyah or try again later.');
+        throw new BadRequestException('The free Amol Notebook is no longer available. Please remove the featured add-on or try again later.');
       }
       order.orderedItems = order.orderedItems.filter((item) => String(item._id) !== String(notebook._id));
       order.orderedItems.push({
@@ -5615,7 +5614,7 @@ export class OrderService {
       const collectionSlugs = JAHANGIR_CHECKOUT_SLUGS;
       // These editions are excluded from both spending and book-trigger notebook offers.
       const notebookExcludedIds = ['699306ee0d6f5e6e26335390', '699309020d6f5e6e263353ea', '69d4b8c8f87b62b239b68b19'];
-      const eligibleCart = finalData.filter((item) => !notebookExcludedIds.includes(String(item.product?._id)) && !((item.collectionSource === 'abdullah-jahangir' && collectionSlugs.includes(item.product?.slug)) || (item.collectionSource === 'sahabi-series' && SAHABI_COLLECTION_SLUGS.includes(item.product?.slug)) || (item.collectionSource === 'seerat-sunnah' && SEERAT_COLLECTION_SLUGS.includes(item.product?.slug)) || (item.collectionSource === 'poro-series' && PORO_COLLECTION_SLUGS.includes(item.product?.slug)) || (item.collectionSource === 'dua-bishwokosh' && DUA_SHELF_SLUGS.includes(item.product?.slug))));
+      const eligibleCart = finalData.filter((item) => !notebookExcludedIds.includes(String(item.product?._id)) && !((item.collectionSource === 'abdullah-jahangir' && collectionSlugs.includes(item.product?.slug)) || (item.collectionSource === 'sahabi-series' && SAHABI_COLLECTION_SLUGS.includes(item.product?.slug)) || (item.collectionSource === 'seerat-sunnah' && SEERAT_COLLECTION_SLUGS.includes(item.product?.slug)) || (item.collectionSource === 'poro-series' && PORO_COLLECTION_SLUGS.includes(item.product?.slug)) || (item.collectionSource === 'dua-bishwokosh' && (item.product?.slug === DUA_UPSELL_SLUG || DUA_SHELF_SLUGS.includes(item.product?.slug)))));
       const eligibleIds = new Set(eligibleCart.map((item) => String(item.product?._id)));
       const giftProducts = products.filter((product) => eligibleIds.has(String(product._id)));
       const giftEligibleSubTotal = eligibleCart.reduce((acc, t) => {

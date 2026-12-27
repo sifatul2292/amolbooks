@@ -1,0 +1,117 @@
+'use client';
+
+import { Suspense, useEffect, useState } from 'react';
+import { useParams, useRouter, useSearchParams } from 'next/navigation';
+import Link from 'next/link';
+import Header from '@/components/layout/Header';
+import Footer from '@/components/layout/Footer';
+import OrderBill, { isPaid, paysCash, type FullOrder } from '@/components/account/OrderBill';
+import { IcBag, IcCheck, IcPhone } from '@/components/shop/icons';
+import api from '@/lib/api';
+import { DELIVERY_DAYS } from '@/lib/delivery';
+import { sendPurchase } from '@/lib/gtm';
+import { ONLINE_PAYMENT, forgetPending, isOrderId, paymentPage } from '@/lib/onlinePayment';
+import { taka } from '@/lib/product';
+import { getShopInfo, whatsappUpdatesOn } from '@/lib/shopData';
+import { useCartStore } from '@/store/useCartStore';
+
+/** An order paid online empties the cart here, once: a cart filled later must stay. */
+const emptyPaidCart = (id: string) => {
+  const key = `paid_cart_${id}`;
+  try {
+    if (window.sessionStorage.getItem(key)) return;
+    window.sessionStorage.setItem(key, '1');
+  } catch { /* storage blocked */ }
+  forgetPending();
+  useCartStore.getState().clearCart();
+};
+
+function OrderSuccessContent() {
+  const router = useRouter();
+  const { id } = useParams<{ id: string }>();
+  const collection = useSearchParams().get('collection');
+  const [order, setOrder] = useState<FullOrder | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [phone, setPhone] = useState('');
+  const [whatsapp, setWhatsapp] = useState(false);
+  useEffect(() => { whatsappUpdatesOn().then(setWhatsapp); }, []);
+
+  useEffect(() => { getShopInfo().then((v) => setPhone(v?.phones?.find((p) => p.value)?.value || '')).catch(() => {}); }, []);
+
+  useEffect(() => {
+    if (!isOrderId(id)) { setLoading(false); return; }
+    let current = true;
+    api.get(`/order/${id}`).then((res) => {
+      const found: FullOrder | null = res.data?.data ?? null;
+      if (!current || !found) return;
+      if (found.paymentType === ONLINE_PAYMENT) {
+        // Not paid is not a sale yet: no thank-you page and no Purchase event.
+        if (!isPaid(found)) { router.replace(paymentPage(id, 'pending')); return; }
+        // A collection page has its own small form; the cart was not part of that order.
+        if (!collection) emptyPaidCart(id);
+      }
+      setOrder(found);
+      document.title = 'ধন্যবাদ | Amolbooks';
+      sendPurchase();
+    }).catch(() => {}).finally(() => { if (current) setLoading(false); });
+    return () => { current = false; };
+  }, [id, router, collection]);
+
+  const callUs = phone && <a className="bk-btn bk-btn--line" href={`tel:${phone.replace(/[^\d+]/g, '')}`}><IcPhone size={18} />{phone}</a>;
+  if (loading) return <main className="bk-wrap bk-empty" aria-busy="true"><span className="bk-spin" /><p>আপনার অর্ডার আনা হচ্ছে</p></main>;
+  if (!order) {
+    return (
+      <main className="bk-wrap bk-empty">
+        <IcBag size={34} />
+        <h1>অর্ডারের বিস্তারিত দেখানো গেল না</h1>
+        <p className="bk-muted">অর্ডার করে থাকলে আবার করার দরকার নেই। খোঁজ নিতে আমাদের ফোন করুন।</p>
+        {callUs}
+        <Link href="/product-list" className="bk-btn bk-btn--quiet">বই দেখুন</Link>
+      </main>
+    );
+  }
+
+  const cash = paysCash(order);
+  return (
+    <main className="bk-wrap">
+      <section className="bk-thanks">
+        <span><IcCheck size={34} /></span>
+        <h1>ধন্যবাদ, অর্ডারটি পেয়েছি</h1>
+        <p>অর্ডার নম্বর <b>{order.orderId}</b></p>
+        {isPaid(order) && <p className="bk-paid"><IcCheck size={18} />{taka(order.paidAmount || order.grandTotal || 0)} পরিশোধিত{order.paymentFinancialEntity && ` (${order.paymentFinancialEntity})`}</p>}
+      </section>
+
+      <div className="bk-co-grid bk-co-grid--done">
+        <section className="bk-next">
+          <h2>এরপর যা হবে</h2>
+          <ol>
+            <li><b>আমরা যোগাযোগ করব</b><span>{order.phoneNo} নম্বরে।{whatsapp && ' অর্ডারের আপডেট এই নম্বরের WhatsApp-এ যাবে।'}</span></li>
+            <li><b>বই পাঠানো হবে</b><span>ঢাকায় {DELIVERY_DAYS.inside}, ঢাকার বাইরে {DELIVERY_DAYS.outside}।</span></li>
+            <li><b>{cash ? 'হাতে পেয়ে টাকা দেবেন' : 'বই হাতে পাবেন'}</b><span>{cash ? `ডেলিভারির সময় ${taka(order.grandTotal || 0)} দেবেন।` : 'টাকা দেওয়া হয়ে গেছে, কুরিয়ারকে আর কিছু দিতে হবে না।'}</span></li>
+          </ol>
+          <dl className="bk-to">
+            <div><dt>নাম</dt><dd>{order.name}</dd></div>
+            <div><dt>মোবাইল</dt><dd>{order.phoneNo}</dd></div>
+            {order.email && <div><dt>ইমেইল</dt><dd>{order.email}</dd></div>}
+            <div><dt>ঠিকানা</dt><dd>{order.shippingAddress}</dd></div>
+          </dl>
+          {callUs && <p className="bk-to-help">কিছু বদলাতে হলে এখনই জানান {callUs}</p>}
+        </section>
+        <OrderBill order={order} />
+      </div>
+      <p className="bk-more-go"><Link href="/order-track" className="bk-btn bk-btn--line">অর্ডারের খোঁজ নিন</Link><Link href="/product-list" className="bk-btn bk-btn--go">আরও বই দেখুন</Link></p>
+    </main>
+  );
+}
+
+export default function OrderSuccessPage() {
+  return (
+    <div className="bk bk-co">
+      <Header />
+      <Suspense fallback={<main className="bk-wrap bk-empty" aria-busy="true"><span className="bk-spin" /></main>}>
+        <OrderSuccessContent />
+      </Suspense>
+      <Footer />
+    </div>
+  );
+}

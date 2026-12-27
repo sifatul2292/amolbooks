@@ -51,6 +51,11 @@ async function statuses(guard, requests) {
   assert.deepEqual(await statuses(ThrottlerGuard, requests), [200, 200, 429, 429, 429, 429]);
   // New behaviour: each visitor has their own bucket; the third request from A is still limited.
   assert.deepEqual(await statuses(ClientIpThrottlerGuard, requests), [200, 200, 429, 200, 200, 200]);
+  // The storefront on this server reads for every shopper; the same words from outside change nothing.
+  const storefront = { 'x-amol-storefront': '1' };
+  assert.deepEqual(await statuses(ClientIpThrottlerGuard, [storefront, storefront, storefront, storefront]), [200, 200, 200, 200]);
+  const outside = { ...visitorA, ...storefront };
+  assert.deepEqual(await statuses(ClientIpThrottlerGuard, [outside, outside, outside]), [200, 200, 429]);
 
   // The real product controller: a visitor can read books 300 times a minute
   // (a product page reads its book ~5 times), not the global 120.

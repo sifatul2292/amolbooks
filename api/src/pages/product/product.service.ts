@@ -12,6 +12,7 @@ import { InjectModel } from '@nestjs/mongoose';
 import { renderProductSeo } from './product-seo.utils';
 import { AMOL_BOOKS_SORT_FIELDS } from '../../storefront-list-sort';
 import { prepareCandidates, rankSearch, relatedSearch } from './product-search.util';
+import { BOUGHT_WITH_DAYS, BoughtWithTable, buildBoughtWith, holdsSameBook } from './bought-with.util';
 import { Model, Types } from 'mongoose';
 import { ConfigService } from '@nestjs/config';
 import { UtilsService } from '../../shared/utils/utils.service';
@@ -49,6 +50,8 @@ const SEARCH_FIELDS =
 const SEARCH_CANDIDATE_LIMIT = 6000;
 const SEARCH_CANDIDATE_TTL_MS = 2 * 60 * 1000;
 const SEARCH_RESULT_LIMIT = 500;
+const BOUGHT_WITH_TTL_MS = 60 * 60 * 1000;
+const BOUGHT_WITH_LIMIT = 6;
 
 @Injectable()
 export class ProductService {
@@ -56,6 +59,9 @@ export class ProductService {
     string,
     { at: number; list: ReturnType<typeof prepareCandidates> }
   >();
+
+  private boughtWith: { at: number; table: BoughtWithTable } | null = null;
+  private boughtWithLoading: Promise<BoughtWithTable> | null = null;
 
   private logger = new Logger(ProductService.name);
   private readonly cacheProductPage = 'getAllProducts?page=1';
@@ -1239,6 +1245,58 @@ export class ProductService {
       return { success: true, message: 'Success', data: { productIds: finalIds, products } } as ResponsePayload;
     } catch (err) {
       throw new InternalServerErrorException(err.message);
+    }
+  }
+
+  /** One pass over the orders serves every book for an hour. */
+  private async loadBoughtWith(): Promise<BoughtWithTable> {
+    if (this.boughtWith && Date.now() - this.boughtWith.at < BOUGHT_WITH_TTL_MS) return this.boughtWith.table;
+    if (!this.boughtWithLoading) {
+      this.boughtWithLoading = (async () => {
+        const since = new Date(Date.now() - BOUGHT_WITH_DAYS * 24 * 60 * 60 * 1000);
+        const orders: any[] = await this.orderModel
+          .find(
+            {
+              createdAt: { $gte: since },
+              orderStatus: { $nin: [OrderStatus.CANCEL, OrderStatus.REFUND, OrderStatus.RETURN, OrderStatus.HOLD] },
+              'orderedItems.1': { $exists: true },
+            },
+            { phoneNo: 1, 'orderedItems._id': 1, 'orderedItems.isGift': 1 },
+          )
+          .maxTimeMS(8000)
+          .lean();
+        const table = buildBoughtWith(orders);
+        this.boughtWith = { at: Date.now(), table };
+        return table;
+      })().finally(() => { this.boughtWithLoading = null; });
+    }
+    return this.boughtWithLoading;
+  }
+
+  /**
+   * Books most customers take together with this one, best first; [] when too few did. The shop then
+   * shows the hand-picked ones. Never fails a product page.
+   */
+  async getBoughtWith(productId: string): Promise<ResponsePayload> {
+    const none = { success: true, message: 'Success', data: [] } as ResponsePayload;
+    if (!ObjectId.isValid(productId)) return none;
+    try {
+      const ranked = ((await this.loadBoughtWith()).get(String(productId)) || []).slice(0, 30);
+      if (!ranked.length) return none;
+      const books: any[] = await this.productModel
+        .find({ _id: { $in: [productId, ...ranked].map((id) => new ObjectId(id)) }, status: 'publish' })
+        .select('name slug images author publisher salePrice discountAmount discountType afterDiscountPrice quantity trackQuantity')
+        .lean();
+      const byId = new Map(books.map((book) => [String(book._id), book]));
+      const self = byId.get(String(productId));
+      const data = ranked
+        .map((id) => byId.get(id))
+        .filter((book) => book && !(book.trackQuantity === true && !(Number(book.quantity) > 0)) && !holdsSameBook(self?.name, book.name))
+        .slice(0, BOUGHT_WITH_LIMIT);
+      return { success: true, message: 'Success', data } as ResponsePayload;
+    } catch (err) {
+      this.logger.warn('getBoughtWith failed: ' + err.message);
+      return none;
     }
   }
 

@@ -1,0 +1,36 @@
+import type { NextConfig } from 'next';
+
+// The test backend: this Mac, or its Wi-Fi address when started with `npm run dev:phone`.
+const api = new URL(process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:4010');
+
+const nextConfig: NextConfig = {
+  allowedDevOrigins: [api.hostname],
+  // The developer badge sits on top of the phone's bottom bar.
+  devIndicators: false,
+  // Used on the server to draw the first page of a sample PDF (lib/firstPage.ts).
+  serverExternalPackages: ['pdfjs-dist', '@napi-rs/canvas'],
+  async redirects() {
+    return [{ source: '/blog-details/:id', destination: '/blogs/blog-details/:id', permanent: true }];
+  },
+  async rewrites() {
+    return [
+      // Links in customers' WhatsApp review messages.
+      { source: '/rate/:token', destination: '/pages/order-review?t=:token' },
+    ];
+  },
+  images: {
+    formats: ['image/avif', 'image/webp'],
+    // Upload filenames are unique per upload, so cached copies can live long.
+    minimumCacheTTL: 60 * 60 * 24 * 30,
+    qualities: [75, 88],
+    // The local test backend is a private address; the live shop never needs this.
+    dangerouslyAllowLocalIP: process.env.NODE_ENV !== 'production',
+    remotePatterns: [
+      { protocol: 'http', hostname: 'localhost', port: '4010', pathname: '/**' },
+      ...(api.protocol === 'http:' ? [{ protocol: 'http' as const, hostname: api.hostname, port: api.port, pathname: '/**' }] : []),
+      { protocol: 'https', hostname: 'apisub.amolbooks.com', pathname: '/**' },
+    ],
+  },
+};
+
+export default nextConfig;

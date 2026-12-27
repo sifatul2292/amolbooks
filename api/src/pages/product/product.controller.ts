@@ -244,6 +244,13 @@ export class ProductController {
     return await this.productService.getBoughtTogetherByProduct(id);
   }
 
+  /** Books customers most often take together with this one, from real orders. No counts or customer data. */
+  @Version(VERSION_NEUTRAL)
+  @Get('/bought-with/:id')
+  async getBoughtWith(@Param('id') id: string): Promise<ResponsePayload> {
+    return await this.productService.getBoughtWith(id);
+  }
+
   @Version(VERSION_NEUTRAL)
   @Get('/meta-feed')
   async getMetaFeed(@Res() res: Response): Promise<void> {
