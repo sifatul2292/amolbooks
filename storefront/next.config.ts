@@ -19,7 +19,8 @@ const nextConfig: NextConfig = {
     ];
   },
   images: {
-    formats: ['image/avif', 'image/webp'],
+    // No AVIF: it takes several times the work, and the live server's two processors also run the APIs.
+    formats: ['image/webp'],
     // Upload filenames are unique per upload, so cached copies can live long.
     minimumCacheTTL: 60 * 60 * 24 * 30,
     qualities: [75, 88],
