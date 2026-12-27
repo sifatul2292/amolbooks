@@ -1183,10 +1183,14 @@ button.bk-stage-book { cursor: pointer; }
   .bk-tile-books .bk-cover { animation: bk-tile-in 620ms cubic-bezier(.2, .9, .25, 1) backwards; }
   .bk-tile-books .bk-cover:nth-child(2) { animation-delay: 110ms; }
   .bk-tile-books .bk-cover:nth-child(3) { animation-delay: 220ms; }
-  @supports (animation-timeline: view()) {
-    .bk-sec > .bk-wrap { animation: bk-up linear backwards; animation-timeline: view(); animation-range: entry 0px entry 190px; }
-    .bk-grid .bk-card-stand .bk-cover, .bk-subject .bk-cover { animation: bk-swing linear backwards; animation-timeline: view(); animation-range: entry 0px entry 300px; }
-    .bk-shelf .bk-card-stand .bk-cover { animation: bk-swing linear backwards; animation-timeline: view(inline); animation-range: entry 0px entry 170px; }
+  /* Computers only. A browser keeps everything that moves this way as a picture of its own in memory, on the
+     screen or not: 139 books and 18 whole sections on the homepage. iPhones closed the page (2026-12-27). */
+  @media (hover: hover) and (pointer: fine) and (min-width: 900px) {
+    @supports (animation-timeline: view()) {
+      .bk-sec > .bk-wrap { animation: bk-up linear backwards; animation-timeline: view(); animation-range: entry 0px entry 190px; }
+      .bk-grid .bk-card-stand .bk-cover, .bk-subject .bk-cover { animation: bk-swing linear backwards; animation-timeline: view(); animation-range: entry 0px entry 300px; }
+      .bk-shelf .bk-card-stand .bk-cover { animation: bk-swing linear backwards; animation-timeline: view(inline); animation-range: entry 0px entry 170px; }
+    }
   }
 }
 @keyframes bk-tile-in { from { opacity: 0; transform: translateY(70px); } }
