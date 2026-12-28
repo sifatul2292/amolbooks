@@ -35,7 +35,7 @@ let server;
 (async () => {
   // 1. Page and app wiring.
   const page = fs.readFileSync(path.join(root, 'api/upload/static/custom-orders.html'), 'utf8');
-  for (const needle of ['whatsappMessages:1', 'customerConfirmation:1', 'customerRequest:1', 'orderSmsSkippedAt:1', "phoneCell(o.phoneNo)+whatsappBadge(o)+customerConfirmBadge(o)", 'function whatsappBadge(o)', 'function customerConfirmBadge(o)', '.wa-badge.is-failed', '.cc-badge.is-change', '.cc-badge.is-more', 'Wants more books', 'order SMS not sent (WhatsApp delivered)']) {
+  for (const needle of ['whatsappMessages:1', 'customerConfirmation:1', 'customerRequest:1', 'orderSmsSkippedAt:1', "phoneCell(o.phoneNo,o._id)+whatsappBadge(o)+customerConfirmBadge(o)", 'function whatsappBadge(o)', 'function customerConfirmBadge(o)', '.wa-badge.is-failed', '.cc-badge.is-change', '.cc-badge.is-more', 'Wants more books', 'order SMS not sent (WhatsApp delivered)']) {
     assert.ok(page.includes(needle), 'Orders page has ' + needle);
   }
   const main = fs.readFileSync(path.join(root, 'api/src/main.ts'), 'utf8');

@@ -603,6 +603,12 @@ export const OrderSchema = new mongoose.Schema(
 
 OrderSchema.index({ phoneNo: 1, createdAt: 1 });
 
+// The order list, its tab counts and the live numbers (pages/admin-live).
+OrderSchema.index({ createdAt: -1 });
+OrderSchema.index({ updatedAt: -1 });
+OrderSchema.index({ orderStatus: 1, 'courierSchedule.status': 1 });
+OrderSchema.index({ 'courierStatus.status': 1 });
+
 // WhatsApp delivery updates find their order by message id.
 OrderSchema.index({ 'whatsappMessages.messageId': 1 }, { sparse: true });
 // Held order SMS (only orders waiting for their WhatsApp delivery) and the hand-over

@@ -66,6 +66,10 @@ export const ADMIN_PAGE_SESSION_SCRIPT = `<script id="ab-admin-page-session">
   }
   sync();
   setInterval(sync, 1500);
+  // Going "back" can bring a page back exactly as it was left; not after signing out.
+  window.addEventListener('pageshow', function (event) {
+    if (event.persisted && !token()) location.reload();
+  });
   document.addEventListener('click', function (event) {
     if (!event.target.closest || !event.target.closest('#logout,[onclick*="doLogout"]')) return;
     setTimeout(function () {

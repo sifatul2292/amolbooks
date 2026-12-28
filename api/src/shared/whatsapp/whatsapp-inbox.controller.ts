@@ -73,6 +73,15 @@ export class WhatsappInboxController {
     return this.inbox.requestDone(wa, admin);
   }
 
+  /** The customer's last message ("thanks") needs no answer. */
+  @Version(VERSION_NEUTRAL)
+  @Post('chats/:wa/no-reply')
+  @HttpCode(200)
+  @AdminMetaRoles(...ALL_STAFF)
+  noReply(@Param('wa') wa: string) {
+    return this.inbox.noReply(wa);
+  }
+
   /** "Karim is typing…" for the others in this chat. */
   @Version(VERSION_NEUTRAL)
   @SkipThrottle()

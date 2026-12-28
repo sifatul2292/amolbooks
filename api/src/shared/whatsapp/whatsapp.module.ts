@@ -23,6 +23,6 @@ import { WhatsappService } from './whatsapp.service';
   ],
   controllers: [WhatsappController, WhatsappInboxController],
   providers: [WhatsappService, WhatsappInboxService],
-  exports: [WhatsappService],
+  exports: [WhatsappService, WhatsappInboxService],
 })
 export class WhatsappModule {}

@@ -38,9 +38,9 @@
   #ab-campaign-products .ab-chip { display: inline-flex; align-items: center; gap: .4rem; max-width: 100%; padding: .3rem .5rem; border-radius: .4rem; background: var(--color-paper-3, #eef2f5); white-space: normal; overflow-wrap: anywhere; }
   #ab-campaign-products .ab-chip button { min-width: 2.75rem; min-height: 2.75rem; border: 0; background: none; cursor: pointer; font-size: 1.25rem; padding: .1rem .3rem; }
   #ab-campaign-products .ab-summary { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .75rem; margin-bottom: .75rem; }
-  #ab-campaign-products .ab-summary article { padding: .85rem; border: 1px solid var(--color-rule, #ddd); border-radius: .5rem; }
+  #ab-campaign-products .ab-summary article { min-width: 0; }
   #ab-campaign-products .ab-summary span { display: block; font-size: .8rem; color: var(--color-muted, #555); }
-  #ab-campaign-products .ab-summary strong { display: block; margin-top: .4rem; font-size: 1.3rem; }
+  #ab-campaign-products .ab-summary strong { display: block; font-size: 1.3rem; font-weight: 500; overflow-wrap: anywhere; }
   #ab-campaign-products .ab-product-line { display: block; white-space: normal; margin-bottom: .4rem; }
   #ab-campaign-products th, #ab-campaign-products td { vertical-align: top; }
   #ab-campaign-products td:first-child { min-width: 12rem; max-width: 22rem; overflow-wrap: anywhere; white-space: normal; }
@@ -54,6 +54,19 @@
     #ab-campaign-products .ab-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     #ab-campaign-products .ab-popup input, #ab-campaign-products .ab-popup select { font-size: 16px; }
     #ab-campaign-products .ab-customize { flex-wrap: wrap; }
+    /* Phones: one block per result, the main figures first and the rest behind Details. */
+    #ab-campaign-products .ab-result-table { display: block; min-width: 0; width: 100%; }
+    #ab-campaign-products .ab-result-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    #ab-campaign-products .ab-result-table tbody { display: block; }
+    #ab-campaign-products .ab-result-table tr { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-2xs) var(--space-xs); padding-block: var(--space-xs); border-bottom: 1px solid var(--color-rule); }
+    #ab-campaign-products .ab-result-table td { display: block; min-width: 0; max-width: none; padding: 0; border: 0; white-space: normal; overflow-wrap: anywhere; }
+    #ab-campaign-products .ab-result-table td:first-child { grid-column: 1 / -1; }
+    #ab-campaign-products .ab-result-table td[data-label]::before { display: block; color: var(--color-muted); font-size: var(--text-sm); content: attr(data-label); }
+    #ab-campaign-products .ab-result-table tr:not(.ab-result-expanded) .ab-result-extra { display: none; }
+    #ab-campaign-products .ab-group-heading { display: flex; align-items: center; justify-content: space-between; gap: var(--space-xs); }
+    #ab-campaign-products .ab-group-title { min-width: 0; flex: 1; font-weight: 500; }
+    #ab-campaign-products .ab-group-title .ab-product-line { margin-bottom: 0; }
+    #ab-campaign-products .ab-result-toggle { display: inline-flex; min-height: 2.75rem; padding-inline: var(--space-xs); font-size: var(--text-sm); }
   }
 </style>
 <script>
@@ -147,7 +160,9 @@
       '<div class="panel-body"><p class="ab-state" role="status" aria-live="polite"></p><div class="ab-summary" data-summary></div><div data-campaigns></div><div data-results></div>' +
       '<details class="ab-calculation-notes"><summary>How this is calculated</summary><p class="ab-note" data-summary-note></p><p class="ab-note">Product-based estimates include all order sources. Counts use orders created in the selected Dhaka dates, excluding cancelled, returned, refunded orders and marked gifts. Revenue excludes shipping and allocates order discounts and refunds. Product/package lines are counted directly; books inside packages are not expanded. Saved pairings apply to every date range.</p></details></div>' +
       '<dialog class="ab-popup" id="ab-campaign-editor" aria-labelledby="ab-editor-title"><header class="ab-popup-head"><h4 id="ab-editor-title">Campaign products</h4><button type="button" class="button ab-popup-close" data-close-editor aria-label="Close campaign editor">×</button></header><div class="ab-popup-body"><label class="ab-search-label" for="ab-editor-campaign">Campaign</label><select class="control ab-popup-campaign" id="ab-editor-campaign" data-campaign-select></select><p class="ab-popup-spend" data-popup-spend></p><div data-editor-body></div><p class="ab-popup-status" data-popup-status role="status" aria-live="polite"></p></div><footer class="ab-popup-foot"><button type="button" class="button" data-close-editor>Close</button><button type="button" class="button primary" data-pair>Save campaign</button></footer></dialog>';
-    products.closest('section').before(panel);
+    var slot = document.getElementById('campaignProductsSlot');
+    if (slot) slot.replaceWith(panel); // Ads section of the profit page
+    else products.closest('section').before(panel);
     dialog = panel.querySelector('dialog');
     dialog.addEventListener('keydown', function (event) {
       if (event.key !== 'Tab') return;
@@ -266,11 +281,15 @@
           var extra = [0, 3, 4, 6, 7, 8].indexOf(index) !== -1;
           var id = 'ab-result-' + rowIndex + '-' + index;
           if (extra) controls.push(id);
-          return '<td' + (extra ? ' class="ab-result-extra" id="' + id + '"' : '') + '>' + value + '</td>';
+          return '<td data-label="' + ['Campaigns', 'Spend', 'Orders', 'Units', 'Product revenue', 'ROAS', 'Cost / order', 'Delivered orders', 'Delivered ROAS'][index] + '"' + (extra ? ' class="ab-result-extra" id="' + id + '"' : '') + '>' + value + '</td>';
         }).join('');
         return '<tr><td><div class="ab-group-heading"><div class="ab-group-title">' + products + (!row.revenueAvailable || !row.unitsAvailable ? '<div class="ab-note">Some order prices, totals or quantities are missing.</div>' : '') + '</div><button type="button" class="button ab-result-toggle" data-result-toggle data-result-name="' + esc(row.name) + '" aria-label="View details for ' + esc(row.name) + '" aria-expanded="false" aria-controls="' + controls.join(' ') + '">Details</button></div></td>' + cells + '</tr>';
       }).join('') + '</tbody></table></div>'
       : '<div class="empty">Linked product results appear here after you save campaign pairings.</div>';
+  }
+  // The page's Overview shows the same report beside the books sold.
+  function tellPage(result) {
+    window.dispatchEvent(new CustomEvent('amol:campaign-report', { detail: Object.assign({ startDate: range.startDate, endDate: range.endDate }, result) }));
   }
   function refresh(message) {
     if (!mount()) return Promise.resolve();
@@ -284,8 +303,8 @@
     panel.querySelector('[data-campaigns]').textContent = '';
     panel.querySelector('[data-results]').textContent = '';
     return request('/meta-ads/campaign-products?startDate=' + encodeURIComponent(range.startDate) + '&endDate=' + encodeURIComponent(range.endDate))
-      .then(function (payload) { if (version === requestVersion) render(payload.data, message); })
-      .catch(function (error) { if (version === requestVersion) state(error.message, true); });
+      .then(function (payload) { if (version === requestVersion) { render(payload.data, message); tellPage({ data: payload.data }); } })
+      .catch(function (error) { if (version === requestVersion) { state(error.message, true); tellPage({ error: error.message }); } });
   }
   window.addEventListener('amol:profit-range', function (event) {
     range = event.detail;

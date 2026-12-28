@@ -26,6 +26,8 @@ export const WhatsappChatSchema = new mongoose.Schema(
     // The customer's latest message: staff may reply for 24 hours after it (Meta's rule).
     lastCustomerAt: { type: Date },
     unread: { type: Number, default: 0 },
+    // Staff read the customer's last message and decided it needs no answer ("thanks"); the next message clears it.
+    noReply: { type: Boolean },
     // An open "একই ডেলিভারি চার্জে আরও বই নিবো" (more) / "পরিবর্তন চাই" (change) tap: the inbox
     // nudges staff until someone marks it done or the order is booked / cancelled (owner, 2026-11-11).
     // "সমস্যা আছে" on the review request (problem) stays until staff mark it done.

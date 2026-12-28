@@ -1,5 +1,7 @@
+import { createHash } from 'crypto';
 import {
   BadRequestException,
+  ConflictException,
   ForbiddenException,
   Injectable,
   NotFoundException,
@@ -22,6 +24,8 @@ const STATUSES = ['todo', 'doing', 'done'];
 const REPEATS = ['daily', 'workdays', 'weekly'];
 const MAX_BOOKS = 10;
 const MAX_VIDEOS = 50;
+const MAX_STEPS = 20;
+const COPIES_CHECK_MS = 60 * 1000;
 // Copies are made when someone opens the page; after a longer gap older days stay empty.
 const MAX_CATCH_UP_DAYS = 62;
 const UPCOMING_DAYS = 7;
@@ -58,6 +62,7 @@ export function repeatsOn(routine: { repeat: string; anchorDate: string }, day: 
 
 @Injectable()
 export class TeamTasksService {
+  private copiesChecked = { day: '', at: 0 };
   private books: { at: number; list: any[]; search: ReturnType<typeof prepareCandidates> } = null;
 
   constructor(
@@ -68,6 +73,7 @@ export class TeamTasksService {
     @InjectModel('Product') private readonly products: Model<any>,
     @InjectModel('SpecialPackage') private readonly packages: Model<any>,
     private readonly staff: StaffActivityService,
+    @InjectModel('TeamBook') private readonly workingBooks: Model<any>,
   ) {}
 
   /** A day's tasks; today also brings unfinished earlier ones and the coming week. */
@@ -99,14 +105,7 @@ export class TeamTasksService {
         .lean(),
     ]);
     const routines = await this.routinesOf([...due, ...finished, ...open, ...upcoming]);
-    // A missed copy of a repeating task stays late only until its next copy is due.
-    const late = open.filter((task) => {
-      const routine = task.routine && routines.get(String(task.routine));
-      if (!routine) return true;
-      for (let next = shiftDay(task.dueDate, 1), i = 0; next <= today && i < 7; next = shiftDay(next, 1), i++)
-        if (repeatsOn(routine, next)) return false;
-      return true;
-    });
+    const late = open.filter((task) => this.stillLate(task, routines, today));
     const show = (list: any[]) => list.map((task) => this.view(task, routines, actor, today));
     return {
       success: true,
@@ -128,23 +127,84 @@ export class TeamTasksService {
     };
   }
 
+  /** How many of a person's own tasks wait today, late ones included: the number in the admin menu. */
+  async openCount(admin: any, as?: string) {
+    const today = dhakaToday();
+    // The menu asks every few seconds; today's copies of repeating tasks need a look once a minute.
+    if (this.copiesChecked.day !== today || Date.now() - this.copiesChecked.at > COPIES_CHECK_MS) {
+      this.copiesChecked = { day: today, at: Date.now() };
+      await this.makeCopies(today);
+    }
+    const actor = await this.actor(admin, as);
+    const open: any[] = await this.tasks
+      .find({ 'assignee._id': actor._id, status: { $ne: 'done' }, dueDate: { $lte: today } })
+      .select('dueDate routine')
+      .limit(500)
+      .lean();
+    const past = open.filter((task) => task.dueDate < today);
+    const routines = await this.routinesOf(past);
+    const late = past.filter((task) => this.stillLate(task, routines, today)).length;
+    return { open: open.length - past.length + late, late, stamp: await this.stamp() };
+  }
+
+  /** Changes with any task or working book, so an open Team Tasks page knows when to read again. */
+  private async stamp() {
+    const latest = (model: Model<any>) => model.findOne({}).sort({ updatedAt: -1 }).select('updatedAt').lean();
+    const [task, book, tasks, bookCount]: any[] = await Promise.all([
+      latest(this.tasks),
+      latest(this.workingBooks),
+      this.tasks.estimatedDocumentCount(),
+      this.workingBooks.estimatedDocumentCount(),
+    ]);
+    const at = (row: any) => (row?.updatedAt ? new Date(row.updatedAt).getTime() : 0);
+    return [at(task), tasks, at(book), bookCount].join('-');
+  }
+
+  /** A missed copy of a repeating task stays late only until its next copy is due. */
+  private stillLate(task: any, routines: Map<string, any>, today: string) {
+    const routine = task.routine && routines.get(String(task.routine));
+    if (!routine) return true;
+    for (let next = shiftDay(task.dueDate, 1), i = 0; next <= today && i < 7; next = shiftDay(next, 1), i++)
+      if (repeatsOn(routine, next)) return false;
+    return true;
+  }
+
   async create(body: any, admin: any, as?: string) {
     const actor = await this.actor(admin, as);
     if (!actor.owner) throw new ForbiddenException('Only an owner can add tasks.');
+    const requestId = body?.requestId;
+    if (requestId !== undefined && !/^[\w-]{8,64}$/.test(String(requestId))) throw new BadRequestException('Unknown request.');
+    // The page sends one id with a new task. The task's own id is made from it, so a repeated request cannot add it twice.
+    const _id = requestId ? new Types.ObjectId(createHash('sha256').update(String(requestId)).digest('hex').slice(0, 24)) : new Types.ObjectId();
+    const before = requestId && (await this.tasks.findById(_id).lean());
+    if (before) return this.one(before, actor);
     const fields = await this.fields(body, actor);
     const dueDate = body?.dueDate || dhakaToday();
     if (!isDay(dueDate)) throw new BadRequestException('Choose a valid date.');
     const repeat = this.repeatOf(body);
     const createdBy = this.person(actor);
     const routine = repeat ? await this.startRoutine({ ...fields, createdBy }, repeat, dueDate) : null;
-    const task = await this.tasks.create({ ...fields, createdBy, dueDate, routine: routine?._id || null });
-    return this.one(task.toObject(), actor);
+    try {
+      const task = await this.tasks.create({
+        _id, ...fields, createdBy, dueDate, routine: routine?._id || null,
+      });
+      return this.one(task.toObject(), actor);
+    } catch (error) {
+      // The same request arrived twice at once: the other one has added the task.
+      const same = error?.code === 11000 && requestId && (await this.tasks.findById(_id).lean());
+      if (!same) throw error;
+      if (routine) await this.routines.deleteOne({ _id: routine._id });
+      return this.one(same, actor);
+    }
   }
 
   async update(id: string, body: any, admin: any, as?: string) {
     const actor = await this.actor(admin, as);
     const task = await this.find(id, actor);
     if (!this.canEdit(task, actor)) throw new ForbiddenException('This task belongs to someone else.');
+    // `version` is what the form was opened with; saving over someone else's change takes a second press.
+    if (body?.version && body.version !== this.versionOf(task))
+      throw new ConflictException('Someone changed this task while you were editing. Press Save again to keep your version.');
     const fields = await this.fields(body, actor, task);
     const set: any = { ...fields };
     let routine: any = task.routine ? await this.routines.findById(task.routine).lean() : null;
@@ -175,8 +235,9 @@ export class TeamTasksService {
         Object.assign(change, fields);
         await this.tasks.updateMany(
           { routine: routine._id, dueDate: { $gt: task.dueDate }, status: 'todo' },
-          { $set: fields },
+          { $set: { ...fields, steps: this.freshSteps(fields.steps) } },
         );
+        change.steps = this.freshSteps(fields.steps);
       }
       await this.routines.updateOne({ _id: routine._id }, { $set: change });
     }
@@ -207,6 +268,36 @@ export class TeamTasksService {
     if (!task.assignee && status !== 'todo') set.assignee = this.person(actor);
     const saved = await this.tasks.findByIdAndUpdate(task._id, { $set: set }, { new: true }).lean();
     if (!saved) throw new NotFoundException('This task was deleted.');
+    return this.one(saved, actor);
+  }
+
+  /** Another day for a task of its own; a repeating task keeps its days. */
+  async move(id: string, body: any, admin: any, as?: string) {
+    const actor = await this.actor(admin, as);
+    const task = await this.find(id, actor);
+    if (!this.canEdit(task, actor)) throw new ForbiddenException('This task belongs to someone else.');
+    if (!isDay(body?.dueDate)) throw new BadRequestException('Choose a valid date.');
+    if (task.status === 'done') throw new BadRequestException('This task is already done.');
+    const routine = task.routine ? await this.routines.findById(task.routine).lean() : null;
+    if ((routine as any)?.active) throw new BadRequestException('A repeating task keeps its own days.');
+    const saved = await this.tasks
+      .findByIdAndUpdate(task._id, { $set: { dueDate: body.dueDate, routine: null } }, { new: true })
+      .lean();
+    if (!saved) throw new NotFoundException('This task was deleted.');
+    return this.one(saved, actor);
+  }
+
+  async setStep(id: string, step: string, body: any, admin: any, as?: string) {
+    const actor = await this.actor(admin, as);
+    if (typeof body?.done !== 'boolean') throw new BadRequestException('Choose done or not done.');
+    if (!/^[a-f\d]{24}$/i.test(String(step))) throw new BadRequestException('Unknown step.');
+    const task = await this.find(id, actor);
+    if (!this.canWork(task, actor)) throw new ForbiddenException('This task belongs to someone else.');
+    // Only this step: two people can tick different ones at the same time.
+    const saved = await this.tasks
+      .findOneAndUpdate({ _id: task._id, 'steps._id': step }, { $set: { 'steps.$.done': body.done } }, { new: true })
+      .lean();
+    if (!saved) throw new NotFoundException('This step was removed.');
     return this.one(saved, actor);
   }
 
@@ -251,11 +342,11 @@ export class TeamTasksService {
       const assignee = routine.assignee && staff.has(String(routine.assignee._id)) ? routine.assignee : null;
       for (; day <= today; day = shiftDay(day, 1)) {
         if (!repeatsOn(routine, day)) continue;
-        const { title, note, type, books, quantity, createdBy } = routine;
+        const { title, note, type, books, quantity, urgent, createdBy } = routine;
         try {
           await this.tasks.updateOne(
             { routine: routine._id, dueDate: day },
-            { $setOnInsert: { title, note, type, books, quantity, createdBy, assignee, status: 'todo' } },
+            { $setOnInsert: { title, note, type, books, quantity, urgent: !!urgent, steps: this.freshSteps(routine.steps), createdBy, assignee, status: 'todo' } },
             { upsert: true },
           );
         } catch (error) {
@@ -346,6 +437,9 @@ export class TeamTasksService {
       books: (task.books || []).map((book) => ({ ...book, productId: String(book.productId) })),
       quantity: task.quantity || 1,
       link: task.link || '',
+      urgent: !!task.urgent,
+      steps: (task.steps || []).map((step) => ({ id: String(step._id), text: step.text, done: !!step.done })),
+      version: this.versionOf(task),
       status: task.status,
       dueDate: task.dueDate,
       doneDate: task.doneDate || null,
@@ -362,7 +456,7 @@ export class TeamTasksService {
 
   private async startRoutine(fields: any, repeat: string, dueDate: string) {
     return this.routines.create({
-      ...fields, repeat, anchorDate: dueDate, lastDate: this.copiedUntil(dueDate), active: true,
+      ...fields, steps: this.freshSteps(fields.steps), repeat, anchorDate: dueDate, lastDate: this.copiedUntil(dueDate), active: true,
     });
   }
 
@@ -370,6 +464,30 @@ export class TeamTasksService {
   private copiedUntil(dueDate: string) {
     const yesterday = shiftDay(dhakaToday(), -1);
     return dueDate > yesterday ? dueDate : yesterday;
+  }
+
+  private versionOf(task: any) {
+    return task.updatedAt ? new Date(task.updatedAt).toISOString() : '';
+  }
+
+  private freshSteps(steps: any[]) {
+    return (steps || []).map((step) => ({ _id: step._id, text: step.text, done: false }));
+  }
+
+  /** Steps as the form sends them; one that was there before keeps its tick. */
+  private stepsOf(value: any, current: any[]) {
+    if (value === undefined || value === null) return current;
+    if (!Array.isArray(value) || value.length > MAX_STEPS) throw new BadRequestException(`Add up to ${MAX_STEPS} steps.`);
+    const before = new Map(current.map((step) => [String(step._id), step]));
+    return value
+      .map((step) => ({ id: String(step?.id || ''), text: typeof step?.text === 'string' ? step.text.trim() : '' }))
+      .filter((step) => step.text)
+      .map(({ id, text }) => {
+        if (text.length > 200) throw new BadRequestException('Keep each step under 200 characters.');
+        const old = before.get(id);
+        before.delete(id);
+        return { _id: old?._id || new Types.ObjectId(), text, done: !!old?.done };
+      });
   }
 
   private repeatOf(body: any) {
@@ -413,6 +531,9 @@ export class TeamTasksService {
       type,
       books: await this.booksOf(body?.bookIds, current?.books || []),
       quantity: type === 'video' ? this.quantityOf(body?.quantity ?? 1) : 1,
+      // What comes first is the owners' decision.
+      urgent: actor.owner && typeof body?.urgent === 'boolean' ? body.urgent : !!current?.urgent,
+      steps: this.stepsOf(body?.steps, current?.steps || []),
       assignee: await this.assigneeOf(body?.assigneeId, actor, current?.assignee),
     };
   }

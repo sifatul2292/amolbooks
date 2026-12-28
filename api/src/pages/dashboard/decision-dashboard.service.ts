@@ -57,7 +57,7 @@ export class DecisionDashboardService {
     const selected = this.parseRange(startDate, endDate);
     const previous = this.previousRange(selected.startMoment, selected.endMoment);
 
-    const [orders, previousOrders, manualSales, previousManualSales, spendRows, previousSpendRows] =
+    const [orders, previousOrders, manualSales, previousManualSales, spendRows, previousSpendRows, analytics] =
       await Promise.all([
         this.getOrders(selected.start, selected.end),
         this.getOrders(previous.start, previous.end),
@@ -65,6 +65,8 @@ export class DecisionDashboardService {
         this.getManualSales(previous.startDate, previous.endDate),
         this.getSpendRows(startDate, endDate),
         this.getSpendRows(previous.startDate, previous.endDate),
+        // Never rejects; run beside the database so Google does not add its own wait.
+        this.getGa4Analytics(selected.start, selected.end),
       ]);
 
     const productIds = Array.from(
@@ -101,7 +103,6 @@ export class DecisionDashboardService {
 
     const phones = Array.from(new Set(orders.map((order) => order.phoneNo).filter(Boolean)));
     const customerHistory = await this.getCustomerHistory(phones, selected.end);
-    const analytics = await this.getGa4Analytics(selected.start, selected.end);
 
     const current = this.buildPeriod(
       orders,
@@ -1576,8 +1577,9 @@ export class DecisionDashboardService {
         products: {},
       };
     }
-    const startDate = start.toISOString().slice(0, 10);
-    const endDate = end.toISOString().slice(0, 10);
+    // Dhaka midnight is still the previous day in UTC, so toISOString() would add a day.
+    const startDate = moment(start).tz(DASHBOARD_TIME_ZONE).format('YYYY-MM-DD');
+    const endDate = moment(end).tz(DASHBOARD_TIME_ZONE).format('YYYY-MM-DD');
     const funnelEvents = ['page_view', 'view_item', 'add_to_cart', 'begin_checkout'];
     const productEvents = ['view_item', 'add_to_cart'];
     try {

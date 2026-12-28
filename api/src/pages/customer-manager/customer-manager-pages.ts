@@ -1,12 +1,7 @@
 import { Request, Response, NextFunction } from 'express';
 import { readFileSync } from 'fs';
 import { join } from 'path';
-import {
-  renderAdminNav,
-  SharedSidebarPage,
-  withSharedSidebar,
-} from './admin-sidebar';
-import { ADMIN_PAGE_SESSION_SCRIPT } from './admin-page-gate';
+import { SharedSidebarPage, withSharedSidebar } from './admin-sidebar';
 
 // Custom admin pages, each served with the one shared sidebar. Tracked sources
 // only; runtime uploads and the compiled admin stay untouched.
@@ -45,13 +40,18 @@ const PAGES: Record<string, { file: string; sidebar: SharedSidebarPage }> = {
   },
   '/upload/static/profit-dashboard.html': {
     file: 'api/upload/static/profit-dashboard.html',
-    sidebar: { active: 'profit-dashboard.html', asideId: 'sidebar', breakpoint: 992, offset: '.main', addMenuButton: false },
+    sidebar: { active: 'profit-dashboard.html', asideId: 'sidebar', breakpoint: 1020, offset: '.main', addMenuButton: false },
   },
   '/upload/static/import-woo-orders.html': {
     file: 'api/upload/static/import-woo-orders.html',
     sidebar: { active: 'import-woo-orders.html', asideId: 'sidebar', breakpoint: 700, offset: '.main', addMenuButton: true },
   },
 };
+
+// A browser keeps its copy of a page but asks each time whether it is still the current one
+// (Express answers 304 from the ETag), so the page is downloaded again only after a release.
+// The sign-in check runs before that question; the pages hold no customer data themselves.
+const PAGE_CACHE = 'private, no-cache';
 
 export function customerManagerPages(root: string) {
   return (req: Request, res: Response, next: NextFunction) => {
@@ -68,27 +68,16 @@ export function customerManagerPages(root: string) {
       }
       if (req.path === '/upload/static/profit-dashboard.html') {
         page = page.replace(
-          "var API = window.location.hostname === 'localhost' ? 'http://localhost:3000' : 'https://apisub.amolbooks.com';",
-          String.raw`var API = /^(localhost|127\.0\.0\.1)$/.test(window.location.hostname) ? window.location.origin : 'https://apisub.amolbooks.com';`,
-        );
-        page = page.replace(
           'function loadDashboard() {',
           `function loadDashboard() {
     window.dispatchEvent(new CustomEvent('amol:profit-range', { detail: { startDate: rangeStart, endDate: rangeEnd } }));`,
         );
         page = page.replace(
-          "var rows = granularity === 'weekly' ? aggregateWeekly(trendData) : trendData.slice();",
-          `var rows = granularity === 'weekly' ? aggregateWeekly(trendData) : trendData.slice();
-    window.__amolProfitTrend = { rows: rows, granularity: granularity };
-    window.dispatchEvent(new CustomEvent('amol:profit-trend', { detail: window.__amolProfitTrend }));`,
-        );
-        page = page.replace(
           /<\/body>\s*<\/html>\s*$/i,
-          () => readFileSync(join(root, 'gtm-snippets/campaign-products.html'), 'utf8') +
-            readFileSync(join(root, 'gtm-snippets/profit-dashboard-design.html'), 'utf8') + '</body></html>',
+          () => readFileSync(join(root, 'gtm-snippets/campaign-products.html'), 'utf8') + '</body></html>',
         );
       }
-      res.setHeader('Cache-Control', 'no-store');
+      res.setHeader('Cache-Control', PAGE_CACHE);
       return res.type('html').send(withSharedSidebar(page, config.sidebar));
     }
     if (req.path === '/upload/static/custom-orders.html') {
@@ -96,12 +85,6 @@ export function customerManagerPages(root: string) {
         let page = readFileSync(
           join(root, 'api/upload/static/custom-orders.html'),
           'utf8',
-        );
-        // Keep the page's own sidebar (snapshot widget, view switching) but
-        // replace its menu items with the shared menu.
-        page = page.replace(
-          /<nav class="sidebar-nav">[\s\S]*?<\/nav>/,
-          () => `<nav class="sidebar-nav">${renderAdminNav('orders')}</nav>`,
         );
         // Add publication state only to the order-list request, not bundle saves.
         page = page.replace(
@@ -114,8 +97,7 @@ export function customerManagerPages(root: string) {
         page = page.replace(
           /<\/body>\s*<\/html>\s*$/i,
           () => readFileSync(join(root, 'gtm-snippets/order-publication-filter.html'), 'utf8') +
-          readFileSync(join(root, 'gtm-snippets/order-publication-report.html'), 'utf8') +
-          ADMIN_PAGE_SESSION_SCRIPT + '</body></html>',
+          readFileSync(join(root, 'gtm-snippets/order-publication-report.html'), 'utf8') + '</body></html>',
         );
         // Gift orders use the same order list, with their saved fulfilment details.
         const giftDetails = readFileSync(join(root, 'gtm-snippets', 'gift-order-admin.html'), 'utf8');
@@ -150,8 +132,14 @@ export function customerManagerPages(root: string) {
         } catch (_error) {
           // The order page still works without the board.
         }
-        res.setHeader('Cache-Control', 'no-store');
-        return res.type('html').send(page);
+        const view = ['incomplete', 'stock', 'insights'].find((name) => name === req.query?.view);
+        res.setHeader('Cache-Control', PAGE_CACHE);
+        return res.type('html').send(
+          withSharedSidebar(page, {
+            active: 'custom-orders.html' + (view ? '?view=' + view : ''),
+            asideId: 'sidebar', breakpoint: 768, offset: '.main', addMenuButton: false,
+          }),
+        );
       } catch (_error) {
         return next();
       }

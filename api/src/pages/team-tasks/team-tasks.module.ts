@@ -30,5 +30,6 @@ import { TeamTasksService } from './team-tasks.service';
   ],
   controllers: [TeamTasksController],
   providers: [TeamTasksService, TeamBooksService, TeamTasksReportService],
+  exports: [TeamTasksService],
 })
 export class TeamTasksModule {}

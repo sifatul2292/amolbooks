@@ -63,6 +63,26 @@ export class WhatsappInboxService {
     return last && last + REPLY_WINDOW_MS > now ? new Date(last + REPLY_WINDOW_MS) : null;
   }
 
+  /**
+   * Chats that wait for staff: not opened yet, an open request, or read but not answered while
+   * WhatsApp still allows an answer. "No answer needed" takes the last kind off the list.
+   */
+  static waitingFilter(now = Date.now()): Record<string, any> {
+    return {
+      lastCustomerAt: { $exists: true },
+      $or: [
+        { unread: { $gt: 0 } },
+        { 'request.kind': { $exists: true } },
+        { lastDirection: 'in', noReply: { $ne: true }, lastCustomerAt: { $gt: new Date(now - REPLY_WINDOW_MS) } },
+      ],
+    };
+  }
+
+  /** Read, not answered, and still answerable (see waitingFilter). */
+  static unanswered(chat: any): boolean {
+    return chat?.lastDirection === 'in' && !chat.noReply && !!WhatsappInboxService.replyUntil(chat);
+  }
+
   private static chatRow(chat: any) {
     return {
       lastKind: chat.lastKind || '',
@@ -77,6 +97,7 @@ export class WhatsappInboxService {
       lastCustomerAt: chat.lastCustomerAt || null,
       unread: Number(chat.unread || 0),
       replyUntil: WhatsappInboxService.replyUntil(chat),
+      unanswered: WhatsappInboxService.unanswered(chat),
       request: chat.request?.kind
         ? { kind: chat.request.kind, orderId: chat.request.orderId || '', at: chat.request.at || null }
         : null,
@@ -158,10 +179,11 @@ export class WhatsappInboxService {
     };
   }
 
-  /** Chats where the customer wrote, newest first; unread=1 for unread only; needs=1 for open requests; q = name or number. */
+  /** Chats where the customer wrote, newest first; answer=1 for chats that wait for staff; unread=1 for unread only; needs=1 for open requests; q = name or number. */
   async chats(query: any, admin?: any) {
     await this.dropSettledRequests();
     const filter: Record<string, any> = { lastCustomerAt: { $exists: true } };
+    if (String(query?.answer || '') === '1') filter.$and = [WhatsappInboxService.waitingFilter()];
     if (String(query?.unread || '') === '1') filter.unread = { $gt: 0 };
     if (String(query?.needs || '') === '1') filter['request.kind'] = { $exists: true };
     const q = String(query?.q || '').trim().slice(0, 60);
@@ -173,10 +195,11 @@ export class WhatsappInboxService {
       filter.$or = or;
     }
     const page = Math.max(0, Math.min(1000, parseInt(query?.page, 10) || 0));
-    const [rows, unreadChats, needsAction] = await Promise.all([
+    const [rows, unreadChats, needsAction, toAnswer] = await Promise.all([
       this.chatModel.find(filter).sort({ lastAt: -1 }).skip(page * CHATS_PER_PAGE).limit(CHATS_PER_PAGE + 1).lean(),
       this.chatModel.countDocuments({ lastCustomerAt: { $exists: true }, unread: { $gt: 0 } }),
       this.chatModel.countDocuments({ 'request.kind': { $exists: true } }),
+      this.chatModel.countDocuments(WhatsappInboxService.waitingFilter()),
     ]);
     const me = admin ? await this.staff(admin) : null;
     return {
@@ -189,6 +212,7 @@ export class WhatsappInboxService {
         more: rows.length > CHATS_PER_PAGE,
         unreadChats,
         needsAction,
+        toAnswer,
         canSend: this.whatsapp.isConfigured(),
       },
     };
@@ -324,6 +348,14 @@ export class WhatsappInboxService {
     }
   }
 
+  /** "No answer needed": the chat leaves the "To answer" list until the customer writes again. */
+  async noReply(waParam: any) {
+    const wa = WhatsappInboxService.wa(waParam);
+    const result = await this.chatModel.updateOne({ wa }, { $set: { noReply: true } });
+    if (!result.matchedCount) throw new NotFoundException('No messages with this number yet.');
+    return { success: true, data: { wa } };
+  }
+
   /** "Mark done": staff added the books / made the change; the order and the chat stop nudging. */
   async requestDone(waParam: any, admin: any) {
     const wa = WhatsappInboxService.wa(waParam);
@@ -345,7 +377,7 @@ export class WhatsappInboxService {
   }
 
   /** Requests whose order was booked, cancelled or handled meanwhile stop nudging in the list. */
-  private async dropSettledRequests(): Promise<void> {
+  async dropSettledRequests(): Promise<void> {
     const open: any[] = await this.chatModel.find({ 'request.kind': { $exists: true } }).select('wa request').limit(200).lean();
     if (!open.length) return;
     const ids = open.map((chat) => chat.request?.order).filter((id) => id && Types.ObjectId.isValid(String(id)));

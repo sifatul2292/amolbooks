@@ -216,7 +216,7 @@ export class WhatsappService implements OnModuleInit, OnModuleDestroy {
           $set: {
             lastAt: at, lastText: preview, lastDirection: entry.direction,
             lastKind: entry.kind, lastBy: entry.kind === 'staff' ? String(entry.by?.name || '') : '',
-            ...(incoming ? { lastCustomerAt: at } : {}),
+            ...(incoming ? { lastCustomerAt: at, noReply: false } : {}),
             ...(entry.kind === 'staff' && entry.by?.name ? { lastStaff: { name: String(entry.by.name).slice(0, 80), at } } : {}),
             ...(entry.name ? { name: String(entry.name).slice(0, 120) } : {}),
           },

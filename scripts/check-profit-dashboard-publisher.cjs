@@ -50,7 +50,7 @@ assert.match(serviceSource, /\.select\('_id name stock quantity totalSold costPr
 // 3. The page prints it under the product name, "—" when missing, escaped.
 const html = fs.readFileSync(root + '/api/upload/static/profit-dashboard.html', 'utf8');
 assert.match(html, /\.product-publisher \{[^}]*display: block;[^}]*\}/);
-assert.match(html, /<th>Product \/ publication<\/th>/);
+assert.match(html, /label: 'Product \/ publication'/);
 const script = html.slice(html.indexOf('<script>\n(function () {') + 8, html.lastIndexOf('</script>'));
 new vm.Script(script); // whole inline script still parses
 const pick = (name) => {
@@ -64,6 +64,12 @@ const pick = (name) => {
 const elements = {};
 const context = vm.createContext({
   productPublisher: '',
+  productQuery: '',
+  productShow: 'all',
+  productSort: { key: 'units', dir: -1 },
+  openProducts: {},
+  TAKA: '৳',
+  PRODUCT_COLUMNS: [{ key: 'name', label: 'Product / publication' }],
   NO_PUBLISHER: '__none__',
   document: { getElementById: (id) => (elements[id] = elements[id] || { innerHTML: '', textContent: '' }) },
   dashboardData: {
@@ -79,7 +85,7 @@ const context = vm.createContext({
   },
 });
 vm.runInContext(
-  ['esc', 'fmt', 'money', 'pct', 'setText', 'sourceClass', 'recClass', 'productSourceMix', 'publisherKey', 'renderPublisherFilter', 'renderProducts']
+  ['esc', 'fmt', 'money', 'pct', 'plural', 'setText', 'sourceClass', 'recClass', 'productSourceMix', 'publisherKey', 'renderPublisherFilter', 'productMatches', 'productValue', 'sortProducts', 'renderProductChips', 'renderProductHead', 'stockLasts', 'renderProducts']
     .map(pick)
     .join('\n') + '\nrenderProducts();',
   context,
@@ -88,8 +94,8 @@ const rowsHtml = elements.productRows.innerHTML;
 assert.ok(rowsHtml.includes('<td class="product-name">Book A<span class="product-publisher">আমল বুকস</span></td>'));
 assert.ok(rowsHtml.includes('<td class="product-name">Notebook<span class="product-publisher">—</span></td>'));
 assert.ok(rowsHtml.includes('<span class="product-publisher">&lt;b&gt;X &amp; Y&lt;/b&gt;</span>'));
-assert.equal((rowsHtml.match(/<tr>/g) || []).length, 3);
-assert.equal((rowsHtml.match(/<td/g) || []).length, 33, 'still 11 columns per row');
+assert.equal((rowsHtml.match(/<tr /g) || []).length, 3);
+assert.equal((rowsHtml.match(/<td/g) || []).length, 24, '8 columns per row; the rest opens under the row');
 assert.equal(elements.productCount.textContent, '3 products · 3 units');
 
 // 4. Publication filter: dropdown lists each publication (+ "No publication"), filters only the table.
@@ -107,20 +113,20 @@ const show = (value) => {
   return elements.productRows.innerHTML;
 };
 let shown = show('আমল বুকস');
-assert.equal((shown.match(/<tr>/g) || []).length, 1);
+assert.equal((shown.match(/<tr /g) || []).length, 1);
 assert.ok(shown.includes('Book A'));
-assert.equal(elements.productCount.textContent, '1 of 3 products · 1 units');
+assert.equal(elements.productCount.textContent, '1 of 3 products · 1 unit');
 assert.equal(elements.productPublisher.value, 'আমল বুকস');
 shown = show('__none__');
-assert.equal((shown.match(/<tr>/g) || []).length, 1);
+assert.equal((shown.match(/<tr /g) || []).length, 1);
 assert.ok(shown.includes('Notebook'));
 // A publication with no sales in the new date range stays selected and says so.
 shown = show('সন্দীপন প্রকাশন');
-assert.ok(shown.includes('No products from this publication in this range.'));
+assert.ok(shown.includes('No products from this publication in this period.'));
 assert.ok(elements.productPublisher.innerHTML.includes('<option value="সন্দীপন প্রকাশন">সন্দীপন প্রকাশন (0)</option>'));
 assert.equal(elements.productCount.textContent, '0 of 3 products · 0 units');
 shown = show('');
-assert.equal((shown.match(/<tr>/g) || []).length, 3);
+assert.equal((shown.match(/<tr /g) || []).length, 3);
 assert.equal(elements.productCount.textContent, '3 products · 3 units');
 
 console.log('profit-dashboard publisher check passed');

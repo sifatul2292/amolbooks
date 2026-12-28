@@ -114,6 +114,20 @@ export class TeamTasksController {
   }
 
   @Version(VERSION_NEUTRAL)
+  @Put(':id/date')
+  @AdminMetaRoles(...ALL_STAFF)
+  move(@Param('id') id: string, @Body() body: any, @GetAdmin() admin: Admin, @Query('as') as: string) {
+    return this.tasks.move(id, body, admin, as);
+  }
+
+  @Version(VERSION_NEUTRAL)
+  @Put(':id/steps/:step')
+  @AdminMetaRoles(...ALL_STAFF)
+  setStep(@Param('id') id: string, @Param('step') step: string, @Body() body: any, @GetAdmin() admin: Admin, @Query('as') as: string) {
+    return this.tasks.setStep(id, step, body, admin, as);
+  }
+
+  @Version(VERSION_NEUTRAL)
   @Put(':id')
   @AdminMetaRoles(...ALL_STAFF)
   update(@Param('id') id: string, @Body() body: any, @GetAdmin() admin: Admin, @Query('as') as: string) {

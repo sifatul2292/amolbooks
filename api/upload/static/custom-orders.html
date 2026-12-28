@@ -5,18 +5,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Amolbooks Order List</title>
   <link rel="icon" type="image/x-icon" href="favicon.png">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
   <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js" defer></script>
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     :root {
-      --p:       #7c3aed;
-      --p-dark:  #5b21b6;
-      --p-light: #ede9fe;
+      --p:       #0c7440;
+      --p-dark:  #085a31;
+      --p-light: #e2f3e8;
       --blue:    #2563eb;
       --green:   #059669;
       --orange:  #d97706;
@@ -33,73 +30,10 @@
       --sidebar: 240px;
       --radius:  14px;
     }
-    html, body { height: 100%; overflow-x: clip; font-family: 'Inter', 'Segoe UI', sans-serif; background: #f0f2f8; color: #1e293b; -webkit-font-smoothing: antialiased; }
+    html, body { height: 100%; overflow-x: clip; font-family: 'Anek Bangla', system-ui, -apple-system, 'Segoe UI', sans-serif; background: #f5f8f6; color: #1e293b; -webkit-font-smoothing: antialiased; }
 
     /* ── Layout ── */
     .layout { display: flex; min-height: 100vh; }
-
-    /* ── Sidebar ── */
-    .sidebar {
-      width: var(--sidebar);
-      background: linear-gradient(180deg, #13111e 0%, #1a1730 100%);
-      display: flex; flex-direction: column;
-      position: fixed; top: 0; left: 0; bottom: 0; z-index: 200;
-      overflow-y: auto; border-right: 1px solid rgba(255,255,255,.06);
-      transition: transform .25s cubic-bezier(.4,0,.2,1);
-    }
-    .sidebar-logo {
-      padding: 22px 20px 18px;
-      border-bottom: 1px solid rgba(255,255,255,.07);
-      display: flex; align-items: center; gap: 12px;
-    }
-    .sidebar-logo-icon {
-      width: 40px; height: 40px; border-radius: 10px;
-      background: linear-gradient(135deg, var(--p), #4f46e5);
-      display: flex; align-items: center; justify-content: center;
-      font-size: 18px; flex-shrink: 0;
-    }
-    .sidebar-logo span { font-size: 15px; font-weight: 800; color: #fff; letter-spacing: -.01em; }
-    .sidebar-logo small { display: block; font-size: 10px; color: #64748b; font-weight: 500; margin-top: 1px; }
-    .sidebar-nav { padding: 16px 0; flex: 1; }
-    .nav-label {
-      font-size: 9.5px; font-weight: 700; letter-spacing: .1em;
-      text-transform: uppercase; color: #475569;
-      padding: 10px 20px 5px;
-    }
-    .nav-item {
-      display: flex; align-items: center; gap: 10px;
-      padding: 10px 20px; font-size: 13px; font-weight: 600;
-      color: #94a3b8; text-decoration: none; cursor: pointer;
-      border-left: 3px solid transparent; transition: all .15s;
-      position: relative;
-    }
-    .nav-item:hover { background: rgba(255,255,255,.04); color: #cbd5e1; }
-    .nav-item.active {
-      background: rgba(124,58,237,.15); color: #a78bfa;
-      border-left-color: #7c3aed;
-    }
-    .nav-item i { width: 17px; text-align: center; font-size: 13px; opacity: .85; }
-    .nav-subitem { padding-left: 36px; font-size: 12.5px; }
-    .sidebar-footer {
-      padding: 16px 20px; border-top: 1px solid rgba(255,255,255,.06);
-    }
-    .sidebar-footer a {
-      display: flex; align-items: center; gap: 8px;
-      color: #64748b; text-decoration: none; font-size: 12px; font-weight: 600;
-      transition: color .15s;
-    }
-    .sidebar-footer a:hover { color: #94a3b8; }
-
-    /* ── Mobile overlay ── */
-    .sidebar-overlay {
-      display: none; position: fixed; inset: 0; background: rgba(0,0,0,.55);
-      z-index: 199; backdrop-filter: blur(2px);
-    }
-    .sidebar-overlay.open { display: block; }
-    @media(max-width:768px) {
-      .sidebar { transform: translateX(-100%); }
-      .sidebar.open { transform: translateX(0); }
-    }
 
     /* ── Main ── */
     .main { margin-left: var(--sidebar); flex: 1; min-width: 0; }
@@ -107,46 +41,45 @@
 
     /* ── Topbar ── */
     .topbar {
-      background: linear-gradient(135deg, #6d28d9 0%, #4338ca 100%);
-      color: #fff; padding: 0 24px;
+      background: #fff; border-bottom: 1px solid var(--g200);
+      color: var(--g900); padding: 0 24px;
       display: flex; align-items: center; gap: 14px;
       height: 62px;
       position: sticky; top: 0; z-index: 100;
-      box-shadow: 0 1px 0 rgba(255,255,255,.08), 0 4px 20px rgba(109,40,217,.4);
     }
     .hamburger {
-      display: none; background: none; border: none; color: #fff;
+      display: none; background: none; border: none; color: #14231b;
       font-size: 18px; cursor: pointer; padding: 4px; border-radius: 6px;
       transition: background .15s;
     }
-    .hamburger:hover { background: rgba(255,255,255,.12); }
+    .hamburger:hover { background: #eef3f0; }
     @media(max-width:768px) { .hamburger { display: flex; align-items: center; justify-content: center; } }
     .topbar-title { font-size: 17px; font-weight: 800; letter-spacing: -.02em; white-space: nowrap; }
     .topbar-title i { margin-right: 8px; opacity: .8; }
     .topbar-spacer { flex: 1; }
     .search-wrap {
       display: flex; align-items: center;
-      background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.2);
+      background: #f5f8f6; border: 1px solid #c9d4ce;
       border-radius: 100px; padding: 0 14px; gap: 8px;
       transition: background .15s, border-color .15s;
       min-width: 260px;
     }
-    .search-wrap:focus-within { background: rgba(255,255,255,.2); border-color: rgba(255,255,255,.4); }
-    .search-wrap i { color: rgba(255,255,255,.6); font-size: 12px; }
+    .search-wrap:focus-within { background: #fff; border-color: #0c7440; }
+    .search-wrap i { color: #5f6f66; font-size: 12px; }
     .search-wrap input {
-      background: none; border: none; outline: none; color: #fff;
+      background: none; border: none; outline: none; color: #14231b;
       font-size: 13px; font-weight: 500; width: 100%; padding: 9px 0;
     }
-    .search-wrap input::placeholder { color: rgba(255,255,255,.5); }
+    .search-wrap input::placeholder { color: #5f6f66; }
     .topbar-btn {
       display: flex; align-items: center; gap: 6px;
       padding: 8px 14px; border-radius: 100px; font-size: 12px; font-weight: 700;
-      border: 1px solid rgba(255,255,255,.25); cursor: pointer; transition: all .15s;
-      text-decoration: none; color: #fff; background: rgba(255,255,255,.12); white-space: nowrap;
+      border: 1px solid #c9d4ce; cursor: pointer; transition: all .15s;
+      text-decoration: none; color: #14231b; background: #fff; white-space: nowrap;
     }
-    .topbar-btn:hover { background: rgba(255,255,255,.22); }
-    .topbar-btn.danger { background: rgba(239,68,68,.2); border-color: rgba(239,68,68,.4); }
-    .topbar-btn.danger:hover { background: rgba(239,68,68,.3); }
+    .topbar-btn:hover { background: #eef3f0; }
+    .topbar-btn.danger { color: #b42318; }
+    .topbar-btn.danger:hover { background: #fef2f2; border-color: #f3b9b3; }
     @media(max-width:768px) {
       .topbar { padding: 0 14px; gap: 10px; }
       .topbar-title { font-size: 14px; }
@@ -163,6 +96,23 @@
       .ai-topbar-btn .btn-label { display: none; }
     }
 
+    /* ── Live orders ── */
+    .live-state { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 500; color: #0c7440; white-space: nowrap; }
+    .live-state i { width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+    .live-state.lost { color: #9a5b00; }
+    /* Small phones: the green dot alone, so the buttons stay on one line. */
+    @media(max-width:430px) { .live-state:not(.lost) { font-size: 0; gap: 0; } }
+    .live-waiting {
+      position: fixed; top: 76px; left: calc(50% + var(--sidebar) / 2); transform: translateX(-50%); z-index: 90;
+      min-height: 40px; padding: 8px 20px; border: 0; border-radius: 100px; background: #0c7440; color: #fff;
+      font: 600 14px/1.4 inherit; font-family: inherit; box-shadow: 0 8px 24px rgba(12,28,20,.25); cursor: pointer;
+    }
+    .live-waiting[hidden] { display: none; }
+    .live-waiting:hover { background: #085a31; }
+    @media(max-width:768px) { .live-waiting { left: 50%; top: 116px; } }
+    @keyframes row-new { from { box-shadow: inset 0 0 0 100px rgba(12,116,64,.16); } to { box-shadow: inset 0 0 0 100px rgba(12,116,64,0); } }
+    tr.row-new td { animation: row-new 6s ease-out; }
+
     /* ── Content ── */
     .content { padding: 22px 24px; }
     @media(max-width:768px) { .content { padding: 12px; } }
@@ -176,9 +126,9 @@
       flex: 1; min-width: 220px; transition: border-color .2s, box-shadow .2s;
       box-shadow: 0 1px 3px rgba(0,0,0,.04);
     }
-    .date-box:focus-within { border-color: var(--p); box-shadow: 0 0 0 3px rgba(124,58,237,.1); }
+    .date-box:focus-within { border-color: var(--p); box-shadow: 0 0 0 3px rgba(12, 116, 64,.1); }
     .date-box-icon { width: 32px; height: 32px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 14px; flex-shrink: 0; }
-    .date-box-icon.v { background: #ede9fe; color: #7c3aed; }
+    .date-box-icon.v { background: #e2f3e8; color: #0c7440; }
     .date-box-icon.o { background: #fff7ed; color: #d97706; }
     .date-box label { display: block; font-size: 9.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .07em; color: var(--g400); margin-bottom: 4px; }
     .date-inputs { display: flex; align-items: center; gap: 6px; flex: 1; }
@@ -188,10 +138,10 @@
     .date-clear:hover { color: var(--g500); }
     .btn-today {
       display: flex; align-items: center; gap: 7px;
-      background: linear-gradient(135deg, var(--p), #4f46e5);
+      background: linear-gradient(135deg, var(--p), #085a31);
       color: #fff; border: none; border-radius: var(--radius);
       padding: 0 20px; font-size: 13px; font-weight: 700; cursor: pointer;
-      white-space: nowrap; box-shadow: 0 2px 8px rgba(124,58,237,.35);
+      white-space: nowrap; box-shadow: 0 2px 8px rgba(12, 116, 64,.35);
       transition: opacity .15s; min-height: 50px;
     }
     .btn-today:hover { opacity: .88; }
@@ -226,7 +176,7 @@
     .stat-card.c1 { background: linear-gradient(135deg, #2563eb, #1d4ed8); }
     .stat-card.c2 { background: linear-gradient(135deg, #d97706, #b45309); }
     .stat-card.c3 { background: linear-gradient(135deg, #059669, #047857); }
-    .stat-card.c4 { background: linear-gradient(135deg, #7c3aed, #5b21b6); }
+    .stat-card.c4 { background: linear-gradient(135deg, #3d5a4b, #22362b); }
     .stat-icon {
       width: 46px; height: 46px; border-radius: 12px;
       background: rgba(255,255,255,.2); display: flex; align-items: center;
@@ -242,7 +192,14 @@
     }
 
     /* ── Filter Bar ── */
-    .filter-bar { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; align-items: center; }
+    .filter-bar { display: flex; gap: 8px; margin-bottom: 14px; align-items: center; }
+    .filter-bar > * { flex: none; }
+    /* One line that slides sideways when the screen is narrow; the edge fades while there is more. */
+    .one-row { overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
+    .one-row::-webkit-scrollbar { display: none; }
+    .one-row.more-right { -webkit-mask-image: linear-gradient(to left, transparent, #000 44px); mask-image: linear-gradient(to left, transparent, #000 44px); }
+    .one-row.more-left { -webkit-mask-image: linear-gradient(to right, transparent, #000 44px); mask-image: linear-gradient(to right, transparent, #000 44px); }
+    .one-row.more-left.more-right { -webkit-mask-image: linear-gradient(to right, transparent, #000 44px, #000 calc(100% - 44px), transparent); mask-image: linear-gradient(to right, transparent, #000 44px, #000 calc(100% - 44px), transparent); }
     .dd-wrap { position: relative; }
     .filter-btn {
       display: flex; align-items: center; gap: 7px;
@@ -261,9 +218,9 @@
       background: rgba(255,255,255,.25); border-radius: 20px;
       padding: 1px 7px; font-size: 10.5px; font-weight: 700;
     }
-    .filter-btn:not(.active) .pill { background: #ede9fe; color: var(--p); }
+    .filter-btn:not(.active) .pill { background: #e2f3e8; color: var(--p); }
     .dropdown {
-      position: absolute; top: calc(100% + 6px); left: 0;
+      position: fixed; /* placed by toggleDropdown, so the sliding row does not cut it off */
       background: #fff; border: 1px solid var(--g200);
       border-radius: 12px; min-width: 190px;
       box-shadow: 0 12px 32px rgba(0,0,0,.14); z-index: 300;
@@ -288,6 +245,7 @@
     }
     .per-page-select:focus { border-color: var(--p); }
     .spacer { flex: 1; }
+    .filter-bar > .spacer { flex: 1 0 0; }
     .btn-reset {
       display: flex; align-items: center; gap: 6px;
       background: #fff; border: 1.5px solid var(--g200); border-radius: 10px;
@@ -298,12 +256,12 @@
     .btn-reset:hover { border-color: var(--g400); color: var(--g700); }
     .btn-export {
       display: flex; align-items: center; gap: 7px;
-      background: #13111e; color: #fff; border: none; border-radius: 10px;
+      background: #14231b; color: #fff; border: none; border-radius: 10px;
       padding: 8px 15px; font-size: 12.5px; font-weight: 700; cursor: pointer;
       transition: background .15s; box-shadow: 0 1px 3px rgba(0,0,0,.15);
       font-family: inherit;
     }
-    .btn-export:hover { background: #2d2b42; }
+    .btn-export:hover { background: #22362b; }
     @media(max-width:768px) {
       .filter-bar { gap: 6px; }
       .filter-btn, .per-page-select, .btn-reset, .btn-export { font-size: 12px; padding: 7px 11px; }
@@ -312,13 +270,13 @@
     /* ── Bulk Bar ── */
     .bulk-bar {
       display: none; align-items: center; gap: 10px; flex-wrap: wrap;
-      background: #1e1b4b; border-radius: 12px; padding: 10px 16px; margin-bottom: 12px;
-      border: 1px solid #312e81;
+      background: #14231b; border-radius: 12px; padding: 10px 16px; margin-bottom: 12px;
+      border: 1px solid #22362b;
     }
     .bulk-bar.show { display: flex; }
-    #bulkCount { color: #c4b5fd; font-size: 13px; font-weight: 700; }
+    #bulkCount { color: #9fd0b1; font-size: 13px; font-weight: 700; }
     #bulkStatus {
-      border: 1px solid #4c1d95; background: #2e1065; color: #e9d5ff;
+      border: 1px solid #3c5546; background: #22362b; color: #ffffff;
       border-radius: 8px; padding: 7px 12px; font-size: 13px; font-weight: 600;
       outline: none; font-family: inherit;
     }
@@ -341,22 +299,22 @@
     }
     .table-wrap { overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 1100px; }
-    thead { background: linear-gradient(135deg, #6d28d9, #4338ca); }
+    thead { background: #eef3f0; }
     thead th {
       padding: 13px 10px; font-size: 10.5px; font-weight: 700;
-      text-transform: uppercase; letter-spacing: .05em; color: #fff;
+      color: #43534a;
       white-space: nowrap; text-align: left;
     }
     thead th:first-child { padding-left: 18px; width: 38px; }
     thead th:nth-child(5), tbody td:nth-child(5) { min-width: 200px; }
     tbody tr { border-bottom: 1px solid var(--g100); transition: background .1s; }
-    tbody tr:nth-child(even) { background: #fafbff; }
-    tbody tr:hover { background: #f5f3ff !important; }
+    tbody tr:nth-child(even) { background: #fafcfb; }
+    tbody tr:hover { background: #eff8f2 !important; }
     tbody td { padding: 10px 10px; vertical-align: middle; color: #334155; font-weight: 500; }
     tbody td:first-child { padding-left: 18px; }
 
     /* Row accents */
-    tr.row-processing { border-left: 3px solid #7c3aed; }
+    tr.row-processing { border-left: 3px solid #2563eb; }
     tr.row-confirmed  { border-left: 3px solid #16a34a; background: #f0fdf4 !important; }
     tr.row-completed  { border-left: 3px solid #059669; background: #dcfce7 !important; }
     tr.row-cancelled  { border-left: 3px solid #dc2626; background: #fff5f5 !important; }
@@ -378,12 +336,12 @@
       /* Covers the row's coloured left edge, so text scrolling under the pinned columns never peeks out. */
       td.col-check::before { content: ''; position: absolute; top: 0; bottom: 0; left: -8px; width: 8px; background: inherit; }
       /* The row's status stripe, drawn on the pinned cell so it stays visible. */
-      tr.row-processing td.col-check { box-shadow: inset 3px 0 0 #7c3aed; }
+      tr.row-processing td.col-check { box-shadow: inset 3px 0 0 #2563eb; }
       tr.row-confirmed td.col-check { box-shadow: inset 3px 0 0 #16a34a; }
       tr.row-completed td.col-check { box-shadow: inset 3px 0 0 #059669; }
       tr.row-cancelled td.col-check { box-shadow: inset 3px 0 0 #dc2626; }
       tr.row-trash td.col-check { box-shadow: inset 3px 0 0 #94a3b8; }
-      thead th.col-sticky { z-index: 2; background: #6d28d9; }
+      thead th.col-sticky { z-index: 2; background: #eef3f0; }
       thead th.col-sticky:first-child, td.col-check { left: 0; }
       thead th.col-sticky + th.col-sticky, td.col-no { left: 46px; box-shadow: inset -1px 0 0 var(--g100); }
       thead th:first-child, td.col-check { width: 46px; min-width: 46px; max-width: 46px; box-sizing: border-box; }
@@ -417,7 +375,7 @@
       display: inline-flex; align-items: center; gap: 5px; max-width: 150px;
       border-radius: 999px; padding: 4px 8px; font-size: 10.5px;
       font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-      background: #eef2ff; color: #4338ca; border: 1px solid #c7d2fe;
+      background: #eff8f2; color: #085a31; border: 1px solid #bfe0cb;
     }
     .source-badge.source-incomplete { background:#fff7ed; color:#c2410c; border-color:#fed7aa; }
     .source-badge.source-admin { background:#f1f5f9; color:#475569; border-color:#cbd5e1; }
@@ -438,11 +396,11 @@
     .zone-line { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
     .zone-chip, .zone-flag { display: inline-flex; align-items: center; padding: 1px 7px; border-radius: 999px; font-size: 10.5px; font-weight: 700; line-height: 1.6; white-space: nowrap; }
     .zone-chip.zone-in { background: #e6f1fd; color: #1d63c9; }
-    .zone-chip.zone-out { background: #f1ecfd; color: #5b21b6; }
+    .zone-chip.zone-out { background: #e3edfd; color: #1d4ed8; }
     .zone-flag { background: #fdecec; color: #b91c1c; }
     .zone-chip.zone-ask { background: #fef3c7; color: #92400e; }
     .ai-zone { margin-top: 6px; font-size: 12.5px; line-height: 1.5; color: #475569; }
-    .ai-zone button { border: 0; padding: 0; background: none; color: #5b21b6; font: inherit; font-weight: 700; text-decoration: underline; cursor: pointer; }
+    .ai-zone button { border: 0; padding: 0; background: none; color: #085a31; font: inherit; font-weight: 700; text-decoration: underline; cursor: pointer; }
     a.wa-badge[href]:hover { filter: brightness(0.94); }
     .wa-badge.is-sent { background: #f1f3f2; color: #5b6b62; }
     .wa-badge.is-read { background: #e6f1fd; color: #1d63c9; }
@@ -450,7 +408,35 @@
     .repeat-badge {
       display: inline-block; padding: 1px 6px; border-radius: 20px;
       font-size: 10px; font-weight: 800; color: #fff; margin-left: 4px;
-      vertical-align: middle;
+      vertical-align: middle; border: 0; font-family: inherit; line-height: 1.7;
+      cursor: pointer; position: relative;
+    }
+    .repeat-badge::after { content: ''; position: absolute; inset: -9px -10px -7px -4px; }
+    .repeat-badge:hover { box-shadow: 0 0 0 3px rgba(12,116,64,.16); }
+    .repeat-badge:focus-visible { outline: 2px solid #0c7440; outline-offset: 2px; }
+
+    /* A customer's orders, opened from the repeat badge */
+    #customerOrdersModal .modal-box { max-width: 620px; }
+    .co-sum { display: flex; flex-wrap: wrap; gap: 6px; padding: 14px 24px 0; }
+    .co-sum span { padding: 3px 11px; border-radius: 20px; background: var(--g100); color: var(--g700); font-size: 12.5px; font-weight: 600; }
+    .co-list { list-style: none; margin: 0; padding: 4px 24px 16px; }
+    .co-order { padding: 14px 0; border-bottom: 1px solid var(--g100); }
+    .co-order:last-child { border-bottom: 0; }
+    .co-top { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 9px; font-size: 13.5px; }
+    .co-top b { color: var(--g900); }
+    .co-top time { color: var(--g500); font-size: 12.5px; }
+    .co-top .co-total { margin-left: auto; font-weight: 800; color: var(--p); }
+    .co-here { padding: 1px 9px; border-radius: 20px; background: #e2f3e8; color: #085a31; font-size: 11.5px; font-weight: 700; }
+    .co-items { margin: 7px 0 0; padding: 0; list-style: none; color: var(--g700); font-size: 13.5px; line-height: 1.55; }
+    .co-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 7px; color: var(--g500); font-size: 12.5px; }
+    .co-foot button, .co-message button { border: 1px solid var(--g200); border-radius: 8px; padding: 6px 12px; background: #fff; color: var(--p); font: inherit; font-weight: 700; cursor: pointer; }
+    .co-foot button:hover, .co-message button:hover { border-color: var(--p); }
+    .co-message { padding: 36px 24px; text-align: center; color: var(--g500); font-size: 13.5px; line-height: 1.6; }
+    .co-message button { margin-top: 12px; }
+    @media(max-width:768px) {
+      .co-sum { padding: 12px 16px 0; }
+      .co-list { padding: 2px 16px 12px; }
+      .co-foot button { min-height: 40px; }
     }
     .date-cell { font-size: 11.5px; line-height: 1.5; white-space: nowrap; }
     .date-cell .time { color: var(--g400); font-size: 11px; }
@@ -466,7 +452,7 @@
     .badge-paid      { background: #d1fae5; color: #065f46; }
     .badge-cod       { background: #dbeafe; color: #1e40af; }
     .badge-pending   { background: #fef3c7; color: #92400e; }
-    .badge-processing{ background: #ede9fe; color: #5b21b6; }
+    .badge-processing{ background: #e3edfd; color: #1d4ed8; }
     .badge-confirm   { background: #d1fae5; color: #065f46; }
     .badge-delivered  { background: #d1fae5; color: #065f46; }
     .badge-cancel    { background: #fee2e2; color: #991b1b; }
@@ -475,26 +461,30 @@
     .badge-refund    { background: #fce7f3; color: #9d174d; }
 
     /* Status tab bar */
-    .status-tabs { display: flex; gap: 0; border-bottom: 2px solid var(--g100); margin-bottom: 14px; flex-wrap: wrap; background: #fff; border-radius: 10px 10px 0 0; padding: 0 4px; }
-    .status-tab { padding: 10px 14px; font-size: 13px; font-weight: 600; color: var(--g400); cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -2px; transition: color .15s,border-color .15s; white-space: nowrap; user-select: none; }
+    .status-tabs { display: flex; gap: 0; border-bottom: 2px solid var(--g100); margin-bottom: 14px; background: #fff; border-radius: 10px 10px 0 0; padding: 0 4px; }
+    .status-tab { flex: none; padding: 10px 14px; font-size: 13px; font-weight: 600; color: var(--g400); cursor: pointer; border-bottom: 2px solid transparent; transition: color .15s,border-color .15s; white-space: nowrap; user-select: none; }
     .status-tab:hover { color: var(--p); }
     .status-tab.active { color: var(--p); border-bottom-color: var(--p); }
     .status-tab .tab-count { font-size: 11px; font-weight: 700; background: var(--g100); color: var(--g500); border-radius: 10px; padding: 1px 7px; margin-left: 5px; transition: background .15s,color .15s; }
     .status-tab.active .tab-count { background: var(--p); color: #fff; }
+    @media(max-width:768px) {
+      .status-tab { padding: 10px 9px; font-size: 12.5px; }
+      .status-tab .tab-count { margin-left: 3px; padding: 1px 6px; }
+    }
     .in-review-tools {
       display: none; align-items: center; justify-content: space-between;
       gap: 12px; padding: 10px 14px; margin: -4px 0 14px;
-      background: #f5f3ff; border: 1px solid #ddd6fe; border-radius: 10px;
+      background: #eff8f2; border: 1px solid #bfe0cb; border-radius: 10px;
     }
     .in-review-tools.show { display: flex; }
-    .in-review-tools-copy { font-size: 11.5px; color: #5b21b6; font-weight: 600; }
+    .in-review-tools-copy { font-size: 11.5px; color: #1d4ed8; font-weight: 600; }
     .in-review-tools-actions { display: flex; gap: 8px; flex-wrap: wrap; }
     .btn-label-print {
-      border: 1px solid #c4b5fd; background: #fff; color: #5b21b6;
+      border: 1px solid #9fd0b1; background: #fff; color: #085a31;
       border-radius: 7px; padding: 6px 11px; font-size: 11px;
       font-weight: 800; cursor: pointer; white-space: nowrap; font-family: inherit;
     }
-    .btn-label-print.primary { background: #6d28d9; border-color: #6d28d9; color: #fff; }
+    .btn-label-print.primary { background: #0c7440; border-color: #0c7440; color: #fff; }
     .btn-label-print:hover { filter: brightness(.97); }
     @media(max-width:680px) {
       .in-review-tools { align-items: flex-start; flex-direction: column; }
@@ -520,7 +510,7 @@
     }
     .courier-status-delivered { background: #d1fae5; color: #065f46; }
     .courier-status-pending { background: #fef3c7; color: #92400e; }
-    .courier-status-review { background: #ede9fe; color: #5b21b6; }
+    .courier-status-review { background: #e3edfd; color: #1d4ed8; }
     .courier-status-partial { background: #ffedd5; color: #9a3412; }
     .courier-status-cancelled { background: #fee2e2; color: #991b1b; }
     .courier-status-hold { background: #cffafe; color: #0e7490; }
@@ -585,15 +575,15 @@
     .an-list.is-collapsed .an-text { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; white-space: normal; cursor: pointer; }
     .an-item + .an-item .an-text { color: #334155; background: #f8fafc; }
     .an-meta { margin-top: 1px; padding: 0 2px; font-size: 10.5px; line-height: 1.3; color: #64748b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .an-meta strong { color: #5b21b6; font-weight: 700; }
-    .an-more, .admin-note-cell .btn-add-note.is-inline { padding: 0 2px; border: none; border-radius: 0; background: none; font-size: 11px; font-weight: 600; line-height: 1.6; color: #6366f1; cursor: pointer; }
+    .an-meta strong { color: #085a31; font-weight: 700; }
+    .an-more, .admin-note-cell .btn-add-note.is-inline { padding: 0 2px; border: none; border-radius: 0; background: none; font-size: 11px; font-weight: 600; line-height: 1.6; color: #0c7440; cursor: pointer; }
     .an-more:hover, .admin-note-cell .btn-add-note.is-inline:hover { background: none; text-decoration: underline; }
-    .btn-add-note { font-size: 11px; color: #6366f1; background: none; border: 1px dashed #a5b4fc; border-radius: 5px; padding: 3px 8px; cursor: pointer; }
-    .btn-add-note:hover { background: #eef2ff; }
-    .admin-note-input { width: 100%; font-size: 12px; border: 1px solid #a5b4fc; border-radius: 5px; padding: 5px 7px; resize: vertical; font-family: inherit; outline: none; box-sizing: border-box; }
-    .admin-note-input:focus { border-color: #6366f1; box-shadow: 0 0 0 2px #eef2ff; }
-    .btn-note-save { margin-top: 4px; margin-right: 4px; font-size: 11px; background: #6366f1; color: #fff; border: none; border-radius: 5px; padding: 3px 10px; cursor: pointer; }
-    .btn-note-save:hover { background: #4f46e5; }
+    .btn-add-note { font-size: 11px; color: #0c7440; background: none; border: 1px dashed #9fd0b1; border-radius: 5px; padding: 3px 8px; cursor: pointer; }
+    .btn-add-note:hover { background: #eff8f2; }
+    .admin-note-input { width: 100%; font-size: 12px; border: 1px solid #9fd0b1; border-radius: 5px; padding: 5px 7px; resize: vertical; font-family: inherit; outline: none; box-sizing: border-box; }
+    .admin-note-input:focus { border-color: #0c7440; box-shadow: 0 0 0 2px #eff8f2; }
+    .btn-note-save { margin-top: 4px; margin-right: 4px; font-size: 11px; background: #0c7440; color: #fff; border: none; border-radius: 5px; padding: 3px 10px; cursor: pointer; }
+    .btn-note-save:hover { background: #085a31; }
     .btn-note-cancel { margin-top: 4px; font-size: 11px; background: none; color: #64748b; border: 1px solid #e2e8f0; border-radius: 5px; padding: 3px 8px; cursor: pointer; }
     .fraud-chip {
       display: inline-flex; align-items: center; padding: 3px 8px;
@@ -604,11 +594,11 @@
     .fraud-chip.mid  { background: #fef3c7; color: #92400e; }
     .fraud-chip.high { background: #fee2e2; color: #991b1b; }
     .btn-fraud {
-      border: 1px solid #c4b5fd; background: #f5f3ff; color: #5b21b6;
+      border: 1px solid #9fd0b1; background: #eff8f2; color: #085a31;
       border-radius: 6px; padding: 3px 8px; font-size: 10px; font-weight: 700;
       cursor: pointer; white-space: nowrap; font-family: inherit; transition: background .15s;
     }
-    .btn-fraud:hover { background: #ede9fe; }
+    .btn-fraud:hover { background: #e2f3e8; }
     .btn-fraud.loading { opacity: .5; cursor: wait; }
 
     /* Action buttons */
@@ -618,12 +608,12 @@
       font-size: 11px; font-weight: 700; cursor: pointer; white-space: nowrap;
       transition: all .15s; font-family: inherit;
     }
-    .btn-invoice { background: #ede9fe; color: #5b21b6; }
-    .btn-invoice:hover { background: #ddd6fe; }
+    .btn-invoice { background: #e2f3e8; color: #085a31; }
+    .btn-invoice:hover { background: #bfe0cb; }
     .btn-view { background: #dbeafe; color: #1d4ed8; }
     .btn-view:hover { background: #bfdbfe; }
-    .btn-edit { background: #ede9fe; color: #6d28d9; }
-    .btn-edit:hover { background: #ddd6fe; }
+    .btn-edit { background: #e2f3e8; color: #0c7440; }
+    .btn-edit:hover { background: #bfe0cb; }
     .btn-whatsapp { background: #dcfce7; color: #15803d; }
     .btn-whatsapp:hover { background: #bbf7d0; }
     .btn-delete { background: #fee2e2; color: #b91c1c; padding: 5px 9px; }
@@ -802,11 +792,11 @@
     .btn-ai-cancel:hover { background: #e2e8f0; }
     .btn-ai-create {
       display: flex; align-items: center; gap: 8px;
-      background: #7c3aed; color: #fff; border: none; border-radius: 100px;
+      background: #0c7440; color: #fff; border: none; border-radius: 100px;
       padding: 11px 22px; font-size: 14px; font-weight: 700; cursor: pointer;
       transition: background .15s; font-family: inherit;
     }
-    .btn-ai-create:hover { background: #5b21b6; }
+    .btn-ai-create:hover { background: #085a31; }
     .btn-ai-create:disabled { background: #94a3b8; cursor: not-allowed; }
     .btn-ai-back {
       background: #f1f5f9; color: #64748b; border: none; border-radius: 100px;
@@ -817,10 +807,10 @@
     .ai-topbar-btn {
       display: flex; align-items: center; gap: 6px;
       padding: 8px 14px; border-radius: 100px; font-size: 12px; font-weight: 700;
-      border: 1px solid rgba(255,255,255,.25); cursor: pointer; transition: all .15s;
-      color: #fff; background: rgba(16,185,129,.3); white-space: nowrap;
+      border: 1px solid #0c7440; cursor: pointer; transition: all .15s;
+      color: #fff; background: #0c7440; white-space: nowrap;
     }
-    .ai-topbar-btn:hover { background: rgba(16,185,129,.5); }
+    .ai-topbar-btn:hover { background: #085a31; }
 
     /* ── Modal ── */
     .modal-overlay {
@@ -877,7 +867,7 @@
     .mic-val a:hover { text-decoration: underline; }
 
     .modal-fraud-row {
-      padding: 12px 20px; background: #fafbff;
+      padding: 12px 20px; background: #fafcfb;
       border-bottom: 1px solid var(--g100);
       display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
     }
@@ -893,11 +883,11 @@
     .mfr-ratio.bad  { color: #dc2626; }
     .mfr-btn { margin-left: auto; }
     .btn-fraud-modal {
-      border: 1px solid #c4b5fd; background: #f5f3ff; color: #5b21b6;
+      border: 1px solid #9fd0b1; background: #eff8f2; color: #085a31;
       border-radius: 8px; padding: 6px 14px; font-size: 12px; font-weight: 700;
       cursor: pointer; font-family: inherit; transition: background .15s;
     }
-    .btn-fraud-modal:hover { background: #ede9fe; }
+    .btn-fraud-modal:hover { background: #e2f3e8; }
 
     .modal-section-title {
       font-size: 10.5px; font-weight: 700; text-transform: uppercase;
@@ -930,12 +920,12 @@
     .mt-item.grand span { color: var(--p); font-size: 16px; }
     .footer-actions { display: flex; gap: 8px; flex-shrink: 0; }
     .btn-m-invoice {
-      background: #ede9fe; color: #5b21b6; border: none; border-radius: 10px;
+      background: #e2f3e8; color: #085a31; border: none; border-radius: 10px;
       padding: 9px 16px; font-size: 13px; font-weight: 700; cursor: pointer;
       display: flex; align-items: center; gap: 6px; text-decoration: none;
       transition: background .15s; font-family: inherit;
     }
-    .btn-m-invoice:hover { background: #ddd6fe; }
+    .btn-m-invoice:hover { background: #bfe0cb; }
     .btn-m-courier {
       background: #0891b2; color: #fff; border: none; border-radius: 10px;
       padding: 9px 16px; font-size: 13px; font-weight: 700; cursor: pointer;
@@ -944,11 +934,11 @@
     }
     .btn-m-courier:hover { background: #0e7490; }
     .btn-m-close {
-      background: #13111e; color: #fff; border: none; border-radius: 10px;
+      background: #14231b; color: #fff; border: none; border-radius: 10px;
       padding: 9px 20px; font-size: 13px; font-weight: 700; cursor: pointer;
       transition: background .15s; font-family: inherit;
     }
-    .btn-m-close:hover { background: #2d2b42; }
+    .btn-m-close:hover { background: #22362b; }
 
     /* ── Login ── */
     #login-overlay {
@@ -965,9 +955,9 @@
     }
     .login-logo {
       width: 58px; height: 58px;
-      background: linear-gradient(135deg, var(--p), #4f46e5);
+      background: linear-gradient(135deg, var(--p), #085a31);
       border-radius: 16px; display: flex; align-items: center; justify-content: center;
-      margin: 0 auto 22px; font-size: 26px; box-shadow: 0 8px 24px rgba(124,58,237,.5);
+      margin: 0 auto 22px; font-size: 26px; box-shadow: 0 8px 24px rgba(12, 116, 64,.5);
     }
     .login-title { font-size: 24px; font-weight: 900; color: #f1f5f9; margin-bottom: 6px; letter-spacing: -.02em; }
     .login-sub { font-size: 13px; color: #64748b; margin-bottom: 30px; }
@@ -980,16 +970,16 @@
       color: #f1f5f9; font-size: 14px; outline: none; transition: border-color .15s;
       font-family: inherit;
     }
-    .login-field input:focus { border-color: var(--p); box-shadow: 0 0 0 3px rgba(124,58,237,.2); }
+    .login-field input:focus { border-color: var(--p); box-shadow: 0 0 0 3px rgba(12, 116, 64,.2); }
     .pw-toggle {
       position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
       background: none; border: none; color: #64748b; cursor: pointer; font-size: 14px;
     }
     .login-btn {
       width: 100%; padding: 13px; border: none; border-radius: 10px; margin-top: 8px;
-      background: linear-gradient(135deg, var(--p), #4f46e5);
+      background: linear-gradient(135deg, var(--p), #085a31);
       color: #fff; font-size: 15px; font-weight: 800; cursor: pointer;
-      transition: opacity .15s; box-shadow: 0 4px 16px rgba(124,58,237,.4);
+      transition: opacity .15s; box-shadow: 0 4px 16px rgba(12, 116, 64,.4);
       font-family: inherit; letter-spacing: -.01em;
     }
     .login-btn:hover { opacity: .9; }
@@ -1086,45 +1076,6 @@
       #productsModal .footer-actions > * { font-size: 11.5px; }
     }
 
-    /* ── Sidebar Analytics Widget ── */
-    .snap-widget {
-      margin: 12px 14px 0;
-      background: rgba(255,255,255,.05);
-      border: 1px solid rgba(255,255,255,.09);
-      border-radius: 12px;
-      overflow: hidden;
-    }
-    .snap-header {
-      display: flex; align-items: center; justify-content: space-between;
-      padding: 10px 14px 10px;
-      cursor: pointer;
-      user-select: none;
-    }
-    .snap-title {
-      font-size: 9.5px; font-weight: 700; letter-spacing: .1em;
-      text-transform: uppercase; color: #475569;
-    }
-    .snap-toggle { color: #475569; font-size: 10px; transition: transform .2s; }
-    .snap-toggle.open { transform: rotate(180deg); }
-    .snap-body { padding: 0 14px 12px; }
-    .snap-row {
-      display: flex; justify-content: space-between; align-items: center;
-      padding: 6px 0; border-bottom: 1px solid rgba(255,255,255,.05);
-    }
-    .snap-row:last-child { border-bottom: none; }
-    .snap-label { font-size: 11px; color: #64748b; font-weight: 500; display: flex; align-items: center; gap: 6px; }
-    .snap-label i { width: 12px; text-align: center; }
-    .snap-val { font-size: 12px; font-weight: 700; color: #e2e8f0; }
-    .snap-val.profit-pos { color: #34d399; }
-    .snap-val.profit-neg { color: #f87171; }
-    .snap-loading { text-align: center; padding: 10px 0; color: #475569; font-size: 11px; }
-    .snap-link {
-      display: block; text-align: center; margin-top: 10px;
-      font-size: 11px; font-weight: 700; color: #7c3aed;
-      text-decoration: none; opacity: .8; transition: opacity .15s;
-    }
-    .snap-link:hover { opacity: 1; }
-    .snap-divider { border: none; border-top: 1px solid rgba(255,255,255,.06); margin: 0; }
     body.salesman-mode [data-salesman-hidden],
     body.salesman-mode .money-stat { display: none !important; }
     body.salesman-mode .stats-row { grid-template-columns: repeat(2,1fr); }
@@ -1158,7 +1109,7 @@
     .insights-phone { color: var(--blue); text-decoration: none; font-weight: 700; }
     .insights-count { font-size: 15px; font-weight: 900; color: var(--p); }
     .bundle-books { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-weight: 700; color: var(--g800); }
-    .bundle-book { background: #f3f0ff; border: 1px solid #ddd6fe; border-radius: 7px; padding: 5px 8px; }
+    .bundle-book { background: #eff8f2; border: 1px solid #bfe0cb; border-radius: 7px; padding: 5px 8px; }
     .bundle-plus { color: var(--p); flex: 0 0 auto; font-weight: 900; }
     .bundle-rank { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 50%; background: var(--p); color: #fff; font-weight: 900; }
     .bundle-hot { color: #b45309; background: #fef3c7; border-radius: 999px; padding: 4px 8px; font-size: 10px; font-weight: 800; white-space: nowrap; }
@@ -1170,7 +1121,7 @@
     .bundle-builder-grid > * { min-width: 0; }
     .bundle-search-wrap { position: relative; }
     .bundle-search { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border: 1.5px solid var(--g200); border-radius: 10px; }
-    .bundle-search:focus-within { border-color: var(--p); box-shadow: 0 0 0 3px rgba(124,58,237,.1); }
+    .bundle-search:focus-within { border-color: var(--p); box-shadow: 0 0 0 3px rgba(12, 116, 64,.1); }
     .bundle-search input { width: 100%; border: 0; outline: 0; background: none; color: var(--g900); font: inherit; }
     .bundle-search-results { position: absolute; z-index: 20; top: calc(100% + 5px); left: 0; right: 0; display: none; max-height: 260px; overflow-y: auto; border: 1px solid var(--g200); border-radius: 10px; background: #fff; box-shadow: 0 14px 35px rgba(15,23,42,.16); }
     .bundle-search-result { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; padding: 10px 12px; border: 0; border-bottom: 1px solid var(--g100); background: #fff; text-align: left; cursor: pointer; }
@@ -1180,7 +1131,7 @@
     .bundle-selected table { min-width: 620px; }
     .bundle-qty { width: 58px; padding: 6px; border: 1px solid var(--g200); border-radius: 7px; text-align: center; }
     .bundle-remove { border: 0; background: #fee2e2; color: #b91c1c; border-radius: 7px; padding: 7px 9px; cursor: pointer; }
-    .bundle-calc { padding: 15px; border: 1px solid #ddd6fe; border-radius: 12px; background: #faf9ff; }
+    .bundle-calc { padding: 15px; border: 1px solid #bfe0cb; border-radius: 12px; background: #fafcfb; }
     .bundle-calc-fields { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; }
     .bundle-calc-field label { display: block; margin-bottom: 5px; color: var(--g600); font-size: 10px; font-weight: 800; text-transform: uppercase; }
     .bundle-calc-field input { box-sizing: border-box; min-width: 0; width: 100%; padding: 9px 10px; border: 1px solid var(--g200); border-radius: 8px; font: inherit; }
@@ -1237,7 +1188,7 @@
       min-width: 0; width: 100%; height: 36px; border: none; outline: none; background: #fff;
       color: var(--g700); font-family: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer;
     }
-    .stock-publisher-filter:focus-within { border-color: var(--p); box-shadow: 0 0 0 3px rgba(124,58,237,.1); }
+    .stock-publisher-filter:focus-within { border-color: var(--p); box-shadow: 0 0 0 3px rgba(12, 116, 64,.1); }
     .stock-low-toggle {
       display: flex; align-items: center; gap: 7px; background: #fff;
       border: 1.5px solid var(--g200); border-radius: 10px; padding: 8px 13px;
@@ -1344,13 +1295,13 @@
     .stock-step-btn:first-child { border-radius: 9px 0 0 9px; }
     .stock-step-btn:last-child { border-radius: 0 9px 9px 0; }
     .stock-step-btn:hover { background: var(--p-light); border-color: var(--p); color: var(--p-dark); }
-    .stock-step-btn:focus-visible, .stock-action:focus-visible { outline: 3px solid rgba(124,58,237,.2); outline-offset: 2px; }
+    .stock-step-btn:focus-visible, .stock-action:focus-visible { outline: 3px solid rgba(12, 116, 64,.2); outline-offset: 2px; }
     .stock-input {
       width: 80px; border: 1.5px solid var(--g200); border-radius: 8px;
       padding: 6px 9px; font-size: 13px; font-weight: 600; color: #1e293b;
       outline: none; font-family: inherit; text-align: center;
     }
-    .stock-input:focus { border-color: var(--p); box-shadow: 0 0 0 3px rgba(124,58,237,.1); }
+    .stock-input:focus { border-color: var(--p); box-shadow: 0 0 0 3px rgba(12, 116, 64,.1); }
     .stock-stepper .stock-input {
       width: 100%; height: 38px; border-left: none; border-right: none; border-radius: 0;
       font-size: 15px; font-weight: 800; box-shadow: none;
@@ -1377,7 +1328,7 @@
       transition: background .15s, border-color .15s, color .15s;
     }
     .stock-action:hover { background: var(--g50); border-color: var(--g300); color: var(--g900); }
-    .stock-action.primary { color: var(--p-dark); border-color: #ddd6fe; background: #f5f3ff; }
+    .stock-action.primary { color: var(--p-dark); border-color: #bfe0cb; background: #eff8f2; }
     .stock-save-state { margin-left: auto; display: inline-flex; align-items: center; gap: 5px; color: var(--g400); font-size: 10.5px; font-weight: 700; white-space: nowrap; }
     .stock-save-state.saving { color: var(--p); }
     .stock-save-state.saved { color: var(--green); }
@@ -1480,21 +1431,32 @@
     }
     .kpi-strip .stat-card {
       background: #fff !important; color: var(--g900);
-      border-radius: 0; box-shadow: none; padding: 12px 16px; gap: 12px;
+      border-radius: 0; box-shadow: none; padding: 8px 14px; gap: 10px;
     }
     .kpi-strip .stat-card:hover { transform: none; box-shadow: none; }
     .kpi-strip .stat-card::before, .kpi-strip .stat-card::after { display: none; }
-    .kpi-strip .stat-icon { width: 34px; height: 34px; border-radius: 9px; font-size: 14px; background: var(--g100); color: var(--g500); }
+    .kpi-strip .stat-icon { width: 28px; height: 28px; border-radius: 8px; font-size: 12px; background: var(--g100); color: var(--g500); }
     .kpi-strip .c1 .stat-icon { background: #eff6ff; color: #2563eb; }
     .kpi-strip .c2 .stat-icon { background: #fff7ed; color: #c2410c; }
     .kpi-strip .c3 .stat-icon { background: #ecfdf5; color: #047857; }
-    .kpi-strip .c4 .stat-icon { background: #f5f3ff; color: #6d28d9; }
+    .kpi-strip .c4 .stat-icon { background: #eff8f2; color: #0c7440; }
     .kpi-strip #convertedOrdersCard .stat-icon { background: #ecfeff; color: #0e7490; }
     .kpi-strip #convertedAmountCard .stat-icon { background: #f0fdfa; color: #0f766e; }
-    .kpi-strip #allConvertedOrdersCard .stat-icon { background: #eef2ff; color: #4338ca; }
+    .kpi-strip #allConvertedOrdersCard .stat-icon { background: #eff8f2; color: #085a31; }
     .kpi-strip #allConvertedAmountCard .stat-icon { background: #fdf2f8; color: #be185d; }
     .kpi-strip .stat-info label { font-size: 11.5px; font-weight: 600; text-transform: none; letter-spacing: 0; opacity: 1; color: var(--g500); }
-    .kpi-strip .stat-info .val { font-size: 21px; font-weight: 800; margin-top: 1px; letter-spacing: -.01em; color: var(--g900); font-variant-numeric: tabular-nums; }
+    .kpi-strip .stat-info .val { font-size: 17px; font-weight: 800; margin-top: 0; line-height: 1.25; letter-spacing: -.01em; color: var(--g900); font-variant-numeric: tabular-nums; }
+    @media(max-width:768px) {
+      /* Name and number on one line. */
+      .kpi-strip .stat-card { padding: 7px 10px; gap: 8px; }
+      .kpi-strip .stat-icon { width: 24px; height: 24px; font-size: 11px; }
+      .kpi-strip .stat-info { flex: 1; min-width: 0; display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+      .kpi-strip .stat-info label { margin: 0; line-height: 1.2; }
+      .kpi-strip .stat-info .val { font-size: 15px; white-space: nowrap; }
+    }
+    @media(max-width:430px) {
+      .kpi-strip .stat-icon { display: none; }
+    }
     @media(min-width:769px) {
       .date-row { gap: 8px; margin-bottom: 12px; align-items: center; }
       .date-box {
@@ -1520,7 +1482,7 @@
 <!-- Login -->
 <div id="login-overlay">
   <div class="login-box">
-    <div class="login-logo">🛒</div>
+    <div class="login-logo"><img src="/api/storefront-assets/amol-mark.v1.webp" alt="" width="92" height="60"></div>
     <div class="login-title">Admin Login</div>
     <div class="login-sub">Sign in to manage orders</div>
     <div class="login-field">
@@ -1543,87 +1505,9 @@
   </div>
 </div>
 
-<!-- Sidebar mobile overlay -->
-<div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebar()"></div>
 
 <div class="layout">
-  <!-- Sidebar -->
-  <aside class="sidebar" id="sidebar">
-    <div class="sidebar-logo">
-      <div class="sidebar-logo-icon">📚</div>
-      <div>
-        <span>Amolbooks</span>
-        <small>Order Management</small>
-      </div>
-    </div>
-    <nav class="sidebar-nav">
-      <div class="nav-label">Sales</div>
-      <a href="https://adminsub.amolbooks.com/dashboard" class="nav-item">
-        <i class="fas fa-list-ul"></i> Orders (Angular)
-      </a>
-      <a href="custom-orders.html" class="nav-item" id="navOrders">
-        <i class="fas fa-sliders-h"></i> Amolbooks Orders
-      </a>
-      <a href="custom-orders.html?view=incomplete" class="nav-item nav-subitem" id="navIncompleteOrders">
-        <i class="fas fa-clock"></i> Incomplete Order
-      </a>
-      <a href="import-woo-orders.html" class="nav-item" data-salesman-hidden>
-        <i class="fas fa-file-import"></i> Import WooCommerce
-      </a>
-      <div class="nav-label" style="margin-top:8px">Inventory</div>
-      <a href="custom-orders.html?view=stock" class="nav-item" id="navStock">
-        <i class="fas fa-boxes-stacked"></i> Stock Management
-      </a>
-      <div class="nav-label" style="margin-top:8px" data-salesman-hidden>Analytics</div>
-      <a href="custom-orders.html?view=insights" class="nav-item" id="navInsights" data-salesman-hidden>
-        <i class="fas fa-users"></i> Customer &amp; Bundle Insights
-      </a>
-      <a href="profit-dashboard.html" class="nav-item" data-salesman-hidden>
-        <i class="fas fa-chart-line"></i> Profit Dashboard
-      </a>
-      <div class="nav-label" style="margin-top:8px" data-salesman-hidden>Navigation</div>
-      <a href="https://adminsub.amolbooks.com/dashboard" class="nav-item" data-salesman-hidden>
-        <i class="fas fa-arrow-left"></i> Back to Admin
-      </a>
-    </nav>
-
-    <!-- Analytics Snapshot Widget -->
-    <hr class="snap-divider" data-salesman-hidden>
-    <div class="snap-widget" data-salesman-hidden>
-      <div class="snap-header" onclick="toggleSnap()">
-        <span class="snap-title"><i class="fas fa-chart-bar" style="margin-right:5px;color:#7c3aed"></i>Today's Snapshot</span>
-        <i class="fas fa-chevron-down snap-toggle" id="snapToggle"></i>
-      </div>
-      <div class="snap-body" id="snapBody">
-        <div class="snap-loading" id="snapLoading"><i class="fas fa-circle-notch fa-spin"></i> Loading…</div>
-        <div id="snapData" style="display:none">
-          <div class="snap-row">
-            <span class="snap-label"><i class="fas fa-coins" style="color:#f59e0b"></i> Revenue</span>
-            <span class="snap-val" id="snap-revenue">—</span>
-          </div>
-          <div class="snap-row">
-            <span class="snap-label"><i class="fab fa-facebook" style="color:#1877f2"></i> Ad Spend</span>
-            <span class="snap-val" id="snap-adspend">—</span>
-          </div>
-          <div class="snap-row">
-            <span class="snap-label"><i class="fas fa-chart-line" style="color:#34d399"></i> Profit</span>
-            <span class="snap-val" id="snap-profit">—</span>
-          </div>
-          <div class="snap-row">
-            <span class="snap-label"><i class="fas fa-shopping-bag" style="color:#a78bfa"></i> Orders</span>
-            <span class="snap-val" id="snap-orders">—</span>
-          </div>
-        </div>
-        <a href="profit-dashboard.html" class="snap-link">View Full Analytics →</a>
-      </div>
-    </div>
-
-    <div class="sidebar-footer" data-salesman-hidden>
-      <a href="https://adminsub.amolbooks.com/dashboard">
-        <i class="fas fa-home"></i> Return to Dashboard
-      </a>
-    </div>
-  </aside>
+  <!-- AB_ADMIN_SIDEBAR -->
 
   <!-- Main -->
   <div class="main">
@@ -1631,6 +1515,7 @@
     <div class="topbar">
       <button class="hamburger" onclick="openSidebar()"><i class="fas fa-bars"></i></button>
       <div class="topbar-title"><i class="fas fa-shopping-cart"></i><span id="pageTitle">Order List</span></div>
+      <span class="live-state" id="liveState" role="status"><i></i>Live</span>
       <div class="topbar-spacer"></div>
       <div class="search-wrap">
         <i class="fas fa-search"></i>
@@ -1652,6 +1537,8 @@
         <i class="fas fa-sign-out-alt"></i><span class="btn-label"> Logout</span>
       </button>
     </div>
+
+    <button type="button" class="live-waiting" id="liveWaiting" onclick="showLiveOrders()" hidden></button>
 
     <!-- Content -->
     <div class="content">
@@ -1896,7 +1783,7 @@
           <div class="stat-icon"><i class="fas fa-hand-holding-dollar"></i></div>
           <div class="stat-info"><label>Today Conv. Amount</label><div class="val" id="convertedAmount">—</div></div>
         </div>
-        <div class="stat-card incomplete-only" id="allConvertedOrdersCard" style="display:none;background:linear-gradient(135deg,#4f46e5,#3730a3)">
+        <div class="stat-card incomplete-only" id="allConvertedOrdersCard" style="display:none;background:linear-gradient(135deg,#085a31,#085a31)">
           <div class="stat-icon"><i class="fas fa-clipboard-check"></i></div>
           <div class="stat-info"><label>All Converted</label><div class="val" id="allConvertedOrders">—</div></div>
         </div>
@@ -1907,7 +1794,7 @@
       </div>
 
       <!-- Status Tabs -->
-      <div class="status-tabs" id="statusTabs">
+      <div class="status-tabs one-row" id="statusTabs">
         <div class="status-tab active" id="tab-all" onclick="setStatusTab('all')">All <span class="tab-count" id="tabCount-all">—</span></div>
         <div class="status-tab" id="tab-in_review" onclick="setStatusTab('in_review')">In Review <span class="tab-count" id="tabCount-in_review">—</span></div>
         <div class="status-tab" id="tab-processing" onclick="setStatusTab('processing')">Processing <span class="tab-count" id="tabCount-processing">—</span></div>
@@ -1926,7 +1813,7 @@
       </div>
 
       <!-- Filter Bar -->
-      <div class="filter-bar">
+      <div class="filter-bar one-row">
         <div class="dd-wrap">
           <button class="filter-btn" id="paymentStatusBtn" onclick="toggleDropdown('paymentStatusDd')">
             <i class="fas fa-credit-card"></i> Payment Status
@@ -2149,6 +2036,21 @@
 </div>
 
 <!-- Order Modal -->
+<div class="modal-overlay" id="customerOrdersModal" role="dialog" aria-modal="true" aria-labelledby="customerOrdersTitle" onclick="if(event.target===this) closeCustomerOrders()">
+  <div class="modal-box">
+    <div class="modal-header">
+      <div>
+        <div class="modal-order-id" id="customerOrdersTitle">Orders</div>
+        <div class="modal-order-date" id="customerOrdersPhone"></div>
+      </div>
+      <div class="modal-header-right">
+        <button class="modal-close" id="customerOrdersClose" aria-label="Close" onclick="closeCustomerOrders()">&times;</button>
+      </div>
+    </div>
+    <div class="modal-body" id="customerOrdersBody"></div>
+  </div>
+</div>
+
 <div class="modal-overlay" id="productsModal" onclick="closeModal(event)">
   <div class="modal-box">
     <div class="modal-header">
@@ -2355,24 +2257,16 @@
     if (backfillBtn) backfillBtn.style.display = (canRunCourierBackfill() && !isStockView && !isIncompleteView && !isInsightsView) ? '' : 'none';
     if (isInsightsView) {
       document.body.classList.add('insights-mode');
-      var insightsNav = document.getElementById('navInsights');
-      if (insightsNav) insightsNav.classList.add('active');
       var insightsTitle = document.getElementById('pageTitle');
       if (insightsTitle) insightsTitle.textContent = 'Customer & Bundle Insights';
       return;
     }
     if (isStockView) {
       document.body.classList.add('stock-mode');
-      var stockNav = document.getElementById('navStock');
-      if (stockNav) stockNav.classList.add('active');
       var t = document.getElementById('pageTitle');
       if (t) t.textContent = 'Stock Management';
       return;
     }
-    var ordersNav = document.getElementById('navOrders');
-    var incompleteNav = document.getElementById('navIncompleteOrders');
-    if (ordersNav) ordersNav.classList.toggle('active', !isIncompleteView);
-    if (incompleteNav) incompleteNav.classList.toggle('active', isIncompleteView);
     var title = document.getElementById('pageTitle');
     if (title) title.textContent = isIncompleteView ? 'Incomplete Orders' : 'Order List';
     var search = document.getElementById('searchInput');
@@ -2395,61 +2289,14 @@
     });
   }
 
-  /* ── Sidebar Analytics Snapshot ── */
-  var snapOpen = true;
-
-  window.toggleSnap = function () {
-    snapOpen = !snapOpen;
-    document.getElementById('snapBody').style.display = snapOpen ? '' : 'none';
-    var tog = document.getElementById('snapToggle');
-    if (tog) tog.className = 'fas fa-chevron-down snap-toggle' + (snapOpen ? ' open' : '');
-  };
-
+  // The menu shows today's sales (see admin-sidebar.ts).
   function loadSnap() {
-    if (isSalesman()) return;
-    var today = new Date().toISOString().slice(0, 10);
-    var h = authHeaders ? authHeaders() : {};
-    var profitP = fetch(API + '/api/dashboard/profit-analytics?startDate=' + today + '&endDate=' + today, { headers: h })
-      .then(function (r) { return r.json(); }).catch(function () { return null; });
-    var spendP = fetch(API + '/api/meta-ads/spend?startDate=' + today + '&endDate=' + today, { headers: h })
-      .then(function (r) { return r.json(); }).catch(function () { return null; });
-
-    Promise.all([profitP, spendP]).then(function (res) {
-      var profit = res[0];
-      var spend = res[1];
-      var loading = document.getElementById('snapLoading');
-      var data = document.getElementById('snapData');
-      if (loading) loading.style.display = 'none';
-      if (data) data.style.display = '';
-
-      var revenue = (profit && profit.success && profit.data && profit.data.totals) ? (profit.data.totals.revenue || 0) : 0;
-      var orderCount = (profit && profit.success && profit.data && profit.data.totals) ? (profit.data.totals.orderCount || 0) : 0;
-      var adSpend = (spend && spend.success && spend.data) ? (spend.data.total || 0) : 0;
-      var profitVal = revenue - adSpend;
-
-      var el = document.getElementById('snap-revenue');
-      if (el) el.textContent = '৳' + revenue.toLocaleString('en-BD');
-      el = document.getElementById('snap-adspend');
-      if (el) el.textContent = adSpend > 0 ? ('৳' + adSpend.toLocaleString('en-BD')) : '—';
-      el = document.getElementById('snap-profit');
-      if (el) {
-        el.textContent = (adSpend > 0 ? ((profitVal < 0 ? '-৳' : '৳') + Math.abs(profitVal).toLocaleString('en-BD')) : '—');
-        el.className = 'snap-val' + (adSpend > 0 ? (profitVal >= 0 ? ' profit-pos' : ' profit-neg') : '');
-      }
-      el = document.getElementById('snap-orders');
-      if (el) el.textContent = orderCount;
-    });
+    if (window.AmolMenu) window.AmolMenu.snapshot(true);
   }
 
-  /* ── Sidebar mobile ── */
-  window.openSidebar = function () {
-    document.getElementById('sidebar').classList.add('open');
-    document.getElementById('sidebarOverlay').classList.add('open');
-  };
-  window.closeSidebar = function () {
-    document.getElementById('sidebar').classList.remove('open');
-    document.getElementById('sidebarOverlay').classList.remove('open');
-  };
+  /* ── Menu on phones ── */
+  window.openSidebar = function () { document.getElementById('sidebar').classList.add('open'); };
+  window.closeSidebar = function () { document.getElementById('sidebar').classList.remove('open'); };
 
   /* ── Password toggle ── */
   window.togglePw = function () {
@@ -2885,8 +2732,31 @@
     var dd = document.getElementById(id);
     var wasOpen = dd.classList.contains('open');
     closeAllDropdowns();
-    if (!wasOpen) dd.classList.add('open');
+    if (wasOpen) return;
+    dd.classList.add('open');
+    var button = document.getElementById(id.replace('Dd', 'Btn')).getBoundingClientRect();
+    dd.style.top = button.bottom + 6 + 'px';
+    dd.style.left = Math.max(8, Math.min(button.left, window.innerWidth - dd.offsetWidth - 8)) + 'px';
   };
+  window.addEventListener('scroll', closeAllDropdowns, { passive: true, capture: true });
+
+  /* ── Rows that slide sideways ── */
+  document.querySelectorAll('.one-row').forEach(function (row) {
+    function edges() {
+      row.classList.toggle('more-left', row.scrollLeft > 4);
+      row.classList.toggle('more-right', row.scrollLeft + row.clientWidth < row.scrollWidth - 4);
+    }
+    row.addEventListener('scroll', edges, { passive: true });
+    // The counts and the publication list arrive later and make the row longer.
+    if (window.ResizeObserver) {
+      var watch = new ResizeObserver(edges);
+      watch.observe(row);
+      Array.prototype.forEach.call(row.children, function (child) { watch.observe(child); });
+    }
+    edges();
+  });
+  // The menus live outside the sliding row, which would hide them.
+  document.querySelectorAll('.filter-bar .dropdown').forEach(function (dd) { document.body.appendChild(dd); });
   function closeAllDropdowns() {
     document.querySelectorAll('.dropdown').forEach(function(d){ d.classList.remove('open'); });
   }
@@ -3076,13 +2946,17 @@
   /* ── Load Orders ── */
   // options.quiet: refresh the rows in place (no loading skeleton) and keep the scroll position,
   // e.g. after an order was edited (owner, 2026-11-14: stay on the same page and position).
+  var ordersRequest = 0;
   function loadOrders(options) {
     var quiet = !!(options && options.quiet);
+    var request = ++ordersRequest; // only the newest answer may fill the table
+    var started = Date.now();
     var scrollSpots = quiet ? scrollPositions() : null;
     if (!quiet) renderSkeletons();
     var url = API + (isIncompleteView ? '/api/order/get-all-incomplete-orders' : '/api/order/get-all');
     if (state.search) url += '?q=' + encodeURIComponent(state.search);
-    fetch(url, { method: 'POST', headers: authHeaders(), body: JSON.stringify(buildRequestBody()) })
+    var asked = buildRequestBody();
+    fetch(url, { method: 'POST', headers: authHeaders(), body: JSON.stringify(asked) })
     .then(function(r){
       if (r.status === 401 || r.status === 403) {
         clearToken(); showLogin('Session expired. Please log in again.'); throw new Error('Unauthorized');
@@ -3090,7 +2964,16 @@
       return r.json();
     })
     .then(function(resp){
-      var orders = Array.isArray(resp.data) ? resp.data : [];
+      if (request !== ordersRequest) return;
+      if (resp.success === false || !Array.isArray(resp.data)) throw new Error(resp.message || 'The order list could not be read.');
+      // Someone began to work in the table while a background update was on its way: keep it as it is.
+      if (options && options.live && tableInUse()) { showWaiting(); return; }
+      listReadAt = started;
+      shownCount = latestCount();
+      document.getElementById('liveWaiting').hidden = true;
+      var orders = resp.data;
+      var known = allOrdersById;
+      var newest = allOrders.reduce(function(latest, o){ return Math.max(latest, new Date(o.createdAt || 0).getTime()); }, 0);
       var count = resp.count || 0;
       var grandTotal = (resp.calculation && resp.calculation.grandTotal) ? resp.calculation.grandTotal : orders.reduce(function(sum, o){ return sum + Number(o.grandTotal || 0); }, 0);
       state.totalCount = count; state.totalAmount = grandTotal;
@@ -3100,13 +2983,22 @@
         allOrdersById[String(o._id)] = o;
         if (o.id) allOrdersById[String(o.id)] = o;
       });
+      // With a search or filter the first card counts the shown list; otherwise the orders in processing.
+      listFiltered = !!(state.search || asked.publisherId || Object.keys(asked.filter || {}).length);
+      if (!isIncompleteView) {
+        setText('totalOrdersLabel', listFiltered ? 'Orders in this list' : 'Processing Orders');
+        if (listFiltered) setText('totalOrders', Number(count).toLocaleString());
+        else if (window.AmolMenu && window.AmolMenu.latest()) setText('totalOrders', window.AmolMenu.latest().orders.processing.toLocaleString());
+      }
       renderStats(count, grandTotal);
       renderTable(orders, count);
       renderPagination(count);
       if (scrollSpots) restoreScroll(scrollSpots);
+      if (options && options.live) markNewOrders(orders.filter(function(o){ return !known[String(o._id)] && new Date(o.createdAt || 0).getTime() > newest; }));
     })
     .catch(function(err){
-      if (err.message === 'Unauthorized') return;
+      if (err.message === 'Unauthorized' || request !== ordersRequest) return;
+      if (quiet && allOrders.length) return; // keep the rows; the next check tries again
       document.getElementById('ordersBody').innerHTML =
         '<tr class="empty-row"><td colspan="20"><i class="fas fa-exclamation-triangle" style="color:#ef4444;font-size:22px;display:block;margin-bottom:10px"></i>Failed to load orders<br><small style="color:#94a3b8">' + err.message + '</small></td></tr>';
       ['totalOrders','totalAmount'].forEach(function(id){ document.getElementById(id).textContent = '—'; });
@@ -3201,7 +3093,6 @@
     // In incomplete view the list mixes abandoned + converted rows, so the
     // Incomplete/Total cards are owned by loadTodayStats (abandoned-only) instead.
     if (isIncompleteView) return;
-    document.getElementById('totalOrders').textContent = Number(count || 0).toLocaleString();
     if (!isSalesman()) {
       document.getElementById('totalAmount').textContent = '৳' + Number(grandTotal).toLocaleString('en-BD', { maximumFractionDigits: 0 });
     }
@@ -3244,77 +3135,104 @@
       fetchIncompleteCard({ status: 'converted' }, 'allConvertedOrders', 'allConvertedAmount');
       return;
     }
-    var now = new Date();
-    var todayStr = now.getFullYear() + '-' + String(now.getMonth()+1).padStart(2,'0') + '-' + String(now.getDate()).padStart(2,'0');
-    fetch(API + '/api/order/get-all', {
-      method: 'POST', headers: authHeaders(),
-      body: JSON.stringify({
-        filter: { createdAt: { $gte: todayStr, $lte: todayStr } },
-        pagination: { pageSize: 1, currentPage: 0 }, sort: { createdAt: -1 },
-        select: { orderId: 1, grandTotal: 1 },
-      }),
-    })
-    .then(function(r){ return r.json(); })
-    .then(function(resp){
-      document.getElementById('todayOrders').textContent = (resp.count || 0).toLocaleString();
-      var tot = (resp.calculation && resp.calculation.grandTotal) ? resp.calculation.grandTotal : 0;
-      if (!isSalesman()) document.getElementById('todayAmount').textContent = '৳' + Number(tot).toLocaleString('en-BD', { maximumFractionDigits: 0 });
-    })
-    .catch(function(){
-      document.getElementById('todayOrders').textContent = '—';
-      if (!isSalesman()) document.getElementById('todayAmount').textContent = '—';
-    });
+    askLive();
   }
+
+  /* ── Live numbers and orders ──
+     The menu asks GET /api/admin-live every few seconds (admin-sidebar.ts). One answer fills the
+     tabs, the cards and the menu; `stamp` changes with any order, and then the list is read again. */
+  var liveAsk = null, listReadAt = 0, shownCount = null, listFiltered = false, liveTouch = 0;
+  function askLive() {
+    // loadTodayStats and loadStatusCounts are called together: one request serves both.
+    if (liveAsk || !window.AmolMenu) return;
+    liveAsk = setTimeout(function () { liveAsk = null; window.AmolMenu.refresh(true); }, 30);
+  }
+  function setText(id, text) { var el = document.getElementById(id); if (el && el.textContent !== text) el.textContent = text; }
+  // Rows must not move under someone's hand, or the wrong order gets the tap.
+  function tableInUse() {
+    var body = document.getElementById('ordersBody');
+    var active = document.activeElement;
+    return getSelectedIds().length > 0 || Date.now() - liveTouch < 4000 ||
+      !!body.querySelector('.admin-note-input') ||
+      (body.contains(active) && /^(INPUT|SELECT|TEXTAREA)$/.test(active.tagName));
+  }
+  ['pointermove', 'pointerdown', 'touchmove', 'keydown'].forEach(function (name) {
+    document.getElementById('ordersBody').addEventListener(name, function () { liveTouch = Date.now(); }, { passive: true });
+  });
+  function showWaiting() {
+    var button = document.getElementById('liveWaiting');
+    var added = shownCount === null || isIncompleteView ? 0 : latestCount() - shownCount;
+    button.textContent = added > 0 ? added + (added === 1 ? ' new order' : ' new orders') : 'The list has changed';
+    button.hidden = false;
+  }
+  function liveStamp(data) {
+    var parts = (isIncompleteView ? data.incomplete.stamp : data.stamp).split('-'); // "last change - number of orders"
+    return { changed: Number(parts[0]), count: Number(parts[1]) };
+  }
+  function latestCount() {
+    var data = window.AmolMenu && window.AmolMenu.latest();
+    return data ? liveStamp(data).count : null;
+  }
+  // Has an order been added, edited or deleted since the shown list was read?
+  function listIsOld(data) {
+    var stamp = liveStamp(data);
+    var clock = data.at - Date.now(); // the server's clock may differ from this computer's
+    var old = stamp.changed >= listReadAt + clock || (shownCount !== null && stamp.count < shownCount);
+    if (!old) shownCount = stamp.count;
+    return old;
+  }
+  window.showLiveOrders = function () {
+    clearSelection();
+    liveTouch = 0;
+    if (document.activeElement) document.activeElement.blur();
+    // An open note is not thrown away: save or close it first.
+    if (document.querySelector('#ordersBody .admin-note-input')) { showToast('Save or close the open note first.', 'info'); return; }
+    loadOrders({ quiet: true, live: true });
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+  function markNewOrders(orders) {
+    if (!orders.length) return;
+    orders.forEach(function (o) {
+      var box = document.querySelector('#ordersBody .row-check[value="' + o._id + '"]');
+      if (box) box.closest('tr').classList.add('row-new');
+    });
+    showToast(orders.length === 1 ? 'New order #' + (orders[0].orderId || '') + (orders[0].name ? ' from ' + orders[0].name : '') : orders.length + ' new orders', 'success');
+  }
+  window.addEventListener('amol:live', function (event) {
+    var data = event.detail, money = function (value) { return '৳' + Number(value || 0).toLocaleString('en-BD', { maximumFractionDigits: 0 }); };
+    var live = document.getElementById('liveState');
+    live.className = 'live-state';
+    live.lastChild.textContent = 'Live';
+    live.title = 'New orders appear here by themselves';
+    if (isStockView || isInsightsView) return;
+    if (!isIncompleteView) {
+      Object.keys(data.orders).forEach(function (key) {
+        var tab = { confirmed: '2', cancelled: '6', trash: '10' }[key] || key;
+        setText('tabCount-' + tab, data.orders[key].toLocaleString());
+      });
+      if (!listFiltered) setText('totalOrders', data.orders.processing.toLocaleString());
+      setText('todayOrders', data.today.count.toLocaleString());
+      if (!isSalesman() && data.today.amount !== undefined) setText('todayAmount', money(data.today.amount));
+    }
+    if (!listReadAt || !listIsOld(data)) return;
+    if (tableInUse()) { showWaiting(); return; }
+    if (isIncompleteView) loadTodayStats();
+    loadOrders({ quiet: true, live: true });
+  });
+  window.addEventListener('amol:live-lost', function (event) {
+    if (event.detail.failures < 2) return;
+    var live = document.getElementById('liveState');
+    live.className = 'live-state lost';
+    live.lastChild.textContent = 'Reconnecting';
+    live.title = 'The newest orders cannot be read right now. The page keeps trying.';
+  });
 
   /* ── Status tab counts ── */
   var PROCESSING_STATUSES = [0, 1, 3, 4, 8];
   // Future delivery (pages/sales/courier-schedule on the API): waiting, sending or not sent.
   var SCHEDULE_ACTIVE = ['scheduled', 'sending', 'failed'];
-  function fetchCount(filter, onCount) {
-    var body = { pagination: { pageSize: 1, currentPage: 0 }, sort: { createdAt: -1 }, select: { orderId: 1 } };
-    if (filter) body.filter = filter;
-    fetch(API + '/api/order/get-all', { method: 'POST', headers: authHeaders(), body: JSON.stringify(body) })
-    .then(function(r){ return r.json(); })
-    .then(function(resp){ onCount(resp.count || 0); })
-    .catch(function(){ onCount(0); });
-  }
   function loadStatusCounts() {
-    if (isIncompleteView) return;
-    // 'all' — no filter key (empty filter fails @IsNotEmptyObject validation)
-    fetchCount(null, function(n){
-      var el = document.getElementById('tabCount-all');
-      if (el) el.textContent = n.toLocaleString();
-    });
-    // processing
-    fetchCount({ orderStatus: { $in: PROCESSING_STATUSES }, 'courierSchedule.status': { $nin: SCHEDULE_ACTIVE } }, function(n){
-      var el = document.getElementById('tabCount-processing');
-      if (el) el.textContent = n.toLocaleString();
-      document.getElementById('totalOrders').textContent = n.toLocaleString();
-    });
-    // Steadfast orders still waiting for courier review
-    fetchCount({ 'courierStatus.status': 'in_review' }, function(n){
-      var el = document.getElementById('tabCount-in_review');
-      if (el) el.textContent = n.toLocaleString();
-    });
-    // confirmed
-    fetchCount({ 'courierSchedule.status': { $in: SCHEDULE_ACTIVE } }, function(n){
-      var el = document.getElementById('tabCount-future');
-      if (el) el.textContent = n.toLocaleString();
-    });
-    fetchCount({ orderStatus: 2, 'courierSchedule.status': { $nin: SCHEDULE_ACTIVE } }, function(n){
-      var el = document.getElementById('tabCount-2');
-      if (el) el.textContent = n.toLocaleString();
-    });
-    // cancelled (includes refunded/returned)
-    fetchCount({ orderStatus: { $in: [6, 7, 9] } }, function(n){
-      var el = document.getElementById('tabCount-6');
-      if (el) el.textContent = n.toLocaleString();
-    });
-    // trash
-    fetchCount({ orderStatus: 10 }, function(n){
-      var el = document.getElementById('tabCount-10');
-      if (el) el.textContent = n.toLocaleString();
-    });
+    if (!isIncompleteView) askLive();
   }
 
   function setInReviewSyncText(html) {
@@ -3359,7 +3277,7 @@
       var message = err && err.name === 'AbortError'
         ? 'Steadfast check timed out; showing saved statuses.'
         : (err && err.message) || 'Courier sync failed.';
-      setInReviewSyncText('<i class="fas fa-triangle-exclamation"></i> Showing saved statuses · '+escapeHtml(message));
+      setInReviewSyncText('<i class="fas fa-triangle-exclamation"></i> Showing saved statuses · '+esc(message));
       return { syncError: message };
     })
     .finally(function(){
@@ -3371,7 +3289,7 @@
 
   function refreshInReviewQueue() {
     return syncInReviewQueue().then(function(data){
-      loadOrders();
+      // The live check reads the list again if the courier's answer changed an order.
       loadStatusCounts();
       return data;
     });
@@ -3383,7 +3301,12 @@
     state.page = 0;
     document.querySelectorAll('.status-tab').forEach(function(t){ t.classList.remove('active'); });
     var el = document.getElementById('tab-' + tab);
-    if (el) el.classList.add('active');
+    if (el) {
+      el.classList.add('active');
+      // Bring the chosen tab to the middle, so its neighbours can be reached.
+      var row = el.parentNode;
+      row.scrollTo({ left: el.offsetLeft - row.offsetLeft - (row.clientWidth - el.offsetWidth) / 2, behavior: 'smooth' });
+    }
     clearSelection();
     updateInReviewTools();
     loadOrders();
@@ -3454,7 +3377,7 @@
               : diffMin < 60 ? diffMin + ' min ago'
               : Math.floor(diffMin / 60) === 1 ? '1 hour ago'
               : Math.floor(diffMin / 60) + ' hours ago';
-      agoHtml = '<br><span class="time" style="color:#a78bfa;font-size:10px;">' + ago + '</span>';
+      agoHtml = '<br><span class="time" style="color:#4f9d70;font-size:10px;">' + ago + '</span>';
     }
     return '<div class="date-cell">' + d.getDate() + ' ' + months[d.getMonth()] + ', ' + d.getFullYear() +
       '<br><span class="time">' + hr + ':' + mn + ' ' + ampm + '</span>' + agoHtml + '</div>';
@@ -3673,7 +3596,83 @@
   };
 
   document.addEventListener('keydown', function(e){
-    if (e.key==='Escape') document.getElementById('productsModal').classList.remove('open');
+    if (e.key!=='Escape') return;
+    // The order details can lie on top of the customer's orders: close one at a time.
+    var details = document.getElementById('productsModal');
+    if (details.classList.contains('open')) details.classList.remove('open');
+    else closeCustomerOrders();
+  });
+
+  /* ── A customer's orders, from the repeat badge ── */
+  var customerOrders = [], customerAsked = 0, customerOpener = null;
+  window.closeCustomerOrders = function () {
+    var box = document.getElementById('customerOrdersModal');
+    if (!box.classList.contains('open')) return;
+    box.classList.remove('open');
+    customerAsked++;
+    if (customerOpener && document.contains(customerOpener)) customerOpener.focus({ preventScroll: true });
+  };
+  document.getElementById('ordersBody').addEventListener('click', function (event) {
+    var badge = event.target.closest('.repeat-badge');
+    if (!badge) return;
+    customerOpener = badge;
+    openCustomerOrders(badge.dataset.phone, badge.dataset.order);
+  });
+  function openCustomerOrders(phone, currentId) {
+    var body = document.getElementById('customerOrdersBody');
+    var asked = ++customerAsked;
+    var row = allOrdersById[String(currentId)] || {};
+    document.getElementById('customerOrdersTitle').textContent = row.name || 'Customer';
+    document.getElementById('customerOrdersPhone').textContent = phone;
+    body.innerHTML = '<div class="co-message">Loading orders…</div>';
+    document.getElementById('customerOrdersModal').classList.add('open');
+    document.getElementById('customerOrdersClose').focus();
+    var request = buildRequestBody();
+    request = { filter: { phoneNo: phone }, pagination: { pageSize: 100, currentPage: 0 }, sort: { createdAt: -1 }, select: request.select };
+    fetch(API + '/api/order/get-all', { method: 'POST', headers: authHeaders(), body: JSON.stringify(request) })
+    .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+    .then(function (resp) {
+      if (asked !== customerAsked) return;
+      if (resp.success === false || !Array.isArray(resp.data)) throw new Error('no list');
+      customerOrders = resp.data;
+      if (resp.count) repeatMap[phone] = resp.count;
+      body.innerHTML = customerOrdersHtml(resp.data, resp.count || resp.data.length, currentId);
+    })
+    .catch(function () {
+      if (asked !== customerAsked) return;
+      body.innerHTML = '<div class="co-message">The orders could not be loaded.<br><button type="button">Try again</button></div>';
+      body.querySelector('button').onclick = function () { openCustomerOrders(phone, currentId); };
+    });
+  }
+  function customerOrdersHtml(orders, count, currentId) {
+    if (!orders.length) return '<div class="co-message">No orders found for this number.</div>';
+    var number = function (codes) { return orders.filter(function (o) { return codes.indexOf(Number(o.orderStatus)) !== -1; }).length; };
+    var parts = [[count, count === 1 ? 'order' : 'orders']];
+    // Beyond 100 orders only the newest are here, so they cannot be counted by status.
+    if (count === orders.length) parts.push([number([5]), 'completed'], [number([6]), 'cancelled'], [number([7, 9]), 'returned or refunded']);
+    var day = function (value) { return new Date(value).toLocaleDateString('en-GB', { timeZone: 'Asia/Dhaka', day: 'numeric', month: 'short', year: 'numeric' }); };
+    return '<div class="co-sum">' + parts.filter(function (p) { return p[0]; }).map(function (p) { return '<span>' + Number(p[0]).toLocaleString() + ' ' + p[1] + '</span>'; }).join('') + '</div>' +
+      '<ul class="co-list">' + orders.map(function (o) {
+        var here = !isIncompleteView && String(o._id) === String(currentId);
+        var items = (o.orderedItems || []).map(function (item) {
+          return '<li>' + esc(item.name || item.nameEn || 'Unknown') + ' × ' + Number(item.quantity || item.selectedQty || 1) + '</li>';
+        }).join('');
+        return '<li class="co-order"><div class="co-top"><b>#' + esc(o.orderId || String(o._id).slice(-6)) + '</b>' + (o.createdAt ? '<time>' + day(o.createdAt) + '</time>' : '') + statusBadge(o.orderStatus) +
+          (here ? '<span class="co-here">This order</span>' : '') + '<span class="co-total">৳' + Number(o.grandTotal || 0).toLocaleString() + '</span></div>' +
+          '<ul class="co-items">' + (items || '<li>No product data</li>') + '</ul>' +
+          '<div class="co-foot"><span>' + esc(o.name || '') + '</span>' + (isIncompleteView ? '' : '<button type="button" data-details="' + esc(o._id) + '">Details</button>') + '</div></li>';
+      }).join('') + '</ul>' + (count > orders.length ? '<div class="co-message">These are the newest ' + orders.length + '.</div>' : '');
+  }
+  document.getElementById('customerOrdersBody').addEventListener('click', function (event) {
+    var button = event.target.closest('[data-details]');
+    if (!button) return;
+    var order = customerOrders.filter(function (o) { return String(o._id) === button.dataset.details; })[0];
+    if (!order) return;
+    // An older order is not in the list on this page; the details window reads it from here.
+    if (!allOrdersById[String(order._id)]) allOrdersById[String(order._id)] = order;
+    openProducts(String(order._id));
+    // Looking back must not send an old order again: only open orders keep the courier button.
+    if ([0, 1, 2, 3].indexOf(Number(order.orderStatus)) === -1) document.getElementById('modalCourierBtn').style.display = 'none';
   });
 
   /* ── Status select ── */
@@ -3735,13 +3734,13 @@
     return html;
   }
 
-  function phoneCell(phone) {
+  function phoneCell(phone, orderId) {
     if (!phone) return '—';
     var count=repeatMap[phone]||0;
     var html='<div class="phone-cell"><a href="tel:'+esc(phone)+'" class="phone-link"><i class="fas fa-phone" style="font-size:9px;margin-right:3px"></i>'+esc(phone)+'</a>';
     if (count>1) {
       var color=count>=5?'#b91c1c':count>=3?'#d97706':'#1d4ed8';
-      html+=' <span class="repeat-badge" style="background:'+color+'" title="'+count+' orders">'+count+'×</span>';
+      html+=' <button type="button" class="repeat-badge" style="background:'+color+'" data-phone="'+esc(phone)+'" data-order="'+esc(orderId)+'" title="See all '+count+' orders" aria-label="See all '+count+' orders of this customer">'+count+'×</button>';
     }
     return html+'</div>';
   }
@@ -3929,7 +3928,7 @@
         '</div>';
     }
     return '<div class="order-row-actions">' + view +
-      '<button class="btn-action" onclick="AmolbooksIncompleteEditor.open(\''+o._id+'\')" title="Edit customer, products and price" aria-label="Edit" style="background:#ede9fe;color:#6d28d9;border-color:#c4b5fd"><i class="fas fa-pen"></i><span class="act-label"> Edit</span></button>' +
+      '<button class="btn-action" onclick="AmolbooksIncompleteEditor.open(\''+o._id+'\')" title="Edit customer, products and price" aria-label="Edit" style="background:#e2f3e8;color:#0c7440;border-color:#9fd0b1"><i class="fas fa-pen"></i><span class="act-label"> Edit</span></button>' +
       whatsapp +
       '<button class="btn-action" onclick="convertIncompleteOrder(\''+o._id+'\')" title="Create order from this abandoned checkout" style="background:#dcfce7;color:#166534;border-color:#bbf7d0"><i class="fas fa-plus"></i> Add Order</button>' +
       '<button class="btn-action" onclick="deleteIncompleteOrder(\''+o._id+'\')" title="Delete abandoned order" style="background:#fee2e2;color:#991b1b;border-color:#fecaca"><i class="fas fa-trash"></i></button>' +
@@ -4042,7 +4041,7 @@
           '<tr class="row-processing">',
           '<td class="col-check"><input type="checkbox" class="row-check" value="'+o._id+'" onchange="updateBulkBar()"></td>',
           '<td class="col-no"><span class="order-no">'+esc(o.orderId||o._id.slice(-6))+'</span></td>',
-          '<td>'+phoneCell(o.phoneNo)+'</td>',
+          '<td>'+phoneCell(o.phoneNo,o._id)+'</td>',
           '<td class="col-name"><div class="cell-clamp" title="'+esc(o.name||'')+'">'+esc(o.name||'—')+'</div></td>',
           '<td class="col-address"><div class="cell-clamp" title="'+esc(rowAddress(o))+'">'+esc(rowAddress(o))+'</div>'+zoneChip(o)+'</td>',
           '<td>'+fmtDate(o.createdAt||o.checkoutDate)+'</td>',
@@ -4069,7 +4068,7 @@
         '<tr class="'+rowCls+'">',
         '<td class="col-check"><input type="checkbox" class="row-check" value="'+o._id+'" onchange="updateBulkBar()"></td>',
         '<td class="col-no"><a href="'+ADMIN_URL+'/sales/order-details/'+o._id+'" target="_blank" class="order-no">#'+esc(o.orderId||o._id.slice(-6))+'</a></td>',
-        '<td>'+phoneCell(o.phoneNo)+whatsappBadge(o)+customerConfirmBadge(o)+'</td>',
+        '<td>'+phoneCell(o.phoneNo,o._id)+whatsappBadge(o)+customerConfirmBadge(o)+'</td>',
         '<td class="col-name"><div class="cell-clamp" title="'+esc(o.name||'')+'">'+esc(o.name||'—')+'</div></td>',
         '<td class="col-address"><div class="cell-clamp" title="'+esc(rowAddress(o))+'">'+esc(rowAddress(o))+'</div>'+zoneChip(o)+'</td>',
         '<td>'+fmtDate(o.createdAt||o.checkoutDate)+'</td>',
@@ -4104,7 +4103,7 @@
     if (start>0) html+='<button class="page-btn" onclick="goPage(0)">1</button>'+(start>1?'<span class="page-ellipsis">…</span>':'');
     for (var p=start;p<=end;p++)
       html+='<button class="page-btn'+(p===state.page?' active':'')+'" onclick="goPage('+p+')">'+(p+1)+'</button>';
-    if (end<pageCount-1) html+=(end<pageCount-2?'<span class="page-ellipsis">…</span>':'')+'<button class="page-btn" onclick="goPage('+(pageCount-1)+'">'+pageCount+'</button>';
+    if (end<pageCount-1) html+=(end<pageCount-2?'<span class="page-ellipsis">…</span>':'')+'<button class="page-btn" onclick="goPage('+(pageCount-1)+')">'+pageCount+'</button>';
     html+='<button class="page-btn" onclick="goPage('+(state.page+1)+')"'+(state.page>=pageCount-1?' disabled':'')+'><i class="fas fa-chevron-right"></i></button>';
     ctrl.innerHTML=html;
   }
@@ -4934,15 +4933,20 @@
 
   /* ── Repeat customer counts ── */
   function loadRepeatCustomers() {
+    loadOrders(); // the list does not wait for the repeat-customer marks
     fetch(API+'/api/order/repeat-customers',{method:'POST',headers:authHeaders()})
     .then(function(r){if(!r.ok)throw new Error(r.status);return r.json();})
     .then(function(resp){
       repeatMap={};
       if(resp.success&&Array.isArray(resp.data))
         resp.data.forEach(function(d){repeatMap[d.phoneNo]=d.count;});
-      loadOrders();
+      if (allOrders.length && !tableInUse()) {
+        var spots = scrollPositions();
+        renderTable(allOrders, state.totalCount);
+        restoreScroll(spots);
+      }
     })
-    .catch(function(){loadOrders();});
+    .catch(function(){});
   }
 
   window.loadSnap = loadSnap;
@@ -5753,7 +5757,7 @@
           'style="padding:10px 12px;border-bottom:1px solid #f1f5f9;cursor:pointer;display:flex;justify-content:space-between;gap:8px" ' +
           'onmouseover="this.style.background=\'#f8f7ff\'" onmouseout="this.style.background=\'\'">' +
           '<span style="font-weight:600;color:#1e293b">' + nm + '</span>' +
-          '<span style="color:var(--p,#6d28d9);font-weight:700;white-space:nowrap">৳' + pr + '</span></div>';
+          '<span style="color:var(--p,#0c7440);font-weight:700;white-space:nowrap">৳' + pr + '</span></div>';
       }).join('');
     }
 

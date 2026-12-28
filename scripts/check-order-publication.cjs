@@ -145,6 +145,7 @@ let connection, browser, server;
   await page.selectOption('#orderPublication', String(noSalesPub));
   assert.equal((await (await loaded).json()).data.length, 0);
   await page.setViewportSize({ width: 390, height: 844 });
+  await page.locator('#orderPublication').scrollIntoViewIfNeeded(); // the filters are one line that slides
   const box = await page.locator('#orderPublication').boundingBox();
   assert.ok(box && box.x >= 0 && box.x + box.width <= 390, 'publication filter fits a phone');
   loaded = waitList('');

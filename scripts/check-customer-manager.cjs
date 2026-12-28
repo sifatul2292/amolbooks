@@ -414,7 +414,7 @@ let connection, app, browser;
     'http://127.0.0.1:3019/upload/static/customer-manager.html'
   );
   assert.equal(page.status, 200);
-  assert.equal(page.headers.get('cache-control'), 'no-store');
+  assert.equal(page.headers.get('cache-control'), 'private, no-cache');
   const ordersPage = await (
     await fetch('http://127.0.0.1:3019/upload/static/custom-orders.html')
   ).text();

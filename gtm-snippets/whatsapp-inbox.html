@@ -55,8 +55,8 @@
       .search svg { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--icon); pointer-events: none; }
       .search input { width: 100%; height: 38px; border: 0; border-radius: 8px; background: var(--panel-head); padding: 0 12px 0 48px; font-size: 15px; }
       .search input::placeholder { color: var(--muted); }
-      .filters { display: flex; gap: 8px; padding: 10px 12px 8px; }
-      .filters button { border: 0; border-radius: 18px; padding: 6px 14px; background: var(--panel-head); color: var(--muted); font-size: 14px; font-weight: 500; }
+      .filters { display: flex; gap: 6px; padding: 10px 12px 8px; overflow-x: auto; scrollbar-width: none; }
+      .filters button { border: 0; border-radius: 18px; padding: 6px 12px; background: var(--panel-head); color: var(--muted); font-size: 13.5px; font-weight: 500; white-space: nowrap; flex: none; }
       .filters button:hover { background: #e4e8eb; }
       .filters button[aria-pressed='true'] { background: var(--chip-on); color: var(--green-dark); }
       .chats { list-style: none; margin: 0; padding: 0; overflow-y: auto; flex: 1; overscroll-behavior: contain; }
@@ -121,6 +121,7 @@
       .head-title a { font-size: 13px; color: var(--muted); text-decoration: none; }
       .head-title a:hover { text-decoration: underline; }
       .window { font-size: 12.5px; font-weight: 500; padding: 4px 10px; border-radius: 12px; white-space: nowrap; }
+      .no-reply { flex: none; min-height: 32px; padding: 4px 12px; border: 1px solid #c9d4ce; border-radius: 16px; background: #fff; color: var(--muted); font-size: 12.5px; font-weight: 500; cursor: pointer; }
       .window.open { background: var(--chip-on); color: var(--green-dark); }
       .window.closed { background: #fde8ec; color: #c4002b; }
       .orders { display: flex; gap: 6px; padding: 7px 16px; background: #fff; border-bottom: 1px solid var(--line); border-left: 1px solid var(--line); overflow-x: auto; flex-shrink: 0; scrollbar-width: none; }
@@ -330,6 +331,7 @@
           </div>
           <div class="filters" role="group" aria-label="Which chats">
             <button type="button" id="tab-all" aria-pressed="true">All</button>
+            <button type="button" id="tab-answer" aria-pressed="false" title="Not opened, not answered, or asked for a change">To answer</button>
             <button type="button" id="tab-unread" aria-pressed="false">Unread</button>
             <button type="button" id="tab-needs" class="needs-chip" aria-pressed="false" title="Customers who asked for more books or a change">Needs action</button>
           </div>
@@ -357,6 +359,7 @@
                 <strong id="chat-name"></strong>
                 <a id="chat-phone" href="#"></a> <span class="presence" id="chat-presence"></span>
               </div>
+              <button type="button" class="no-reply" id="no-reply" title="Take this chat off the To answer list until the customer writes again" hidden>No answer needed</button>
               <span class="window" id="chat-window"></span>
             </header>
             <div class="orders" id="chat-orders"></div>
@@ -563,7 +566,7 @@
             let more = false;
             let data = null;
             for (let page = 0; page <= pages; page += 1) {
-              data = await request('/api/whatsapp-inbox/chats?page=' + page + (state.filter === 'unread' ? '&unread=1' : '') + (state.filter === 'needs' ? '&needs=1' : '') + (state.q ? '&q=' + encodeURIComponent(state.q) : ''));
+              data = await request('/api/whatsapp-inbox/chats?page=' + page + (state.filter === 'answer' ? '&answer=1' : '') + (state.filter === 'unread' ? '&unread=1' : '') + (state.filter === 'needs' ? '&needs=1' : '') + (state.q ? '&q=' + encodeURIComponent(state.q) : ''));
               chats = chats.concat(data.chats);
               more = data.more;
               if (!more) break;
@@ -572,6 +575,7 @@
             state.more = more;
             state.canSend = data.canSend;
             document.title = (data.unreadChats ? '(' + data.unreadChats + ') ' : '') + 'WhatsApp Inbox · Amolbooks';
+            $('tab-answer').textContent = data.toAnswer ? 'To answer ' + data.toAnswer : 'To answer';
             $('tab-unread').textContent = data.unreadChats ? 'Unread ' + data.unreadChats : 'Unread';
             $('tab-needs').textContent = data.needsAction ? 'Needs action ' + data.needsAction : 'Needs action';
             $('tab-needs').classList.toggle('has', !!data.needsAction);
@@ -717,6 +721,7 @@
             win.title = "More than 24 hours since the customer's last message";
           }
           renderPresence(data.viewers || []);
+          $('no-reply').hidden = !chat.unanswered || !!chat.request;
           renderRequest(chat.request);
           state.orders = data.orders;
           $('chat-orders').innerHTML = data.orders.map((order) =>
@@ -798,6 +803,20 @@
           $('request-open').href = 'custom-orders.html?q=' + encodeURIComponent(ask.orderId || state.open.phone || '');
           $('request-books').hidden = !more;
         }
+        $('no-reply').onclick = async () => {
+          const wa = state.open.wa;
+          $('no-reply').disabled = true;
+          try {
+            await request('/api/whatsapp-inbox/chats/' + encodeURIComponent(wa) + '/no-reply', { method: 'POST', body: '{}' });
+            if (state.open && state.open.wa === wa) $('no-reply').hidden = true;
+            if (window.AmolMenu) window.AmolMenu.refresh(true);
+            loadChats(true);
+          } catch (error) {
+            toast(error.message);
+          } finally {
+            $('no-reply').disabled = false;
+          }
+        };
         $('request-done').onclick = async () => {
           if (!state.open) return;
           $('request-done').disabled = true;
@@ -1116,11 +1135,13 @@
           await loadChats(true);
         };
         $('tab-all').onclick = () => setFilter('all');
+        $('tab-answer').onclick = () => setFilter('answer');
         $('tab-unread').onclick = () => setFilter('unread');
         $('tab-needs').onclick = () => setFilter('needs');
         function setFilter(filter) {
           state.filter = filter;
           $('tab-all').setAttribute('aria-pressed', String(filter === 'all'));
+          $('tab-answer').setAttribute('aria-pressed', String(filter === 'answer'));
           $('tab-unread').setAttribute('aria-pressed', String(filter === 'unread'));
           $('tab-needs').setAttribute('aria-pressed', String(filter === 'needs'));
           loadChats(false);

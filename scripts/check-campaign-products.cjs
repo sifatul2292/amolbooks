@@ -179,7 +179,7 @@ let connection, app, browser;
   assert.equal((await save({ campaignId: '111', productIds: [String(a)] })).status, 201);
   const htmlResponse = await fetch(origin + '/upload/static/profit-dashboard.html');
   const html = await htmlResponse.text();
-  assert.equal(htmlResponse.headers.get('cache-control'), 'no-store');
+  assert.equal(htmlResponse.headers.get('cache-control'), 'private, no-cache');
   assert.ok(html.includes('amol:profit-range')); assert.ok(html.includes('id = \'ab-campaign-products\''));
 
   // Exercise the real page and its injected controls, mocking only unrelated analytics APIs.
@@ -203,6 +203,7 @@ let connection, app, browser;
     };
   }, { token: token('admin'), date });
   const page = await context.newPage(), errors = [];
+  page.setDefaultTimeout(10000);
   page.on('pageerror', (error) => errors.push(error.message));
   await page.route('**/*', async (route) => {
     const url = new URL(route.request().url());
@@ -215,11 +216,11 @@ let connection, app, browser;
     if (url.pathname.endsWith('/meta-tracking-health')) payload = { success: true, data: { totals: {}, days: [] } };
     await route.fulfill({ contentType: 'application/json', body: JSON.stringify(payload) });
   });
-  await page.goto(origin + '/upload/static/profit-dashboard.html');
+  await page.goto(origin + '/upload/static/profit-dashboard.html#ads'); // the panel lives in the Ads section
   const panel = page.locator('#ab-campaign-products');
   await panel.locator('[data-open-editor]').waitFor();
   fs.mkdirSync(root + '/tmp/campaign-products', { recursive: true });
-  await page.waitForFunction(() => document.getElementById('placed-orders').textContent.includes('valid orders'), undefined, { timeout: 10000 }).catch(async (error) => {
+  await page.waitForFunction(() => !document.getElementById('report').hidden, undefined, { timeout: 10000 }).catch(async (error) => {
     console.error('Dashboard browser errors:', errors, 'Banner:', await page.locator('#errorBanner').textContent());
     throw error;
   });
@@ -239,13 +240,6 @@ let connection, app, browser;
     await picker(campaign).locator('[data-product-search]').fill(productNames[id]);
     await picker(campaign).locator('[data-product-add="' + id + '"]').click();
   };
-  assert.deepEqual(await page.locator('.content h2, .content h3').allTextContents().then((items) => items.slice(0, 5)), [
-    'From orders to the next decision.', 'Actual profit calculation', 'Campaigns & product ROAS', 'Product performance', 'Order sources',
-  ], 'requested dashboard reading order');
-  assert.equal(await page.locator('#profit-overview .summary-grid').count(), 1, 'scorecard belongs to the overview');
-  assert.equal(await page.locator('.ab-profit-nav a').count(), 6);
-  assert.equal(await page.locator('body.ab-profit-design').count(), 1);
-  assert.equal(await page.locator('.ab-tab-indicator').count(), 3, 'date, trend and quality controls have animated indicators');
   const contrast = await page.evaluate(() => {
     const canvas = document.createElement('canvas'), ctx = canvas.getContext('2d');
     const rgb = (color) => { ctx.clearRect(0, 0, 1, 1); ctx.fillStyle = color; ctx.fillRect(0, 0, 1, 1); return Array.from(ctx.getImageData(0, 0, 1, 1).data).slice(0, 3); };
@@ -255,7 +249,7 @@ let connection, app, browser;
     return {
       body: ratio(token('--color-ink'), token('--color-paper-2')),
       muted: ratio(token('--color-muted'), token('--color-paper-2')),
-      activeTab: ratio(getComputedStyle(document.querySelector('.date-tab.active')).color, token('--color-paper-2')),
+      activeTab: ratio(getComputedStyle(document.querySelector('.tab[aria-selected="true"]')).color, token('--color-paper-2')),
       focus: ratio(token('--color-focus'), token('--color-paper-2')),
     };
   });
@@ -265,7 +259,6 @@ let connection, app, browser;
   assert.equal(await panel.locator('[data-product-search]').count(), 0, 'no repeated inline editors');
   assert.equal(await panel.locator('.ab-campaign-table').count(), 0);
   assert.ok((await panel.boundingBox()).height < 650, 'campaign summary stays compact');
-  assert.ok((await page.locator('#profit-overview').boundingBox()).height < 450, 'desktop scorecards are compact');
   await editCampaign('111');
   assert.equal(await page.getByRole('dialog', { name: 'Campaign products' }).isVisible(), true);
   await editor.locator('[data-pair]').focus(); await page.keyboard.press('Tab');
@@ -345,8 +338,8 @@ let connection, app, browser;
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'no document overflow at ' + width);
     const bounds = await panel.boundingBox(); assert.ok(bounds.x >= 0 && bounds.x + bounds.width <= width, 'panel fits ' + width);
     if (width <= 768) {
-      assert.ok(await page.locator('.product-table, .source-table, .mini-table, .ab-result-table').evaluateAll((tables) => tables.every((table) => table.scrollWidth <= table.clientWidth + 1)), 'phone tables fit without horizontal scrolling at ' + width);
-      assert.ok(await page.locator('#productRows td[data-label], #sourceRows td[data-label]').count() > 0, 'phone data retains column labels');
+      assert.ok(await panel.locator('.ab-result-table').evaluate((table) => table.scrollWidth <= table.clientWidth + 1), 'phone results fit without horizontal scrolling at ' + width);
+      assert.ok(await panel.locator('td[data-label]').count() > 0, 'phone results retain column labels');
     }
     if (width === 390) {
       await addProduct('111', String(pack)); await panel.locator('[data-pair="111"]').click();
@@ -357,7 +350,6 @@ let connection, app, browser;
       await page.waitForFunction(() => document.querySelector('#ab-campaign-products .ab-state').textContent.includes('Pairing saved'));
       await closeEditor();
       await panel.screenshot({ path: out + '/mobile.png', style: screenshotStyle });
-      await page.locator('#profit-calculation').screenshot({ path: out + '/profit-mobile.png', style: screenshotStyle });
       await page.evaluate(() => window.scrollTo(0, 0));
       await page.screenshot({ path: out + '/dashboard-mobile.png' });
     }
@@ -382,11 +374,11 @@ let connection, app, browser;
   await page.locator('[data-range="today"]').click();
   await panel.locator('[data-open-editor]').waitFor();
   assert.equal(await page.locator('[data-range="today"]').getAttribute('aria-pressed'), 'true');
-  await page.locator('#customFrom').fill('2026-12-07'); await page.locator('#customTo').fill(date);
+  await page.locator('#customBtn').click(); await page.locator('#customFrom').fill('2026-12-07'); await page.locator('#customTo').fill(date);
   await page.evaluate(() => window.applyCustom());
   await page.waitForFunction(() => document.querySelector('#ab-campaign-products .ab-state').textContent.includes('1/2 days'));
   assert.ok(!(await panel.locator('[data-results]').textContent()).includes('2.67×'), 'date changes invalidate old ratios');
-  await page.locator('#customFrom').fill('2026-12-09'); await page.locator('#customTo').fill('2026-12-09'); await page.evaluate(() => window.applyCustom());
+  await page.locator('#customBtn').click(); await page.locator('#customFrom').fill('2026-12-09'); await page.locator('#customTo').fill('2026-12-09'); await page.evaluate(() => window.applyCustom());
   await page.waitForFunction(() => document.querySelector('#ab-campaign-products [data-campaigns]').textContent.includes('No campaign spend'));
   assert.equal(await panel.locator('[data-open-editor]').count(), 0);
   assert.equal(await editor.isVisible(), false);

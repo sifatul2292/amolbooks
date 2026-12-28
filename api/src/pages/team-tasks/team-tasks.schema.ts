@@ -15,6 +15,8 @@ const BookSchema = new Schema(
   { _id: false },
 );
 
+const StepSchema = new Schema({ text: { type: String, required: true, maxlength: 200 }, done: { type: Boolean, default: false } });
+
 // What a task says; a repeating task's routine carries the same fields.
 const details = () => ({
   title: { type: String, required: true, maxlength: 200 },
@@ -23,6 +25,10 @@ const details = () => ({
   books: { type: [BookSchema], default: [] },
   // Marketing videos: how many this task makes (counted once the task is done).
   quantity: { type: Number, default: 1 },
+  // Urgent tasks come first in the list.
+  urgent: { type: Boolean, default: false },
+  // Small steps to tick on the way; a repeating task starts each day with none ticked.
+  steps: { type: [StepSchema], default: [] },
   assignee: { type: PersonSchema, default: null },
   createdBy: { type: PersonSchema, default: null },
 });
@@ -45,6 +51,7 @@ export const TeamTaskSchema = new Schema(
 TeamTaskSchema.index({ dueDate: 1, status: 1 });
 TeamTaskSchema.index({ doneDate: 1 });
 TeamTaskSchema.index({ 'books.productId': 1 });
+TeamTaskSchema.index({ updatedAt: -1 });
 // One copy per repeating task and day, even if two people open the page at once.
 TeamTaskSchema.index(
   { routine: 1, dueDate: 1 },

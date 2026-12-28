@@ -1,7 +1,7 @@
 <style>
-  #publicationReport { margin: 18px 0; padding: 20px; background: white; border: 1px solid #ddd6fe; border-radius: 14px; color: #334155; }
+  #publicationReport { margin: 18px 0; padding: 20px; background: white; border: 1px solid #bfe0cb; border-radius: 14px; color: #334155; }
   #publicationReport[hidden] { display: none; }
-  #publicationReport .pr-section { margin-top: 20px; padding-top: 20px; border-top: 2px solid #ddd6fe; }
+  #publicationReport .pr-section { margin-top: 20px; padding-top: 20px; border-top: 2px solid #bfe0cb; }
   #publicationReport .pr-section-mixed { border-color: #fbbf24; }
   #publicationReport h4 { margin: 0 0 8px; font-size: 16px; }
   #publicationReport h3 { margin: 0 0 8px; font-size: 18px; }
@@ -11,9 +11,9 @@
   #pr-date-field[hidden] { display: none !important; }
   #publicationReport button { cursor: pointer; }
   #publicationReport button:disabled { opacity: .5; cursor: default; }
-  #publicationReport button:focus-visible, #publicationReport input:focus-visible { outline: 2px solid #7c3aed; outline-offset: 2px; }
-  #publicationReport .pr-totals > div { flex: 1 1 130px; padding: 12px; background: #f5f3ff; border-radius: 8px; font-size: 12px; }
-  #publicationReport .pr-totals strong { display: block; margin-top: 5px; font-size: 20px; color: #5b21b6; }
+  #publicationReport button:focus-visible, #publicationReport input:focus-visible { outline: 2px solid #0c7440; outline-offset: 2px; }
+  #publicationReport .pr-totals > div { flex: 1 1 130px; padding: 12px; background: #eff8f2; border-radius: 8px; font-size: 12px; }
+  #publicationReport .pr-totals strong { display: block; margin-top: 5px; font-size: 20px; color: #085a31; }
   #publicationReport textarea { width: 100%; min-height: 300px; padding: 12px; border: 1px solid #cbd5e1; border-radius: 8px; font: 14px/1.7 system-ui,sans-serif; resize: vertical; box-sizing: border-box; }
   #publicationReport .pr-warning { color: #92400e; white-space: pre-line; }
   #publicationReport .pr-table { overflow-x: auto; }
@@ -36,13 +36,13 @@
   #publicationReport .pr-copy.pr-copied { background: #dcfce7; border-color: #86efac; color: #166534; animation: pr-copy-success .35s ease-out; }
   @keyframes pr-copy-success { 0%,100% { transform: scale(1); } 40% { transform: scale(1.07); } }
   @media (prefers-reduced-motion: reduce) { #publicationReport .pr-copy.pr-copied { animation: none; } }
-  #publicationReport .pr-primary { background: #6d28d9; border-color: #6d28d9; color: white; }
+  #publicationReport .pr-primary { background: #0c7440; border-color: #0c7440; color: white; }
   @media (max-width: 600px) { #publicationReport { padding: 14px; } #publicationReport .pr-toolbar > * { max-width: 100%; } }
   @media (max-width: 767px) {
     #publicationReport .pr-table { overflow: visible; }
     #publicationReport .pr-table table, #publicationReport .pr-orders { display: block; width: 100%; }
     #publicationReport .pr-table thead { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip: rect(0,0,0,0); clip-path: inset(50%); white-space: nowrap; }
-    #publicationReport .pr-orders tr { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; padding: 12px; margin: 0 0 10px; border: 1px solid #ddd6fe; border-radius: 10px; background: white; }
+    #publicationReport .pr-orders tr { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; padding: 12px; margin: 0 0 10px; border: 1px solid #bfe0cb; border-radius: 10px; background: white; }
     #publicationReport .pr-orders td { display: block !important; width: auto !important; min-width: 0; max-width: none; padding: 0; border: 0; overflow: visible; white-space: normal; text-overflow: clip; }
     #publicationReport .pr-orders .pr-order-cell, #publicationReport .pr-orders .pr-books-cell { grid-column: 1 / -1; }
     #publicationReport .pr-orders .pr-order-cell { display: grid !important; grid-template-columns: minmax(0,1fr) auto; gap: 4px 10px; align-items: start; }
@@ -52,8 +52,8 @@
     #publicationReport .pr-courier-id { font-weight: 650; }
     #publicationReport .pr-compact-profit { display: block; grid-column: 2; grid-row: 1 / 3; text-align: right; }
     #publicationReport .pr-compact-profit small { display: block; color: #64748b; font-size: 11px; }
-    #publicationReport .pr-compact-profit strong { display: block; margin-top: 3px; color: #5b21b6; font-size: 17px; font-variant-numeric: tabular-nums; }
-    #publicationReport .pr-details-toggle { display: block; grid-column: 1 / -1; width: 100%; min-height: 36px; padding: 6px 0; border: 0; background: transparent; text-align: left; color: #6d28d9; font-size: 12px; }
+    #publicationReport .pr-compact-profit strong { display: block; margin-top: 3px; color: #085a31; font-size: 17px; font-variant-numeric: tabular-nums; }
+    #publicationReport .pr-details-toggle { display: block; grid-column: 1 / -1; width: 100%; min-height: 36px; padding: 6px 0; border: 0; background: transparent; text-align: left; color: #0c7440; font-size: 12px; }
     #publicationReport .pr-orders tr:not([data-expanded="true"]) .pr-books-cell, #publicationReport .pr-orders tr:not([data-expanded="true"]) .pr-metric { display: none !important; }
     #publicationReport .pr-orders tr[data-expanded="true"] .pr-order-cell { padding-bottom: 8px; border-bottom: 1px solid #e2e8f0; }
     #publicationReport .pr-orders .pr-books-cell { padding: 4px 0 6px; }
@@ -62,8 +62,8 @@
     #publicationReport .pr-orders .pr-metric { padding: 10px; border-radius: 8px; background: #f8fafc; }
     #publicationReport .pr-metric-label { display: block; margin-bottom: 5px; color: #64748b; font-size: 12px; line-height: 1.4; }
     #publicationReport .pr-metric-value { display: block; color: #334155; font-size: 16px; line-height: 1.4; overflow-wrap: anywhere; }
-    #publicationReport .pr-orders .pr-profit { background: #f5f3ff; }
-    #publicationReport .pr-profit .pr-metric-value { color: #5b21b6; }
+    #publicationReport .pr-orders .pr-profit { background: #eff8f2; }
+    #publicationReport .pr-profit .pr-metric-value { color: #085a31; }
   }
 </style>
 <script>

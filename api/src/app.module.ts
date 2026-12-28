@@ -1,6 +1,7 @@
 import { GuestOrdersModule } from './pages/guest-orders/guest-orders.module';
 import { CustomerManagerModule } from './pages/customer-manager/customer-manager.module';
 import { TeamTasksModule } from './pages/team-tasks/team-tasks.module';
+import { AdminLiveModule } from './pages/admin-live/admin-live.module';
 import { ProductModule } from './pages/product/product.module';
 import { BannerCaroselModule } from './pages/customization/banner/banner-carosel.module';
 import { CacheModule, MiddlewareConsumer, Module, NestModule } from '@nestjs/common';
@@ -86,6 +87,7 @@ import { MetaAdsModule } from './pages/meta-ads/meta-ads.module';
   imports: [
     CustomerManagerModule,
     TeamTasksModule,
+    AdminLiveModule,
     ServeStaticModule.forRoot(
       {
         rootPath: join(__dirname, '..', 'upload', 'invoice'),

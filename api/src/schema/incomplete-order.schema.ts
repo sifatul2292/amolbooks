@@ -202,3 +202,6 @@ export const IncompleteOrderSchema = new mongoose.Schema(
     timestamps: true,
   }
 );
+
+// Live numbers (pages/admin-live).
+IncompleteOrderSchema.index({ updatedAt: -1 });
