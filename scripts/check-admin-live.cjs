@@ -53,11 +53,15 @@ const until = async (check, label, ms = 15000) => {
   /* ---------- The numbers ---------- */
   assert.equal((await api('/api/admin-live', { token: '' })).status, 401, 'signed-in staff only');
   const active = ['scheduled', 'sending', 'failed'];
+  // Delivered by the courier but still Confirmed here: delivered. Cancelled afterwards: not.
+  for (const orderStatus of [2, 6]) await orders.updateOne({ orderStatus }, { $set: { courierStatus: { status: 'delivered' } } });
   const first = await live();
   const unscheduled = { 'courierSchedule.status': { $nin: active } };
   assert.equal(first.orders.processing, await orders.countDocuments({ orderStatus: { $in: [0, 1, 3, 4, 8] }, ...unscheduled }));
   assert.equal(first.orders.confirmed, await orders.countDocuments({ orderStatus: 2, ...unscheduled }));
   assert.equal(first.orders.cancelled, await orders.countDocuments({ orderStatus: { $in: [6, 7, 9] } }));
+  const completed = await orders.countDocuments({ orderStatus: 5 });
+  assert.equal(first.orders.delivered, completed + 1, 'completed orders, and one the courier delivered');
   assert.equal(first.orders.all, await orders.countDocuments());
   assert.ok(first.today.amount > 0);
   assert.equal((await live(sales)).today.amount, undefined, 'sales staff get no amounts');
@@ -206,6 +210,20 @@ const until = async (check, label, ms = 15000) => {
     await page.locator('.row-check').first().waitFor();
     const height = (selector) => page.locator(selector).evaluate((el) => el.getBoundingClientRect().height);
     assert.ok((await height('#statusTabs')) < 56 && (await height('.filter-bar')) < 56, 'tabs and filters stay on one line');
+    // The number on a tab is the number of orders its list finds.
+    const listed = async (press) => {
+      const [answer] = await Promise.all([page.waitForResponse((response) => response.url().includes('/api/order/get-all') && response.request().method() === 'POST'), press()]);
+      return answer.json();
+    };
+    const numbers = (await live()).orders;
+    const arrived = await listed(() => page.locator('#tab-delivered').click());
+    assert.equal(arrived.count, numbers.delivered);
+    assert.equal(await page.locator('#tabCount-delivered').textContent(), numbers.delivered.toLocaleString());
+    assert.ok(arrived.data.length && arrived.data.every((order) => order.orderStatus === 5 || order.courierStatus?.status === 'delivered'));
+    assert.equal((await listed(() => page.locator('#tab-6').click())).count, numbers.cancelled, 'cancelled, refunded and returned');
+    await listed(() => page.locator('#tab-all').click());
+    await page.locator('#orderStatusBtn').click();
+    assert.equal((await listed(() => page.locator('#orderStatusDd').getByText('Delivered').click())).count, numbers.delivered);
     await page.locator('#tab-6').click();
     await until(() => page.locator('#statusTabs').evaluate((row) => row.scrollLeft > 40), 'the chosen tab slides into view');
     await page.locator('#paymentStatusBtn').click();

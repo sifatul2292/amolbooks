@@ -12,8 +12,13 @@ const SETTLED_CHECK_MS = 60 * 1000;
 export const PROCESSING_STATUSES = [0, 1, 3, 4, 8];
 export const SCHEDULE_ACTIVE = ['scheduled', 'sending', 'failed'];
 
+const DELIVERED = {
+  orderStatus: { $nin: [6, 7, 9, 10] },
+  $or: [{ 'courierStatus.status': { $in: ['delivered', 'partial_delivered'] } }, { orderStatus: 5 }],
+};
+
 export interface LiveCounts {
-  orders: Record<'all' | 'processing' | 'in_review' | 'future' | 'confirmed' | 'cancelled' | 'trash', number>;
+  orders: Record<'all' | 'processing' | 'in_review' | 'future' | 'confirmed' | 'delivered' | 'cancelled' | 'trash', number>;
   today: { count: number; amount: number };
   /** Changes whenever an order is added, edited or deleted. */
   stamp: string;
@@ -74,13 +79,14 @@ export class AdminLiveService {
     const from = new Date(dhakaToday() + 'T00:00:00.000+06:00');
     const to = new Date(from.getTime() + 24 * 60 * 60 * 1000 - 1);
     const latest = (model: Model<any>) => model.findOne({}).sort({ updatedAt: -1 }).select('updatedAt').lean();
-    const [all, processing, inReview, future, confirmed, cancelled, trash, today, lastOrder, incompleteAll, incompleteOpen, lastIncomplete, messages]: any[] =
+    const [all, processing, inReview, future, confirmed, delivered, cancelled, trash, today, lastOrder, incompleteAll, incompleteOpen, lastIncomplete, messages]: any[] =
       await Promise.all([
         this.orders.estimatedDocumentCount(),
         this.orders.countDocuments({ orderStatus: { $in: PROCESSING_STATUSES }, ...waiting }),
         this.orders.countDocuments({ 'courierStatus.status': 'in_review' }),
         this.orders.countDocuments({ 'courierSchedule.status': { $in: SCHEDULE_ACTIVE } }),
         this.orders.countDocuments({ orderStatus: 2, ...waiting }),
+        this.orders.countDocuments(DELIVERED),
         this.orders.countDocuments({ orderStatus: { $in: [6, 7, 9] } }),
         this.orders.countDocuments({ orderStatus: 10 }),
         this.orders.aggregate([
@@ -95,7 +101,7 @@ export class AdminLiveService {
       ]);
     const stamp = (last: any, count: number) => `${last?.updatedAt ? new Date(last.updatedAt).getTime() : 0}-${count}`;
     return {
-      orders: { all, processing, in_review: inReview, future, confirmed, cancelled, trash },
+      orders: { all, processing, in_review: inReview, future, confirmed, delivered, cancelled, trash },
       today: { count: today[0]?.count || 0, amount: today[0]?.amount || 0 },
       stamp: stamp(lastOrder, all),
       incomplete: { count: incompleteOpen, stamp: stamp(lastIncomplete, incompleteAll) },

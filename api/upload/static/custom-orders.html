@@ -1800,6 +1800,7 @@
         <div class="status-tab" id="tab-processing" onclick="setStatusTab('processing')">Processing <span class="tab-count" id="tabCount-processing">—</span></div>
         <div class="status-tab" id="tab-future" onclick="setStatusTab('future')"><i class="far fa-calendar-alt"></i> Future delivery <span class="tab-count" id="tabCount-future">—</span></div>
         <div class="status-tab" id="tab-2" onclick="setStatusTab(2)">Confirmed <span class="tab-count" id="tabCount-2">—</span></div>
+        <div class="status-tab" id="tab-delivered" onclick="setStatusTab('delivered')">Delivered <span class="tab-count" id="tabCount-delivered">—</span></div>
         <div class="status-tab" id="tab-6" onclick="setStatusTab(6)">Cancelled <span class="tab-count" id="tabCount-6">—</span></div>
         <div class="status-tab" id="tab-10" onclick="setStatusTab(10)">Trash <span class="tab-count" id="tabCount-10">—</span></div>
       </div>
@@ -1850,6 +1851,7 @@
             <div class="dropdown-item" onclick="setFilter('orderStatus','','Order Status')">All</div>
             <div class="dropdown-item" onclick="setFilter('orderStatus',3,'Processing')">⏳ Processing</div>
             <div class="dropdown-item" onclick="setFilter('orderStatus',2,'Confirmed')">✔ Confirmed</div>
+            <div class="dropdown-item" onclick="setFilter('orderStatus','delivered','Delivered')">✅ Delivered</div>
             <div class="dropdown-item" onclick="setFilter('orderStatus',6,'Cancelled')">❌ Cancelled</div>
             <div class="dropdown-item" onclick="setFilter('orderStatus',10,'Trash')">🗑️ Trash</div>
           </div>
@@ -2735,10 +2737,18 @@
     if (wasOpen) return;
     dd.classList.add('open');
     var button = document.getElementById(id.replace('Dd', 'Btn')).getBoundingClientRect();
+    dd.buttonLeft = button.left;
+    dd.buttonTop = button.top;
     dd.style.top = button.bottom + 6 + 'px';
     dd.style.left = Math.max(8, Math.min(button.left, window.innerWidth - dd.offsetWidth - 8)) + 'px';
   };
-  window.addEventListener('scroll', closeAllDropdowns, { passive: true, capture: true });
+  // A menu closes when its button slides away from it, not when something else on the page moves.
+  window.addEventListener('scroll', function () {
+    var dd = document.querySelector('.dropdown.open');
+    if (!dd) return;
+    var button = document.getElementById(dd.id.replace('Dd', 'Btn')).getBoundingClientRect();
+    if (Math.abs(button.left - dd.buttonLeft) > 4 || Math.abs(button.top - dd.buttonTop) > 4) closeAllDropdowns();
+  }, { passive: true, capture: true });
 
   /* ── Rows that slide sideways ── */
   document.querySelectorAll('.one-row').forEach(function (row) {
@@ -2886,6 +2896,15 @@
   };
 
   /* ── Build request body ── */
+  /* The courier says it arrived (all or part of it), or staff marked it Completed. Cancelled, refunded,
+     returned and trashed orders stay in their own tabs. Same rule as DELIVERED in admin-live.service.ts. */
+  function deliveredFilter() {
+    return {
+      orderStatus: { $nin: [6, 7, 9, 10] },
+      $or: [{ 'courierStatus.status': { $in: ['delivered', 'partial_delivered'] } }, { orderStatus: 5 }],
+    };
+  }
+
   function buildRequestBody() {
     var filter = {};
     if (state.paymentStatus) filter.paymentStatus = state.paymentStatus;
@@ -2898,12 +2917,16 @@
       filter['courierSchedule.status'] = { $nin: SCHEDULE_ACTIVE };
     } else if (state.activeTab === 'future') {
       filter['courierSchedule.status'] = { $in: SCHEDULE_ACTIVE };
+    } else if (state.activeTab === 'delivered') {
+      Object.assign(filter, deliveredFilter());
     } else if (state.activeTab === '6') {
       filter.orderStatus = { $in: [6, 7, 9] };
     } else if (state.activeTab !== 'all' && state.activeTab !== '') {
       filter.orderStatus = Number(state.activeTab);
       // Scheduled orders wait in Future delivery, not in Confirmed.
       if (Number(state.activeTab) === 2) filter['courierSchedule.status'] = { $nin: SCHEDULE_ACTIVE };
+    } else if (state.orderStatus === 'delivered') {
+      Object.assign(filter, deliveredFilter());
     } else if (state.orderStatus !== '') {
       filter.orderStatus = Number(state.orderStatus);
     }
@@ -3297,7 +3320,7 @@
 
   /* ── Status tab click ── */
   window.setStatusTab = function(tab) {
-    state.activeTab = tab;
+    state.activeTab = String(tab);
     state.page = 0;
     document.querySelectorAll('.status-tab').forEach(function(t){ t.classList.remove('active'); });
     var el = document.getElementById('tab-' + tab);
