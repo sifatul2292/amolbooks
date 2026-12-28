@@ -2,7 +2,7 @@
 // names, so every shop event is pushed under its plain name and then under that one.
 import api from '@/lib/api';
 import { firstOf, sellingPrice } from '@/lib/product';
-import { customerHashes, metaIds, visitorId } from '@/lib/visitor';
+import { customerHashes, metaIds, ordering, visitorId } from '@/lib/visitor';
 import type { CartLine } from '@/store/useCartStore';
 import type { Product } from '@/types';
 
@@ -115,6 +115,7 @@ export const trackCart = (lines: CartLine[]) => {
   shopEvent('view_cart', { value: total(items), items });
 };
 export const trackCheckout = (lines: CartLine[]) => {
+  ordering.path = location.pathname;
   const items = linesOf(lines);
   shopEvent('begin_checkout', { value: total(items), items }, { plain: false, customer: true });
   // Clarity may load later; it replays what waits in this queue.

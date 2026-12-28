@@ -1,6 +1,7 @@
 // Local preview of the admin panel with invented sample data: orders, WhatsApp inbox, staff
 // performance, team tasks and Profit & Growth. A sample order arrives every PREVIEW_ORDER_S
 // seconds (default 25, 0 = never) and a chat message now and then, to see the live numbers.
+// PREVIEW_PEOPLE invented visitors (default 14, 0 = nobody) walk through the shop for Live Visitors.
 // Runs the real page and the real API code from api/src against a throwaway
 // MongoDB. It never reads .env, the local database or production, and it makes
 // no Meta, Google, courier or WhatsApp requests. Stop it with Ctrl+C; the sample database is removed.
@@ -35,6 +36,7 @@ const { MetaAdsModule } = src('pages/meta-ads/meta-ads.module');
 const { DecisionDashboardService } = src('pages/dashboard/decision-dashboard.service');
 const { MetaAdsService } = src('pages/meta-ads/meta-ads.service');
 const { AdminLiveModule } = src('pages/admin-live/admin-live.module');
+const { LiveVisitorsModule } = src('pages/live-visitors/live-visitors.module');
 const { TeamTasksModule } = src('pages/team-tasks/team-tasks.module');
 const { StaffActivityModule } = src('pages/staff-activity/staff-activity.module');
 const { StaffActivityService } = src('pages/staff-activity/staff-activity.service');
@@ -138,6 +140,83 @@ async function seedPanel(db, orders) {
   })));
 }
 
+/** People walking through the shop. They send the same messages as storefront/src/lib/live.ts does. */
+function pretendShoppers(base, db, many) {
+  const PHONE = 'Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/140.0 Mobile Safari/537.36';
+  const COMPUTER = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 Chrome/140.0 Safari/537.36';
+  const ad = (campaign) => ({ source: 'facebook', medium: 'cpc', campaign });
+  const from = () => pick([[ad('120001'), 34], [ad('120002'), 22], [{ source: 'ig', medium: 'cpc', campaign: '120003' }, 10], [{ source: 'google.com', medium: 'referral' }, 14], [{ source: 'direct' }, 12], [{ source: 'l.facebook.com', medium: 'referral' }, 5], [{ source: 'wa.me', medium: 'referral' }, 3]]);
+  const say = (one, extra) => fetch(base + '/api/live-visitors/here', {
+    method: 'POST', headers: { 'Content-Type': 'text/plain', 'User-Agent': one.phone ? PHONE : COMPUTER, 'X-Forwarded-For': one.ip },
+    body: JSON.stringify({ v: one.v, p: one.p, u: one.u, k: one.k, s: one.s, c: one.cart.map((row) => [String(row._id), 1]), a: one.cart.reduce((sum, row) => sum + row.salePrice, 0), ...extra }),
+  }).catch(() => {});
+  const code = () => 'sample-' + Math.floor(random() * 1e9).toString(36) + Math.floor(random() * 1e9).toString(36);
+  const enter = () => {
+    const s = from();
+    const one = { v: code(), p: code(), s, ip: '10.0.' + between(0, 255) + '.' + between(1, 254), phone: random() < 0.86, cart: [], at: 0, order: null };
+    const start = pick([['/', 25], ['book', 50], ['landing', 25]]);
+    if (start === 'landing') { one.u = '/product-list'; one.k = pick([['dua-bishwokosh', 2], ['sahabi-series', 1]]); } else one.u = start === 'book' ? book() : '/';
+    return one;
+  };
+  const book = () => '/product-details/sample-book-' + pick(books.map((row, index) => [index + 1, row.weight]));
+  const step = async (one) => {
+    if (one.order) return false;
+    if (one.u === '/checkout') {
+      if (random() < 0.45) return false;
+      const order = newOrder({ orderedItems: one.cart.map((row) => ({ _id: row._id, name: row.name, quantity: 1, salePrice: row.salePrice, regularPrice: row.salePrice, costPriceAtOrder: row.costPrice, publisher: row.publisher })) });
+      await db.collection('orders').insertOne(order);
+      one.order = order; one.cart = []; one.u = '/checkout/order-success/' + order._id;
+      return true;
+    }
+    const next = pick([['leave', 36], ['book', 34], ['cart', one.u.startsWith('/product-details') ? 20 : 0], ['checkout', one.cart.length ? 38 : 0], ['list', 10]]);
+    if (next === 'leave') return false;
+    one.k = undefined;
+    if (next === 'cart') one.cart.push(books[Number(one.u.split('-').pop()) - 1]);
+    else one.u = next === 'book' ? book() : next === 'checkout' ? '/checkout' : '/product-list';
+    return true;
+  };
+  return {
+    // The 29 days before today, written straight into the sample database.
+    async history() {
+      const rows = [];
+      for (let back = 1; back < 30; back++) {
+        const day = new Date(Date.now() - back * 864e5 + 6 * 36e5).toISOString().slice(0, 10);
+        for (let left = between(120, 260); left > 0; left--) {
+          const seen = new Set([pick([['/', 25], [book(), 50], ['/product-list/dua-bishwokosh', 15], ['/product-list/sahabi-series', 8], ['/offers', 2]])]);
+          while (random() < 0.45) seen.add(pick([[book(), 60], ['/product-list', 20], ['/author-list', 6], ['/order-track', 5], ['/', 9]]));
+          let step = [...seen].some((page) => /^\/product-(details|list)\//.test(page)) ? 2 : 1;
+          if (step === 2 && random() < 0.24) step = 3;
+          if (step === 3 && random() < 0.5) { step = 4; seen.add('/checkout'); }
+          if (step === 4 && random() < 0.6) { step = 5; seen.add('/checkout/order-success'); }
+          const at = new Date(day + 'T' + String(between(8, 23)).padStart(2, '0') + ':' + String(between(0, 59)).padStart(2, '0') + ':00+06:00');
+          rows.push({ _id: code(), day, visitor: code(), source: 'Facebook', paid: true, campaign: '120001', phone: true, entry: [...seen][0], step, pages: seen.size, seen: [...seen], startedAt: at, lastAt: at });
+        }
+      }
+      await db.collection('shopvisits').insertMany(rows);
+    },
+    // The visits of earlier today, then a shop with `many` people in it.
+    async open() {
+      const now = [];
+      for (let round = 0; round < 320; round++) {
+        const one = enter();
+        await say(one);
+        for (let moves = 0; moves < 6 && await step(one); moves++) await say(one);
+        await say(one, { g: 1 });
+      }
+      for (let index = 0; index < many; index++) { const one = enter(); await say(one); for (let moves = between(0, 2); moves > 0 && await step(one); moves--) await say(one); now.push(one); }
+      this.people = now;
+    },
+    async walk() {
+      const stay = [];
+      for (const one of this.people) {
+        if (random() < 0.8 || await step(one)) { await say(one); stay.push(one); } else await say(one, { g: 1 });
+      }
+      while (stay.length < many + between(-3, 3)) { const one = enter(); await say(one); stay.push(one); }
+      this.people = stay;
+    },
+  };
+}
+
 /** One more order, as if a customer had just pressed "Order". */
 function newOrder(extra = {}) {
   const item = books[between(0, 8)];
@@ -173,6 +252,7 @@ async function seedData(db) {
     book('Amol Notebook', null, 120, 55, 500, 6),
   ];
   books = products;
+  products.forEach((row, index) => { row.slug = 'sample-book-' + (index + 1); });
   await db.collection('products').insertMany(products.map(({ weight, ...row }) => row));
 
   const today = moment.tz(TZ).startOf('day');
@@ -312,7 +392,7 @@ process.on('exit', () => { if (mongo.exitCode === null) mongo.kill('SIGTERM'); }
   Global()(PanelModule);
   class PreviewModule {}
   Module({
-    imports: [PassportModule, ConfigModule.forRoot({ isGlobal: true, ignoreEnvFile: true }), MongooseModule.forRoot(mongoUrl), UtilsModule, DashboardModule, MetaAdsModule, TeamTasksModule, AdminLiveModule, PanelModule],
+    imports: [PassportModule, ConfigModule.forRoot({ isGlobal: true, ignoreEnvFile: true }), MongooseModule.forRoot(mongoUrl), UtilsModule, DashboardModule, MetaAdsModule, TeamTasksModule, AdminLiveModule, LiveVisitorsModule, PanelModule],
     providers: [{ provide: JwtAdminStrategy, useValue: new JwtAdminStrategy({ get: () => secret }) }],
   })(PreviewModule);
   app = await NestFactory.create(PreviewModule, { logger: ['error', 'warn'] });
@@ -342,6 +422,11 @@ process.on('exit', () => { if (mongo.exitCode === null) mongo.kill('SIGTERM'); }
   app.setGlobalPrefix('api');
   app.enableVersioning({ type: VersioningType.URI });
   await app.listen(port, '127.0.0.1');
+  const people = process.env.PREVIEW_PEOPLE === undefined ? 14 : Number(process.env.PREVIEW_PEOPLE);
+  if (people) {
+    const shop = pretendShoppers('http://127.0.0.1:' + port, connection.db, people);
+    shop.history().then(() => shop.open()).then(() => setInterval(() => !stopping && shop.walk().catch(() => {}), 9000).unref());
+  }
   const every = process.env.PREVIEW_ORDER_S === undefined ? 25 : Number(process.env.PREVIEW_ORDER_S);
   let round = 0;
   if (every) setInterval(async () => {

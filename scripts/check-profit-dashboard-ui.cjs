@@ -13,7 +13,7 @@ const part = process.argv[2];
 assert.ok(['behaviour', 'layout'].includes(part), 'Say which half to run: behaviour or layout');
 const port = part === 'layout' ? 3062 : 3061, origin = 'http://localhost:' + port;
 const out = root + '/tmp/profit-dashboard';
-const server = spawn(process.execPath, [root + '/scripts/preview-profit-dashboard.cjs'], { env: { ...process.env, PORT: String(port), PREVIEW_ORDER_S: '0', PREVIEW_MONGO_PORT: part === 'layout' ? '27062' : '27061' }, stdio: ['ignore', 'pipe', 'inherit'] });
+const server = spawn(process.execPath, [root + '/scripts/preview-profit-dashboard.cjs'], { env: { ...process.env, PREVIEW_PEOPLE: 0, PORT: String(port), PREVIEW_ORDER_S: '0', PREVIEW_MONGO_PORT: part === 'layout' ? '27062' : '27061' }, stdio: ['ignore', 'pipe', 'inherit'] });
 let browser;
 
 (async () => {

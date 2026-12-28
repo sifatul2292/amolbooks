@@ -31,6 +31,9 @@ export function visitorId(): string {
   } catch { return ''; }
 }
 
+/** The page on which this shopper began an order form (lib/gtm.ts sets it, lib/live.ts reads it). */
+export const ordering = { path: '' };
+
 /** Once per page load. A direct visit never replaces an earlier ad click. */
 export function captureVisit(): void {
   const params = new URLSearchParams(location.search);

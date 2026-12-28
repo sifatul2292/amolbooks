@@ -14,7 +14,7 @@ const mongoPort = 27067;
 const base = 'http://localhost:' + port;
 const shots = process.argv[2];
 const preview = spawn(process.execPath, [root + '/scripts/preview-profit-dashboard.cjs'], {
-  env: { ...process.env, PORT: port, PREVIEW_MONGO_PORT: mongoPort, PREVIEW_ORDER_S: 0 }, stdio: ['ignore', 'pipe', 'inherit'],
+  env: { ...process.env, PORT: port, PREVIEW_MONGO_PORT: mongoPort, PREVIEW_ORDER_S: 0, PREVIEW_PEOPLE: 0 }, stdio: ['ignore', 'pipe', 'inherit'],
 });
 let browser, client;
 // Never leave the preview running, and never hang.
@@ -87,7 +87,7 @@ const until = async (check, label, ms = 15000) => {
   const again = await new Promise((resolve, reject) => http.get(base + '/upload/static/custom-orders.html', { headers: { 'if-none-match': etag } }, (response) => { response.resume(); resolve(response.statusCode); }).on('error', reject));
   assert.equal(again, 304, 'an unchanged page is not sent again');
   const menus = [];
-  for (const name of ['custom-orders', 'customer-manager', 'whatsapp-inbox', 'staff-performance', 'team-tasks', 'book-gift-offers', 'publication-costs', 'profit-dashboard', 'search-insights', 'review-requests', 'import-woo-orders']) {
+  for (const name of ['custom-orders', 'customer-manager', 'whatsapp-inbox', 'staff-performance', 'team-tasks', 'book-gift-offers', 'publication-costs', 'profit-dashboard', 'live-visitors', 'search-insights', 'review-requests', 'import-woo-orders']) {
     const html = await (await fetch(base + '/upload/static/' + name + '.html')).text();
     assert.equal(html.split('class="ab-sb"').length, 2, name + ' has the one menu');
     assert.match(html, /amol-mark\.v1\.webp/, name + ' has the logo');

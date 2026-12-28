@@ -7,6 +7,7 @@ import { Suspense } from "react";
 import BookSetOffer from "@/components/common/BookSetOffer";
 import CartSync from "@/components/common/CartSync";
 import GTMRouteTracker from "@/components/common/GTMRouteTracker";
+import LiveVisit from "@/components/common/LiveVisit";
 import PostHog from "@/components/common/PostHog";
 import FloatingCart from "@/components/common/FloatingCart";
 import RouteProgress from "@/components/common/RouteProgress";
@@ -81,6 +82,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <Suspense fallback={null}><GTMRouteTracker /></Suspense>
         <Suspense fallback={null}><RouteProgress /></Suspense>
         <PostHog />
+        <Suspense fallback={null}><LiveVisit /></Suspense>
         <CartSync />
         <Toaster position="top-right" />
         {children}

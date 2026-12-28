@@ -22,6 +22,10 @@ const PAGES: Record<string, { file: string; sidebar: SharedSidebarPage }> = {
     file: 'gtm-snippets/whatsapp-inbox.html',
     sidebar: { active: 'whatsapp-inbox.html', asideId: 'navigation', breakpoint: 900, offset: '.workspace', addMenuButton: false },
   },
+  '/upload/static/live-visitors.html': {
+    file: 'gtm-snippets/live-visitors.html',
+    sidebar: { active: 'live-visitors.html', asideId: 'navigation', breakpoint: 900, offset: '.workspace', addMenuButton: false },
+  },
   '/upload/static/search-insights.html': {
     file: 'gtm-snippets/search-insights.html',
     sidebar: { active: 'search-insights.html', asideId: 'navigation', breakpoint: 900, offset: '.workspace', addMenuButton: false },
