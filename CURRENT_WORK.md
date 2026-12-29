@@ -1,3 +1,14 @@
+## WhatsApp: books add themselves, and a true "To answer" count (2026-12-29, on the Sunday branch, not deployed yet)
+
+- The owner showed order "আরও বই নিবো", customer writes "4", staff add the book by hand. Now a number or a clear book name in answer to the list goes into the order by itself, with the new total and an undo button. No AI, no extra cost. Rules and the off switch: `scripts/WHATSAPP_ORDERS.md`.
+- Reader: `api/src/shared/whatsapp/whatsapp-book-choice.ts`. It never guesses: every word must be understood, otherwise it asks or leaves it to staff. Tried with all 516 live titles: no wrong book.
+- Order side: `OrderService.changeWhatsappBooks`. One conditional write per change, so repeated webhooks and two messages at once are safe. Existing lines (gifts, special prices) are not touched; stock follows; staff get no points for these books.
+- The count: every tap used to count as unread, also answered ones (about 1,700 chats). Settled messages no longer count; old chats are counted again once after the first start.
+- Preview: `/customer-phone` is the sample customer's phone; the inbox there runs the real WhatsApp code against a stand-in server.
+- Needs only the API deployed. Checks: `scripts/check-whatsapp-add-books.cjs` (new), inbox, orders, admin live, profit pages. Not tried: a real phone and Meta's real server.
+- Failing before this work too: `check-customer-account-mobile`, `check-gift-order-panel`, `check-review-requests`, `check-staff-activity`.
+- Not started, needs the owner's yes: AI conversation (step 2). TikTok cost is parked.
+
 ## Google Ads Shopping campaign — 29 December 2026 (ON, ad approved; 0 views and $0 spent at 17:44 on 29 December)
 
 - Read-only review: two old Performance Max campaigns, both paused. Performance Max-2 (product list only) recorded $16.94 for 29.67 purchases; Campaign #1 recorded $8.85 for 3.33. Those old purchase counts were never checked against shop orders.

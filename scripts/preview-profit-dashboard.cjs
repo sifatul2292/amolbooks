@@ -263,6 +263,71 @@ function newOrder(extra = {}) {
   };
 }
 
+/**
+ * A stand-in for WhatsApp on this computer: the real WhatsApp code of the shop sends to it, so
+ * nothing can reach Meta or a customer. /customer-phone shows the sample customer's side.
+ */
+async function pretendWhatsapp() {
+  const buttons = new Map(); // message id -> its buttons
+  const titles = { confirm: 'অর্ডার কনফার্ম', more: 'একই ডেলিভারি চার্জে আরও বই নিবো' };
+  let sent = 0;
+  const server = require('node:http').createServer((req, res) => {
+    let body = '';
+    req.on('data', (chunk) => (body += chunk));
+    req.on('end', () => {
+      const message = JSON.parse(body || '{}');
+      const id = 'sample.out.' + Date.now() + '.' + ++sent;
+      if (message.type === 'interactive') buttons.set(id, message.interactive.action.buttons.map((row) => row.reply));
+      if (message.type === 'template') {
+        buttons.set(id, (message.template.components || []).filter((row) => row.type === 'button').map((row) => {
+          const payload = row.parameters[0].payload;
+          return { id: payload, title: titles[payload.split(':')[0]], tap: true };
+        }));
+      }
+      res.setHeader('Content-Type', 'application/json');
+      res.end(JSON.stringify({ messages: [{ id }] }));
+    });
+  });
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+  server.unref();
+  for (const key of Object.keys(process.env)) if (key.startsWith('WHATSAPP_')) delete process.env[key];
+  Object.assign(process.env, {
+    WHATSAPP_ENABLED: 'true', WHATSAPP_ACCESS_TOKEN: 'sample', WHATSAPP_PHONE_NUMBER_ID: 'SAMPLE', WHATSAPP_GRAPH_BASE: 'http://127.0.0.1:' + server.address().port,
+    WHATSAPP_TEMPLATE_ORDER_PLACED: 'order_confirm_v2', WHATSAPP_CONFIRM_BUTTONS: 'true', WHATSAPP_BOOK_LIST: Array.from({ length: 8 }, (_, index) => 'sample-book-' + (index + 1)).join(','),
+  });
+  const PHONE = '01700009099';
+  let order;
+  return (application, db, whatsapp) => {
+    const start = async () => {
+      order = newOrder({ name: 'নুসরাত জাহান', phoneNo: PHONE });
+      await db.collection('orders').insertOne(order);
+      await whatsapp.notifyOrder('order_placed', order);
+    };
+    let started;
+    application.use('/sample-customer/messages', async (req, res) => {
+      await (started = started || start());
+      const now = await db.collection('orders').findOne({ _id: order._id });
+      const rows = await db.collection('whatsappchatmessages').find({ wa: '88' + PHONE }).sort({ at: 1, _id: 1 }).toArray();
+      res.json({
+        orderId: now.orderId, total: now.grandTotal, books: now.orderedItems.length,
+        messages: rows.map((row) => ({ me: row.direction === 'in', text: row.text, buttons: buttons.get(row.messageId) || [] })),
+      });
+    });
+    application.use('/sample-customer/send', async (req, res) => {
+      // Read here: with express.json() in place Nest would leave its own reader out for every other route.
+      let body = '';
+      for await (const chunk of req) body += chunk;
+      const { text, button } = JSON.parse(body || '{}');
+      const message = button
+        ? button.tap ? { type: 'button', button: { payload: button.id, text: button.title } } : { type: 'interactive', interactive: { type: 'button_reply', button_reply: { id: button.id, title: button.title } } }
+        : { type: 'text', text: { body: String(text || '').slice(0, 500) } };
+      await whatsapp.receiveWebhook({ entry: [{ changes: [{ value: { contacts: [{ wa_id: '88' + PHONE, profile: { name: 'নুসরাত জাহান' } }], messages: [{ id: 'sample.in.' + Date.now() + '.' + ++sent, from: '88' + PHONE, ...message }] } }] }] });
+      res.json({ success: true });
+    });
+    application.use('/customer-phone', (req, res) => res.sendFile(path.join(__dirname, 'preview-customer-phone.html')));
+  };
+}
+
 async function seedData(db) {
   const id = () => new mongoose.Types.ObjectId();
   const book = (name, publisher, price, cost, stock, weight) => ({
@@ -285,7 +350,7 @@ async function seedData(db) {
     book('Amol Notebook', null, 120, 55, 500, 6),
   ];
   books = products;
-  products.forEach((row, index) => { row.slug = 'sample-book-' + (index + 1); });
+  products.forEach((row, index) => { row.slug = 'sample-book-' + (index + 1); row.status = 'publish'; });
   await db.collection('products').insertMany(products.map(({ weight, ...row }) => row));
 
   const today = moment.tz(TZ).startOf('day');
@@ -398,14 +463,16 @@ process.on('exit', () => { if (mongo.exitCode === null) mongo.kill('SIGTERM'); }
   // The order list and the inbox are the real ones; what would reach a courier, a customer or Meta is not here.
   const orderService = {
     provide: OrderService,
-    inject: [getModelToken('Order'), getModelToken('IncompleteOrder'), getModelToken('Admin'), getModelToken('Product'), StaffActivityService],
-    useFactory: (orderModel, incompleteOrderModel, adminModel, productModel, staffActivityService) => {
+    inject: [getModelToken('Order'), getModelToken('IncompleteOrder'), getModelToken('Admin'), getModelToken('Product'), StaffActivityService, WhatsappService],
+    useFactory: (orderModel, incompleteOrderModel, adminModel, productModel, staffActivityService, whatsappService) => {
       const service = Object.create(OrderService.prototype);
       Object.assign(service, {
         orderModel, incompleteOrderModel, adminModel, productModel, staffActivityService, settingModel: { findOne: () => ({ select: () => ({ lean: async () => null }), lean: async () => null }) },
         utilsService: new UtilsService(productModel), logger: { log() {}, warn() {}, error: console.error, debug() {} },
         bulkSmsService: { sentSingleSms() {}, sendOrderAccessOtp() {} }, courierService: {}, configService: { get: () => undefined },
       });
+      whatsappService.onCustomerReply((reply) => service.handleWhatsappReply(reply));
+      whatsappService.onBooks((request) => service.changeWhatsappBooks(request));
       service.sendManualOrderToMeta = service.processOrderBackgroundTasks = async () => {};
       service.syncSteadfastInReview = async () => ({ success: true, data: { currentCount: 0, moved: 0, entered: 0 } });
       return service;
@@ -423,7 +490,7 @@ process.on('exit', () => { if (mongo.exitCode === null) mongo.kill('SIGTERM'); }
     ],
     controllers: [OrderController, WhatsappInboxController],
     exports: [WhatsappInboxService],
-    providers: [orderService, WhatsappInboxService, { provide: WhatsappService, useValue: { isConfigured: () => false } }],
+    providers: [orderService, WhatsappInboxService, WhatsappService],
   })(PanelModule);
   Global()(PanelModule);
   class PreviewModule {}
@@ -431,6 +498,7 @@ process.on('exit', () => { if (mongo.exitCode === null) mongo.kill('SIGTERM'); }
     imports: [PassportModule, ConfigModule.forRoot({ isGlobal: true, ignoreEnvFile: true }), MongooseModule.forRoot(mongoUrl), UtilsModule, DashboardModule, MetaAdsModule, GoogleAdsModule, TeamTasksModule, AdminLiveModule, LiveVisitorsModule, PanelModule],
     providers: [{ provide: JwtAdminStrategy, useValue: new JwtAdminStrategy({ get: () => secret }) }],
   })(PreviewModule);
+  const customerPhone = await pretendWhatsapp();
   app = await NestFactory.create(PreviewModule, { logger: ['error', 'warn'] });
   // /preview signs in as the owner, /preview?role=salesman as sales staff.
   const token = (role) => jwt.sign(role === 'salesman' ? { _id: '65f000000000000000000003', username: 'rahima', role } : { _id: ADMIN_ID, username: 'preview', role: 'super_admin' }, secret, { expiresIn: '12h' });
@@ -470,6 +538,7 @@ process.on('exit', () => { if (mongo.exitCode === null) mongo.kill('SIGTERM'); }
     if (/^\/api\/(customer-manager|search-insights|order-offer|order-review|publisher|courier-schedule|order-assist|review|product)\b/.test(req.path)) return res.status(503).json({ success: false, message: 'This part is not in the sample preview.' });
     next();
   });
+  customerPhone(app, connection.db, app.get(WhatsappService));
   app.setGlobalPrefix('api');
   app.enableVersioning({ type: VersioningType.URI });
   await app.listen(port, '127.0.0.1');

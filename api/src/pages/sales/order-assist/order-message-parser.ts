@@ -113,6 +113,11 @@ function words(folded: string): string[] {
   return folded.split(' ').filter((w) => w && !STOPWORDS.has(w));
 }
 
+/** A text's search words, folded the way the catalogue's titles are. */
+export function foldedWords(text: string): string[] {
+  return words(foldSearchText(text));
+}
+
 /** BD mobile number as 01XXXXXXXXX, or null. */
 export function bdMobile(raw: string): string | null {
   let digits = toEnDigits(String(raw || '')).replace(/\D/g, '');
@@ -190,7 +195,8 @@ function looksLikeName(line: string): boolean {
   return addressScore(text) < 2;
 }
 
-function tokenMatch(word: string, token: string): number {
+/** Typos between two folded words (0 = same or one starts the other), -1 when they differ. */
+export function tokenMatch(word: string, token: string): number {
   if (word === token) return 0;
   const wl = Array.from(word).length;
   const tl = Array.from(token).length;
@@ -202,7 +208,7 @@ function tokenMatch(word: string, token: string): number {
   return distance <= max ? distance : -1;
 }
 
-interface CatalogueEntry {
+export interface CatalogueEntry {
   product: AssistProduct;
   variants: { all: string[]; main: string[] }[];
 }
@@ -263,7 +269,7 @@ export function matchProduct(line: string, catalogue: CatalogueEntry[], strict =
 }
 
 /** How many copies a book line asks for: "x2", "২টি", "2 pcs", "৩ কপি". */
-function quantityOf(line: string): { qty: number; text: string } {
+export function quantityOf(line: string): { qty: number; text: string } {
   const text = toEnDigits(line);
   const patterns = [/\s*[x×*]\s*(\d{1,2})\s*$/i, /^\s*(\d{1,2})\s*[x×*]\s*/i, /\s*[(\[]?\s*(\d{1,2})\s*(?:টি|টা|কপি|পিস|pcs?|piece|pieces|copy|copies)\s*[)\]]?\s*$/i];
   for (const pattern of patterns) {

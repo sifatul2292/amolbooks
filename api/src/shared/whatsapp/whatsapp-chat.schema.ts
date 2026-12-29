@@ -36,7 +36,22 @@ export const WhatsappChatSchema = new mongoose.Schema(
       orderId: { type: String },
       order: { type: mongoose.Schema.Types.ObjectId },
       at: { type: Date },
+      // The book list was sent and the server adds what the customer picks: nothing for staff yet.
+      auto: { type: Boolean },
     },
+    // The numbered book list the customer is answering ("4" = books[3]), for the order it adds to.
+    bookOffer: {
+      order: { type: mongoose.Schema.Types.ObjectId },
+      orderId: { type: String },
+      at: { type: Date },
+      // "Which book?" was sent this often since the last book was added.
+      asked: { type: Number },
+      books: { type: [{ _id: { type: mongoose.Schema.Types.ObjectId }, name: { type: String } }], default: undefined },
+    },
+    // A customer message no automatic answer settled: staff have to look, even after "our team will answer".
+    waiting: { type: Boolean },
+    // unread was counted again without messages an automatic answer had settled (WhatsappInboxService.recount).
+    recounted: { type: Boolean },
     readAt: { type: Date },
     readBy: { type: String },
     // The customer wrote "stop": no review requests or book suggestions (order updates still go).
@@ -75,6 +90,8 @@ export const WhatsappChatMessageSchema = new mongoose.Schema(
     error: { type: String },
     // Shop order number when the message is about one (order message, button tap).
     orderId: { type: String },
+    // An automatic answer settled this customer message (a confirm tap, a book that was added): not counted as unread.
+    settled: { type: Boolean },
     // Staff who wrote an inbox reply.
     by: {
       _id: { type: mongoose.Schema.Types.ObjectId },

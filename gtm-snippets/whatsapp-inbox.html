@@ -75,6 +75,12 @@
       /* Nudge: the customer asked for more books / a change (owner, 2026-11-11). */
       .chat-item.needs { box-shadow: inset 4px 0 0 #f59e0b; }
       .ask-pill { flex-shrink: 0; display: inline-flex; align-items: center; gap: 3px; padding: 1px 8px; border-radius: 10px; background: #f59e0b; color: #fff; font-size: 12px; font-weight: 700; white-space: nowrap; }
+      /* The server adds the books they pick from the list: nothing for staff to do. */
+      .ask-pill.auto { background: #e7fce3; color: var(--green-dark); font-weight: 600; }
+      .request.auto { background: #f0faf3; border-bottom-color: #cfe8d8; border-left-color: var(--green); }
+      .request.auto .request-icon { background: var(--green); }
+      .request.auto .request-text strong { color: var(--green-dark); }
+      .request.auto .request-text p { color: var(--ink-soft); }
       .filters button.needs-chip { color: #b45309; }
       .filters button.needs-chip.has { background: #fff3dc; }
       .filters button.needs-chip[aria-pressed='true'] { background: #f59e0b; color: #fff; }
@@ -235,6 +241,7 @@
       .item-name small { display: block; color: var(--muted); font-size: 12.5px; }
       .item-price { font-size: 14px; white-space: nowrap; }
       .gift { font-size: 11px; font-weight: 600; color: #a15c00; background: #fff3dc; border-radius: 8px; padding: 1px 6px; margin-left: 4px; }
+      .gift.by-customer { color: var(--green-dark); background: #e7fce3; }
       .sums { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--line); font-size: 14px; }
       .sums div { display: flex; justify-content: space-between; padding: 2px 0; color: var(--ink-soft); }
       .sums .grand { color: var(--ink); font-weight: 700; font-size: 15px; padding-top: 6px; }
@@ -541,9 +548,10 @@
                 ? '<span class="here" title="' + esc(names(viewers)) + ' has this chat open">' + EYE + esc(names(viewers)) + '</span>'
                 : '';
               const ask = chat.request
-                ? '<span class="ask-pill" title="Order #' + esc(chat.request.orderId) + '">' + (chat.request.kind === 'problem' ? '⚠ Has a problem' : chat.request.kind === 'change' ? '✎ Wants a change' : chat.request.kind === 'books' ? '📚 Wants new books' : '➕ Wants more books') + '</span>'
+                ? chat.request.auto ? '<span class="ask-pill auto" title="Order #' + esc(chat.request.orderId) + ': books they pick are added by themselves">Choosing books</span>'
+                : '<span class="ask-pill" title="Order #' + esc(chat.request.orderId) + '">' + (chat.request.kind === 'problem' ? '⚠ Has a problem' : chat.request.kind === 'change' ? '✎ Wants a change' : chat.request.kind === 'books' ? '📚 Wants new books' : '➕ Wants more books') + '</span>'
                 : '';
-              return '<li><button type="button" class="chat-item' + (chat.unread ? ' unread' : '') + (chat.request ? ' needs' : '') + '" data-wa="' + esc(chat.wa) + '" aria-current="' + current + '">' +
+              return '<li><button type="button" class="chat-item' + (chat.unread ? ' unread' : '') + (chat.request && !chat.request.auto ? ' needs' : '') + '" data-wa="' + esc(chat.wa) + '" aria-current="' + current + '">' +
                 '<span class="avatar">' + PERSON + '</span>' +
                 '<span class="chat-body">' +
                 '<span class="row"><span class="chat-name">' + esc(chat.name || chat.phone) + '</span>' + answered + '<span class="chat-time">' + esc(chat.lastAt ? dayLabel(chat.lastAt, false) : '') + '</span></span>' +
@@ -634,7 +642,7 @@
           if (state.unreadAtOpen) {
             let seen = 0;
             for (let i = state.messages.length - 1; i >= 0; i -= 1) {
-              if (state.messages[i].direction === 'in') seen += 1;
+              if (state.messages[i].direction === 'in' && !state.messages[i].settled) seen += 1;
               if (seen === state.unreadAtOpen) { unreadFrom = i; break; }
             }
           }
@@ -727,7 +735,8 @@
           $('chat-orders').innerHTML = data.orders.map((order) =>
             '<button type="button" class="order-chip" data-order="' + esc(order.orderId) + '" title="See what was ordered">' +
             '<b>#' + esc(order.orderId) + '</b> · ' + esc(STATUS[order.orderStatus] || 'Order') + ' · ' + esc(taka(order.grandTotal)) +
-            (order.request === 'more' ? ' · <span class="ask">wants more books</span>' : order.request === 'change' ? ' · <span class="ask">wants a change</span>' : order.request === 'problem' ? ' · <span class="ask">has a problem</span>' : order.request === 'books' ? ' · <span class="ask">wants new books</span>' : '') +
+            (order.addedByCustomer && !order.request ? ' · added books' : '') +
+            (order.request === 'more' ? (chat.request && chat.request.auto ? ' · choosing books' : ' · <span class="ask">wants more books</span>') : order.request === 'change' ? ' · <span class="ask">wants a change</span>' : order.request === 'problem' ? ' · <span class="ask">has a problem</span>' : order.request === 'books' ? ' · <span class="ask">wants new books</span>' : '') +
             '</button>'
           ).join('');
           if (state.info) renderInfo();
@@ -791,12 +800,15 @@
           const problem = ask.kind === 'problem';
           const books = ask.kind === 'books';
           const more = !problem && ask.kind !== 'change';
+          banner.classList.toggle('auto', !!ask.auto);
           $('request-icon').textContent = problem ? '!' : more ? '+' : '✎';
-          $('request-title').textContent = (problem ? 'Has a problem with the order' : books ? 'Wants new books' : more ? 'Wants more books' : 'Wants a change') + (ask.orderId ? ' · order #' + ask.orderId : '');
+          $('request-title').textContent = (problem ? 'Has a problem with the order' : books ? 'Wants new books' : ask.auto ? 'Choosing more books' : more ? 'Wants more books' : 'Wants a change') + (ask.orderId ? ' · order #' + ask.orderId : '');
           $('request-help').textContent = problem
             ? 'Tapped সমস্যা আছে on the review message. Ask what went wrong, sort it out, then mark it done.'
             : books
               ? 'Tapped হ্যাঁ, বই লাগবে after their review was published. Ask which books and make a NEW order (#' + (ask.orderId || '') + ' is delivered), then mark it done.'
+              : ask.auto
+                ? 'They have the book list. A number or a name goes into the order by itself; you only step in if you want to.'
               : more
                 ? 'Same delivery charge. Ask which books, add them to the order, then mark it done.'
                 : 'Ask what to change, update the order, then mark it done.';
@@ -875,13 +887,14 @@
         function orderCard(order) {
           const flags = [];
           if (order.confirmed) flags.push('<span class="flag ok">✓ Confirmed on WhatsApp</span>');
-          if (order.request === 'more') flags.push('<span class="flag">➕ Wants more books</span>');
+          if (order.addedByCustomer) flags.push('<span class="flag ok">＋ ' + (order.addedByCustomer > 1 ? order.addedByCustomer + ' books' : 'Book') + ' added on WhatsApp</span>');
+          if (order.request === 'more') flags.push(state.open && state.open.request && state.open.request.auto ? '<span class="flag ok">Choosing more books</span>' : '<span class="flag">➕ Wants more books</span>');
           if (order.request === 'change') flags.push('<span class="flag">✎ Wants a change</span>');
           if (order.request === 'problem') flags.push('<span class="flag">⚠ Has a problem</span>');
           if (order.request === 'books') flags.push('<span class="flag">📚 Wants new books</span>');
           const items = order.items.map((item) =>
             '<li class="item">' + itemImage(item.image) +
-            '<span class="item-name">' + esc(item.name) + (item.gift ? '<span class="gift">Gift</span>' : '') + '<small>' + esc(item.quantity) + ' × ' + esc(taka(item.price)) + '</small></span>' +
+            '<span class="item-name">' + esc(item.name) + (item.gift ? '<span class="gift">Gift</span>' : '') + (item.byCustomer ? '<span class="gift by-customer">Added on WhatsApp</span>' : '') + '<small>' + esc(item.quantity) + ' × ' + esc(taka(item.price)) + '</small></span>' +
             '<span class="item-price">' + esc(item.gift && !item.total ? 'Free' : taka(item.total)) + '</span></li>'
           ).join('');
           const payment = (PAYMENT[order.paymentType] || order.paymentType || '') + (order.paymentStatus ? ' · ' + order.paymentStatus : '');

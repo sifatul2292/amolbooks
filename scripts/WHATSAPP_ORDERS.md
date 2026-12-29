@@ -272,6 +272,23 @@ served with the shared admin menu). Routes `GET /api/whatsapp-inbox/chats`,
   already in that order left out) and the amolbooks.com link, asking for the names or numbers.
   The list is `DEFAULT_BOOK_LIST` in `whatsapp.service.ts` (slugs on the website); unpublished
   books are skipped. `WHATSAPP_BOOK_LIST` (comma-separated slugs) replaces it without a code change.
+- **Books add themselves (2026-12-29).** The answer to that list ("4", "৪", "২ ও ৪", "৪ নম্বর ২ কপি", or a
+  clear book name, listed or not) goes into the order at today's website price with the same delivery
+  charge. The customer gets the new total and a "❌ বাদ দিন" button that takes it out again. The request
+  closes itself; the order shows "added on WhatsApp" here and on the Orders page (`whatsappAdds`).
+  - Not clear which book: the server asks, at most twice in a row, then staff see it.
+  - Left to staff: questions, refusals, any other text; an order that is booked, cancelled or past
+    Confirmed; paid online or part-paid; a sold-out book; someone on staff has answered since the list;
+    a list older than 3 days; a "change" tap after the list.
+  - An order page opened before the book came in is refused once when saved, so the book is not lost.
+  - The server never gives free delivery for a set completed this way: the charge stays as it was.
+  - `WHATSAPP_AUTO_ADD_BOOKS=off` goes back to staff adding them. It also needs `WHATSAPP_AUTO_REPLY=inbox`.
+- **"To answer" (2026-12-29)** leaves out what the server settled: "অর্ডার কনফার্ম" taps, review taps that need
+  nothing, "stop", added books, and 👍. A question that only got "আমাদের টিম এখানেই উত্তর দেবে" now stays on the
+  list for 24 hours, also after someone opened it, until staff answer or press "No answer needed".
+  Once, 30 seconds after the first start, old unread chats are counted again without answered taps
+  (`WhatsappInboxService.recount`; only the unread number changes).
+  Check: `node scripts/check-whatsapp-add-books.cjs`.
 
 Automatic answer to customers' own messages (`WHATSAPP_AUTO_REPLY`): `inbox` (default: "আপনার
 মেসেজ পেয়েছি ✅ … আমাদের টিম এখানেই উত্তর দেবে", once per 12 hours, not while staff are replying;

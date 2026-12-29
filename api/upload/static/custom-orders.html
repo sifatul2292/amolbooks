@@ -2951,7 +2951,7 @@
         courierLink:1, fraudChecker:1, admin:1, user:1, deliveryDate:1, orderedItems:1,
         division:1, area:1, zone:1, deliveryLocation:1,
         note:1, adminNote:1, adminNoteBy:1, adminNotes:1, city:1, status:1, email:1,
-        orderOrigin:1, orderFrom:1, manualOrderSource:1, attribution:1, courierSchedule:1, whatsappMessages:1, customerConfirmation:1, customerRequest:1, orderSmsSkippedAt:1,
+        orderOrigin:1, orderFrom:1, manualOrderSource:1, attribution:1, courierSchedule:1, whatsappMessages:1, customerConfirmation:1, customerRequest:1, whatsappAdds:1, orderSmsSkippedAt:1,
       },
     };
     if (isIncompleteView) {
@@ -3750,6 +3750,14 @@
     // Handled in the WhatsApp Inbox ("Mark done"): no longer flagged.
     var ask = r.kind ? (r.doneAt ? '' : r.kind) : (c.status === 'change' ? 'change' : '');
     var askWhen = stamp(r.kind ? r.at : c.at);
+    // Picked from the WhatsApp book list and added by the server; books taken out again do not count.
+    var inOrder = (o.orderedItems || []).map(function(item){ return String(item && item._id); });
+    var added = [];
+    (o.whatsappAdds || []).forEach(function(add){
+      if (add.undoneAt) return;
+      (add.items || []).forEach(function(item){ if (inOrder.indexOf(String(item._id)) >= 0) added.push(item.name + (item.quantity > 1 ? ' × ' + item.quantity : '')); });
+    });
+    if (added.length) html += '<span class="cc-badge is-confirmed" title="The customer added on WhatsApp: '+esc(added.join(', '))+'">＋ '+(added.length > 1 ? added.length+' books' : 'Book')+' added on WhatsApp</span>';
     if (ask === 'more') html += '<span class="cc-badge is-more" title="Customer tapped একই ডেলিভারি চার্জে আরও বই নিবো on WhatsApp'+(askWhen?' · '+esc(askWhen):'')+' — add the books they ask for (same delivery charge)">➕ Wants more books</span>';
     if (ask === 'change') html += '<span class="cc-badge is-change" title="Customer tapped পরিবর্তন চাই on WhatsApp'+(askWhen?' · '+esc(askWhen):'')+' — call or message them">✎ Wants change</span>';
     if (ask === 'problem') html += '<span class="cc-badge is-change" title="Customer tapped সমস্যা আছে on the WhatsApp review message'+(askWhen?' · '+esc(askWhen):'')+' — call or message them">⚠ Has a problem</span>';

@@ -64,7 +64,7 @@ import { AnalyticsService } from '../../../shared/analytics/analytics.service';
 import { StockMovement } from '../../../interfaces/common/stock-movement.interface';
 import { withCalculatedSpecialPackageSubtotal } from '../../../shared/utils/special-package-price.util';
 import { StaffActivityService } from '../../staff-activity/staff-activity.service';
-import { WhatsappService } from '../../../shared/whatsapp/whatsapp.service';
+import { WhatsappBooksRequest, WhatsappBooksResult, WhatsappService } from '../../../shared/whatsapp/whatsapp.service';
 const ObjectId = Types.ObjectId;
 
 // Process-level TTL cache for the public recent-buyers feed. Caps DB load on a
@@ -102,6 +102,13 @@ type SteadfastWebhookPayload = {
   tracking_message?: string;
   updated_at?: string;
 };
+
+/** The customer can add books by WhatsApp while the order is new, processing or confirmed. */
+const WHATSAPP_BOOK_STATUSES = [OrderStatus.NONE, OrderStatus.PENDING, OrderStatus.CONFIRM, OrderStatus.PROCESSING];
+const WHATSAPP_BOOK_GUARD_MS = 12 * 60 * 60 * 1000;
+/** "বইয়ের নাম × ২", as the WhatsApp answer lists it. */
+const WHATSAPP_BOOK_LINE = (line: any): string =>
+  Number(line.quantity) > 1 ? `${line.name} × ${WhatsappService.bengaliNumber(line.quantity)}` : String(line.name);
 
 @Injectable()
 export class OrderService {
@@ -151,6 +158,8 @@ export class OrderService {
     this.scheduleWebsitePurchaseGapFill();
     // A tap on the WhatsApp order message's buttons (shared/whatsapp).
     this.whatsappService?.onCustomerReply((reply) => this.handleWhatsappReply(reply));
+    // Books the customer picks from the WhatsApp book list go into the order by themselves.
+    this.whatsappService?.onBooks((request) => this.changeWhatsappBooks(request));
     // An order SMS held back for WhatsApp, sent when the message was not delivered in time.
     this.whatsappService?.onOrderSms((orderId) => this.sendHeldOrderSms(orderId));
     schedule.scheduleJob('*/1 * * * *', () => {
@@ -3278,6 +3287,193 @@ export class OrderService {
   }
 
   /**
+   * Books the customer picked from the WhatsApp book list, or the undo of such an add (owner,
+   * 2026-12-29). Only from the order's own number and only until the order is booked. Every write
+   * carries its own conditions, so a repeated webhook, two quick messages or a booking in the same
+   * second can never add a book twice or change a parcel that is on its way.
+   */
+  async changeWhatsappBooks(request: WhatsappBooksRequest): Promise<WhatsappBooksResult> {
+    if (!ObjectId.isValid(request.order)) return { status: 'staff' };
+    const order: any = await this.orderModel
+      .findById(request.order)
+      .select('orderId phoneNo orderStatus customerCancelledAt courierBookingStartedAt courierData courierLink paymentType paymentStatus paidAmount orderedItems grandTotal whatsappAdds')
+      .lean();
+    if (!order || WhatsappService.toWhatsappNumber(order.phoneNo) !== String(request.from)) return { status: 'staff' };
+    const orderId = String(order.orderId || '');
+    const open: any = { _id: order._id, orderStatus: { $in: WHATSAPP_BOOK_STATUSES }, ...unbookedOrderFilter() };
+    if (!(await this.orderModel.exists(open))) return { status: 'closed', orderId };
+    // Money already paid or on its way for the old total: staff settle the difference.
+    if (order.paymentType === 'online_payment' || order.paymentStatus === 'paid' || Number(order.paidAmount) > 0) {
+      return { status: 'staff', orderId };
+    }
+    return request.undo
+      ? this.undoWhatsappBooks(order, open, request.undo)
+      : this.addWhatsappBooks(order, open, request);
+  }
+
+  private async addWhatsappBooks(order: any, open: any, request: WhatsappBooksRequest): Promise<WhatsappBooksResult> {
+    const orderId = String(order.orderId || '');
+    if (request.messageId && (order.whatsappAdds || []).some((add: any) => add.messageId === request.messageId)) {
+      return { status: 'repeat', orderId };
+    }
+    const inOrder = new Set((order.orderedItems || []).map((item: any) => String(item?._id)));
+    const wanted = (request.books || []).filter((book) => ObjectId.isValid(book._id));
+    const had = wanted.filter((book) => inOrder.has(String(book._id))).map((book) => book.name);
+    const fresh = wanted.filter((book) => !inOrder.has(String(book._id)));
+    if (!fresh.length) return had.length ? { status: 'already', orderId, names: had } : { status: 'staff', orderId };
+
+    const products: any[] = await this.productModel
+      .find({ _id: { $in: fresh.map((book) => book._id) }, status: 'publish' })
+      .select('name nameEn slug images category author publisher subCategory brand salePrice costPrice discountType discountAmount trackQuantity quantity hasVariations')
+      .lean();
+    const lines = fresh.map((book) => {
+      const product = products.find((item) => String(item._id) === String(book._id));
+      const price = WhatsappService.shopPrice(product);
+      // Not for sale just now (or a choice of versions): staff tell the customer.
+      if (!product || !(price > 0) || WhatsappService.soldOut(product) || product.hasVariations) return null;
+      const named = (value: any) => ({ _id: value?._id, name: value?.name, slug: value?.slug });
+      return {
+        _id: product._id,
+        name: product.name,
+        nameEn: product.nameEn,
+        slug: product.slug,
+        image: product.images?.[0] || null,
+        category: named(product.category),
+        author: named(product.author),
+        publisher: named(product.publisher),
+        subCategory: named(product.subCategory),
+        brand: named(product.brand),
+        discountType: product.discountType,
+        discountAmount: product.discountAmount,
+        regularPrice: Math.floor(Number(product.salePrice)),
+        unitPrice: price,
+        salePrice: price,
+        costPriceAtOrder: this.getProductUnitCostSnapshot(product),
+        quantity: book.quantity,
+        orderType: 'regular',
+      };
+    });
+    if (lines.some((line) => !line)) return { status: 'staff', orderId };
+
+    const id = crypto.randomBytes(6).toString('hex');
+    const { regular, price } = this.whatsappBookSums(lines);
+    const updated: any = await this.orderModel.findOneAndUpdate(
+      {
+        ...open,
+        'orderedItems._id': { $nin: lines.map((line) => line._id) },
+        ...(request.messageId ? { 'whatsappAdds.messageId': { $ne: request.messageId } } : {}),
+      },
+      {
+        $push: {
+          orderedItems: { $each: lines },
+          whatsappAdds: {
+            id,
+            at: new Date(),
+            messageId: request.messageId,
+            items: lines.map((line) => ({ _id: line._id, name: line.name, quantity: line.quantity, price: line.salePrice, regularPrice: line.regularPrice })),
+          },
+        },
+        // The delivery charge stays as it is: that is what the message promises.
+        $inc: { subTotal: regular, discount: regular - price, grandTotal: price },
+      } as any,
+      { new: true },
+    ).lean();
+    if (!updated) {
+      // Booked, or changed by another message, in between.
+      if (!(await this.orderModel.exists(open))) return { status: 'closed', orderId };
+      const now: any = await this.orderModel.findById(order._id).select('whatsappAdds').lean();
+      const repeat = (now?.whatsappAdds || []).some((add: any) => add.messageId === request.messageId);
+      return repeat ? { status: 'repeat', orderId } : { status: 'already', orderId, names: fresh.map((book) => book.name) };
+    }
+    await this.orderModel.updateOne(
+      { _id: order._id, 'customerRequest.kind': 'more', 'customerRequest.doneAt': { $exists: false } },
+      { $set: { 'customerRequest.doneAt': new Date(), 'customerRequest.doneBy': 'Automatic (WhatsApp)' } },
+    );
+    await this.whatsappBooksBookkeeping(updated, [], lines);
+    return { status: 'added', orderId, id, total: Math.round(Number(updated.grandTotal) || 0), names: lines.map(WHATSAPP_BOOK_LINE), had };
+  }
+
+  private async undoWhatsappBooks(order: any, open: any, id: string): Promise<WhatsappBooksResult> {
+    const orderId = String(order.orderId || '');
+    const add = (order.whatsappAdds || []).find((item: any) => item.id === id);
+    if (!add) return { status: 'staff', orderId };
+    if (add.undoneAt) return { status: 'repeat', orderId };
+    // Staff changed one of these lines since: they sort it out with the customer.
+    const lines = (add.items || []).map((item: any) =>
+      (order.orderedItems || []).find((line: any) =>
+        String(line._id) === String(item._id) && Number(line.quantity) === Number(item.quantity) && Number(line.salePrice) === Number(item.price)));
+    if (!lines.length || lines.some((line: any) => !line) || order.orderedItems.length <= lines.length) return { status: 'staff', orderId };
+    const { regular, price } = this.whatsappBookSums(add.items.map((item: any) => ({ ...item, salePrice: item.price })));
+    const updated: any = await this.orderModel.findOneAndUpdate(
+      {
+        ...open,
+        whatsappAdds: { $elemMatch: { id, undoneAt: { $exists: false } } },
+        orderedItems: {
+          $all: add.items.map((item: any) => ({ $elemMatch: { _id: item._id, quantity: item.quantity, salePrice: item.price } })),
+        },
+      },
+      {
+        $pull: { orderedItems: { _id: { $in: add.items.map((item: any) => item._id) } } },
+        $inc: { subTotal: -regular, discount: price - regular, grandTotal: -price },
+        $set: { 'whatsappAdds.$[add].undoneAt': new Date() },
+      } as any,
+      { new: true, arrayFilters: [{ 'add.id': id }] },
+    ).lean();
+    if (!updated) {
+      if (!(await this.orderModel.exists(open))) return { status: 'closed', orderId };
+      const now: any = await this.orderModel.findById(order._id).select('whatsappAdds').lean();
+      return { status: (now?.whatsappAdds || []).some((item: any) => item.id === id && item.undoneAt) ? 'repeat' : 'staff', orderId };
+    }
+    await this.whatsappBooksBookkeeping(updated, lines, []);
+    return { status: 'undone', orderId, total: Math.round(Number(updated.grandTotal) || 0), names: add.items.map(WHATSAPP_BOOK_LINE) };
+  }
+
+  private whatsappBookSums(lines: any[]): { regular: number; price: number } {
+    return lines.reduce(
+      (sum, line) => ({
+        regular: sum.regular + Number(line.regularPrice) * Number(line.quantity),
+        price: sum.price + Number(line.salePrice) * Number(line.quantity),
+      }),
+      { regular: 0, price: 0 },
+    );
+  }
+
+  /** Stock already taken for this order follows the change; staff get no points for books they did not add. */
+  private async whatsappBooksBookkeeping(order: any, removed: any[], added: any[]): Promise<void> {
+    if (order.stockDecremented === true && !order.stockRestocked) {
+      await this.reconcileEditedOrderStock(String(order._id), removed, added, { name: 'WhatsApp (customer)' } as any);
+    }
+    const copies = (lines: any[]) => lines.reduce((sum, line) => sum + Number(line.quantity), 0);
+    await this.orderModel.updateOne(
+      { _id: order._id, 'staffCredit.items.base': { $type: 'number' } },
+      { $inc: { 'staffCredit.items.base': copies(added) - copies(removed) } },
+    );
+  }
+
+  /**
+   * An order page opened before the customer added a book still shows the old list; saving it would
+   * silently drop the book. The first such save is refused with the reason, the next one counts.
+   */
+  private async guardWhatsappBooks(order: any, items: any): Promise<void> {
+    if (!Array.isArray(items)) return;
+    const kept = new Set(items.map((item) => String(item?._id || item?.product || item?.productId || '')));
+    const has = new Set((order.orderedItems || []).map((item: any) => String(item?._id)));
+    const lost = (order.whatsappAdds || []).filter((add: any) =>
+      !add.undoneAt && !add.warnedAt && new Date(add.at).getTime() > Date.now() - WHATSAPP_BOOK_GUARD_MS &&
+      (add.items || []).some((item: any) => has.has(String(item._id)) && !kept.has(String(item._id))));
+    if (!lost.length) return;
+    await this.orderModel.updateOne(
+      { _id: order._id },
+      { $set: { 'whatsappAdds.$[add].warnedAt': new Date() } },
+      { arrayFilters: [{ 'add.id': { $in: lost.map((add: any) => add.id) } }] },
+    );
+    const names = lost.flatMap((add: any) => add.items.map((item: any) => item.name)).join(', ');
+    throw new ConflictException(
+      `The customer added a book on WhatsApp: ${names}. Reload the order to see it. To save without it, press save again.`,
+    );
+  }
+
+  /**
    * Added by staff (Orders page, Customer Manager, Incomplete Orders): the customer already agreed
    * the order with staff, so no WhatsApp order message and the SMS goes out as before (owner, 2026-11-10).
    */
@@ -3335,7 +3531,7 @@ export class OrderService {
   /** Attribution fields are server-owned; never accept them from a request body. */
   private stripStaffStamps<T>(data: T): T {
     if (data && typeof data === 'object') {
-      for (const key of ['adminNoteBy', 'adminNotes', 'courierSentBy', 'convertedBy', 'staffCredit']) {
+      for (const key of ['adminNoteBy', 'adminNotes', 'courierSentBy', 'convertedBy', 'staffCredit', 'whatsappAdds']) {
         delete (data as any)[key];
       }
     }
@@ -4411,6 +4607,7 @@ export class OrderService {
   ): Promise<ResponsePayload> {
     const order: any = await this.orderModel.findById(id);
     if (!order) throw new NotFoundException('No Data found!');
+    await this.guardWhatsappBooks(order, updateOrderDto.orderedItems);
 
     let updateData: any = this.stripStaffStamps({ ...updateOrderDto });
     if (Array.isArray(updateOrderDto.orderedItems)) {

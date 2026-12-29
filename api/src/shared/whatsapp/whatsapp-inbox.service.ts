@@ -1,7 +1,10 @@
 import {
   BadRequestException,
   Injectable,
+  Logger,
   NotFoundException,
+  OnApplicationBootstrap,
+  OnApplicationShutdown,
   ServiceUnavailableException,
 } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
@@ -18,6 +21,10 @@ const PRESENCE_MS = 20 * 1000;
 /** "is typing" lasts this long after the last key (the page reports every 3 s while typing). */
 const TYPING_MS = 7 * 1000;
 const STAFF_NAME_CACHE_MS = 10 * 60 * 1000;
+/** The one-time recount of old chats starts this long after the server, when it has settled. */
+const RECOUNT_AFTER_MS = 30 * 1000;
+/** Automatic answers that left nothing to do: confirmed (now or before), review link sent, no more messages wanted. */
+const SETTLED_ANSWER = new RegExp('কনফার্ম হয়েছে ✅|আগেই কনফার্ম করা আছে ✅|পড়া শেষ হলে এই লিংকে|শুনে খুব ভালো লাগলো|কখনো বই লাগলে এখানেই লিখবেন|মেসেজ আর পাঠানো হবে না'.normalize('NFC'));
 type Presence = { name: string; seenAt: number; typingAt: number };
 const escapeRegex = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
@@ -27,9 +34,15 @@ const escapeRegex = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'
  * WhatsappService.recordChat; replies go out as free-form messages inside Meta's 24-hour window.
  */
 @Injectable()
-export class WhatsappInboxService {
+export class WhatsappInboxService implements OnApplicationBootstrap, OnApplicationShutdown {
+  private readonly logger = new Logger(WhatsappInboxService.name);
+  private recountTimer: NodeJS.Timeout | null = null;
+
   /** Requests made on a delivered order (review messages): open until staff mark them done. */
   static readonly STAYS_OPEN = ['problem', 'books'];
+
+  /** An open request, unless the server is adding the books the customer picks (request.auto). */
+  static readonly NEEDS_STAFF = { 'request.kind': { $exists: true }, 'request.auto': { $ne: true } };
 
   /**
    * Who has which chat open right now (owner, 2026-11-11: "how do we know who is talking to the
@@ -46,6 +59,57 @@ export class WhatsappInboxService {
     @InjectModel('Admin') private readonly adminModel: Model<any>,
     private readonly whatsapp: WhatsappService,
   ) {}
+
+  onApplicationBootstrap() {
+    this.recountTimer = setTimeout(() => void this.recount().catch((error) =>
+      this.logger.warn(`WhatsApp inbox recount failed: ${error?.message || error}`)), RECOUNT_AFTER_MS);
+    this.recountTimer.unref();
+  }
+
+  onApplicationShutdown() {
+    if (this.recountTimer) clearTimeout(this.recountTimer);
+  }
+
+  /**
+   * Until 2026-12-29 every tap on "অর্ডার কনফার্ম" counted as unread, though the server had answered
+   * it, so about 1,700 chats waited for nobody. Each old chat is counted once again without those
+   * taps; what a person wrote stays unread. Only the number changes, no message is touched.
+   */
+  async recount(): Promise<number> {
+    const chats: any[] = await this.chatModel.find({ unread: { $gt: 0 }, recounted: { $ne: true } }).select('wa unread').limit(20000).lean();
+    let changed = 0;
+    for (const chat of chats) {
+      const latest: any[] = await this.messageModel
+        .find({ wa: chat.wa, settled: { $ne: true } })
+        .sort({ at: -1, _id: -1 })
+        .limit(MESSAGES_PER_PAGE)
+        .select('direction kind type text at')
+        .lean();
+      let left = Number(chat.unread);
+      let settled = 0;
+      let answer: any = null;
+      for (const message of latest) {
+        if (message.direction !== 'in') {
+          answer = message;
+          continue;
+        }
+        if (left <= 0) break;
+        left -= 1;
+        const answered = answer?.kind === 'auto' && SETTLED_ANSWER.test(String(answer.text || '').normalize('NFC'));
+        if (message.type === 'reaction' || (answered && (message.type === 'button' || WhatsappService.isStopWord(message.text)))) settled += 1;
+        answer = null;
+      }
+      // Only if nothing came in or was read meanwhile; otherwise the next start does it.
+      const result = await this.chatModel.updateOne(
+        { wa: chat.wa, unread: chat.unread, recounted: { $ne: true } },
+        { $set: { unread: Math.max(0, Number(chat.unread) - settled), recounted: true } },
+        { timestamps: false },
+      );
+      if (settled && result.modifiedCount) changed += 1;
+    }
+    if (chats.length) this.logger.log(`WhatsApp inbox: ${chats.length} unread chats counted again, ${changed} had only been answered taps or fewer unread messages`);
+    return changed;
+  }
 
   static wa(value: any): string {
     const wa = WhatsappService.toWhatsappNumber(value);
@@ -65,22 +129,27 @@ export class WhatsappInboxService {
 
   /**
    * Chats that wait for staff: not opened yet, an open request, or read but not answered while
-   * WhatsApp still allows an answer. "No answer needed" takes the last kind off the list.
+   * WhatsApp still allows an answer ("our team will answer" is no answer). "No answer needed" takes
+   * the last kind off the list. A customer still choosing from the book list waits for the server.
    */
   static waitingFilter(now = Date.now()): Record<string, any> {
     return {
       lastCustomerAt: { $exists: true },
       $or: [
         { unread: { $gt: 0 } },
-        { 'request.kind': { $exists: true } },
-        { lastDirection: 'in', noReply: { $ne: true }, lastCustomerAt: { $gt: new Date(now - REPLY_WINDOW_MS) } },
+        WhatsappInboxService.NEEDS_STAFF,
+        {
+          lastCustomerAt: { $gt: new Date(now - REPLY_WINDOW_MS) },
+          noReply: { $ne: true },
+          $or: [{ lastDirection: 'in' }, { waiting: true }],
+        },
       ],
     };
   }
 
   /** Read, not answered, and still answerable (see waitingFilter). */
   static unanswered(chat: any): boolean {
-    return chat?.lastDirection === 'in' && !chat.noReply && !!WhatsappInboxService.replyUntil(chat);
+    return (chat?.lastDirection === 'in' || chat?.waiting === true) && !chat.noReply && !!WhatsappInboxService.replyUntil(chat);
   }
 
   private static chatRow(chat: any) {
@@ -99,7 +168,7 @@ export class WhatsappInboxService {
       replyUntil: WhatsappInboxService.replyUntil(chat),
       unanswered: WhatsappInboxService.unanswered(chat),
       request: chat.request?.kind
-        ? { kind: chat.request.kind, orderId: chat.request.orderId || '', at: chat.request.at || null }
+        ? { kind: chat.request.kind, orderId: chat.request.orderId || '', at: chat.request.at || null, auto: chat.request.auto === true }
         : null,
     };
   }
@@ -134,6 +203,7 @@ export class WhatsappInboxService {
       error: message.error || '',
       orderId: message.orderId || '',
       by: message.by?.name || '',
+      settled: message.settled === true,
       at: message.at,
     };
   }
@@ -141,7 +211,11 @@ export class WhatsappInboxService {
   /** What the inbox shows of an order: the books, money, payment, address and courier (owner, 2026-11-11). */
   static orderRow(order: any) {
     const items = Array.isArray(order.orderedItems) ? order.orderedItems : [];
-    const place = [order.area, order.zone, order.city || order.division].map((part) => String(part || '').trim()).filter(Boolean);
+    // Books the customer added from the WhatsApp list that are still in the order.
+    const added = (order.whatsappAdds || []).filter((add: any) => !add.undoneAt)
+      .flatMap((add: any) => (add.items || []).map((item: any) => String(item._id)))
+      .filter((id: string) => items.some((item: any) => String(item?._id) === id));
+    const place = [order.area, order.zone, order.city || order.division].map((part) => String(part?.name || (typeof part === 'string' ? part : '')).trim()).filter(Boolean);
     return {
       _id: String(order._id),
       orderId: String(order.orderId || ''),
@@ -158,6 +232,7 @@ export class WhatsappInboxService {
           total: Math.round(price * quantity),
           image: typeof item?.image === 'string' ? item.image : '',
           gift: !!item?.isGift,
+          byCustomer: added.includes(String(item?._id)),
         };
       }),
       subTotal: Number(order.subTotal || 0),
@@ -176,6 +251,7 @@ export class WhatsappInboxService {
       request: order.customerRequest?.kind && !order.customerRequest.doneAt ? order.customerRequest.kind : '',
       requestDone: order.customerRequest?.doneAt ? { at: order.customerRequest.doneAt, by: order.customerRequest.doneBy || '' } : null,
       confirmed: order.customerConfirmation?.status === 'confirmed',
+      addedByCustomer: added.length,
     };
   }
 
@@ -185,7 +261,7 @@ export class WhatsappInboxService {
     const filter: Record<string, any> = { lastCustomerAt: { $exists: true } };
     if (String(query?.answer || '') === '1') filter.$and = [WhatsappInboxService.waitingFilter()];
     if (String(query?.unread || '') === '1') filter.unread = { $gt: 0 };
-    if (String(query?.needs || '') === '1') filter['request.kind'] = { $exists: true };
+    if (String(query?.needs || '') === '1') Object.assign(filter, WhatsappInboxService.NEEDS_STAFF);
     const q = String(query?.q || '').trim().slice(0, 60);
     if (q) {
       const ascii = q.replace(/[০-৯]/g, (digit) => String('০১২৩৪৫৬৭৮৯'.indexOf(digit)));
@@ -198,7 +274,7 @@ export class WhatsappInboxService {
     const [rows, unreadChats, needsAction, toAnswer] = await Promise.all([
       this.chatModel.find(filter).sort({ lastAt: -1 }).skip(page * CHATS_PER_PAGE).limit(CHATS_PER_PAGE + 1).lean(),
       this.chatModel.countDocuments({ lastCustomerAt: { $exists: true }, unread: { $gt: 0 } }),
-      this.chatModel.countDocuments({ 'request.kind': { $exists: true } }),
+      this.chatModel.countDocuments(WhatsappInboxService.NEEDS_STAFF),
       this.chatModel.countDocuments(WhatsappInboxService.waitingFilter()),
     ]);
     const me = admin ? await this.staff(admin) : null;
@@ -241,7 +317,7 @@ export class WhatsappInboxService {
       .limit(6)
       .select(
         'orderId orderStatus grandTotal subTotal deliveryCharge discount paymentType paymentStatus createdAt name ' +
-          'shippingAddress area zone city division note orderedItems customerRequest customerConfirmation customerCancelledAt ' +
+          'shippingAddress area zone city division note orderedItems customerRequest customerConfirmation customerCancelledAt whatsappAdds ' +
           'courierData.providerName courierData.trackingId courierData.consignmentId',
       )
       .lean();
@@ -351,7 +427,7 @@ export class WhatsappInboxService {
   /** "No answer needed": the chat leaves the "To answer" list until the customer writes again. */
   async noReply(waParam: any) {
     const wa = WhatsappInboxService.wa(waParam);
-    const result = await this.chatModel.updateOne({ wa }, { $set: { noReply: true } });
+    const result = await this.chatModel.updateOne({ wa }, { $set: { noReply: true, waiting: false } });
     if (!result.matchedCount) throw new NotFoundException('No messages with this number yet.');
     return { success: true, data: { wa } };
   }
@@ -372,7 +448,7 @@ export class WhatsappInboxService {
       },
       { $set: { 'customerRequest.doneAt': new Date(), 'customerRequest.doneBy': staff.name } },
     );
-    await this.chatModel.updateOne({ wa }, { $unset: { request: 1 } });
+    await this.chatModel.updateOne({ wa }, { $set: { waiting: false }, $unset: { request: 1 } });
     return { success: true, data: { orders: result.modifiedCount } };
   }
 

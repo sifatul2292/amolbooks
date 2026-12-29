@@ -489,6 +489,31 @@ export const OrderSchema = new mongoose.Schema(
       doneAt: { type: Date },
       doneBy: { type: String },
     },
+    // Books the customer added by answering the WhatsApp book list (OrderService.addWhatsappBooks);
+    // undoneAt = they tapped বাদ দিন. Unset until the first one.
+    whatsappAdds: {
+      type: [
+        {
+          _id: false,
+          id: { type: String },
+          at: { type: Date },
+          messageId: { type: String },
+          items: [
+            {
+              _id: { type: Schema.Types.ObjectId },
+              name: { type: String },
+              quantity: { type: Number },
+              price: { type: Number },
+              regularPrice: { type: Number },
+            },
+          ],
+          undoneAt: { type: Date },
+          // Staff saved an older copy of the order without these books: they were told once.
+          warnedAt: { type: Date },
+        },
+      ],
+      default: undefined,
+    },
     // WhatsApp review request 30 days after delivery (owner, 2026-11-13; ReviewRequestService).
     // status: checking -> sent | failed | skipped (reason) | holdout. token = the review page link
     // amolbooks.com/rate/<token>. reply = the customer's tap: liked | unread | problem (kind

@@ -164,7 +164,7 @@ let server;
     ['reaction', 'Reacted 👍', undefined],
     ['location', '📍 Home https://maps.google.com/?q=23.8,90.4', undefined],
   ]);
-  assert.equal((await Chat.findOne({ wa: A }).lean()).unread, 5);
+  assert.equal((await Chat.findOne({ wa: A }).lean()).unread, 4, 'A reaction is not a message to answer');
 
   // 4. The shop's order message shows in the chat (a customer who never wrote is not listed).
   const order = { _id: new mongoose.Types.ObjectId(), orderId: 'T-9001', name: 'Rahim Test', phoneNo: '01700000001', paymentType: 'cash_on_delivery', orderStatus: 1, grandTotal: 370,
@@ -202,7 +202,7 @@ let server;
   assert.equal(opened.messages[2].media.id, '123456');
   assert.deepEqual(opened.orders.map((o) => [o.orderId, o.orderStatus, o.grandTotal]), [['T-9001', 1, 370]]);
   // What was ordered, for the order details panel.
-  assert.deepEqual(opened.orders[0].items, [{ name: 'পরীক্ষার বই', quantity: 1, price: 0, total: 0, image: '', gift: false }]);
+  assert.deepEqual(opened.orders[0].items, [{ name: 'পরীক্ষার বই', quantity: 1, price: 0, total: 0, image: '', gift: false, byCustomer: false }]);
   assert.equal(opened.orders[0].paymentType, 'cash_on_delivery');
   const shaped = WhatsappInboxService.orderRow({ _id: 'x', orderId: 7, orderStatus: 2, shippingAddress: 'House 1, Road 2', area: 'Mirpur', city: 'Dhaka', subTotal: 500, deliveryCharge: 60, discount: 20, grandTotal: 540,
     orderedItems: [{ name: 'বই ক', quantity: 2, salePrice: 250, image: 'https://example.test/a.webp' }, { name: 'নোটবুক', quantity: 1, salePrice: 0, isGift: true }],

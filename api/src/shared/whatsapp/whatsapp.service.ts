@@ -2,6 +2,8 @@ import { Injectable, Logger, OnModuleDestroy, OnModuleInit, Optional } from '@ne
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
 import * as crypto from 'crypto';
+import { CatalogueEntry, prepareCatalogue } from '../../pages/sales/order-assist/order-message-parser';
+import { OfferedBook, readBookChoice } from './whatsapp-book-choice';
 
 export type WhatsappOrderKind = 'order_placed' | 'order_shipped' | 'review_request' | 'review_approved';
 /** A template button: a quick reply's payload, or the variable end of a "Visit website" address. */
@@ -22,13 +24,36 @@ export interface WhatsappReplyResult {
   orderId?: string;
   /** "more": books to offer (not the ones already in the order), with today's shop price. */
   books?: WhatsappBook[];
+  /** What the customer picks from these books is added by itself (addChosenBooks). */
+  autoAdd?: boolean;
 }
 /** A book offered on WhatsApp (the "আরও বই" answer and the inbox's price list). */
 export interface WhatsappBook {
   name: string;
   price: number;
   slug: string;
+  _id?: string;
 }
+/** Books a customer picked from the list (or the undo of such an add), handed to OrderService. */
+export interface WhatsappBooksRequest {
+  /** The order's _id. */
+  order: string;
+  from: string;
+  messageId?: string;
+  books?: (OfferedBook & { quantity: number })[];
+  undo?: string;
+}
+/** added / undone: total = what the customer pays now. repeat: this message was handled before. staff: a person has to do it. */
+export interface WhatsappBooksResult {
+  status: 'added' | 'undone' | 'already' | 'repeat' | 'closed' | 'staff';
+  orderId?: string;
+  id?: string;
+  total?: number;
+  names?: string[];
+  /** Books they asked for that were in the order already. */
+  had?: string[];
+}
+type BooksHandler = (request: WhatsappBooksRequest) => Promise<WhatsappBooksResult>;
 type ReplyHandler = (reply: WhatsappCustomerReply) => Promise<WhatsappReplyResult>;
 /**
  * A tap on the review request's buttons: ভালো লাগছে (liked) / এখনো পড়িনি (unread) / সমস্যা আছে
@@ -80,6 +105,14 @@ const SMS_CHECK_EVERY_MS = 15 * 1000;
 const SMS_BATCH = 100;
 const MAX_MEDIA_BYTES = 16 * 1024 * 1024;
 const SITE_URL = 'https://amolbooks.com';
+/** How long an answer to a book list still adds books by itself. */
+const BOOK_OFFER_MS = 3 * 24 * 60 * 60 * 1000;
+/** "Which book?" at most this often in a row; then staff take over. */
+const MAX_BOOK_ASKS = 2;
+const CATALOGUE_MS = 2 * 60 * 1000;
+/** WhatsApp's limit for the text above a reply button. */
+const MAX_BUTTON_TEXT = 1024;
+const SIGN = '— amolbooks.com';
 /**
  * Books offered when a customer wants more (the owner's WhatsApp price list, 2026-11-12), by their
  * slug on amolbooks.com. Name and price are read from the shop each time, so price changes follow;
@@ -113,6 +146,8 @@ export class WhatsappService implements OnModuleInit, OnModuleDestroy {
   private reviewHandler: ReviewReplyHandler | null = null;
   private reviewApprovedHandler: ReviewApprovedHandler | null = null;
   private orderSmsHandler: OrderSmsHandler | null = null;
+  private booksHandler: BooksHandler | null = null;
+  private catalogue: { at: number; entries: CatalogueEntry[] } | null = null;
   private readonly seenMessages = new Set<string>();
   private readonly lastHandover = new Map<string, number>();
   private smsTimer: NodeJS.Timeout | null = null;
@@ -179,6 +214,8 @@ export class WhatsappService implements OnModuleInit, OnModuleDestroy {
       bookList: String(env.WHATSAPP_BOOK_LIST || '').trim()
         ? String(env.WHATSAPP_BOOK_LIST).split(',').map((slug) => slug.trim()).filter(Boolean)
         : DEFAULT_BOOK_LIST,
+      // Books the customer picks from the list go into the order by themselves ("off": staff add them).
+      autoAddBooks: String(env.WHATSAPP_AUTO_ADD_BOOKS || '').trim().toLowerCase() !== 'off',
     };
   }
 
@@ -200,6 +237,8 @@ export class WhatsappService implements OnModuleInit, OnModuleDestroy {
         ...(entry.error ? { error: entry.error } : {}),
         ...(entry.orderId ? { orderId: String(entry.orderId) } : {}),
         ...(entry.by?.name ? { by: entry.by } : {}),
+        // Never counted as unread (below), so a later recount leaves it out too.
+        ...(entry.type === 'reaction' ? { settled: true } : {}),
         at,
       });
     } catch (error) {
@@ -208,20 +247,24 @@ export class WhatsappService implements OnModuleInit, OnModuleDestroy {
       return 'skipped';
     }
     const incoming = entry.direction === 'in';
+    // A 👍 under the shop's message is not a new message to answer.
+    const reaction = incoming && entry.type === 'reaction';
     const preview = WhatsappService.previewText(entry.type, text);
     try {
       await this.chatModel.updateOne(
         { wa: entry.wa },
         {
           $set: {
-            lastAt: at, lastText: preview, lastDirection: entry.direction,
+            lastAt: at, lastText: preview, ...(reaction ? {} : { lastDirection: entry.direction }),
             lastKind: entry.kind, lastBy: entry.kind === 'staff' ? String(entry.by?.name || '') : '',
-            ...(incoming ? { lastCustomerAt: at, noReply: false } : {}),
+            ...(incoming ? { lastCustomerAt: at } : {}),
+            ...(incoming && !reaction ? { noReply: false } : {}),
+            ...(entry.kind === 'staff' ? { waiting: false } : {}),
             ...(entry.kind === 'staff' && entry.by?.name ? { lastStaff: { name: String(entry.by.name).slice(0, 80), at } } : {}),
             ...(entry.name ? { name: String(entry.name).slice(0, 120) } : {}),
           },
-          ...(incoming ? { $inc: { unread: 1 } } : {}),
-          $setOnInsert: { wa: entry.wa },
+          ...(incoming && !reaction ? { $inc: { unread: 1 } } : {}),
+          $setOnInsert: { wa: entry.wa, recounted: true },
         },
         { upsert: true },
       );
@@ -244,6 +287,29 @@ export class WhatsappService implements OnModuleInit, OnModuleDestroy {
     const messageId = await this.sendText(to, text);
     await this.recordChat({ wa: to, direction: 'out', kind: meta.kind, type: 'text', text, messageId, status: 'sent', by: meta.by, orderId: meta.orderId });
     return messageId;
+  }
+
+  /** The same with one reply button under it; WhatsApp gives its id back when the customer taps it. */
+  private async sendChatButton(to: string, text: string, button: { id: string; title: string }, orderId?: string): Promise<void> {
+    if (text.length <= MAX_BUTTON_TEXT) {
+      let messageId = '';
+      try {
+        messageId = await this.post(to, {
+          type: 'interactive',
+          interactive: { type: 'button', body: { text }, action: { buttons: [{ type: 'reply', reply: button }] } },
+        });
+      } catch (error) {
+        // No answer in time: it may have arrived, so the text is not sent a second time.
+        if (String(error?.message || '').startsWith('timeout')) throw error;
+        this.logger.warn(`WhatsApp button message refused, sending plain text: ${error?.message || error}`);
+      }
+      if (messageId) {
+        await this.recordChat({ wa: to, direction: 'out', kind: 'auto', type: 'text', text, messageId, status: 'sent', orderId });
+        return;
+      }
+    }
+    // No button under a plain text: they write instead.
+    await this.sendChatText(to, text.replace('ভুল হলে নিচের বাটন চাপুন।', 'ভুল হলে এখানে জানান।'), { kind: 'auto', orderId });
   }
 
   /** Inbox summary of an order message (the template text itself lives at Meta). */
@@ -288,6 +354,17 @@ export class WhatsappService implements OnModuleInit, OnModuleDestroy {
   /** OrderService registers what a button tap does (confirm / more / change); see handleWhatsappReply. */
   onCustomerReply(handler: ReplyHandler): void {
     this.replyHandler = handler;
+  }
+
+  /** OrderService registers how books are added to an order / taken out again; without it staff add them. */
+  onBooks(handler: BooksHandler): void {
+    this.booksHandler = handler;
+  }
+
+  /** The customer's pick from the book list goes into the order by itself. */
+  private autoAdds(): boolean {
+    const config = this.config();
+    return !!this.booksHandler && !!this.chatModel && !!this.productModel && config.autoAddBooks && config.autoReply === 'inbox';
   }
 
   /** ReviewRequestService registers the answers to the review request's buttons. */
@@ -714,7 +791,38 @@ export class WhatsappService implements OnModuleInit, OnModuleDestroy {
     // Meta sent it again (e.g. after a restart): already handled.
     if (kept === 'duplicate') return false;
     if (!this.isConfigured()) return false;
+    let settled = false;
+    try {
+      settled = await this.answerMessage(id, from, content, message);
+    } catch (error) {
+      this.logger.warn(`WhatsApp answer failed: ${error?.message || error}`);
+    }
+    // Reactions need no answer and are not counted.
+    if (content.type !== 'reaction') await this.markAnswered(from, id, settled);
+    return true;
+  }
 
+  /** Counts for the inbox: a settled message is not unread; anything else waits for staff. */
+  private async markAnswered(wa: string, messageId: string, settled: boolean): Promise<void> {
+    if (!this.chatModel || !this.chatMessageModel) return;
+    try {
+      if (settled) {
+        await this.chatMessageModel.updateOne({ messageId }, { $set: { settled: true } });
+        await this.chatModel.updateOne({ wa, unread: { $gt: 0 } }, { $inc: { unread: -1 } });
+        // A second press on a button gets no second answer: that is not a message left unanswered.
+        await this.chatModel.updateOne({ wa, lastDirection: 'in', waiting: { $ne: true } }, { $set: { noReply: true } });
+      } else {
+        await this.chatModel.updateOne({ wa }, { $set: { waiting: true } });
+        // They wrote something other than a book from the list: staff take the request over.
+        await this.chatModel.updateOne({ wa, 'request.auto': true }, { $unset: { 'request.auto': 1 } });
+      }
+    } catch (error) {
+      this.logger.warn(`WhatsApp inbox count failed: ${error?.message || error}`);
+    }
+  }
+
+  /** The automatic answer to one message; true when nothing is left for staff to do. */
+  private async answerMessage(id: string, from: string, content: { type: string; text: string }, message: any): Promise<boolean> {
     const payload = String(
       message.type === 'button' ? message.button?.payload || ''
         : message.type === 'interactive' ? message.interactive?.button_reply?.id || ''
@@ -722,7 +830,14 @@ export class WhatsappService implements OnModuleInit, OnModuleDestroy {
     );
     const match = payload.match(/^(confirm|change|more):([a-f0-9]{24})$/);
     const review = payload.match(/^review_(liked|unread|problem|more|nomore):([a-f0-9]{24})$/);
+    const undo = payload.match(/^undo:([a-f0-9]{24}):([a-f0-9]{12})$/);
+    if (undo) return this.undoBooks(from, id, undo[1], undo[2]);
+    if (content.type === 'text' && !WhatsappService.isStopWord(content.text)) {
+      const handled = await this.addChosenBooks(from, id, content.text);
+      if (handled !== null) return handled;
+    }
     let text: string;
+    let settled = false;
     if (review) {
       // Review request tap: the answer comes from ReviewRequestService (review link, a book, or "tell us").
       let answer: WhatsappReviewAnswer | null = null;
@@ -734,16 +849,18 @@ export class WhatsappService implements OnModuleInit, OnModuleDestroy {
         this.logger.warn(`WhatsApp review ${review[1]} for order ${review[2]} failed: ${error?.message || error}`);
       }
       if (answer?.request && this.chatModel) {
-        await this.chatModel.updateOne({ wa: from }, { $set: { request: { ...answer.request, at: new Date() } } })
+        await this.chatModel.updateOne({ wa: from }, { $set: { request: { ...answer.request, at: new Date() } }, $unset: { bookOffer: 1 } })
           .catch((error) => this.logger.warn(`WhatsApp inbox request flag failed: ${error?.message || error}`));
       }
       text = answer?.text || this.replyText({ status: 'unknown', orderId: await this.latestOrderId(from) });
+      settled = !!answer?.text && !answer.request;
     } else if (content.type === 'text' && WhatsappService.isStopWord(content.text)) {
       // "Stop": no more review requests / book suggestions (order updates still go out).
       if (this.chatModel) {
         await this.chatModel.updateOne({ wa: from }, { $set: { followUpOptOut: true, followUpOptOutAt: new Date() } })
           .catch((error) => this.logger.warn(`WhatsApp opt-out not saved: ${error?.message || error}`));
       }
+      settled = true;
       text = 'ঠিক আছে, রিভিউ বা নতুন বইয়ের মেসেজ আর পাঠানো হবে না।\nঅর্ডারের আপডেট আগের মতোই পাবেন।\n— amolbooks.com';
     } else if (match && this.replyHandler) {
       let result: WhatsappReplyResult = { status: 'unknown' };
@@ -753,10 +870,11 @@ export class WhatsappService implements OnModuleInit, OnModuleDestroy {
         this.logger.warn(`WhatsApp ${match[1]} for order ${match[2]} failed: ${error?.message || error}`);
       }
       // "more books" / "change": the inbox shows a nudge on this chat until staff mark it done.
+      // An older book list no longer counts: after "change" a book's name can mean "take it out".
       if ((result.status === 'more' || result.status === 'change') && this.chatModel) {
         await this.chatModel.updateOne(
           { wa: from },
-          { $set: { request: { kind: result.status, orderId: String(result.orderId || ''), order: match[2], at: new Date() } } },
+          { $set: { request: { kind: result.status, orderId: String(result.orderId || ''), order: match[2], at: new Date() } }, $unset: { bookOffer: 1 } },
         ).catch((error) => this.logger.warn(`WhatsApp inbox request flag failed: ${error?.message || error}`));
       }
       // Order gone (deleted) or not theirs: still name their latest order.
@@ -765,15 +883,20 @@ export class WhatsappService implements OnModuleInit, OnModuleDestroy {
       if (result.status === 'more' && this.config().autoReply !== 'handover') {
         result = { ...result, books: await this.offeredBooks(await this.orderProductIds(match[2])) };
       }
+      settled = result.status === 'confirmed' || result.status === 'already';
+      if (result.status === 'more' && result.books?.length && this.autoAdds()) {
+        settled = await this.offerBooks(from, match[2], String(result.orderId || ''), result.books);
+        result = { ...result, autoAdd: settled };
+      }
       text = this.replyText(result);
     } else {
       const mode = this.config().autoReply;
       // Reactions need no answer; "off" leaves customers' messages to staff in the inbox.
-      if (mode === 'off' || content.type === 'reaction') return true;
+      if (mode === 'off' || content.type === 'reaction') return false;
       const last = this.lastHandover.get(from) || 0;
-      if (Date.now() - last < HANDOVER_EVERY_MS) return true;
+      if (Date.now() - last < HANDOVER_EVERY_MS) return false;
       // Staff are already talking with them in the inbox: no automatic note in between.
-      if (mode === 'inbox' && (await this.staffRepliedSince(from, Date.now() - HANDOVER_EVERY_MS))) return true;
+      if (mode === 'inbox' && (await this.staffRepliedSince(from, Date.now() - HANDOVER_EVERY_MS))) return false;
       this.lastHandover.set(from, Date.now());
       text = this.replyText({ status: 'unknown', orderId: await this.latestOrderId(from) });
     }
@@ -781,8 +904,135 @@ export class WhatsappService implements OnModuleInit, OnModuleDestroy {
       await this.sendChatText(from, text, { kind: 'auto' });
     } catch (error) {
       this.logger.warn(`WhatsApp reply to a customer failed: ${error?.message || error}`);
+      return false;
     }
-    return true;
+    return settled;
+  }
+
+  /** Remember the numbered list the customer is about to get, so "4" means the book they see there. */
+  private async offerBooks(wa: string, order: string, orderId: string, books: { _id?: string; name: string }[], asked = 0): Promise<boolean> {
+    const listed = books.filter((book) => book._id).map((book) => ({ _id: book._id, name: book.name }));
+    if (listed.length !== books.length) return false;
+    try {
+      const saved = await this.chatModel.updateOne(
+        { wa },
+        { $set: { bookOffer: { order, orderId, at: new Date(), asked, books: listed }, 'request.auto': true } },
+      );
+      return saved.matchedCount > 0;
+    } catch (error) {
+      this.logger.warn(`WhatsApp book list not kept: ${error?.message || error}`);
+      return false;
+    }
+  }
+
+  /** The published books, prepared for reading names in messages. */
+  private async bookCatalogue(): Promise<CatalogueEntry[]> {
+    if (this.catalogue && Date.now() - this.catalogue.at < CATALOGUE_MS) return this.catalogue.entries;
+    const docs: any[] = await this.productModel.find({ status: 'publish' }).select('name nameEn totalSold').lean();
+    const entries = prepareCatalogue(docs.map((doc) => ({ _id: doc._id, name: doc.name, nameEn: doc.nameEn, price: 0, totalSold: Number(doc.totalSold) || 0 })));
+    this.catalogue = { at: Date.now(), entries };
+    return entries;
+  }
+
+  /**
+   * The customer answers the "more books" list (owner, 2026-12-29: staff added every book by hand):
+   * a clear number or name goes into the order at today's shop price with the same delivery charge,
+   * and they get the new total with a button to take it out again. Unclear: ask, twice at most.
+   * null = not about the list (or staff are already talking with them): the usual answer applies.
+   * Otherwise true when nothing is left for staff.
+   */
+  private async addChosenBooks(from: string, messageId: string, text: string): Promise<boolean | null> {
+    if (!this.autoAdds()) return null;
+    const chat: any = await this.chatModel.findOne({ wa: from }).select('bookOffer').lean();
+    const offer = chat?.bookOffer;
+    if (!offer?.order || !offer.books?.length || !(new Date(offer.at).getTime() > Date.now() - BOOK_OFFER_MS)) return null;
+    if (await this.staffRepliedSince(from, new Date(offer.at).getTime())) return null;
+    const listed: OfferedBook[] = offer.books.map((book: any) => ({ _id: String(book._id), name: String(book.name || '') }));
+    const choice = readBookChoice(text, listed, await this.bookCatalogue());
+    if (choice.kind === 'none') return null;
+    const order = String(offer.order);
+    const number = offer.orderId ? `#${offer.orderId}` : '';
+    if (choice.kind === 'ask') {
+      if (Number(offer.asked || 0) >= MAX_BOOK_ASKS) return null;
+      const options = choice.options.length ? await this.booksById(choice.options.map((book) => book._id)) : [];
+      if (choice.options.length && !options.length) return null;
+      if (options.length) await this.offerBooks(from, order, offer.orderId, options, Number(offer.asked || 0) + 1);
+      else await this.chatModel.updateOne({ wa: from }, { $inc: { 'bookOffer.asked': 1 } });
+      return this.trySend(() => this.sendChatText(from, WhatsappService.whichBookText(options, listed.length), { kind: 'auto', orderId: offer.orderId }));
+    }
+
+    const result = await this.booksHandler({ order, from, messageId, books: choice.books });
+    if (result.status === 'repeat') return true;
+    if (result.status === 'staff') return null;
+    if (result.status === 'closed') {
+      // They still want books: staff see it and can make a new order.
+      await this.chatModel.updateOne({ wa: from }, { $unset: { bookOffer: 1 } });
+      await this.trySend(() => this.sendChatText(from, this.replyText({ status: 'closed', orderId: offer.orderId }), { kind: 'auto', orderId: offer.orderId }));
+      return false;
+    }
+    const bn = WhatsappService.bengaliNumber;
+    if (result.status === 'already') {
+      return this.trySend(() => this.sendChatText(from,
+        `${(result.names || []).join(', ')} আপনার অর্ডার ${number}-এ আগে থেকেই আছে ✅\nঅন্য বই নিতে চাইলে নম্বর বা নাম লিখুন।\n${SIGN}`,
+        { kind: 'auto', orderId: offer.orderId }));
+    }
+    const sent = await this.trySend(() => this.sendChatButton(
+      from,
+      [
+        `আপনার অর্ডার ${number}-এ যোগ হয়েছে ✅`,
+        ...(result.names || []).map((name) => `• ${name}`),
+        ...(result.had?.length ? [`(আগে থেকেই ছিল: ${result.had.join(', ')})`] : []),
+        '',
+        `এখন মোট: ${bn(result.total || 0)} টাকা (ডেলিভারি চার্জসহ)।`,
+        '',
+        'আরও বই নিতে চাইলে নম্বর বা নাম লিখুন। ভুল হলে নিচের বাটন চাপুন।',
+        SIGN,
+      ].join('\n'),
+      { id: `undo:${order}:${result.id}`, title: '❌ বাদ দিন' },
+      offer.orderId,
+    ));
+    if (sent) {
+      await this.chatModel.updateOne({ wa: from }, { $set: { 'bookOffer.asked': 0, 'bookOffer.at': new Date() }, $unset: { request: 1 } });
+    } else {
+      // The books are in, but the customer was not told: the request stays open for staff.
+      await this.orderModel.updateOne({ _id: order }, { $unset: { 'customerRequest.doneAt': 1, 'customerRequest.doneBy': 1 } });
+    }
+    return sent;
+  }
+
+  /** "বাদ দিন" under the "added" message: those books leave the order again, until it is booked. */
+  private async undoBooks(from: string, messageId: string, order: string, undo: string): Promise<boolean> {
+    const result: WhatsappBooksResult = this.booksHandler
+      ? await this.booksHandler({ order, from, messageId, undo }).catch((error) => {
+        this.logger.warn(`WhatsApp undo for order ${order} failed: ${error?.message || error}`);
+        return { status: 'staff' } as WhatsappBooksResult;
+      })
+      : { status: 'staff' };
+    if (result.status === 'repeat') return true;
+    const number = result.orderId ? `#${result.orderId}` : '';
+    if (result.status === 'undone') {
+      return this.trySend(() => this.sendChatText(from, [
+        `অর্ডার ${number} থেকে বাদ দেওয়া হয়েছে:`,
+        ...(result.names || []).map((name) => `• ${name}`),
+        '',
+        `এখন মোট: ${WhatsappService.bengaliNumber(result.total || 0)} টাকা (ডেলিভারি চার্জসহ)।`,
+        'অন্য বই নিতে চাইলে নম্বর বা নাম লিখুন।',
+        SIGN,
+      ].join('\n'), { kind: 'auto', orderId: result.orderId }));
+    }
+    const text = this.replyText({ status: result.status === 'closed' ? 'closed' : 'unknown', orderId: result.orderId || (await this.latestOrderId(from)) });
+    await this.trySend(() => this.sendChatText(from, text, { kind: 'auto', orderId: result.orderId }));
+    return false;
+  }
+
+  private async trySend(send: () => Promise<unknown>): Promise<boolean> {
+    try {
+      await send();
+      return true;
+    } catch (error) {
+      this.logger.warn(`WhatsApp reply to a customer failed: ${error?.message || error}`);
+      return false;
+    }
   }
 
   private async staffRepliedSince(wa: string, since: number): Promise<boolean> {
@@ -831,18 +1081,40 @@ export class WhatsappService implements OnModuleInit, OnModuleDestroy {
     try {
       const products: any[] = await this.productModel
         .find({ slug: { $in: slugs }, status: 'publish' })
-        .select('name slug salePrice discountType discountAmount')
+        .select('name slug salePrice discountType discountAmount trackQuantity quantity')
         .lean();
       const skip = new Set(exclude.map(String));
       return slugs
         .map((slug) => products.find((product) => product.slug === slug))
-        .filter((product) => product && !skip.has(String(product._id)))
-        .map((product) => ({ name: String(product.name || '').trim(), price: WhatsappService.shopPrice(product), slug: String(product.slug) }))
+        .filter((product) => product && !skip.has(String(product._id)) && !WhatsappService.soldOut(product))
+        .map(WhatsappService.offeredBook)
         .filter((book) => book.name && book.price > 0);
     } catch (error) {
       this.logger.warn(`WhatsApp book list failed: ${error?.message || error}`);
       return [];
     }
+  }
+
+  /** These books, in this order, with today's price; ones that cannot be sold are left out. */
+  private async booksById(ids: string[]): Promise<WhatsappBook[]> {
+    const products: any[] = await this.productModel
+      .find({ _id: { $in: ids }, status: 'publish' })
+      .select('name slug salePrice discountType discountAmount trackQuantity quantity')
+      .lean();
+    return ids
+      .map((id) => products.find((product) => String(product._id) === id))
+      .filter((product) => product && !WhatsappService.soldOut(product))
+      .map(WhatsappService.offeredBook)
+      .filter((book) => book.name && book.price > 0);
+  }
+
+  private static offeredBook(product: any): WhatsappBook {
+    return { _id: String(product._id), name: String(product.name || '').trim(), price: WhatsappService.shopPrice(product), slug: String(product.slug) };
+  }
+
+  /** Shown as out of stock on the website. */
+  static soldOut(product: any): boolean {
+    return !!product?.trackQuantity && Number(product?.quantity || 0) <= 0;
   }
 
   /** The price on the website: sale price less the discount (1 = percent, 2 = taka), as the storefront does. */
@@ -867,7 +1139,7 @@ export class WhatsappService implements OnModuleInit, OnModuleDestroy {
   }
 
   /** Answer to "একই ডেলিভারি চার্জে আরও বই নিবো": the book list and the website, then "write the names here". */
-  static moreBooksText(order: string, books: WhatsappBook[]): string {
+  static moreBooksText(order: string, books: WhatsappBook[], autoAdd = false): string {
     return [
       `অবশ্যই! ${order ? `অর্ডার ${order}-এ ` : ''}একই ডেলিভারি চার্জে আরও বই যোগ করা যাবে।`,
       '',
@@ -876,9 +1148,19 @@ export class WhatsappService implements OnModuleInit, OnModuleDestroy {
       '',
       `আরও বই দেখুন: ${SITE_URL}`,
       '',
-      'কোন বই নিতে চান, বইয়ের নাম বা নম্বর এখানে লিখুন। আমাদের টিম অর্ডারে যোগ করে দেবে ইনশাআল্লাহ।',
+      autoAdd
+        ? 'যে বই নিতে চান তার নম্বর লিখুন (যেমন: ১ অথবা ১, ২), বা বইয়ের নাম লিখুন। সাথে সাথে অর্ডারে যোগ হয়ে যাবে ইনশাআল্লাহ।'
+        : 'কোন বই নিতে চান, বইয়ের নাম বা নম্বর এখানে লিখুন। আমাদের টিম অর্ডারে যোগ করে দেবে ইনশাআল্লাহ।',
       '— amolbooks.com',
     ].join('\n');
+  }
+
+  /** "Which book?": the likely ones with numbers, or how to answer the list they have. */
+  static whichBookText(options: WhatsappBook[], listed: number): string {
+    return (options.length
+      ? ['কোন বইটি নিতে চান? নম্বরটি লিখুন:', WhatsappService.bookLines(options)]
+      : [`কোন বইটি নিতে চান? উপরের তালিকা থেকে শুধু বইয়ের নম্বর লিখুন (১ থেকে ${WhatsappService.bengaliNumber(listed)}), যেমন: ১`]
+    ).concat(SIGN).join('\n');
   }
 
   /** The owner's price-list message (inbox ready answer), with the shop's books and prices. */
@@ -917,7 +1199,7 @@ export class WhatsappService implements OnModuleInit, OnModuleDestroy {
         return `আপনার অর্ডার ${order} আগেই কনফার্ম করা আছে ✅\nকোনো প্রশ্ন থাকলে এখানেই লিখুন, আমাদের টিম উত্তর দেবে ইনশাআল্লাহ।\n${sign}`;
       }
       if (result.status === 'more') {
-        if (result.books?.length) return WhatsappService.moreBooksText(order, result.books);
+        if (result.books?.length) return WhatsappService.moreBooksText(order, result.books, result.autoAdd);
         return `অবশ্যই! অর্ডার ${order}-এ একই ডেলিভারি চার্জে আরও বই যোগ করা যাবে।\nকোন বই নিতে চান, এখানেই লিখুন, আমাদের টিম যোগ করে দেবে ইনশাআল্লাহ।\n${sign}`;
       }
       if (result.status === 'change') {
