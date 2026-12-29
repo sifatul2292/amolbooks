@@ -1041,6 +1041,7 @@
             },
             (error) => {
               put(before);
+              renderDay(); // at once: without a connection the next reading fails too
               toast(error.message, error.status && error.status < 500 ? '' : 'Try again', error.status && error.status < 500 ? null : () => saveChange(before, look, path, body, done));
               return false;
             }
