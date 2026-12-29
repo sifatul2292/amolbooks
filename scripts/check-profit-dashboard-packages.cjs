@@ -18,7 +18,8 @@ async function report(orders, packages, products = [{ _id: bookId, costPrice: 10
   const service = Object.create(DecisionDashboardService.prototype);
   service.getOrders = async (start) => start.toISOString() === '2026-11-18T18:00:00.000Z' ? orders : previousOrders;
   service.getManualSales = async () => [];
-  service.getSpendRows = async (start) => [{ date: start, spend: 50 }];
+  service.getSpendRows = async (start) => [{ date: start, spend: 50, metaSpend: 50, googleSpend: 0, views: 0, clicks: 0, metaKnown: true, breakdown: [] }];
+  service.googleState = async () => ({ used: false, missingDays: 0, noRate: false });
   service.getCustomerHistory = async () => new Map();
   service.getGa4Analytics = async () => ({ available: false, funnel: {}, products: {} });
   service.attachExperimentState = async () => {};

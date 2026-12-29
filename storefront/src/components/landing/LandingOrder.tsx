@@ -16,7 +16,7 @@ import { ONLINE_PAYMENT, onlinePaymentOn, openPayment, paymentPage, pendingOrder
 import { bnNum, sellingPrice, taka } from '@/lib/product';
 import { pushCart } from '@/lib/serverCart';
 import { getGiftOffer, getShipping } from '@/lib/shopData';
-import { attribution, rememberCustomer } from '@/lib/visitor';
+import { attribution, note, rememberCustomer } from '@/lib/visitor';
 import { useUnfinishedOrder } from '@/lib/useUnfinishedOrder';
 import { useAuthStore } from '@/store/useAuthStore';
 import { useCartStore } from '@/store/useCartStore';
@@ -201,8 +201,9 @@ export default function LandingOrder({ landing, lines, pack = false, onGift, chi
     };
     setErrors(next);
     const bad = (Object.keys(next) as Name[]).find((f) => next[f]);
-    if (bad) { document.getElementById(`lo-${bad}`)?.focus(); return; }
+    if (bad) { note('e', (Object.keys(next) as Name[]).filter((f) => next[f]).join(',')); document.getElementById(`lo-${bad}`)?.focus(); return; }
     setSending(true);
+    note('o');
     setProblem('');
     reportShipping();
     if (!paymentTracked.current) {
@@ -233,6 +234,7 @@ export default function LandingOrder({ landing, lines, pack = false, onGift, chi
       router.push(`/checkout/order-success/${order._id}?collection=${landing.key}`);
     } catch (err) {
       const status = (err as { response?: { status?: number } }).response?.status;
+      note('x', String(status ?? 'no answer'));
       setSending(false);
       if (pack) {
         // The server's own words are in English unless they are written for shoppers.

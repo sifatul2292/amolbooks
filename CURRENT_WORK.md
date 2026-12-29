@@ -1,9 +1,62 @@
+## Google Ads Shopping campaign — 29 December 2026 (ON, ad approved; 0 views and $0 spent at 17:44 on 29 December)
+
+- Read-only review: two old Performance Max campaigns, both paused. Performance Max-2 (product list only) recorded $16.94 for 29.67 purchases; Campaign #1 recorded $8.85 for 3.33. Those old purchase counts were never checked against shop orders.
+- Google Merchant Center account 5803685648 (Amol Books) reads `https://amolbooks.com/api/fb-feed.xml` daily: 417 books, all approved. The 8 best sellers were checked: page opens, sale price matches, `gclid` survives the redirect.
+- Created with the owner's yes: `Shopping - 8 Best Sellers - BD` (campaign 24684285964). Turned on 29 December 2026 at the owner's request. $5 a day, manual click price $0.05 (raised from $0.03 on 29 December evening, owner approved), people in Bangladesh, search partners off, AI Max off, 29 December 2026 to 11 January 2027. 13 blocked searches (pdf, download, audiobook and similar). 8 books eligible, 409 excluded. Google first added the other 409 books as "Everything else"; that row is now excluded. No logo: saving one needs the owner's rights confirmation.
+- Agreed stop rules (checked by hand, Google does not apply them): pause at $10 spent with no sale, or over BDT 200 in ads per sale; grow slowly under BDT 100.
+- FOUND, NOT FIXED: `GET /api/product/meta-feed` (product.service.ts, `https://amolbooks.com/product/${p.slug}`) gives old addresses; 7 of 8 tested open the new shop's missing page. Not known which service reads this list.
+- Merchant Center says 381 product photos are below 500 x 500, required from 31 January 2027.
+
+## Google Ads conversions in Tag Manager — 29 December 2026 (LIVE, server container version 43)
+
+- Google Ads tags live in the server container `GTM-PZPN8VW3`, not the web container. Purchase was already live there, so do not add a web purchase tag, and do not add the `AW-18176858056` Google tag to the web container.
+- Version 43 turned on `[Stape] GADS - AddToCart` and `[Stape] GADS - BeginCheckout` with the labels of two new Google Ads conversions: `Add to cart (shop event)` (`h3QeCPyQidcdEMivs9tD`) and `Begin checkout (shop event)` (`NvKXCP-QidcdEMivs9tD`). To undo: publish version 42 again.
+- Google Ads goals: Purchase is the only Primary one the two campaigns use. Add to cart, begin checkout and page view (GA4 import) are Secondary. The two old page-visit conversions (/cart, /checkout) were removed. Google shows "Misconfigured" on the three Secondary goals because they are still account defaults with nothing to bid on.
+- Tested on the live shop with a test ad click ID: add to cart (BDT 179), begin checkout (BDT 179) and purchase (BDT 239) each sent a Google Ads request with the right label and the click ID; purchase also carried the encrypted order number. Not confirmed: that Google Ads records them, which needs a real ad click.
+- Test order 20100 ("TEST ORDER do not send", the shop's own number) must be cancelled in the panel. It also sent one Purchase to Meta and GA4.
+
+## Google Ads cost in the panel, and order labels (2026-12-29, branch claude/profit-dashboard, pushed, not deployed when written)
+
+- **Label fix:** `orderSourceLabel` called every order with an `fbc` cookie "Facebook". That cookie lives 90 days and the shop saves it with every later click, so Google and TikTok orders of earlier Facebook visitors were counted as Facebook, and all Instagram ad orders too. Now the last click itself decides; the cookie only when nothing else is known. Read from saved orders, so old periods change as well.
+- **Google cost:** `api/src/pages/google-ads/`. A script inside Google Ads (`google-ads.script.ts`, made in the panel: Profit & Growth, Ad accounts, Google ads) posts 90 days of cost, views, clicks and Google's sales per campaign to `POST /api/google-ads/cost` every hour. Its key is the sign-in; only the hash is saved; a new script stops the old one. No Google login or API token on the server.
+- Each day (`googleaddays`) keeps the account's money and its own taka rate, so a new rate does not change last month. The owner enters the rate; there is no built-in one.
+- **Profit:** ad spend is now Meta + Google everywhere on the page. Google alone does not make a day complete (Meta must be known). Missing Google days do not hide profit: they mark it as an estimate and show a warning. The first message also brings the older Google cost of the last 90 days, so profit of those days goes down.
+- **Ads tab:** Meta, Google and TikTok side by side (orders = last click was an ad there), and warnings at the agreed stop rules ($10 without a sale, over BDT 200 per sale; `STOP_AT`). TikTok cost is not known here. "Campaigns & product ROAS" and "Books sold and ad cost" stay Meta only.
+- Needed in Google Ads by the owner: paste the script made in the LIVE panel, set it to hourly, and Final URL suffix `campaign_id={campaignid}` on the campaign. API deploy only; the shop needs nothing for this.
+- Checks: `scripts/check-google-ads.cjs` runs the script text with a stand-in for Google. Not tried: the real Google Ads account.
+
+## Customer Journeys: buyers, ads and searches (2026-12-29, branch claude/profit-dashboard, pushed, not deployed when written)
+
+- "What to improve" now also has: what buyers do that others do not, a table of campaigns with their ads, and a table of searches (with "Only what you do not have"). Every number opens the visits behind it.
+- **Buyers:** saved per visit as `did` (`journey.util.ts`), only what happened before the first book went in the cart, only visitors who saw a book. Shown from 20 buyers; differences that may be chance say so.
+- **Ads:** paid visits by campaign name, so Facebook and Instagram of one campaign are one row. Ad names need `utm_content` (or `ad`) in the ad link. No cost here: that is on the Profit page.
+- **Searches:** the shop's search box now tells Customer Journeys too (step `s`, or `n` when the shop has no book by that name), also when a suggestion is tapped at once. Half-typed words are joined on the server. The existing Customer Searches page and the Google/Meta search event did not change.
+- Needs the API and the shop deployed; visits from before have none of this.
+
+## Customer Journeys (2026-12-29, branch claude/profit-dashboard, pushed, not deployed when written)
+
+- Owner wants to see the whole way of each visitor (ad, first page, cart, more books, checkout, order or not) and what to change in the shop. New panel page `gtm-snippets/customer-journeys.html` in Analytics, same access as Live Visitors.
+- **Journeys tab:** picture from source to first page to ending (click a name to filter), list of visits with every step and its time, all visits of one browser together. **What to improve tab:** where most buyers are lost, what people do after the first book in the cart, where checkout stops them, books and first pages. Suggestions based on shares need at least 30 visits.
+- **API:** `journey.util.ts` (step kinds, clean notes, digest), `journeys.service.ts` (`GET live-visitors/journeys`, `/journeys/summary?days=`, `/journeys/person/:visit`). Each visit keeps at most 120 steps (`trail`) and a short digest. 100,000 visits in 30 days: summary 0.23 s, then a kept answer; list 0.06 s.
+- **Shop:** `note(kind, value)` in `lib/visitor.ts`; `lib/live.ts` sends the notes with its usual message. New: search words, look inside, form begun, details filled, which boxes had a mistake (box names only), Order pressed, order failed with its error number, WhatsApp and phone taps. Never what was typed in the order form.
+- **Privacy change:** search words are now kept with a visit (phone numbers and emails are cut out). Before, no search words were kept.
+- Deploy needs both steps: API first, then storefront. With only the API, pages, cart and orders show but not the form steps. Visits from before the deploy show their pages without order or time.
+- Checks: `scripts/check-customer-journeys.cjs`. The real shop build was walked in Chrome (ad to order, failed order, landing form, messages blocked, failing and never answered: orders still work). Not checked: Safari or a real iPhone, online payment, the live server.
+- **Team Tasks fix:** when saving a tick failed and the connection stayed away, the task kept looking done. It now goes back at once.
+
+## Live Visitors: last 30 minutes (2026-12-29, branch claude/profit-dashboard, pushed, not deployed when written)
+
+- Owner deployed Live Visitors (a1cfecb1) and asked for the last 30 minutes like Google Analytics. New card under "In the shop now": people in the last 30 minutes, one bar per minute, their sources. "Pages visited" got a "Last 30 min" tab (`GET /api/live-visitors/pages?days=0`).
+- Each visit keeps the minutes it was here as 30 bits (`marks`, also in `shopvisits`), so the bars survive a restart of the API. Pages of the half hour come from memory; for visits read back after a restart every page counts as opened at the last message.
+- Only panel and API changed; the shop sends the same messages, so a deploy needs step 1 (API) only.
+- `check-admin-live.cjs` failed between midnight and 8 am Dhaka time (no sample orders yet); fixed.
+
 ## Live Visitors page (2026-12-28, branch claude/profit-dashboard off the Sunday branch)
 
 - Owner asked to see live traffic in the panel. First version: who is in the shop now, today's path (visited, book, cart, checkout, ordered) and today's sources with ad campaigns. Owner approved pushing it to the Sunday branch on 2026-12-28; not deployed when written. Owner then asked for the visited pages of today, the last 7 and the last 30 days.
 - **Shop:** `storefront/src/lib/live.ts`, loaded by `LiveVisit.tsx` 3 seconds after a page opens (1.1 KB compressed, own file). It sends one short message on a new page, a cart change, and every 30 seconds while the page is on screen. Nothing waits for it. It stops until the next page load when the API answers `on: 0` or 404, so an old API is no problem. Messages are `text/plain` so the browser needs no preflight. Runs on amolbooks.com, or with a local API; never from a test shop against the live API.
 - **API:** `api/src/pages/live-visitors/`. `POST /api/live-visitors/here` only touches memory; visits are saved in one batch every 45 seconds and before the panel reads today's numbers. It is outside the shop's 120-a-minute limit and has its own (1200 messages and 200 new visits a minute per address, 5000 visits in memory, 100000 a day). Memory is per process: with more than one API process each would know only its own visitors.
-- **Private:** no name, phone number, IP address or search words are kept; the browser id is kept as a hash; `cleanPath` cuts order numbers and tokens out of addresses. Rows (`shopvisits`) delete themselves after 90 days. An order counts only when the id on the thank-you page is a real order of the last 24 hours.
+- **Private:** no name, phone number or IP address is kept (search words are, since Customer Journeys); the browser id is kept as a hash; `cleanPath` cuts order numbers and tokens out of addresses. Rows (`shopvisits`) delete themselves after 90 days. An order counts only when the id on the thank-you page is a real order of the last 24 hours.
 - **Panel:** `gtm-snippets/live-visitors.html`, in Analytics, not for sales staff. Reads every 5 seconds, only while visible. Admins can turn the counting off there.
 - **Pages visited:** `GET /api/live-visitors/pages?days=1|7|30` (today included, Dhaka days). Each visit keeps the pages it opened, each once (`seen`, at most 40), so a page counts once per visit. "Ordered" is visits that ended in an order, for any book. One answer is shared for 20 seconds (today) or 60 seconds. 30 days with 106,000 visits took 0.23 seconds. Names of books, sets, authors and blog posts come from the shop's own data.
 - **Measured on this Mac** (local copy, production builds): API processor use 4% of one core with nobody, 7% with 400 people in the shop, 14% with 3000; the shop's own answers 4.6, 5.7 and 7.5 ms. Book page on a slowed-down phone: same speed and memory as before (5 loads each).

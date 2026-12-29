@@ -28,11 +28,70 @@ const until = async (check, label, ms = 14000) => {
   }
 };
 
+/** The last half hour, with messages from earlier and a restart. The real service on its own database. */
+async function halfHour() {
+  const deps = root + '/api/node_modules';
+  process.env.NODE_PATH = [root + '/api', deps, process.env.NODE_PATH].filter(Boolean).join(path.delimiter);
+  require('node:module')._initPaths();
+  require(deps + '/ts-node').register({ transpileOnly: true, project: root + '/api/tsconfig.json' });
+  require('reflect-metadata');
+  const mongoose = require(deps + '/mongoose');
+  const { LiveVisitorsService } = require(root + '/api/src/pages/live-visitors/live-visitors.service');
+  const { ShopVisitSchema, LiveVisitorSettingSchema } = require(root + '/api/src/pages/live-visitors/live-visitors.schema');
+  const connection = await mongoose.createConnection('mongodb://127.0.0.1:' + mongoPort + '/half_hour').asPromise();
+  const any = (name) => connection.model(name, new mongoose.Schema({}, { strict: false, timestamps: true }));
+  const models = [connection.model('ShopVisit', ShopVisitSchema), connection.model('LiveVisitorSetting', LiveVisitorSettingSchema), ...['Order', 'Product', 'SpecialPackage', 'Author', 'Blog', 'MetaAdSpend', 'GoogleAdDay'].map(any)];
+  const start = async () => { const service = new LiveVisitorsService(...models); await service.onModuleInit(); return service; };
+  const service = await start();
+  if (Date.now() % 60000 > 50000) await pause(60000 - (Date.now() % 60000)); // the minute must not change below
+  const now = Date.now();
+  const say = (n, back, more) => service.hear(JSON.stringify({ v: 'half-visit-' + n, p: 'half-person-' + n, u: '/', s: { source: 'direct' }, c: [], ...more }), { 'user-agent': PHONE }, '10.2.0.1', now - back * 60000);
+  const fb = { source: 'fb', medium: 'cpc', campaign: '1' };
+  for (const back of [40, 29, 28, 5]) say(1, back, { s: fb, u: back > 28 ? '/offers' : '/cart' }); // came before the half hour, was away for a while
+  say(2, 31); // too long ago
+  say(3, 30); // one minute too long ago
+  say(4, 5); say(5, 5, { p: 'half-person-4', s: { source: 'google' } }); // one person, two visits
+  say(6, 0); say(6, 0);
+  const expected = new Array(30).fill(0);
+  Object.assign(expected, { 0: 1, 1: 1, 24: 2, 29: 1 });
+  const seen = async (from) => {
+    const [{ data }, pages] = await Promise.all([from.report(), from.pages(0)]);
+    return { ...data.halfHour, here: data.now.people, visits: pages.data.visits, pages: pages.data.pages.map((row) => [row.page, row.visits]) };
+  };
+  const before = await seen(service);
+  assert.deepEqual(before, {
+    people: 3, minutes: expected, here: 1, visits: 4, pages: [['Homepage', 3], ['Cart', 1], ['Offers', 1]],
+    sources: [{ name: 'Direct', paid: false, people: 2 }, { name: 'Facebook', paid: true, people: 1 }],
+  });
+  // Here, but this minute's message has not come yet: the newest bar counts them already.
+  say(7, 1.1);
+  const minute = (time) => Math.floor(time / 60000);
+  Object.assign(expected, { 29: 2 });
+  expected[29 - minute(now) + minute(now - 66000)]++;
+  assert.deepEqual((await seen(service)).minutes, expected);
+  await service.onModuleDestroy();
+  const again = await start();
+  const after = await seen(again);
+  assert.equal(after.here, 0, 'nobody is shown as here until the next message');
+  assert.deepEqual([after.people, after.visits], [4, 5], 'the half hour survives a restart');
+  expected[29]--; // one was only taken as here
+  assert.deepEqual(after.minutes, expected);
+  again.hear(JSON.stringify({ v: 'half-visit-6', p: 'half-person-6', u: '/cart', s: fb, c: [] }), { 'user-agent': PHONE }, '10.2.0.1');
+  const back = (await again.report()).data;
+  assert.deepEqual([back.now.people, back.visitors[0].source, back.visitors[0].page, back.halfHour.people], [1, 'Direct', 'Cart', 4], 'the visit goes on where it was');
+  await again.setOn(false, {});
+  assert.equal((await again.report()).data.halfHour.people, 0);
+  await again.onModuleDestroy();
+  await connection.close();
+}
+
 (async () => {
   await new Promise((resolve, reject) => {
     preview.stdout.on('data', (text) => String(text).includes('Open http') && resolve());
     preview.once('exit', (code) => reject(new Error('Preview stopped: ' + code)));
   });
+  const separate = halfHour();
+  separate.catch(() => {}); // reported where it is waited for
   client = await new MongoClient('mongodb://127.0.0.1:' + mongoPort + '/profit_preview').connect();
   const db = client.db();
   const visits = db.collection('shopvisits');
@@ -57,6 +116,7 @@ const until = async (check, label, ms = 14000) => {
   assert.equal((await fetch(base + '/api/live-visitors/on', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: '{"on":false}' })).status, 401);
   const quiet = (await read()).data;
   assert.equal(quiet.now.people, 0);
+  assert.equal(quiet.halfHour.people, 0);
 
   /* ---------- One shopper's way through the shop ---------- */
   const ad = { source: 'fb', medium: 'cpc', campaign: '120001' };
@@ -147,6 +207,25 @@ const until = async (check, label, ms = 14000) => {
   assert.equal(await page.locator('.people img, .sources b').count(), 0, 'text from an address is never page code');
   assert.equal(await page.locator('#navLiveVisitors[aria-current]').count(), 1);
   assert.ok(await small.evaluate(() => document.documentElement.scrollWidth <= innerWidth && document.querySelector('.sources .scroll').scrollWidth <= document.querySelector('.sources .scroll').clientWidth + 1), 'fits a phone');
+  // The bars of the last half hour: with the mouse, the keys and a finger.
+  assert.equal(await page.locator('#bars > span').count(), 30);
+  await page.waitForFunction(() => document.querySelector('#bars > span:last-child i').offsetHeight > 60);
+  await page.locator('#bars').hover({ position: { x: 4, y: 40 } });
+  await page.locator('#tip', { hasText: '29 min ago' }).waitFor();
+  await page.mouse.move(5, 5);
+  await page.locator('#tip').waitFor({ state: 'hidden' });
+  await page.locator('#bars').focus();
+  await page.keyboard.press('ArrowLeft');
+  await page.locator('#tip', { hasText: 'This minute' }).waitFor();
+  await page.keyboard.press('ArrowLeft');
+  await page.locator('#tip', { hasText: '1 min ago' }).waitFor();
+  assert.match(await page.locator('#bars').getAttribute('aria-valuetext'), /^\d+ (person|people), 1 min ago, \d/);
+  await page.keyboard.press('Escape');
+  await small.locator('#bars > span').last().click();
+  const tip = await small.locator('#tip').boundingBox();
+  assert.ok(tip.x >= 0 && tip.x + tip.width <= 390, 'the note stays on the screen');
+  await page.locator('[data-days="0"]').click();
+  await page.locator('#pages-foot', { hasText: 'in the last 30 minutes' }).waitFor({ timeout: 5000 });
   const listed = () => page.locator('#pages tr').count();
   await page.locator('#pages a').first().waitFor();
   await page.locator('[data-days="30"]').click();
@@ -161,6 +240,12 @@ const until = async (check, label, ms = 14000) => {
   await say(visitor(9, { u: '/product-details/sample-book-2', c: line, a: 700 }));
   await page.locator('.person', { hasText: '2 books' }).waitFor({ timeout: 8000 });
   if (shots) await Promise.all([page.screenshot({ path: path.join(shots, 'live-1280.png') }), small.screenshot({ path: path.join(shots, 'live-390.png'), fullPage: true })]);
+
+  // A server that does not know the half hour yet: the rest of the page works.
+  await small.route('**/api/live-visitors', async (route) => { const response = await route.fetch(); const body = await response.json(); delete body.data.halfHour; await route.fulfill({ response, json: body }); });
+  await small.locator('#half').waitFor({ state: 'hidden', timeout: 8000 });
+  await small.unroute('**/api/live-visitors');
+  await small.locator('#half').waitFor({ timeout: 8000 });
 
   /* ---------- No connection, then the switch ---------- */
   await small.route('**/api/live-visitors', (route) => route.abort());
@@ -179,7 +264,8 @@ const until = async (check, label, ms = 14000) => {
   await page.getByText('Counting is on', { exact: true }).waitFor();
   assert.equal((await say(visitor(8))).on, 1);
   assert.deepEqual([...page.problems, ...small.problems], []);
-  console.log('Live Visitors checks passed: access, path to a real order, robots, privacy, floods, the page, the switch.');
+  await separate;
+  console.log('Live Visitors checks passed: access, path to a real order, robots, privacy, floods, the last half hour, the page, the switch.');
   await browser.close();
   process.exit(0);
 })().catch((error) => { console.error(error); process.exit(1); });

@@ -6,7 +6,9 @@ import { BlogSchema } from '../../schema/blog.schema';
 import { OrderSchema } from '../../schema/order.schema';
 import { ProductSchema } from '../../schema/product.schema';
 import { SpecialPackageSchema } from '../../schema/special-package.schema';
+import { GoogleAdDaySchema } from '../google-ads/google-ads.schema';
 import { MetaAdSpendSchema } from '../meta-ads/schema/meta-ad-spend.schema';
+import { JourneysService } from './journeys.service';
 import { LiveVisitorsController } from './live-visitors.controller';
 import { LiveVisitorSettingSchema, ShopVisitSchema } from './live-visitors.schema';
 import { LiveVisitorsService } from './live-visitors.service';
@@ -23,10 +25,11 @@ import { LiveVisitorsService } from './live-visitors.service';
       { name: 'Author', schema: AuthorSchema },
       { name: 'Blog', schema: BlogSchema },
       { name: 'MetaAdSpend', schema: MetaAdSpendSchema },
+      { name: 'GoogleAdDay', schema: GoogleAdDaySchema },
     ]),
   ],
   controllers: [LiveVisitorsController],
-  providers: [LiveVisitorsService],
+  providers: [LiveVisitorsService, JourneysService],
 })
 export class LiveVisitorsModule implements NestModule {
   // Plain text, so the browser needs no extra question (CORS preflight) before each message.

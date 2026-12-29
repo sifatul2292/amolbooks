@@ -186,7 +186,7 @@ let connection, app, browser;
   const analytics = Object.create(DecisionDashboardService.prototype);
   analytics.getOrders = async (start, end) => Orders.find({ createdAt: { $gte: start, $lte: end } }).lean();
   analytics.getManualSales = async () => [];
-  analytics.getSpendRows = async (start, end) => Spend.find({ date: { $gte: start, $lte: end } }).lean();
+  analytics.metaSpendModel = Spend; analytics.googleAdDays = connection.model('GoogleAdDay', require('../api/dist/pages/google-ads/google-ads.schema').GoogleAdDaySchema);
   analytics.productModel = Products; analytics.specialPackageModel = Packages;
   analytics.getCustomerHistory = async () => new Map();
   analytics.getGa4Analytics = async () => ({ available: false, funnel: {}, products: {} });

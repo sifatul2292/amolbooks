@@ -54,6 +54,26 @@
       .live.off::before { background: #b9c8bf; animation: none; }
       @keyframes beat { 0% { box-shadow: 0 0 0 0 rgba(31, 157, 85, 0.45); } 70%, 100% { box-shadow: 0 0 0 9px rgba(31, 157, 85, 0); } }
 
+      .half { display: grid; grid-template-columns: 190px minmax(0, 1fr) 240px; gap: 0 28px; align-items: end; padding: 16px 20px 14px; margin-bottom: 16px; }
+      .half h2 { font-size: 14px; font-weight: 600; }
+      .half .sum { align-self: start; }
+      .half .sum strong { display: block; margin-top: 7px; font-size: 34px; line-height: 1.1; font-weight: 700; font-variant-numeric: tabular-nums; }
+      .half .sum small { display: block; margin-top: 3px; font-size: 13px; }
+      .chart { position: relative; padding-top: 20px; }
+      .bars { display: flex; height: 92px; border-bottom: 1px solid #c9d4ce; background: linear-gradient(var(--line), var(--line)) top / 100% 1px no-repeat; cursor: crosshair; touch-action: pan-y; border-radius: 0; }
+      .bars > span { flex: 1; min-width: 0; height: 100%; padding: 0 1px; display: flex; align-items: flex-end; }
+      .bars i { flex: 1; max-width: 22px; margin: 0 auto; border-radius: 4px 4px 0 0; background: var(--brand); transition: height 0.4s var(--ease); }
+      .bars > .at { background: #eef5f0; }
+      .chart .top { position: absolute; top: 0; right: 0; font-size: 12px; color: var(--muted); }
+      .axis { display: flex; justify-content: space-between; margin-top: 5px; font-size: 12px; color: var(--muted); }
+      .tip { position: absolute; top: -8px; left: 0; z-index: 2; padding: 2px 9px; border-radius: 7px; background: #14231b; color: #fff; font-size: 13px; line-height: 1.35; white-space: nowrap; pointer-events: none; }
+      .tip b { margin-right: 7px; }
+      .from { align-self: stretch; padding-left: 24px; border-left: 1px solid var(--line); font-size: 13px; }
+      .from li { display: flex; justify-content: space-between; gap: 10px; padding: 3px 0; }
+      .from li span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .from li b { font-variant-numeric: tabular-nums; }
+      .from .muted b { font-weight: 400; }
+
       .grid { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(300px, 1fr); gap: 16px; align-items: start; }
       .side { display: grid; gap: 16px; }
       .title { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 16px 18px 12px; }
@@ -70,6 +90,7 @@
       .person .time { color: var(--muted); font-size: 13px; text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
       .person .about { grid-column: 2 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 3px 10px; font-size: 13px; color: var(--muted); }
       .person .about > * { min-width: 0; overflow-wrap: anywhere; }
+      .person .journey { color: #085a31; font-weight: 600; }
       .tag { padding: 1px 8px; border-radius: 6px; font-weight: 600; background: #eef3f0; color: #43534a; }
       .tag.cart { background: #fdf0dc; color: #8a4500; }
       .tag.checkout { background: var(--brand-soft); color: #085a31; }
@@ -91,8 +112,8 @@
       .pages .title { align-items: center; flex-wrap: wrap; padding-bottom: 14px; }
       .pages .title h2 { margin-right: auto; }
       .pages .title input { width: 210px; padding: 8px 12px; }
-      .tabs { position: relative; display: grid; grid-template-columns: repeat(3, 1fr); padding: 3px; border-radius: 11px; background: #e6eee9; }
-      .tabs::before { content: ''; position: absolute; top: 3px; bottom: 3px; left: 3px; width: calc((100% - 6px) / 3); border-radius: 8px; background: #fff; box-shadow: 0 1px 3px rgba(20, 35, 27, 0.14); transform: translateX(calc(var(--at, 0) * 100%)); transition: transform 0.25s var(--ease); }
+      .tabs { position: relative; display: grid; grid-template-columns: repeat(4, 1fr); padding: 3px; border-radius: 11px; background: #e6eee9; }
+      .tabs::before { content: ''; position: absolute; top: 3px; bottom: 3px; left: 3px; width: calc((100% - 6px) / 4); border-radius: 8px; background: #fff; box-shadow: 0 1px 3px rgba(20, 35, 27, 0.14); transform: translateX(calc(var(--at, 1) * 100%)); transition: transform 0.25s var(--ease); }
       .tabs button { position: relative; border: 0; background: none; padding: 7px 14px; font-weight: 600; color: var(--muted); white-space: nowrap; }
       .tabs button[aria-pressed='true'] { color: #085a31; }
       .page-list { max-height: 520px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: #c9d4ce transparent; transition: opacity 0.15s; }
@@ -130,6 +151,7 @@
       .answers { display: flex; justify-content: flex-end; gap: 8px; margin-top: 18px; }
 
       @media (max-width: 1080px) { .grid { grid-template-columns: minmax(0, 1fr); } .people { max-height: 520px; } }
+      @media (max-width: 1080px) { .half { grid-template-columns: 150px minmax(0, 1fr) 200px; gap: 0 20px; } .from { padding-left: 18px; } }
       @media (max-width: 900px) {
         .menu { display: block; order: -1; min-width: 42px; }
         main { padding: 18px 16px 60px; }
@@ -146,6 +168,13 @@
         .now strong { font-size: 20px; }
         .now .big { font-size: 40px; }
         .live { margin: 0; }
+        .half { grid-template-columns: minmax(0, 1fr); padding: 14px; }
+        .half .sum { display: grid; grid-template-columns: 1fr auto; align-items: center; }
+        .half .sum strong { grid-row: span 2; order: 1; margin: 0; font-size: 30px; }
+        .half .sum small { order: 2; }
+        .chart { margin-top: 6px; }
+        .from { margin-top: 12px; padding: 10px 0 0; border-left: 0; border-top: 1px solid var(--line); }
+        .tabs button { padding: 9px 4px; }
         .person { padding: 12px 14px; }
         .title { padding: 14px 14px 10px; }
         .switch { align-items: flex-start; flex-direction: column; }
@@ -179,6 +208,17 @@
           <div><small>At checkout</small><strong id="n-checkout">–</strong></div>
         </section>
 
+        <section class="card half" id="half" aria-labelledby="half-title" hidden>
+          <div class="sum"><h2 id="half-title">Last 30 minutes</h2><strong id="half-people">–</strong><small id="half-note"></small></div>
+          <div class="chart">
+            <span class="top" id="half-top"></span>
+            <div class="bars" id="bars" role="slider" tabindex="0" aria-label="People per minute" aria-valuemin="0" aria-valuemax="29" aria-valuenow="29"></div>
+            <div class="axis" aria-hidden="true"><span>30 min ago</span><span>20</span><span>10</span><span>Now</span></div>
+            <p class="tip" id="tip" hidden></p>
+          </div>
+          <ul class="from" id="half-from" aria-label="Where they came from"></ul>
+        </section>
+
         <div class="grid">
           <section class="card" aria-labelledby="people-title">
             <div class="title"><h2 id="people-title">People in the shop</h2><span id="people-note"></span></div>
@@ -197,7 +237,7 @@
           <div class="title">
             <h2 id="pages-title">Pages visited</h2>
             <input id="find" type="search" placeholder="Find a page or book" aria-label="Find a page or book" autocomplete="off" />
-            <div class="tabs" id="period" role="group" aria-label="Period"><button data-days="1" aria-pressed="true">Today</button><button data-days="7" aria-pressed="false">Last 7 days</button><button data-days="30" aria-pressed="false">Last 30 days</button></div>
+            <div class="tabs" id="period" role="group" aria-label="Period"><button data-days="0" aria-pressed="false"><span class="hide-small">Last </span>30 min</button><button data-days="1" aria-pressed="true">Today</button><button data-days="7" aria-pressed="false"><span class="hide-small">Last </span>7 days</button><button data-days="30" aria-pressed="false"><span class="hide-small">Last </span>30 days</button></div>
           </div>
           <div class="page-list" id="page-list" tabindex="0" role="region" aria-labelledby="pages-title">
             <table>
@@ -293,7 +333,7 @@
               (copies ? '<span class="tag cart">' + num(copies) + (copies === 1 ? ' book ' : ' books ') + taka(v.cartValue) + '</span>' : '') +
               '<span>' + esc(v.source) + (v.paid ? ' ad' : '') + (v.campaign ? ': ' + esc(v.campaign) : '') + '</span>' +
               '<span>' + (v.phone ? 'Phone' : 'Computer') + '</span>' +
-              '<span>' + num(v.pages) + (v.pages === 1 ? ' page' : ' pages') + ' in ' + ago(v.visitSeconds).replace('just now', 'a moment') + '</span></span>' +
+              '<span>' + num(v.pages) + (v.pages === 1 ? ' page' : ' pages') + ' in ' + ago(v.visitSeconds).replace('just now', 'a moment') + '</span><a class="journey" href="customer-journeys.html#visit=' + encodeURIComponent(v.id) + '">See journey</a></span>' +
               (v.cart.length ? '<span class="in-cart">In cart: ' + v.cart.map(function (line) { return esc(line.name) + (line.quantity > 1 ? ' × ' + num(line.quantity) : ''); }).join(', ') + '</span>' : ''),
           };
         }
@@ -327,6 +367,60 @@
             row.isNew = false;
           });
         }
+
+        /* ---------- Last 30 minutes ---------- */
+        var half = null, picked = -1;
+        var people = function (count) { return num(count) + (count === 1 ? ' person' : ' people'); };
+        function drawHalf(data, at) {
+          $('half').hidden = !data;
+          if (!data) return; // the server still runs the version before this one
+          half = { minutes: data.minutes, at: at };
+          var bars = $('bars'), most = Math.max.apply(null, data.minutes);
+          put('half-people', num(data.people));
+          put('half-note', data.people === 1 ? 'person in the shop' : 'people in the shop');
+          put('half-top', most ? 'Most in one minute: ' + num(most) : '');
+          if (!bars.children.length) bars.innerHTML = data.minutes.map(function () { return '<span><i style="height:0"></i></span>'; }).join('');
+          data.minutes.forEach(function (count, index) {
+            var height = count ? 'max(3px, ' + ((count / most) * 100).toFixed(1) + '%)' : '0px', bar = bars.children[index].firstChild;
+            if (bar.kept !== height) { bar.kept = height; bar.style.height = height; }
+          });
+          var rows = data.sources.length > 5 ? data.sources.slice(0, 4) : data.sources;
+          var rest = data.people - rows.reduce(function (sum, row) { return sum + row.people; }, 0);
+          put_html($('half-from'), rows.map(function (row) {
+            return '<li><span>' + esc(row.name) + (row.paid ? '<i class="ad" style="font-style:normal">Ad</i>' : '') + '</span><b>' + num(row.people) + '</b></li>';
+          }).join('') + (rest > 0 ? '<li class="muted"><span>Other sources</span><b>' + num(rest) + '</b></li>' : '') || '<li class="muted">Nobody came by in this half hour.</li>');
+          tell();
+        }
+        /** What one bar stands for, beside the bar and for screen readers. */
+        function tell() {
+          var tip = $('tip'), bars = $('bars'), index = picked < 0 ? 29 : picked, back = 29 - index;
+          var clock = new Date(half.at - back * 60000).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Dhaka' });
+          var time = back ? back + ' min ago, ' + clock : 'This minute';
+          bars.setAttribute('aria-valuenow', index);
+          bars.setAttribute('aria-valuetext', people(half.minutes[index]) + ', ' + time);
+          Array.prototype.forEach.call(bars.children, function (bar, i) { bar.classList.toggle('at', i === picked); });
+          tip.hidden = picked < 0;
+          $('half-top').style.visibility = tip.hidden ? '' : 'hidden'; // the note takes its line
+          if (tip.hidden) return;
+          put_html(tip, '<b>' + people(half.minutes[index]) + '</b>' + time);
+          var bar = bars.children[index], middle = bar.offsetLeft + bar.offsetWidth / 2 - tip.offsetWidth / 2;
+          tip.style.left = Math.max(0, Math.min(bars.offsetWidth - tip.offsetWidth, middle)) + 'px';
+        }
+        function pick(index) { index = Math.max(-1, Math.min(29, index)); if (half && index !== picked) { picked = index; tell(); } }
+        $('bars').onpointermove = $('bars').onpointerdown = function (event) {
+          var box = this.getBoundingClientRect();
+          pick(Math.max(0, Math.floor(((event.clientX - box.left) / box.width) * 30)));
+        };
+        $('bars').onpointerleave = function (event) { if (event.pointerType === 'mouse') pick(-1); };
+        $('bars').onblur = function () { pick(-1); };
+        $('bars').onkeydown = function (event) {
+          var from = picked < 0 ? 29 : picked;
+          var to = { ArrowLeft: picked < 0 ? 29 : from - 1, ArrowDown: from - 1, ArrowRight: from + 1, ArrowUp: from + 1, Home: 0, End: 29 }[event.key];
+          if (event.key === 'Escape') return pick(-1);
+          if (to === undefined) return;
+          event.preventDefault();
+          pick(Math.max(0, to));
+        };
 
         /* ---------- Today ---------- */
         var STEPS = [['visits', 'Visited the shop'], ['book', 'Looked at a book'], ['cart', 'Put a book in the cart'], ['checkout', 'Reached checkout'], ['ordered', 'Ordered']];
@@ -377,20 +471,21 @@
           put_html($('pages'), rows.map(function (row) {
             return '<tr><td>' + pageLink(row) + '<i class="bar" style="width:' + Math.max(1, (row.visits / top) * 100).toFixed(1) + '%"></i></td><td>' + num(row.visits) + '</td><td>' + num(row.ordered) + '</td></tr>';
           }).join('') || '<tr><td colspan="3" class="muted">' + (find ? 'No visited page has these words.' : 'No visits in this period yet.') + '</td></tr>');
-          put('pages-foot', num(data.visits) + (data.visits === 1 ? ' visit' : ' visits') + (data.days === 1 ? ' today' : ' since ' + when(data.from)) + '. A page counts once per visit. “Ordered” is how many of those visits ended in an order, for any book.' +
+          put('pages-foot', num(data.visits) + (data.visits === 1 ? ' visit' : ' visits') + (data.days === 0 ? ' in the last 30 minutes' : data.days === 1 ? ' today' : ' since ' + when(data.from)) + '. A page counts once per visit. “Ordered” is how many of those visits ended in an order, for any book.' +
             (data.days > 1 && data.since > data.from ? ' Counting began on ' + when(data.since) + ', so earlier days are missing.' : '') + (data.more ? ' Only the ' + num(data.pages.length) + ' most visited pages are listed.' : ''));
         }
-        /** Today is read again twice a minute, the longer periods every two minutes. */
+        /** The last half hour is read again every ten seconds, today twice a minute, the longer periods every two minutes. */
+        var FRESH = { 0: 9000, 1: 30000, 7: 120000, 30: 120000 };
         function loadPages() {
           var period = days;
-          if (pagesAsking[period] || Date.now() - (pagesAt[period] || 0) < (period === 1 ? 30000 : 120000)) return;
+          if (pagesAsking[period] || Date.now() - (pagesAt[period] || 0) < FRESH[period]) return;
           pagesAsking[period] = true;
           request('/api/live-visitors/pages?days=' + period).then(function (data) {
             pagesOf[period] = data;
             pagesAt[period] = Date.now();
             if (period === days) drawPages();
           }).catch(function (error) {
-            pagesAt[period] = Date.now() - (period === 1 ? 20000 : 110000); // again in ten seconds
+            pagesAt[period] = Date.now() - FRESH[period] + 9000; // again in ten seconds
             if (period === days && !pagesOf[period] && error.status !== 401) put('pages-foot', 'This list could not be loaded. Trying again.');
           }).finally(function () { pagesAsking[period] = false; });
         }
@@ -417,6 +512,7 @@
           put('n-value', taka(data.now.cartValue));
           put('n-checkout', num(data.now.checkout) + (data.now.checkout === 1 ? ' person' : ' people'));
           $('live').classList.toggle('off', !isOn);
+          drawHalf(data.halfHour, data.at);
           drawPeople(data);
           drawPath(data.today);
           drawSources(data.today.sources);

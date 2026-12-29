@@ -11,6 +11,8 @@ import * as moment from 'moment-timezone';
 import { createHash } from 'crypto';
 import { google } from 'googleapis';
 import { OrderStatus } from '../../enum/order.enum';
+import { AdDay, joinAdDays, missingGoogleDays } from '../google-ads/google-ads.util';
+import { knownSource } from '../live-visitors/live-visitors.util';
 
 const DASHBOARD_TIME_ZONE = 'Asia/Dhaka';
 const DEFAULT_PACKAGING_COST = 2.5;
@@ -39,6 +41,12 @@ interface CostResult {
   totalItems: number;
 }
 
+interface GoogleState {
+  used: boolean;
+  missingDays: number;
+  noRate: boolean;
+}
+
 @Injectable()
 export class DecisionDashboardService {
   private readonly logger = new Logger(DecisionDashboardService.name);
@@ -51,13 +59,14 @@ export class DecisionDashboardService {
     @InjectModel('AnalyticsAction') private readonly analyticsActionModel: Model<any>,
     private readonly configService: ConfigService,
     @InjectModel('SpecialPackage') private readonly specialPackageModel: Model<any>,
+    @InjectModel('GoogleAdDay') private readonly googleAdDays: Model<any>,
   ) {}
 
   async getDecisionAnalytics(startDate: string, endDate: string): Promise<any> {
     const selected = this.parseRange(startDate, endDate);
     const previous = this.previousRange(selected.startMoment, selected.endMoment);
 
-    const [orders, previousOrders, manualSales, previousManualSales, spendRows, previousSpendRows, analytics] =
+    const [orders, previousOrders, manualSales, previousManualSales, spendRows, previousSpendRows, google, analytics] =
       await Promise.all([
         this.getOrders(selected.start, selected.end),
         this.getOrders(previous.start, previous.end),
@@ -65,6 +74,7 @@ export class DecisionDashboardService {
         this.getManualSales(previous.startDate, previous.endDate),
         this.getSpendRows(startDate, endDate),
         this.getSpendRows(previous.startDate, previous.endDate),
+        this.googleState(startDate, endDate),
         // Never rejects; run beside the database so Google does not add its own wait.
         this.getGa4Analytics(selected.start, selected.end),
       ]);
@@ -112,6 +122,7 @@ export class DecisionDashboardService {
       selected.days,
       analytics,
       customerHistory,
+      google,
     );
     const prior = this.buildPeriod(
       previousOrders,
@@ -143,6 +154,7 @@ export class DecisionDashboardService {
         trend: current.trend,
         productPerformance: current.productPerformance,
         sourcePerformance: current.sourcePerformance,
+        adChannels: current.adChannels,
         orderQuality: current.orderQuality,
         funnel: current.funnel,
         opportunities: current.opportunities,
@@ -264,11 +276,27 @@ export class DecisionDashboardService {
       .lean();
   }
 
-  private async getSpendRows(startDate: string, endDate: string): Promise<any[]> {
-    return await this.metaSpendModel
-      .find({ date: { $gte: startDate, $lte: endDate } })
-      .sort({ date: 1 })
-      .lean();
+  /** Meta and Google together, one row a day. */
+  private async getSpendRows(startDate: string, endDate: string): Promise<AdDay[]> {
+    const range = { date: { $gte: startDate, $lte: endDate } };
+    const [meta, google]: any[][] = await Promise.all([
+      this.metaSpendModel.find(range).lean(),
+      this.googleAdDays.find(range).lean(),
+    ]);
+    return joinAdDays(meta, google);
+  }
+
+  private async googleState(startDate: string, endDate: string): Promise<GoogleState> {
+    const [first, days]: any[] = await Promise.all([
+      this.googleAdDays.findOne().sort({ date: 1 }).select('date').lean(),
+      this.googleAdDays.find({ date: { $gte: startDate, $lte: endDate } }).select('date rate cost').lean(),
+    ]);
+    const today = moment.tz(DASHBOARD_TIME_ZONE).format('YYYY-MM-DD');
+    return {
+      used: days.length > 0,
+      missingDays: missingGoogleDays(days.map((day: any) => day.date), first?.date || null, startDate, endDate, today).length,
+      noRate: days.some((day: any) => day.cost > 0 && !day.rate),
+    };
   }
 
   private async getCustomerHistory(phones: string[], end: Date): Promise<Map<string, any>> {
@@ -298,11 +326,12 @@ export class DecisionDashboardService {
   private buildPeriod(
     orders: any[],
     manualSales: any[],
-    spendRows: any[],
+    spendRows: AdDay[],
     productMap: Map<string, any>,
     days: number,
     analytics: any,
     customerHistory: Map<string, any>,
+    google: GoogleState = { used: false, missingDays: 0, noRate: false },
   ): any {
     const spend = spendRows.reduce((sum, row) => sum + this.number(row.spend), 0);
     const validOrders = orders.filter((order) => !this.isLossOrder(order));
@@ -415,10 +444,12 @@ export class DecisionDashboardService {
     const costCompleteness = orders.length
       ? quality.completeOperationalOrders / orders.length
       : 0;
-    const hasSpendCoverage = new Set(spendRows.map((row) => row.date)).size >= days;
+    // Google alone is not enough: Meta is the larger cost and must be known for every day.
+    const hasSpendCoverage = this.metaDays(spendRows) >= days;
+    const googleIncomplete = google.missingDays > 0 || google.noRate;
     const profitUnavailable = quality.missingItems > 0 || quality.manualMissingCosts > 0 || !hasSpendCoverage;
     const profitBasis: MoneyBasis =
-      quality.fallbackItems || quality.missingItems || costCompleteness < 1 || !hasSpendCoverage
+      quality.fallbackItems || quality.missingItems || costCompleteness < 1 || !hasSpendCoverage || googleIncomplete
         ? 'estimated'
         : 'actual';
 
@@ -461,7 +492,7 @@ export class DecisionDashboardService {
         basis: profitUnavailable ? 'unavailable' : profitBasis,
       },
       adSpend: hasSpendCoverage
-        ? this.money(spend, 'actual')
+        ? this.money(spend, googleIncomplete ? 'estimated' : 'actual')
         : this.money(null, 'unavailable', ['Meta spend is not connected or logged for this range.']),
       costPerDeliveredOrder: hasSpendCoverage && deliveredOrderCount
         ? this.money(spend / deliveredOrderCount, 'allocated')
@@ -497,18 +528,21 @@ export class DecisionDashboardService {
       validOrderCount,
     );
     const trend = this.buildTrend(orders, manualSales, spendRows, orderContribution);
+    const adChannels = this.buildAdChannels(orders, spendRows, orderContribution, hasSpendCoverage, google.used);
     const dataQuality = this.buildDataQuality(
       quality,
       orders.length,
       spendRows,
       analytics,
       days,
+      google,
     );
 
     return {
       summary,
       productPerformance,
       sourcePerformance,
+      adChannels,
       orderQuality,
       funnel,
       opportunities,
@@ -866,37 +900,71 @@ export class DecisionDashboardService {
       return 'Admin';
     }
 
-    const touch = order.attribution?.lastTouch || order.attribution?.firstTouch || {};
+    return this.touchSource(order.attribution?.lastTouch || order.attribution?.firstTouch || {});
+  }
+
+  /**
+   * Where the last click came from. The click itself is asked first: `fbc` is a Facebook cookie of
+   * 90 days that is saved with every later click too, so it only decides when nothing else is known.
+   */
+  private touchSource(touch: any): string {
     const source = String(touch.source || '').trim();
     const normalized = source.toLowerCase();
-    if (
-      ['facebook', 'fb', 'meta', 'facebook.com', 'm.facebook.com', 'l.facebook.com'].includes(normalized) ||
-      normalized.includes('facebook') ||
-      touch.fbclid ||
-      touch.fbc
-    ) {
-      return 'Facebook';
+    const none = !source || ['direct', '(direct)', 'none', '(none)'].includes(normalized);
+    if (!none) {
+      const known = knownSource(source);
+      if (known) return known;
+      if (normalized.includes('instagram')) return 'Instagram';
+      if (normalized.includes('facebook')) return 'Facebook';
+      if (normalized.includes('google')) return 'Google';
+      if (normalized.includes('tiktok')) return 'TikTok';
+      return source;
     }
-    if (
-      ['instagram', 'ig', 'instagram.com', 'l.instagram.com'].includes(normalized) ||
-      normalized.includes('instagram')
-    ) {
-      return 'Instagram';
-    }
-    if (
-      normalized === 'google' ||
-      normalized === 'google.com' ||
-      normalized.includes('google') ||
-      touch.gclid ||
-      touch.wbraid ||
-      touch.gbraid
-    ) {
-      return 'Google';
-    }
-    if (['direct', '(direct)', 'none', '(none)'].includes(normalized)) {
-      return 'Direct';
-    }
-    return source || 'Website';
+    if (touch.gclid || touch.wbraid || touch.gbraid) return 'Google';
+    if (touch.fbclid || touch.fbc) return 'Facebook';
+    return source ? 'Direct' : 'Website';
+  }
+
+  /**
+   * Meta, Google and TikTok side by side: what the ads cost and the orders whose last click was such
+   * an ad. Orders from the same place that carry no sign of an ad are counted apart (`unmarked`).
+   */
+  private buildAdChannels(orders: any[], spendRows: AdDay[], contribution: Map<string, any>, metaKnown: boolean, googleUsed: boolean): any[] {
+    const row = (key: string, label: string) => ({ key, label, orders: 0, delivered: 0, lost: 0, revenue: 0, contribution: 0, costKnown: true, unmarked: 0 });
+    const rows: Record<string, any> = { meta: row('meta', 'Meta'), google: row('google', 'Google'), tiktok: row('tiktok', 'TikTok') };
+    const channelOf: Record<string, string> = { Facebook: 'meta', Instagram: 'meta', Google: 'google', TikTok: 'tiktok' };
+    orders.forEach((order) => {
+      const touch = order.attribution?.lastTouch;
+      const channel = touch && rows[channelOf[this.touchSource(touch)]];
+      if (!channel) return;
+      const paid = !!(touch.campaign || touch.campaignId || touch.gclid || touch.wbraid || touch.gbraid) || /cpc|ppc|paid|(^|[^a-z])ads?([^a-z]|$)/i.test(String(touch.medium || ''));
+      if (!paid) {
+        if (!this.isLossOrder(order)) channel.unmarked++;
+        return;
+      }
+      if (this.isLossOrder(order)) {
+        channel.lost++;
+        return;
+      }
+      const result = contribution.get(String(order._id));
+      channel.orders++;
+      channel.revenue += this.number(order.grandTotal);
+      channel.contribution += result?.amount || 0;
+      if (result?.cogs?.missingItems) channel.costKnown = false;
+      if (this.isDeliveredOrder(order)) channel.delivered++;
+    });
+    const sum = (field: 'metaSpend' | 'googleSpend' | 'views' | 'clicks') => spendRows.reduce((total, day) => total + day[field], 0);
+    const reported = (channel: string) => spendRows.reduce((total, day) => total + day.breakdown.filter((ad) => ad.channel === channel).reduce((count, ad) => count + ad.purchases, 0), 0);
+    Object.assign(rows.meta, { spend: metaKnown ? sum('metaSpend') : null, views: null, clicks: null, reported: reported('meta') });
+    Object.assign(rows.google, { spend: googleUsed ? sum('googleSpend') : null, views: googleUsed ? sum('views') : null, clicks: googleUsed ? sum('clicks') : null, reported: googleUsed ? reported('google') : null });
+    Object.assign(rows.tiktok, { spend: null, views: null, clicks: null, reported: null });
+    return Object.values(rows)
+      .filter((one) => one.key === 'meta' || one.spend || one.views || one.orders || one.unmarked || (one.key === 'google' && googleUsed))
+      .map(({ costKnown, contribution: beforeAds, ...one }) => ({
+        ...one,
+        costPerOrder: one.spend !== null && one.orders ? one.spend / one.orders : null,
+        profitAfterAds: one.spend !== null && costKnown ? beforeAds - one.spend : null,
+      }));
   }
 
   private buildSourcePerformance(orders: any[], manualSales: any[]): any {
@@ -975,7 +1043,7 @@ export class DecisionDashboardService {
     orders: any[],
     manualSales: any[],
     orderContribution: Map<string, any>,
-    spendRows: any[],
+    spendRows: AdDay[],
     customerHistory: Map<string, any>,
   ): any {
     const statusCounts: Record<string, number> = {
@@ -1051,15 +1119,16 @@ export class DecisionDashboardService {
           campaignSpend.set(key, {
             campaignId: row.campaignId || '',
             campaignName: row.campaignName || 'Unknown campaign',
+            channel: row.channel,
             spend: 0,
-            metaPurchases: 0,
-            metaPurchaseValue: 0,
+            reportedPurchases: 0,
+            reportedPurchaseValue: 0,
           });
         }
         const campaign = campaignSpend.get(key);
         campaign.spend += this.number(row.spend);
-        campaign.metaPurchases += this.number(row.purchases);
-        campaign.metaPurchaseValue += this.number(row.purchaseValue);
+        campaign.reportedPurchases += this.number(row.purchases);
+        campaign.reportedPurchaseValue += this.number(row.purchaseValue);
       });
     });
     const campaignOrders = new Map<string, any>();
@@ -1096,7 +1165,7 @@ export class DecisionDashboardService {
         attributedContributionAfterAds: outcome.contribution - spendRow.spend,
         moneyBasis: {
           spend: 'actual',
-          metaPurchaseValue: 'actual',
+          reportedPurchaseValue: 'actual',
           revenue: 'actual',
           contribution: 'estimated',
           costPerOrder: outcome.orders ? 'allocated' : 'unavailable',
@@ -1239,7 +1308,7 @@ export class DecisionDashboardService {
   private buildOpportunities(
     products: any[],
     orderQuality: any,
-    spendRows: any[],
+    spendRows: AdDay[],
     orders: any[],
     contributionBeforeAds: number,
     validOrderCount: number,
@@ -1311,7 +1380,7 @@ export class DecisionDashboardService {
         action: 'Review Orders',
       });
     }
-    if (!spendRows.length) {
+    if (!this.metaDays(spendRows)) {
       items.push({
         type: 'data',
         priority: 'high',
@@ -1329,7 +1398,7 @@ export class DecisionDashboardService {
   private buildTrend(
     orders: any[],
     manualSales: any[],
-    spendRows: any[],
+    spendRows: AdDay[],
     contribution: Map<string, any>,
   ): any[] {
     const map = new Map<string, any>();
@@ -1387,7 +1456,7 @@ export class DecisionDashboardService {
       }
     });
     spendRows.forEach((spend) => {
-      get(spend.date).adSpend = this.number(spend.spend);
+      if (spend.metaKnown) get(spend.date).adSpend = this.number(spend.spend);
     });
     return Array.from(map.values())
       .sort((a, b) => a.date.localeCompare(b.date))
@@ -1416,9 +1485,10 @@ export class DecisionDashboardService {
   private buildDataQuality(
     quality: any,
     orderCount: number,
-    spendRows: any[],
+    spendRows: AdDay[],
     analytics: any,
     days: number,
+    google: GoogleState,
   ): any {
     const costRecords = quality.totalItems + quality.manualSales;
     const knownManualCosts = quality.manualSales - quality.manualMissingCosts;
@@ -1431,7 +1501,7 @@ export class DecisionDashboardService {
     const courierCoverage = orderCount ? (quality.actualCourierOrders / orderCount) * 100 : 100;
     const operationalCoverage = orderCount ? (quality.completeOperationalOrders / orderCount) * 100 : 100;
     const attributionCoverage = orderCount ? (quality.attributionOrders / orderCount) * 100 : 100;
-    const spendCoverage = Math.min(100, (new Set(spendRows.map((row) => row.date)).size / Math.max(days, 1)) * 100);
+    const spendCoverage = Math.min(100, (this.metaDays(spendRows) / Math.max(days, 1)) * 100);
     const score =
       cogsCoverage * 0.35 +
       courierCoverage * 0.2 +
@@ -1446,6 +1516,8 @@ export class DecisionDashboardService {
     if (courierCoverage < 100) warnings.push('Some orders use the customer delivery charge as a courier-cost estimate.');
     if (operationalCoverage < 100) warnings.push(`Some orders use the ৳${DEFAULT_PACKAGING_COST} packaging estimate.`);
     if (spendCoverage < 100) warnings.push(`Advertising spend covers ${Math.round(spendCoverage)}% of selected days.`);
+    if (google.missingDays) warnings.push(`Google Ads cost is missing for ${google.missingDays} day${google.missingDays === 1 ? '' : 's'}, so profit is shown too high by that cost.`);
+    if (google.noRate) warnings.push('Google Ads cost is not counted yet: enter the dollar rate in the Google ads menu.');
     if (!analytics.available) warnings.push(analytics.reason || 'GA4 funnel data is unavailable.');
     return {
       score: Math.round(score),
@@ -1459,6 +1531,10 @@ export class DecisionDashboardService {
       funnelAvailable: analytics.available,
       warnings,
     };
+  }
+
+  private metaDays(spendRows: AdDay[]): number {
+    return spendRows.filter((row) => row.metaKnown).length;
   }
 
   private profitMissingFields(quality: any, orders: number, hasSpend: boolean): string[] {

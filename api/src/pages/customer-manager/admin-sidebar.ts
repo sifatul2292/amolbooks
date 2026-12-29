@@ -49,6 +49,7 @@ export const ADMIN_NAV: NavSection[] = [
     hideForSalesman: true,
     items: [
       { label: 'Live Visitors', href: 'live-visitors.html', icon: 'fa-tower-broadcast', id: 'navLiveVisitors', hideForSalesman: true },
+      { label: 'Customer Journeys', href: 'customer-journeys.html', icon: 'fa-route', id: 'navCustomerJourneys', hideForSalesman: true },
       { label: 'Customer & Bundle Insights', href: 'custom-orders.html?view=insights', icon: 'fa-users', id: 'navInsights', hideForSalesman: true },
       { label: 'Profit Dashboard', href: 'profit-dashboard.html', icon: 'fa-chart-line', hideForSalesman: true },
       { label: 'Customer Searches', href: 'search-insights.html', icon: 'fa-magnifying-glass', id: 'navCustomerSearches', hideForSalesman: true },

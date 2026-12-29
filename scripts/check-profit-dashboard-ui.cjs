@@ -104,8 +104,12 @@ let browser;
   // 7. Chart: hover, keys, hidden lines, table.
   await page.locator('#tab-overview').click();
   await page.locator('.trend-chart').scrollIntoViewIfNeeded();
-  const box = await page.locator('.trend-chart').boundingBox();
-  await page.mouse.move(box.x + box.width / 2, box.y + 100);
+  // The tab may still be settling: point at where the chart is now, as a person would.
+  for (let turn = 0; turn < 20 && !(await page.locator('#trendTip').isVisible()); turn++) {
+    const box = await page.locator('.trend-chart').boundingBox();
+    await page.mouse.move(box.x + box.width / 2 + turn, box.y + 100);
+    await page.waitForTimeout(50);
+  }
   assert.ok((await text('#trendTip')).includes('Expected profit'));
   await page.mouse.move(5, 5); await page.locator('.trend-chart').focus();
   await page.keyboard.press('ArrowRight'); const first = await text('#trendTip');

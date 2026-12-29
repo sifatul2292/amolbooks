@@ -34,6 +34,28 @@ export function visitorId(): string {
 /** The page on which this shopper began an order form (lib/gtm.ts sets it, lib/live.ts reads it). */
 export const ordering = { path: '' };
 
+/**
+ * Small things the shop's own server cannot see: a search, a look inside a book, trouble with the
+ * order form. They wait here until lib/live.ts sends them. Never anything typed into the form.
+ */
+export const notes = { list: [] as [kind: string, value: string, at: number][], tell: () => {} };
+export function note(kind: 's' | 'n' | 'l' | 'd' | 'e' | 'o' | 'x' | 'i' | 'w' | 't', value = ''): void {
+  try {
+    if (notes.list.length >= 30) return;
+    notes.list.push([kind, value.slice(0, 60), Date.now()]);
+    notes.tell();
+  } catch { /* nothing in the shop depends on it */ }
+}
+
+/** A search, and whether the shop has a book by that name. The search box and the page of results may both tell. */
+let searched = '';
+export function noteSearched(words: string, found: boolean): void {
+  const same = words.trim().toLowerCase();
+  if (!same || same === searched) return;
+  searched = same;
+  note(found ? 's' : 'n', words.trim());
+}
+
 /** Once per page load. A direct visit never replaces an earlier ad click. */
 export function captureVisit(): void {
   const params = new URLSearchParams(location.search);
@@ -46,10 +68,10 @@ export function captureVisit(): void {
   let outside = '';
   try { if (document.referrer && new URL(document.referrer).hostname !== location.hostname) outside = document.referrer; } catch { /* not an address */ }
   const google = { gclid: get('gclid'), wbraid: get('wbraid'), gbraid: get('gbraid') };
-  const source = get('utm_source') || (fbclid && 'facebook') || (Object.values(google).some(Boolean) && 'google')
+  const source = get('utm_source') || (fbclid && 'facebook') || (Object.values(google).some(Boolean) && 'google') || (get('ttclid') && 'tiktok')
     || (outside && new URL(outside).hostname.replace(/^www\./, '')) || '';
   const all: Touch = {
-    source: source || 'direct', medium: get('utm_medium') || (outside ? 'referral' : 'none'),
+    source: source || 'direct', medium: get('utm_medium') || (get('ttclid') ? 'cpc' : outside ? 'referral' : 'none'),
     campaign: get('utm_campaign', 'campaign'), campaignId: get('campaign_id', 'utm_id'),
     adSet: get('adset', 'adset_name'), adSetId: get('adset_id'), ad: get('ad', 'ad_name', 'utm_content'), adId: get('ad_id'),
     landingPage: location.href.slice(0, 500), referrer: outside.slice(0, 500), fbclid, ...google,

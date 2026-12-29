@@ -101,14 +101,26 @@ const SOURCES: [RegExp, string][] = [
   [/^(sms|email|newsletter)$/, 'Messages we sent'],
 ];
 
+/** The panel's name for a source as an ad link or a website gives it; '' when it is not one we know. */
+export const knownSource = (raw: unknown): string => {
+  const source = String(raw ?? '').trim().toLowerCase();
+  return SOURCES.find(([test]) => test.test(source))?.[1] || '';
+};
+
 const text = (value: unknown, length: number) =>
   String(value ?? '').normalize('NFC').replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, length);
 
-export function sourceOf(touch: any): { source: string; paid: boolean; campaign: string } {
+/** The browser inside an app often does not say which site it came from, but it names the app. */
+const APPS: [RegExp, string][] = [
+  [/Instagram/, 'Instagram'], [/FBAN|FBAV|FB_IAB|Messenger/, 'Facebook'], [/musical_ly|Bytedance|TikTok/i, 'TikTok'], [/WhatsApp/, 'WhatsApp'],
+];
+
+export function sourceOf(touch: any, agent = ''): { source: string; paid: boolean; campaign: string; ad: string } {
   const raw = text(touch?.source, 80).toLowerCase();
   const campaign = text(touch?.campaign, 120);
-  if (!raw || raw === 'direct') return { source: 'Direct', paid: false, campaign };
-  const known = SOURCES.find(([test]) => test.test(raw));
+  const ad = text(touch?.ad, 120);
+  if (!raw || raw === 'direct') return { source: APPS.find(([test]) => test.test(agent))?.[1] || 'Direct', paid: false, campaign, ad };
+  const known = knownSource(raw);
   const paid = !!campaign || !!touch?.click || /cpc|ppc|paid|(^|[^a-z])ads?([^a-z]|$)/i.test(text(touch?.medium, 60));
-  return { source: known ? known[1] : text(raw, 40), paid, campaign };
+  return { source: known || text(raw, 40), paid, campaign, ad };
 }

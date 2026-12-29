@@ -282,6 +282,19 @@
     /* Loading */
     .skeleton { border-radius: var(--radius-l); background: var(--color-paper-2); animation: pulse 1.3s ease-in-out infinite; }
 
+    /* Google beside Meta */
+    .pop-part + .pop-part { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--color-rule); }
+    .ad-alerts { display: grid; gap: 8px; }
+    .ad-alerts:empty { display: none; }
+    .ad-alert { padding: 12px 16px; border-radius: var(--radius-m); background: var(--color-warning-soft); color: var(--color-warning-strong); }
+    .ad-alert.stop { background: var(--color-danger-soft); color: var(--color-danger-strong); }
+    .channel-table { min-width: 760px; }
+    .channel-table small { display: block; color: var(--color-muted); font-size: 13px; }
+    .steps { margin: 14px 0 0; padding-left: 20px; color: var(--color-ink-2); line-height: 1.55; }
+    .steps li + li { margin-top: 6px; }
+    .script-box { width: 100%; height: 150px; margin-top: 14px; padding: 10px 12px; border: 1px solid var(--color-rule-strong); border-radius: var(--radius-s); background: var(--color-paper); color: var(--color-ink-2); font: 12px/1.5 ui-monospace, Menlo, Consolas, monospace; resize: vertical; white-space: pre; }
+    .code { padding: 1px 6px; border-radius: 5px; background: var(--color-paper-3); font: 13px ui-monospace, Menlo, Consolas, monospace; overflow-wrap: anywhere; }
+
     /* Add data */
     .drawer-backdrop { position: fixed; inset: 0; z-index: 500; background: var(--color-overlay); opacity: 0; transition: opacity 220ms var(--ease); }
     .drawer-backdrop.open { opacity: 1; }
@@ -356,6 +369,13 @@
       .trend-chart { height: 240px; }
       .meter { grid-template-columns: minmax(0, 1fr) auto; gap: 2px 10px; padding-block: 5px; }
       .meter-track { grid-column: 1 / -1; grid-row: 2; }
+      .channel-table, .channel-table tbody { display: block; min-width: 0; }
+      .channel-table thead { display: none; }
+      .channel-table tr { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px 10px; padding: 12px 0; border-bottom: 1px solid var(--color-rule); }
+      .channel-table tr:last-child { border-bottom: 0; }
+      .channel-table td { display: block; padding: 0; border: 0; text-align: left; white-space: normal; }
+      .channel-table td:first-child { grid-column: 1 / -1; }
+      .channel-table td[data-label]::before { display: block; color: var(--color-muted); font-size: 13px; content: attr(data-label); }
       .search { max-width: none; flex-basis: 100%; }
       .product-filter { width: 100%; max-width: none; }
       .product-sort { display: block; width: 100%; }
@@ -424,8 +444,9 @@
         <span class="updated" id="updatedAt"></span>
         <button class="button icon-button" id="refreshBtn" type="button" onclick="refreshDashboard()" aria-label="Refresh numbers" title="Refresh numbers"><i class="fas fa-rotate-right" aria-hidden="true"></i></button>
         <div class="pop-anchor">
-          <button class="button" id="metaBtn" type="button" aria-expanded="false" aria-controls="metaPop" aria-label="Meta ads settings"><i class="fab fa-meta" aria-hidden="true"></i><span class="text" id="metaBtnText">Meta ads</span></button>
+          <button class="button" id="metaBtn" type="button" aria-expanded="false" aria-controls="metaPop" aria-label="Ad accounts"><i class="fas fa-bullhorn" aria-hidden="true"></i><span class="text" id="metaBtnText">Ad accounts</span></button>
           <div class="pop" id="metaPop" hidden>
+            <div class="pop-part">
             <h2>Meta ads</h2>
             <p class="helper" id="metaState">Checking the connection…</p>
             <div id="metaConnectedTools" hidden>
@@ -437,6 +458,12 @@
               </form>
             </div>
             <div class="pop-actions" id="metaConnectTools" hidden><button class="button primary" type="button" onclick="connectMeta()">Connect Meta</button></div>
+            </div>
+            <div class="pop-part">
+              <h2>Google ads</h2>
+              <p class="helper" id="googleState">Checking the connection…</p>
+              <div class="pop-actions"><button class="button small" id="googleOpen" type="button" onclick="openDrawer('google')">Set up</button></div>
+            </div>
           </div>
         </div>
         <button class="button primary" type="button" onclick="openDrawer('manual')" aria-label="Add data"><i class="fas fa-plus" aria-hidden="true"></i><span class="text">Add data</span></button>
@@ -572,6 +599,11 @@
 
         <div class="pane" id="pane-ads" role="tabpanel" aria-labelledby="tab-ads" hidden>
           <section class="panel"><div class="panel-body" style="padding-top:var(--pad)"><dl class="facts" id="adFacts"></dl></div></section>
+          <div class="ad-alerts" id="adAlerts" role="status"></div>
+          <section class="panel">
+            <header class="panel-head"><div class="panel-title"><h2>Meta, Google and TikTok</h2><p>What the ads cost, and your own orders whose last click was an ad there.</p></div></header>
+            <div class="panel-body"><div id="channelTable"></div><p class="book-note" id="channelNote"></p></div>
+          </section>
           <div id="campaignProductsSlot"></div>
           <section class="panel">
             <header class="panel-head"><div class="panel-title"><h2>Campaign results from your orders</h2><p>Orders whose last click came from each campaign. Orders without a saved campaign are not counted here.</p></div></header>
@@ -627,7 +659,7 @@
   <aside class="drawer" id="dataDrawer" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="drawerTitle">
     <header class="drawer-head"><h2 id="drawerTitle">Add data</h2><button class="button icon-button" type="button" onclick="closeDrawer()" aria-label="Close"><i class="fas fa-xmark" aria-hidden="true"></i></button></header>
     <div class="drawer-body">
-      <div class="segmented"><button class="segment active" type="button" data-drawer="manual" onclick="showDrawerTab('manual', this)">Phone sale</button><button class="segment" type="button" data-drawer="spend" onclick="showDrawerTab('spend', this)">Ad spend</button><button class="segment" type="button" data-drawer="costs" onclick="showDrawerTab('costs', this)">Order costs</button></div>
+      <div class="segmented" id="drawerTabs"><button class="segment active" type="button" data-drawer="manual" onclick="showDrawerTab('manual', this)">Phone sale</button><button class="segment" type="button" data-drawer="spend" onclick="showDrawerTab('spend', this)">Ad spend</button><button class="segment" type="button" data-drawer="costs" onclick="showDrawerTab('costs', this)">Order costs</button></div>
       <form id="manualForm" onsubmit="saveManualSale(event)">
         <div class="form-grid">
           <div class="field"><label for="msDate">Date</label><input class="control" id="msDate" type="date" required></div>
@@ -652,9 +684,34 @@
           <div class="field"><label for="spendDate">Date</label><input class="control" id="spendDate" type="date" required></div>
           <div class="field"><label for="spendAmount">Amount (৳)</label><input class="control" id="spendAmount" type="number" min="0" step="1" required></div>
         </div>
-        <p class="helper">Manual spend replaces the amount already logged for that date.</p>
+        <p class="helper">For Meta ads only. It replaces the Meta amount already saved for that date. Google cost comes from its own script.</p>
         <p class="helper" id="spendStatus" role="status"></p>
         <div class="form-actions"><button class="button primary" id="spendSave" type="submit"><i class="fas fa-check"></i>Save ad spend</button></div>
+      </form>
+
+      <form id="googleForm" onsubmit="saveGoogle(event)" hidden>
+        <p class="helper" id="googleDetail" style="margin-top:0"></p>
+        <div class="form-grid" style="margin-top:14px">
+          <div class="field"><label for="googleRate" id="googleRateLabel">Taka for one dollar</label><input class="control" id="googleRate" type="number" min="1" max="1000" step="0.01" inputmode="decimal" required></div>
+          <div class="field" id="googleFromField"><label for="googleFrom">Use from</label><input class="control" id="googleFrom" type="date"></div>
+        </div>
+        <p class="helper">Enter what your bank or card really takes for one dollar, with its fees.</p>
+        <p class="helper" id="googleStatus" role="status"></p>
+        <div class="form-actions"><button class="button primary" id="googleSave" type="submit">Make the script</button></div>
+        <div id="googleScriptPart" hidden>
+          <textarea class="script-box" id="googleScript" readonly spellcheck="false" aria-label="Script for Google Ads"></textarea>
+          <div class="pop-actions" style="margin-top:8px"><button class="button small" type="button" onclick="copyGoogleScript()"><i class="fas fa-copy" aria-hidden="true"></i>Copy script</button></div>
+          <p class="helper error" id="googleLocal" hidden>This is the local copy. Google cannot reach it, so a script made here will not work. Make the real one in the live panel.</p>
+          <p class="helper">Shown only now. It holds a key to your panel, so do not send it to anybody.</p>
+          <ol class="steps">
+            <li>In Google Ads open <strong>Tools</strong>, <strong>Bulk actions</strong>, <strong>Scripts</strong> and add a new script.</li>
+            <li>Delete what is there, paste this script and press <strong>Authorise</strong>.</li>
+            <li>Press <strong>Preview</strong>. The panel then shows “Last received: just now”.</li>
+            <li>Save it and set the frequency to <strong>Hourly</strong>.</li>
+            <li>In the campaign settings, put <span class="code">campaign_id={campaignid}</span> in <strong>Final URL suffix</strong>, so orders show their campaign.</li>
+          </ol>
+        </div>
+        <div class="pop-actions" id="googleAgain" hidden><button class="button small" type="button" onclick="newGoogleScript()">Make a new script</button></div>
       </form>
 
       <form id="costsForm" onsubmit="saveOrderCosts(event)" hidden>
@@ -725,6 +782,7 @@
   var NO_PUBLISHER = '__none__';
   var trackingLoaded = false;
   var metaAdAccountId = null;
+  var googleAds = null;   // answer of /api/google-ads/status
   var lastFocus = null;
   var toastTimer = null;
 
@@ -818,6 +876,7 @@
     byId('msDate').value = byId('spendDate').value = dhakaToday();
     showTab(TABS.indexOf(location.hash.slice(1)) >= 0 ? location.hash.slice(1) : 'overview', true);
     checkMetaStatus();
+    checkGoogleStatus();
     loadDashboard();
     loadManualSalesList();
     var metaResult = new URLSearchParams(window.location.search).get('meta');
@@ -873,6 +932,7 @@
   window.refreshDashboard = function () {
     forget();
     trackingLoaded = false;
+    checkGoogleStatus();
     if (rangeType !== 'custom') { var dates = presetDates(rangeType); useRange(rangeType, dates.start, dates.end); }
     loadDashboard();
   };
@@ -1073,8 +1133,9 @@
     if (answer && answer.error) note = 'Ad cost could not be loaded. ' + esc(answer.error);
     if (report) {
       var unpaired = report.summary.totalAdSpend - report.summary.pairedAdSpend;
-      if (!report.complete) note = 'Campaign spend is saved for ' + fmt(report.coveredDays) + ' of ' + plural(report.expectedDays, 'day', 'days') + ', so ad cost is not complete and cost per copy and ROAS are left out. Sync from the Meta ads menu. ';
-      if (Math.round(unpaired) > 0) note += money(unpaired) + ' of ' + money(report.summary.totalAdSpend) + ' ad spend is not paired with a book. <button class="link-button" type="button" data-go="ads">Pair campaigns</button>';
+      if (!report.complete) note = 'Campaign spend is saved for ' + fmt(report.coveredDays) + ' of ' + plural(report.expectedDays, 'day', 'days') + ', so ad cost is not complete and cost per copy and ROAS are left out. Sync from the Ad accounts menu. ';
+      if (Math.round(unpaired) > 0) note += money(unpaired) + ' of ' + money(report.summary.totalAdSpend) + ' ad spend is not paired with a book. <button class="link-button" type="button" data-go="ads">Pair campaigns</button> ';
+      if (googleSpend() > 0) note += 'Google Ads cost of ' + money(googleSpend()) + ' is not divided by book, so it is not in this table.';
     }
     byId('bookNote').innerHTML = note;
     byId('bookNote').hidden = !note;
@@ -1428,13 +1489,46 @@
   });
 
   /* ── Ads ── */
+  function channelRow(key) { return (dashboardData && dashboardData.adChannels || []).filter(function (row) { return row.key === key; })[0]; }
+  function googleSpend() { var row = channelRow('google'); return Math.round(Number(row && row.spend) || 0); }
+  function renderChannels() {
+    var rows = dashboardData.adChannels || [], notes = [];
+    byId('channelTable').innerHTML = '<div class="table-wrap"><table class="mini-table channel-table"><thead><tr><th>Ads on</th><th class="num">Cost</th><th class="num">Clicks</th><th class="num">Sales it reports</th><th class="num">Your orders</th><th class="num">Cost per order</th><th class="num">Revenue</th><th class="num">Profit after ads</th></tr></thead><tbody>' + rows.map(function (row) {
+      var cell = function (label, value, cls) { return '<td class="num' + (cls || '') + '" data-label="' + label + '">' + value + '</td>'; };
+      var known = function (value) { return value == null ? '—' : fmt(value); };
+      return '<tr data-channel="' + esc(row.key) + '"><td><strong>' + esc(row.label) + '</strong>' + (row.unmarked ? '<small>+ ' + plural(row.unmarked, 'order', 'orders') + ' without a sign of an ad</small>' : '') + '</td>'
+        + cell('Cost', money(row.spend)) + cell('Clicks', known(row.clicks)) + cell('Sales it reports', known(row.reported)) + cell('Your orders', fmt(row.orders))
+        + cell('Cost per order', money(row.costPerOrder)) + cell('Revenue', money(row.revenue)) + cell('Profit after ads', money(row.profitAfterAds, 'estimated'), row.profitAfterAds < 0 ? ' money-negative' : '') + '</tr>';
+    }).join('') + '</tbody></table></div>';
+    var google = channelRow('google'), tiktok = channelRow('tiktok');
+    if (!google || google.spend == null) notes.push('Google cost is not in these numbers. <button class="link-button" type="button" data-drawer-open="google">Set up Google ads</button>');
+    if (tiktok && tiktok.orders) notes.push('TikTok cost is not known here, so profit is before that cost.');
+    notes.push('Cancelled, returned and refunded orders are left out.');
+    byId('channelNote').innerHTML = notes.join(' ');
+  }
+  function renderAdAlerts() {
+    var state = googleAds, list = [];
+    var say = function (html, stop) { list.push('<div class="ad-alert' + (stop ? ' stop' : '') + '">' + html + '</div>'); };
+    if (state && state.lastAt) {
+      (state.campaigns || []).forEach(function (row) {
+        var cost = accountMoney(row.cost, row.currency);
+        if (row.alert === 'no-sale') say('<strong>' + esc(row.name) + '</strong> has spent ' + cost + ' without one order. You planned to pause it at $' + state.stopAt.spendWithoutSale + '.', true);
+        if (row.alert === 'too-dear') say('<strong>' + esc(row.name) + '</strong> costs ' + money(row.perSale) + ' in ads for each order (' + cost + ', ' + plural(row.orders, 'order', 'orders') + '). Your limit is ' + money(state.stopAt.takaPerSale) + '.', true);
+      });
+      if (state.needsRate) say('Google cost is not counted yet, because the rate for ' + esc(state.currency) + ' is missing. <button class="link-button" type="button" data-drawer-open="google">Enter the rate</button>');
+      if (state.late) say('Google Ads last sent its cost ' + esc(ago(state.lastAt)) + '. Check that the script in Google Ads still runs every hour.');
+      if (state.ordersWithoutCampaign) say(plural(state.ordersWithoutCampaign, 'Google ad order does', 'Google ad orders do') + ' not say which campaign. Put <span class="code">campaign_id={campaignid}</span> in Final URL suffix in the campaign settings.');
+    }
+    byId('adAlerts').innerHTML = list.join('');
+  }
   function renderAds() {
+    renderChannels(); renderAdAlerts();
     var summary = dashboardData.summary, rows = (dashboardData.orderQuality || {}).campaigns || [];
     byId('adFacts').innerHTML = fact('Ad spend', money(summary.adSpend.amount), deltaHtml('adSpend', 0)) + fact('Ad cost per delivered order', money(summary.costPerDeliveredOrder.amount), deltaHtml('costPerDeliveredOrder', -1)) + fact('Average order', money(summary.averageOrderValue.amount), deltaHtml('averageOrderValue', 1));
-    byId('campaignTable').innerHTML = rows.length ? '<div class="table-wrap"><table class="mini-table" style="min-width:820px"><thead><tr><th>Campaign</th><th class="num">Spend</th><th class="num">Meta purchases</th><th class="num">Meta value</th><th class="num">Store orders</th><th class="num">Delivered</th><th class="num">Cost per delivered</th><th class="num">Profit after ads</th></tr></thead><tbody>' + rows.map(function (row) {
+    byId('campaignTable').innerHTML = rows.length ? '<div class="table-wrap"><table class="mini-table" style="min-width:820px"><thead><tr><th>Campaign</th><th class="num">Spend</th><th class="num">Sales reported</th><th class="num">Value reported</th><th class="num">Store orders</th><th class="num">Delivered</th><th class="num">Cost per delivered</th><th class="num">Profit after ads</th></tr></thead><tbody>' + rows.map(function (row) {
       var profit = row.attributedContributionAfterAds;
-      return '<tr><td>' + esc(row.campaignName) + '</td><td class="num">' + money(row.spend) + '</td><td class="num">' + fmt(row.metaPurchases) + '</td><td class="num">' + money(row.metaPurchaseValue) + '</td><td class="num">' + fmt(row.orders) + '</td><td class="num">' + fmt(row.delivered) + '</td><td class="num">' + money(row.costPerDeliveredOrder) + '</td><td class="num' + (profit < 0 ? ' money-negative' : '') + '">' + money(profit, 'estimated') + '</td></tr>';
-    }).join('') + '</tbody></table></div>' : '<div class="empty">No campaign spend saved for this period. Open Meta ads at the top and sync.</div>';
+      return '<tr><td>' + esc(row.campaignName) + (row.channel === 'google' ? ' <span class="tag">Google</span>' : '') + '</td><td class="num">' + money(row.spend) + '</td><td class="num">' + fmt(row.reportedPurchases) + '</td><td class="num">' + money(row.reportedPurchaseValue) + '</td><td class="num">' + fmt(row.orders) + '</td><td class="num">' + fmt(row.delivered) + '</td><td class="num">' + money(row.costPerDeliveredOrder) + '</td><td class="num' + (profit < 0 ? ' money-negative' : '') + '">' + money(profit, 'estimated') + '</td></tr>';
+    }).join('') + '</tbody></table></div>' : '<div class="empty">No campaign spend saved for this period. Open Ad accounts at the top and sync.</div>';
   }
 
   /* ── Orders ── */
@@ -1514,7 +1608,7 @@
     setTimeout(function () { if (!drawer.classList.contains('open')) backdrop.hidden = true; }, 230);
     if (lastFocus && lastFocus.focus) lastFocus.focus();
   };
-  window.showDrawerTab = function (tab, button) { ['manual', 'spend', 'costs'].forEach(function (name) { byId(name + 'Form').hidden = name !== tab; }); document.querySelectorAll('[data-drawer]').forEach(function (item) { item.classList.toggle('active', button ? item === button : item.getAttribute('data-drawer') === tab); }); };
+  window.showDrawerTab = function (tab, button) { ['manual', 'spend', 'costs', 'google'].forEach(function (name) { byId(name + 'Form').hidden = name !== tab; }); byId('drawerTabs').hidden = tab === 'google'; setText('drawerTitle', tab === 'google' ? 'Google ads' : 'Add data'); document.querySelectorAll('[data-drawer]').forEach(function (item) { item.classList.toggle('active', button ? item === button : item.getAttribute('data-drawer') === tab); }); };
   byId('drawerBackdrop').addEventListener('click', closeDrawer);
 
   window.saveManualSale = function (event) {
@@ -1601,6 +1695,59 @@
       .then(function (payload) { if (payload.error) throw new Error(payload.error); closePops(); toast('Ad spend synced'); reloadAfterChange(); })
       .catch(function (error) { if (!recoverAuthentication(error)) { closePops(); showError(error.message); } })
       .finally(function () { setButtonLoading('syncBtn', false); });
+  };
+
+  /* ── Google ads: the script in Google Ads sends the cost, nothing is fetched from here ── */
+  function ago(time) {
+    var minutes = Math.floor((Date.now() - new Date(time).getTime()) / 60000);
+    return minutes < 2 ? 'just now' : minutes < 60 ? minutes + ' minutes ago' : minutes < 2880 ? plural(Math.floor(minutes / 60), 'hour', 'hours') + ' ago' : plural(Math.floor(minutes / 1440), 'day', 'days') + ' ago';
+  }
+  function accountMoney(value, currency) { return (currency === 'USD' ? '$' : esc(currency) + ' ') + Number(value).toFixed(2); }
+  function checkGoogleStatus() {
+    return request('/api/google-ads/status').then(function (payload) {
+      googleAds = payload.data;
+      var on = googleAds.connected;
+      setText('googleState', on ? 'Last received: ' + ago(googleAds.lastAt) + '.' : googleAds.ready ? 'The script is made. Waiting for its first message.' : 'Not set up. Its cost is not in your profit yet.');
+      setText('googleOpen', on || googleAds.ready ? 'Settings' : 'Set up');
+      renderGoogleForm();
+      if (dashboardData) renderAdAlerts();
+    }).catch(function () { setText('googleState', 'Could not check the connection.'); });
+  }
+  function renderGoogleForm() {
+    var state = googleAds, made = !!state && state.ready, own = !!state && state.currency === 'BDT';
+    if (!state) return;
+    setText('googleDetail', state.connected
+      ? 'Account ' + (state.accountName ? state.accountName + ' ' : '') + '(' + state.account + '). Last received: ' + ago(state.lastAt) + '.' + (state.sameDays ? '' : ' Its days follow ' + state.timeZone + ' time, so a late evening order can fall on another day than its ad cost.')
+      : made ? 'The script is made, but nothing has come in yet.' : 'A small script inside Google Ads sends its cost to this panel every hour. It only reads and cannot change your ads.');
+    setText('googleRateLabel', 'Taka for one ' + (state.currency === 'USD' || own ? 'dollar' : state.currency));
+    if (document.activeElement !== byId('googleRate')) byId('googleRate').value = state.rate || '';
+    byId('googleRate').disabled = byId('googleSave').disabled = state.connected && own;
+    byId('googleFromField').hidden = !made;
+    if (!byId('googleFrom').value) byId('googleFrom').value = state.needsRate && state.firstCost ? state.firstCost : state.today;
+    setText('googleSave', made ? 'Save the rate' : 'Make the script');
+    byId('googleAgain').hidden = !made;
+  }
+  function googleFailed(error) { if (!recoverAuthentication(error)) setStatus('googleStatus', error.message, 'error'); }
+  function makeGoogleScript() {
+    setButtonLoading('googleSave', true); setStatus('googleStatus', '');
+    return request('/api/google-ads/script', { method: 'POST', body: JSON.stringify({ rate: byId('googleRate').value, address: API + '/api/google-ads/cost' }) })
+      .then(function (payload) { byId('googleScript').value = payload.data.script; byId('googleScriptPart').hidden = false; byId('googleLocal').hidden = API !== window.location.origin || /amolbooks\.com$/.test(window.location.hostname); return checkGoogleStatus(); })
+      .catch(googleFailed).finally(function () { setButtonLoading('googleSave', false); });
+  }
+  window.saveGoogle = function (event) {
+    event.preventDefault();
+    if (!googleAds || !googleAds.ready) return makeGoogleScript();
+    setButtonLoading('googleSave', true);
+    request('/api/google-ads/rate', { method: 'POST', body: JSON.stringify({ rate: byId('googleRate').value, from: byId('googleFrom').value }) })
+      .then(function () { setStatus('googleStatus', 'Rate saved.', 'success'); checkGoogleStatus(); reloadAfterChange(); })
+      .catch(googleFailed).finally(function () { setButtonLoading('googleSave', false); });
+  };
+  window.newGoogleScript = function () { if (confirm('Make a new script? The one now in Google Ads stops working until you replace it.')) makeGoogleScript(); };
+  window.copyGoogleScript = function () {
+    var box = byId('googleScript');
+    var done = function () { toast('Script copied'); };
+    var old = function () { box.focus(); box.select(); if (document.execCommand('copy')) done(); else toast('Select the text and copy it'); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(box.value).then(done, old); else old();
   };
 
   /* ── Small menus and navigation ── */

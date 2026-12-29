@@ -1,0 +1,835 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="theme-color" content="#f5f8f6" />
+    <title>Customer Journeys · Amolbooks</title>
+    <style>
+      :root {
+        font-family: 'Anek Bangla', system-ui, -apple-system, sans-serif;
+        color: #14231b; background: #f5f8f6; font-size: 14px;
+        --brand: #0c7440; --brand-soft: #e2f3e8; --muted: #5c6b63; --border: #dfe7e2; --line: #edf2ef;
+        --e-ordered: #0c7440; --e-checkout: #3f9a66; --e-cart: #86c39e; --e-looked: #c4e0cf; --e-once: #d5dbd8;
+        --ease: cubic-bezier(0.22, 0.8, 0.24, 1);
+        -webkit-font-smoothing: antialiased;
+      }
+      * { box-sizing: border-box; }
+      [hidden] { display: none !important; }
+      body { margin: 0; }
+      button, input, select { font: inherit; border: 1px solid var(--border); border-radius: 10px; padding: 9px 12px; background: #fff; color: inherit; touch-action: manipulation; }
+      button { cursor: pointer; }
+      button:hover:not(:disabled) { border-color: #a9c9b6; }
+      button:disabled { opacity: 0.5; cursor: default; }
+      :focus-visible { outline: 3px solid #7fbf98; outline-offset: 2px; }
+      a { color: inherit; text-decoration: none; }
+      a:hover { color: var(--brand); text-decoration: underline; text-underline-offset: 3px; }
+      h1, h2, h3, p, ul, ol { margin: 0; }
+      ul, ol { padding: 0; list-style: none; }
+      h1 { font-size: 26px; font-weight: 700; letter-spacing: -0.5px; }
+      h2 { font-size: 17px; }
+      .muted, small { color: var(--muted); }
+      .workspace { min-height: 100vh; }
+      main { min-width: 0; padding: 28px 24px 60px; max-width: 1280px; }
+      .card { border: 1px solid var(--border); border-radius: 14px; background: #fff; }
+      .primary { background: var(--brand); border-color: var(--brand); color: #fff; font-weight: 650; }
+      .link { border: 0; background: none; padding: 4px 0; color: #085a31; font-weight: 600; text-align: left; }
+      .link:hover { text-decoration: underline; text-underline-offset: 3px; }
+      .heading { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; }
+      .heading > div { margin-right: auto; }
+      .heading p { margin-top: 5px; }
+      .menu { display: none; }
+      .problem { margin-bottom: 14px; padding: 10px 14px; border-radius: 10px; background: #fff7e6; color: #8a5300; }
+
+      .bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; flex-wrap: wrap; }
+      .tabs { position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; padding: 3px; border-radius: 11px; background: #e6eee9; }
+      .tabs::before { content: ''; position: absolute; top: 3px; bottom: 3px; left: 3px; width: calc((100% - 6px) / var(--n)); border-radius: 8px; background: #fff; box-shadow: 0 1px 3px rgba(20, 35, 27, 0.14); transform: translateX(calc(var(--at, 0) * 100%)); transition: transform 0.25s var(--ease); }
+      .tabs button { position: relative; border: 0; background: none; padding: 7px 16px; font-weight: 600; color: var(--muted); white-space: nowrap; }
+      .tabs button[aria-pressed='true'] { color: #085a31; }
+
+      .title { display: flex; align-items: baseline; justify-content: space-between; gap: 4px 12px; padding: 16px 18px 6px; flex-wrap: wrap; }
+      .title span { color: var(--muted); font-size: 13px; }
+      .stale { opacity: 0.5; }
+
+      .flow { margin-bottom: 16px; transition: opacity 0.15s; }
+      .flow svg { display: block; width: 100%; padding: 0 0 6px; overflow: visible; }
+      .flow .heads { display: flex; justify-content: space-between; padding: 6px 18px 0; font-size: 13px; color: var(--muted); }
+      .node { cursor: pointer; }
+      .node text { font-size: 13px; fill: #14231b; paint-order: stroke; stroke: #fff; stroke-width: 4px; stroke-linejoin: round; }
+      .node .n { font-weight: 700; }
+      .node .share { fill: var(--muted); }
+      .node rect.hit { fill: transparent; }
+      .node:hover .name, .node[aria-pressed='true'] .name { text-decoration: underline; text-underline-offset: 3px; }
+      .node:focus { outline: none; }
+      .node:focus-visible rect.hit { stroke: #7fbf98; stroke-width: 3; }
+      .node.off { opacity: 0.45; }
+      .empty { padding: 34px 18px; text-align: center; color: var(--muted); line-height: 1.6; }
+
+      .filters { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 12px; }
+      .filters select { padding: 8px 10px; max-width: 220px; }
+      .filters .count { margin-left: auto; color: var(--muted); font-size: 13px; }
+      .chip { display: inline-flex; align-items: center; gap: 8px; max-width: 100%; padding: 7px 12px; background: var(--brand-soft); border-color: #bfe0cb; color: #085a31; font-weight: 600; text-align: left; }
+      .new { display: block; margin: 0 auto 12px; background: var(--brand); border-color: var(--brand); color: #fff; font-weight: 600; border-radius: 20px; padding: 8px 18px; }
+
+      .visit { border-bottom: 1px solid var(--line); }
+      .visit:last-child { border-bottom: 0; }
+      .visit > button { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 7px 16px; width: 100%; padding: 14px 18px; border: 0; border-radius: 14px; background: none; text-align: left; }
+      .visit > button:hover { background: #f8fbf9; }
+      .visit .who { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; min-width: 0; }
+      .visit .who b { font-size: 15px; font-weight: 650; }
+      .visit .who span { font-size: 13px; color: var(--muted); overflow-wrap: anywhere; min-width: 0; }
+      .visit .when { font-size: 13px; color: var(--muted); text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+      .chain { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 4px; min-width: 0; }
+      .chain span { max-width: 230px; padding: 3px 9px; border-radius: 7px; background: #f0f4f2; font-size: 13px; line-height: 1.4; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .chain i { color: #a4b2aa; font-size: 9px; }
+      .chain .add { background: #fdf0dc; color: #7a3e00; font-weight: 600; }
+      .chain .pay { background: var(--brand-soft); color: #085a31; font-weight: 600; }
+      .chain .bad { background: #fdeae7; color: #a3261b; font-weight: 600; }
+      .chain .ok { background: var(--brand); color: #fff; font-weight: 600; }
+      .chain .rest { background: none; color: var(--muted); padding: 3px 2px; }
+      .end { align-self: center; justify-self: end; padding: 3px 10px; border-radius: 7px; font-size: 13px; font-weight: 600; background: #f0f4f2; color: #43534a; white-space: nowrap; }
+      .end.ordered { background: var(--brand); color: #fff; }
+      .end.checkout { background: var(--brand-soft); color: #085a31; }
+      .end.cart { background: #fdf0dc; color: #7a3e00; }
+      .end.here::before { content: ''; display: inline-block; width: 8px; height: 8px; margin-right: 7px; border-radius: 50%; background: #1f9d55; }
+
+      .story { padding: 2px 18px 18px; }
+      .story ol { position: relative; margin-top: 4px; }
+      .story li { position: relative; display: grid; grid-template-columns: 52px 30px minmax(0, 1fr); gap: 0 10px; align-items: start; padding: 5px 0; }
+      .story ol li:not(:last-child)::after { content: ''; position: absolute; left: 76px; top: 32px; bottom: -4px; width: 2px; background: #e3eae6; }
+      .story time { padding-top: 5px; text-align: right; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+      .story .dot { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: #eef3f0; color: #5c6b63; font-size: 12px; }
+      .story .dot.add { background: #fdf0dc; color: #8a4500; }
+      .story .dot.pay { background: var(--brand-soft); color: #085a31; }
+      .story .dot.bad { background: #fdeae7; color: #a3261b; }
+      .story .dot.ok { background: var(--brand); color: #fff; }
+      .story li p { padding-top: 4px; line-height: 1.5; overflow-wrap: anywhere; }
+      .story li p small { margin-left: 6px; font-size: 13px; white-space: nowrap; }
+      .story .note { margin: 6px 0 2px; color: var(--muted); font-size: 13px; line-height: 1.5; }
+      .others { margin-top: 10px; border-top: 1px solid var(--line); padding-top: 8px; }
+      .story h3 { font-size: 14px; margin: 14px 0 0; }
+      .story h3 small { font-weight: 400; margin-left: 8px; font-size: 13px; }
+      .more { display: block; width: calc(100% - 36px); margin: 14px 18px 18px; }
+      .one { margin-bottom: 16px; }
+      .one .title button { padding: 6px 12px; }
+
+      .find-list { margin-bottom: 16px; }
+      .find-list li { display: grid; grid-template-columns: 74px minmax(0, 1fr) auto; gap: 2px 16px; align-items: center; padding: 14px 18px; border-top: 1px solid var(--line); }
+      .find-list .big { font-size: 24px; font-weight: 700; color: #a34300; font-variant-numeric: tabular-nums; }
+      .find-list p { line-height: 1.5; }
+      .find-list .say { font-size: 15px; font-weight: 600; }
+      .find-list .try { color: var(--muted); }
+      .two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start; margin-bottom: 16px; }
+      .rows button { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 5px 14px; width: 100%; padding: 10px 18px; border: 0; border-radius: 0; background: none; text-align: left; }
+      .rows button:hover { background: #f8fbf9; }
+      .rows .meter { grid-column: 1 / -1; height: 8px; border-radius: 4px; background: #edf2ef; overflow: hidden; }
+      .rows .meter i { display: block; height: 100%; border-radius: 4px; background: var(--brand); transition: width 0.5s var(--ease); }
+      .rows b { font-variant-numeric: tabular-nums; }
+      .rows small { grid-column: 1 / -1; font-size: 13px; }
+      .key { display: inline-block; width: 10px; height: 10px; margin: 0 6px 0 12px; border-radius: 3px; background: var(--brand); }
+      .key.rest, .did .meter.rest i { background: #9db3a7; }
+      .did { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .did .rows-one { display: grid; grid-template-columns: minmax(0, 1fr) 44px; gap: 4px 10px; align-content: start; align-items: center; padding: 14px 18px; border: 0; border-top: 1px solid var(--line); border-radius: 0; background: none; text-align: left; }
+      .did .rows-one:hover { background: #f8fbf9; }
+      .did strong, .did small { grid-column: 1 / -1; }
+      .did strong { font-weight: 600; margin-bottom: 2px; }
+      .did small { font-size: 13px; line-height: 1.5; }
+      .did .meter { height: 8px; border-radius: 4px; background: #edf2ef; overflow: hidden; }
+      .did .meter i { display: block; height: 100%; border-radius: 4px; background: var(--brand); }
+      .did .rows-one > b, .did .rows-one > span:not(.meter) { text-align: right; font-size: 13px; font-variant-numeric: tabular-nums; }
+      .did .empty { grid-column: 1 / -1; }
+      .foot { padding: 10px 18px 16px; color: var(--muted); font-size: 13px; line-height: 1.55; }
+
+      .tables .title { align-items: center; padding-bottom: 14px; }
+      #missing[aria-pressed='true'] { background: var(--brand-soft); border-color: #7fbf98; color: #085a31; font-weight: 600; }
+      .tables .title input { width: 210px; padding: 8px 12px; margin-left: auto; }
+      table { width: 100%; border-collapse: collapse; }
+      th { padding: 9px 12px; background: #f3f7f4; color: var(--muted); font-size: 13px; font-weight: 500; text-align: right; white-space: nowrap; }
+      td { padding: 10px 12px; border-top: 1px solid var(--line); text-align: right; font-variant-numeric: tabular-nums; }
+      th:first-child, td:first-child { text-align: left; padding-left: 18px; }
+      th:last-child, td:last-child { padding-right: 18px; }
+      td:first-child { width: 100%; font-weight: 500; overflow-wrap: anywhere; }
+      td .low { color: #a34300; font-weight: 600; }
+      td small { display: block; font-size: 13px; font-weight: 400; color: var(--muted); }
+      tr.sub td { border-top: 0; padding-top: 2px; font-size: 13px; }
+      tr.sub td:first-child { padding-left: 36px; font-weight: 400; }
+      .rules { margin-top: 18px; padding: 0 4px; color: var(--muted); font-size: 13px; line-height: 1.65; }
+
+      dialog { width: min(420px, calc(100vw - 32px)); padding: 22px; border: 0; border-radius: 16px; color: inherit; box-shadow: 0 20px 60px rgba(12, 28, 20, 0.25); }
+      dialog::backdrop { background: rgba(12, 28, 20, 0.45); }
+      dialog form { display: grid; gap: 12px; }
+      dialog input { width: 100%; }
+
+      @media (max-width: 1080px) { .did { grid-template-columns: minmax(0, 1fr); } .two { grid-template-columns: minmax(0, 1fr); } }
+      @media (max-width: 900px) {
+        .menu { display: block; order: -1; min-width: 42px; }
+        main { padding: 18px 16px 60px; }
+        h1 { font-size: 22px; }
+      }
+      @media (max-width: 640px) {
+        .heading p, .hide-small { display: none; }
+        .bar .tabs { width: 100%; }
+        .tabs button { padding: 9px 6px; }
+        .title { padding: 14px 14px 6px; }
+        .filters select { flex: 1 1 45%; max-width: none; min-width: 0; }
+        .filters .count { width: 100%; margin: 0; }
+        .visit > button { padding: 13px 14px; }
+        .visit .chain { grid-column: 1 / -1; order: 1; }
+        .visit .end { order: 2; grid-column: 1 / -1; justify-self: start; }
+        .chain span { max-width: 190px; }
+        .story { padding: 2px 14px 16px; }
+        .story li { grid-template-columns: 42px 28px minmax(0, 1fr); gap: 0 8px; }
+        .story ol li:not(:last-child)::after { left: 63px; }
+        .story .dot { width: 28px; height: 28px; }
+        .find-list li { grid-template-columns: minmax(0, 1fr); padding: 14px; }
+        .find-list li button { margin-top: 8px; }
+        .tables .title input { width: 100%; }
+        .tables .tabs { width: 100%; }
+        td, th { padding-left: 8px; padding-right: 8px; }
+        th { white-space: normal; }
+        tr.sub td:first-child { padding-left: 28px; }
+      }
+      @media (prefers-reduced-motion: reduce) { *, ::before { animation: none !important; transition: none !important; } }
+    </style>
+  </head>
+  <body>
+    <!-- AB_ADMIN_SIDEBAR -->
+    <div class="workspace">
+      <main>
+        <header class="heading">
+          <button class="menu" id="menu" aria-label="Open the menu"><i class="fas fa-bars"></i></button>
+          <div>
+            <h1>Customer Journeys</h1>
+            <p class="muted">What each visitor does in your shop, from the first click to the order</p>
+          </div>
+          <button id="logout">Sign out</button>
+        </header>
+        <p class="problem" id="problem" role="status" hidden></p>
+        <div class="bar">
+          <div class="tabs" id="view" role="group" aria-label="View" style="--n: 2"><button data-value="journeys" aria-pressed="true">Journeys</button><button data-value="improve" aria-pressed="false">What to improve</button></div>
+          <div class="tabs" id="period" role="group" aria-label="Period" style="--n: 3"><button data-value="1" aria-pressed="true">Today</button><button data-value="7" aria-pressed="false">Last 7 days</button><button data-value="30" aria-pressed="false">Last 30 days</button></div>
+        </div>
+
+        <section class="card one" id="one" aria-labelledby="one-title" hidden>
+          <div class="title"><h2 id="one-title">One visitor</h2><button id="one-close">Close</button></div>
+          <div id="one-body"></div>
+        </section>
+
+        <div id="journeys">
+          <section class="card flow" id="flow" aria-labelledby="flow-title">
+            <div class="title"><h2 id="flow-title">From first click to order</h2><span>Click a name to see only those visitors</span></div>
+            <div class="heads" id="heads" aria-hidden="true"></div>
+            <div id="picture"><p class="empty">Loading…</p></div>
+          </section>
+          <div class="filters" id="filters">
+            <select id="f-source" aria-label="Came from"></select>
+            <select id="f-first" aria-label="First page"></select>
+            <select id="f-end" aria-label="How the visit ended"></select>
+            <button class="chip" id="f-extra" hidden></button>
+            <span class="count" id="count" role="status"></span>
+          </div>
+          <button class="new" id="new" hidden></button>
+          <section class="card" aria-label="Visits, the newest first">
+            <ul id="visits"><li class="empty">Loading…</li></ul>
+            <button class="more" id="more" hidden>Show older visits</button>
+          </section>
+        </div>
+
+        <div id="improve" hidden>
+          <section class="card find-list" aria-labelledby="find-title">
+            <div class="title"><h2 id="find-title">Where you lose the most buyers</h2><span id="find-note"></span></div>
+            <ul id="findings"></ul>
+          </section>
+          <section class="card find-list" aria-labelledby="did-title">
+            <div class="title"><h2 id="did-title">What buyers do that others do not</h2><span id="did-note"></span></div>
+            <div class="did" id="did"></div>
+            <p class="foot">Only visitors who opened a book or a collection, and only what they did before the first book went in the cart. This is a hint, not proof: people who already want to buy also look more closely. Change one thing in the shop, then compare.</p>
+          </section>
+          <div class="two">
+            <section class="card" aria-labelledby="after-title">
+              <div class="title"><h2 id="after-title">After the first book goes in the cart</h2></div>
+              <div class="rows" id="after"></div>
+              <p class="foot" id="after-foot"></p>
+            </section>
+            <section class="card" aria-labelledby="stuck-title">
+              <div class="title"><h2 id="stuck-title">Where checkout stops them</h2></div>
+              <div class="rows" id="stuck"></div>
+              <p class="foot" id="stuck-foot"></p>
+            </section>
+          </div>
+          <section class="card tables" aria-label="Ads, searches, books and first pages">
+            <div class="title">
+              <div class="tabs" id="table" role="group" aria-label="Table" style="--n: 4"><button data-value="ads" aria-pressed="true">Ads</button><button data-value="searches" aria-pressed="false">Searches</button><button data-value="books" aria-pressed="false">Books</button><button data-value="entries" aria-pressed="false">First pages</button></div>
+              <button id="missing" aria-pressed="false" hidden>Only what you do not have</button>
+              <input id="find" type="search" placeholder="Find in this table" aria-label="Find in this table" autocomplete="off" />
+            </div>
+            <table><thead id="thead"></thead><tbody id="tbody"></tbody></table>
+            <button class="more" id="all" hidden></button>
+            <p class="foot" id="table-foot"></p>
+          </section>
+        </div>
+
+        <ul class="rules">
+          <li>A visit ends after 30 minutes without a page. Somebody still in the shop can go further, so today’s numbers keep moving.</li>
+          <li id="since" hidden></li>
+          <li>Visitors stay anonymous. Search words are shown, but nothing typed into the order form. One person on two phones looks like two people. Visits are deleted after 90 days.</li>
+        </ul>
+      </main>
+    </div>
+
+    <dialog id="login" aria-labelledby="login-title">
+      <form id="login-form">
+        <h2 id="login-title">Sign in</h2>
+        <input id="username" autocomplete="username" placeholder="Username" aria-label="Username" required />
+        <input id="password" type="password" autocomplete="current-password" placeholder="Password" aria-label="Password" required />
+        <button class="primary" id="login-button">Sign in</button>
+        <p id="login-status" role="status"></p>
+      </form>
+    </dialog>
+
+    <script>
+      (function () {
+        'use strict';
+        var LOCAL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+        var API = LOCAL ? location.origin : 'https://apisub.amolbooks.com';
+        var SHOP = 'https://www.amolbooks.com';
+        var $ = function (id) { return document.getElementById(id); };
+        var esc = function (value) { return String(value == null ? '' : value).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+        var num = function (value) { return Number(value || 0).toLocaleString('en-US'); };
+        var taka = function (value) { return '৳' + num(value); };
+        var percent = function (part, of) { var p = of ? (part / of) * 100 : 0; return (p > 0 && p < 10 ? p.toFixed(1).replace('.0', '') : Math.round(p)) + '%'; };
+        var visitsWord = function (count) { return num(count) + (count === 1 ? ' visit' : ' visits'); };
+        var token = function () { return localStorage.getItem('co_admin_token') || ''; };
+        var role = function () { try { return JSON.parse(atob(token().split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).role || ''; } catch (_) { return ''; } };
+        function put(id, value) { var el = $(id); if (el.textContent !== value) el.textContent = value; }
+        function put_html(el, value) { if (el.kept !== value) { el.kept = value; el.innerHTML = value; } }
+        function ago(at) {
+          var minutes = Math.floor((Date.now() - at) / 60000);
+          if (minutes < 1) return 'just now';
+          if (minutes < 60) return minutes + ' min ago';
+          var date = new Date(at), zone = { timeZone: 'Asia/Dhaka' }, day = function (d) { return d.toLocaleDateString('en-GB', zone); };
+          var time = date.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Dhaka' });
+          return day(date) === day(new Date()) ? time : date.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'Asia/Dhaka' }) + ', ' + time;
+        }
+        function long(seconds) {
+          if (seconds < 60) return seconds + ' sec';
+          var minutes = Math.floor(seconds / 60);
+          return minutes < 60 ? minutes + ' min' + (minutes < 5 && seconds % 60 ? ' ' + (seconds % 60) + ' sec' : '') : Math.floor(minutes / 60) + ' h ' + (minutes % 60) + ' min';
+        }
+        var clock = function (seconds) { return Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0'); };
+
+        /* ---------- Words ---------- */
+        var ENDS = { ordered: 'Ordered', checkout: 'Left at checkout', cart: 'Left with books in cart', looked: 'Only looked around', once: 'Saw one page, left' };
+        /** [what they did, what to try when buyers do it more] */
+        var DID = {
+          inside: ['Read the sample pages', 'Try making “look inside” easier to see, and add sample pages to books without them.'],
+          read: ['Stayed a minute or more on one book', 'Try giving book pages more to read: a fuller description, sample pages, reviews.'],
+          several: ['Opened two or more books', 'Try showing similar books higher on the book page.'],
+          search: ['Searched for something', 'Try making the search box easier to see on phones.'],
+          list: ['Looked through a list, author or publisher', 'Try clear links from each book to its author and subject.'],
+          set: ['Opened a set or collection', 'Try linking to sets and collections from single books.'],
+          computer: ['Used a computer, not a phone', 'Place one test order on a phone and look for what is harder there.'],
+        };
+        /** For the picture on a phone. */
+        var SHORT = { ordered: 'Ordered', checkout: 'Left at checkout', cart: 'Left with a cart', looked: 'Looked around', once: 'Saw one page' };
+        var FIRSTS = { book: 'A book', landing: 'A collection or set', home: 'Homepage', list: 'Book list', other: 'Another page' };
+        var AFTER = { direct: 'Went straight to the cart or checkout', added: 'Looked on and added more books', looked: 'Looked on, added nothing more', left: 'Did nothing after that', kept: 'Came back with books already in the cart' };
+        var STUCK = { opened: 'Opened checkout, typed nothing', typed: 'Began to type, did not finish', details: 'Filled in everything, did not press Order', mistake: 'Had a mistake in the form, then left', pressed: 'Pressed Order, but no order followed', failed: 'Pressed Order and got an error' };
+        var BOXES = { name: 'name', phone: 'phone number', address: 'address', email: 'email', senderName: 'sender’s name', senderPhone: 'sender’s phone', note: 'note', message: 'message' };
+        var box = function (name) { return BOXES[name] || name; };
+        var from = function (row) { return row.source ? row.source + (row.paid ? ' ad' : '') : 'Other sources'; };
+
+        /* ---------- Asking the server ---------- */
+        function request(path) {
+          var stop = new AbortController(), late = setTimeout(function () { stop.abort(); }, 25000);
+          return fetch(API + '/api/live-visitors/journeys' + path, { signal: stop.signal, headers: { administrator: token() } }).then(function (response) {
+            return response.json().catch(function () { return {}; }).then(function (payload) {
+              if (response.ok && payload.success !== false) return payload.data;
+              var error = new Error('Not loaded');
+              error.status = response.status;
+              throw error;
+            });
+          }).finally(function () { clearTimeout(late); });
+        }
+        function signIn() { if (!$('login').open) $('login').showModal(); }
+        function trouble(error) {
+          if (error.status === 401 && role() !== 'salesman') return signIn();
+          $('problem').hidden = false;
+          put('problem', error.status === 401 ? 'Your account cannot open this page.' : 'No connection to the server. These numbers may be old; trying again.');
+        }
+
+        /* ---------- State ---------- */
+        var view = 'journeys', days = 1, table = 'ads', allRows = false, missingOnly = false, tableRows = [];
+        var filter = {}, extraWords = '', summaries = {}, rows = [], next = '', open = {}, whole = {}, listTurn = 0, timer = 0;
+
+        function tabs(id, chosen) {
+          $(id).onclick = function (event) {
+            var button = event.target.closest('[data-value]');
+            if (button) pick(id, button.dataset.value), chosen(button.dataset.value);
+          };
+        }
+        function pick(id, value) {
+          Array.prototype.forEach.call($(id).children, function (button, index) {
+            var on = button.dataset.value === String(value);
+            button.setAttribute('aria-pressed', String(on));
+            if (on) $(id).style.setProperty('--at', index);
+          });
+        }
+        tabs('view', function (value) { show(value); });
+        tabs('period', function (value) { days = Number(value); allRows = false; draw(); loadSummary(); loadList(); });
+        tabs('table', function (value) { table = value; allRows = false; drawTable(); });
+        function show(value) { view = value; pick('view', value); $('journeys').hidden = view !== 'journeys'; $('improve').hidden = view !== 'improve'; draw(); }
+
+        /** `words` name a filter that has no menu of its own. */
+        function setFilter(change, words) {
+          if (words !== undefined) { filter = change; extraWords = words; } else Object.keys(change).forEach(function (key) { if (change[key]) filter[key] = change[key]; else delete filter[key]; });
+          drawFlow(); drawFilters(); loadList();
+        }
+        function drawFilters() {
+          var data = summaries[days], sources = {};
+          (data ? data.flow : []).forEach(function (cell) { if (cell.source) sources[cell.source + '|' + (cell.paid ? 1 : 0)] = (sources[cell.source + '|' + (cell.paid ? 1 : 0)] || 0) + cell.visits; });
+          var chosen = filter.source ? filter.source + '|' + filter.paid : '';
+          if (chosen && !sources[chosen]) sources[chosen] = 0;
+          var options = function (list, value, first) {
+            return '<option value="">' + first + '</option>' + list.map(function (one) { return '<option value="' + esc(one[0]) + '"' + (one[0] === value ? ' selected' : '') + '>' + esc(one[1]) + '</option>'; }).join('');
+          };
+          var entries = function (words) { return Object.keys(words).map(function (key) { return [key, words[key]]; }); };
+          put_html($('f-source'), options(Object.keys(sources).sort(function (a, b) { return sources[b] - sources[a]; }).map(function (key) { var at = key.lastIndexOf('|'); return [key, from({ source: key.slice(0, at), paid: key.slice(at + 1) === '1' })]; }), chosen, 'Came from: all'));
+          put_html($('f-first'), options(entries(FIRSTS), filter.first || '', 'First page: all'));
+          put_html($('f-end'), options(entries(ENDS), filter.end || '', 'How it ended: all'));
+          $('f-source').value = chosen; $('f-first').value = filter.first || ''; $('f-end').value = filter.end || '';
+          $('f-extra').hidden = !extraWords;
+          put_html($('f-extra'), esc(extraWords) + ' <i class="fas fa-xmark" aria-hidden="true"></i>');
+          $('f-extra').setAttribute('aria-label', 'Remove filter: ' + extraWords);
+        }
+        $('f-source').onchange = function () { var at = this.value.lastIndexOf('|'); setFilter({ source: this.value.slice(0, Math.max(0, at)), paid: this.value ? this.value.slice(at + 1) : '' }); };
+        $('f-first').onchange = function () { setFilter({ first: this.value }); };
+        $('f-end').onchange = function () { setFilter({ end: this.value }); };
+        $('f-extra').onclick = function () { setFilter({}, ''); };
+        /** From "What to improve" to the visits behind a number. */
+        function showVisits(change, words) {
+          show('journeys');
+          setFilter(change, words);
+          $('filters').scrollIntoView({ block: 'start' });
+        }
+
+        /* ---------- The picture ---------- */
+        var hover = null, drawnWidth = 0;
+        var COLUMNS = {
+          source: { head: 'Came from', key: function (c) { return c.source + '|' + (c.paid ? 1 : 0); }, name: function (key) { var at = key.lastIndexOf('|'); return from({ source: key.slice(0, at), paid: key.slice(at + 1) === '1' }); } },
+          first: { head: 'Began on', key: function (c) { return c.first; }, name: function (key) { return FIRSTS[key]; }, order: Object.keys(FIRSTS) },
+          end: { head: 'How it ended', key: function (c) { return c.end; }, name: function (key) { return ENDS[key]; }, order: Object.keys(ENDS) },
+        };
+        function chosenKey(column) { return column === 'source' ? (filter.source ? filter.source + '|' + filter.paid : '') : filter[column] || ''; }
+        function drawFlow() {
+          var data = summaries[days], place = $('picture');
+          $('flow').classList.toggle('stale', !data);
+          if (!data) return;
+          if (!data.visits) { $('heads').innerHTML = ''; return put_html(place, '<p class="empty">No visits in this period yet.<br>New ones appear here by themselves.</p>'); }
+          var W = Math.max(300, place.clientWidth), small = W < 620;
+          drawnWidth = place.clientWidth;
+          var names = small ? ['source', 'end'] : ['source', 'first', 'end'];
+          var left = small ? 122 : 178, right = small ? 158 : 230, BAR = 10, GAP = 7, SLOT = 22;
+          var total = data.visits, tall = small ? 270 : 290;
+          var columns = names.map(function (name) {
+            var def = COLUMNS[name], sums = {};
+            data.flow.forEach(function (cell) { var key = def.key(cell); sums[key] = (sums[key] || 0) + cell.visits; });
+            var keys = (def.order || Object.keys(sums).sort(function (a, b) { return a[0] === '|' ? 1 : b[0] === '|' ? -1 : sums[b] - sums[a]; })).filter(function (key) { return sums[key]; });
+            return { name: name, def: def, nodes: keys.map(function (key) { return { key: key, value: sums[key] }; }) };
+          });
+          // One height per visit for all columns; a thin box still gets the room its name needs.
+          var room = function (scale) { return Math.max.apply(null, columns.map(function (c) { return c.nodes.reduce(function (sum, node) { return sum + Math.max(SLOT, node.value * scale) + GAP; }, -GAP); })); };
+          var scale = tall / total;
+          for (var i = 0; i < 24 && room(scale) > tall; i++) scale *= 0.94;
+          var H = Math.max(tall, room(scale)) + 12;
+          columns.forEach(function (column, index) {
+            column.x = left + ((W - left - right - BAR) * index) / (columns.length - 1);
+            var used = column.nodes.reduce(function (sum, node) { return sum + Math.max(SLOT, node.value * scale) + GAP; }, -GAP), y = 6 + (H - 12 - used) / 2;
+            column.nodes.forEach(function (node) {
+              var slot = Math.max(SLOT, node.value * scale);
+              node.slot = slot; node.top = y; node.h = Math.max(2, node.value * scale); node.y = y + (slot - node.h) / 2;
+              y += slot + GAP;
+            });
+          });
+          var active = hover ? [hover] : names.map(function (name) { return { column: name, key: chosenKey(name) }; }).filter(function (one) { return one.key; });
+          // On a phone the first page is not drawn, but its filter still counts.
+          if (!hover && small && filter.first) active.push({ column: 'first', key: filter.first });
+          var chosen = function (cell) { return active.every(function (one) { return COLUMNS[one.column].key(cell) === one.key; }); };
+          var ribbons = function (cells, only) {
+            var out = '';
+            for (var c = 0; c < columns.length - 1; c++) {
+              var A = columns[c], B = columns[c + 1], from_ = {}, to_ = {}, sums = {}, some = {};
+              data.flow.forEach(function (cell) { var key = A.def.key(cell) + '>' + B.def.key(cell); sums[key] = (sums[key] || 0) + cell.visits; });
+              cells.forEach(function (cell) { var key = A.def.key(cell) + '>' + B.def.key(cell); some[key] = (some[key] || 0) + cell.visits; });
+              A.nodes.forEach(function (a) {
+                B.nodes.forEach(function (b) {
+                  var key = a.key + '>' + b.key, all = sums[key];
+                  if (!all) return;
+                  var y0 = a.y + (from_[a.key] || 0) * scale, y1 = b.y + (to_[b.key] || 0) * scale;
+                  from_[a.key] = (from_[a.key] || 0) + all; to_[b.key] = (to_[b.key] || 0) + all;
+                  if (!some[key]) return;
+                  var h = Math.max(0.7, some[key] * scale), x0 = A.x + BAR, x1 = B.x, mid = (x0 + x1) / 2;
+                  var colour = B.name === 'end' ? 'var(--e-' + b.key + ')' : '#cfded5';
+                  out += '<path d="M' + x0 + ' ' + y0.toFixed(1) + 'C' + mid + ' ' + y0.toFixed(1) + ' ' + mid + ' ' + y1.toFixed(1) + ' ' + x1 + ' ' + y1.toFixed(1) + 'v' + h.toFixed(1) + 'C' + mid + ' ' + (y1 + h).toFixed(1) + ' ' + mid + ' ' + (y0 + h).toFixed(1) + ' ' + x0 + ' ' + (y0 + h).toFixed(1) + 'Z" fill="' + colour + '" fill-opacity="' + (only ? 0.85 : active.length ? 0.16 : 0.55) + '"><title>' + esc(A.def.name(a.key) + ' → ' + B.def.name(b.key) + ': ' + visitsWord(some[key])) + '</title></path>';
+                });
+              });
+            }
+            return out;
+          };
+          var picked = active.length ? data.flow.filter(chosen) : [], count = picked.reduce(function (sum, cell) { return sum + cell.visits; }, 0);
+          var nodes = columns.map(function (column, index) {
+            return column.nodes.map(function (node) {
+              var part = active.length ? picked.reduce(function (sum, cell) { return sum + (column.def.key(cell) === node.key ? cell.visits : 0); }, 0) : node.value;
+              var last = index === columns.length - 1, middle = node.top + node.slot / 2 + 4.5;
+              var x = index === 0 ? column.x - 8 : column.x + BAR + 8, name = column.def.name(node.key), room_ = index === 0 ? left - 14 : right - BAR - 12;
+              var wide = (room_ - (small ? 32 : 66)) / 6.2, shown = small && last ? SHORT[node.key] : name, cut = shown.length > wide ? shown.slice(0, Math.floor(wide) - 1) + '…' : shown;
+              var on = chosenKey(column.name) === node.key, usable = node.key !== '|0';
+              return '<g class="node' + (active.length && !part ? ' off' : '') + '" data-column="' + column.name + '" data-key="' + esc(node.key) + '"' + (usable ? ' role="button" tabindex="0" aria-pressed="' + on + '"' : '') + ' aria-label="' + esc(column.def.head + ' ' + name + ': ' + visitsWord(part) + ', ' + percent(part, active.length ? count : total)) + '"><title>' + esc(name + ': ' + visitsWord(part)) + '</title>' +
+                '<rect class="hit" x="' + (index === 0 ? 2 : column.x - 2) + '" y="' + (node.top - 2).toFixed(1) + '" width="' + (index === 0 ? column.x + BAR : last ? W - column.x : 170) + '" height="' + (node.slot + 4).toFixed(1) + '" rx="6"/>' +
+                '<rect x="' + column.x + '" y="' + node.y.toFixed(1) + '" width="' + BAR + '" height="' + node.h.toFixed(1) + '" rx="' + Math.min(3, node.h / 2) + '" fill="' + (column.name === 'end' ? 'var(--e-' + node.key + ')' : '#5f8a72') + '"/>' +
+                '<text x="' + x + '" y="' + middle.toFixed(1) + '" text-anchor="' + (index === 0 ? 'end' : 'start') + '"><tspan class="name">' + esc(cut) + '</tspan><tspan class="n" dx="6">' + num(part) + '</tspan>' + (small ? '' : '<tspan class="share" dx="5">' + percent(part, active.length ? count : total) + '</tspan>') + '</text></g>';
+            }).join('');
+          }).join('');
+          put_html($('heads'), columns.map(function (column) { return '<span>' + column.def.head + '</span>'; }).join(''));
+          var focus = document.activeElement && document.activeElement.closest && document.activeElement.closest('.node'), was = focus && [focus.dataset.column, focus.dataset.key];
+          put_html(place, '<svg viewBox="0 0 ' + W + ' ' + H + '" height="' + H + '" role="group" aria-label="Flow of ' + num(total) + ' visits">' + ribbons(data.flow, false) + (active.length ? ribbons(picked, true) : '') + nodes + '</svg>');
+          if (was) Array.prototype.forEach.call(place.querySelectorAll('.node'), function (node) { if (node.dataset.column === was[0] && node.dataset.key === was[1]) node.focus({ preventScroll: true }); });
+        }
+        function choose(node) {
+          var column = node.dataset.column, key = node.dataset.key, on = chosenKey(column) === key;
+          if (key === '|0') return;
+          hover = null;
+          if (column === 'source') setFilter({ source: on ? '' : key.slice(0, key.lastIndexOf('|')), paid: on ? '' : key.slice(key.lastIndexOf('|') + 1) });
+          else { var change = {}; change[column] = on ? '' : key; setFilter(change); }
+        }
+        $('picture').onclick = function (event) { var node = event.target.closest('.node'); if (node) choose(node); };
+        $('picture').onkeydown = function (event) { var node = event.target.closest('.node'); if (node && (event.key === 'Enter' || event.key === ' ')) { event.preventDefault(); choose(node); } };
+        $('picture').onpointerover = function (event) {
+          if (event.pointerType !== 'mouse') return;
+          var node = event.target.closest('.node'), key = node ? node.dataset.column + node.dataset.key : '';
+          if (key === (hover ? hover.column + hover.key : '')) return;
+          hover = node ? { column: node.dataset.column, key: node.dataset.key } : null;
+          drawFlow();
+        };
+        $('picture').onpointerleave = function () { if (hover) { hover = null; drawFlow(); } };
+        window.addEventListener('resize', function () { if (view === 'journeys' && $('picture').clientWidth !== drawnWidth) drawFlow(); });
+
+        /* ---------- One visit ---------- */
+        function link(step) {
+          if (!step.path) return esc(step.name);
+          var path = step.path, shown = path === '/' || /^\/(product-details|product-list|special-package|sahabi-series|islamic-books|blogs|guides|author-list|publisher-list|category-list|offers)/.test(path);
+          var set = /^\/product-list\/([\w-]+)$/.exec(path);
+          return shown ? '<a href="' + esc(SHOP + (set ? '/product-list?collection=' + set[1] : path.split('/').map(encodeURIComponent).join('/'))) + '" target="_blank" rel="noopener">' + esc(step.name) + '</a>' : esc(step.name);
+        }
+        var boxes = function (step) { return step.name.split(',').map(box).join(', '); };
+        /** [icon, colour, short words for the chain (null: left out), whole sentence] */
+        function words(step, visit) {
+          var many = step.quantity > 1 ? ' × ' + step.quantity : '';
+          switch (step.kind) {
+            case 'p': return [step.path === '/checkout' ? 'fa-credit-card' : step.path === '/cart' ? 'fa-bag-shopping' : /details\//.test(step.path) ? 'fa-book-open' : 'fa-eye', step.path === '/checkout' ? 'pay' : '', step.path === '/checkout/order-success' ? null : step.name, 'Opened <b>' + link(step) + '</b>'];
+            case 'h': return ['fa-bag-shopping', 'add', null, 'Already had <b>' + link(step) + '</b>' + many + ' in the cart from an earlier visit'];
+            case 'a': return ['fa-cart-plus', 'add', '+ cart', 'Put <b>' + link(step) + '</b>' + many + ' in the cart'];
+            case 'r': return ['fa-minus', 'bad', '− cart', 'Took <b>' + link(step) + '</b>' + many + ' out of the cart'];
+            case 'f': return ['fa-pen', 'pay', 'Order form', 'Began the order form on this page'];
+            case 'i': return ['fa-pen', 'pay', null, 'Started typing in the order form'];
+            case 'd': return ['fa-pen', 'pay', null, 'Filled in name, phone and address'];
+            case 'e': return ['fa-triangle-exclamation', 'bad', 'Mistake in form', 'Pressed Order, but these boxes were not right: <b>' + esc(boxes(step)) + '</b>'];
+            case 'o': return ['fa-credit-card', 'pay', null, 'Pressed <b>Order</b>'];
+            case 'x': return ['fa-triangle-exclamation', 'bad', 'Order failed', 'The order did not go through (' + (/^\d+$/.test(step.name) ? 'error ' + esc(step.name) : 'no answer from the server') + ')'];
+            case 'b': return ['fa-check', 'ok', 'Ordered', '<b>Ordered #' + esc(step.name) + '</b>' + (visit.order && visit.order.total ? ' for ' + taka(visit.order.total) : '') + (visit.order && visit.order.books.length ? ': ' + visit.order.books.map(function (one) { return esc(one.name) + (one.quantity > 1 ? ' × ' + one.quantity : ''); }).join(', ') : '')];
+            case 's': return ['fa-magnifying-glass', '', 'Search', 'Searched for <b>“' + esc(step.name) + '”</b>'];
+            case 'n': return ['fa-magnifying-glass', 'bad', 'Search: not found', 'Searched for <b>“' + esc(step.name) + '”</b>, but the shop has no book by that name'];
+            case 'l': return ['fa-book-open', '', 'Looked inside', 'Read the sample pages of <b>' + esc(step.name) + '</b>'];
+            case 'w': return ['fa-comments', 'pay', 'WhatsApp', 'Tapped <b>WhatsApp</b>'];
+            case 't': return ['fa-phone', 'pay', 'Phone', 'Tapped the <b>phone number</b>'];
+          }
+          return ['fa-eye', '', null, esc(step.name)];
+        }
+        function chain(visit) {
+          var parts = [];
+          visit.steps.forEach(function (step) {
+            var w = words(step, visit);
+            if (!w[2]) return;
+            var last = parts[parts.length - 1];
+            if (last && last.text === w[2]) last.times++; else parts.push({ text: w[2], css: w[1], times: 1 });
+          });
+          var cut = parts.length > 9 ? parts.slice(0, 5).concat({ rest: parts.length - 8 }, parts.slice(-3)) : parts;
+          return cut.map(function (part) {
+            return part.rest ? '<span class="rest">' + part.rest + ' more steps</span>' : '<span class="' + part.css + '">' + esc(part.text) + (part.times > 1 ? ' × ' + part.times : '') + '</span>';
+          }).join('<i class="fas fa-chevron-right" aria-hidden="true"></i>');
+        }
+        function story(visit) {
+          var pages = visit.steps.filter(function (step) { return step.kind === 'p'; });
+          var out = visit.steps.map(function (step) {
+            var w = words(step, visit), stay = '';
+            if (step.kind === 'p' && !visit.rough) {
+              var after = pages[pages.indexOf(step) + 1], seconds = (after ? after.at : visit.seconds) - step.at;
+              if (seconds > 0) stay = '<small>' + (after || !visit.here ? 'stayed ' : 'there for ') + long(seconds) + '</small>';
+            }
+            return '<li><time>' + (visit.rough ? '' : clock(step.at)) + '</time><span class="dot ' + w[1] + '"><i class="fas ' + w[0] + '"></i></span><p>' + w[3] + stay + '</p></li>';
+          }).join('');
+          var last = pages[pages.length - 1];
+          if (!visit.here && !visit.rough) out += '<li><time>' + clock(visit.seconds) + '</time><span class="dot"><i class="fas fa-arrow-right-from-bracket"></i></span><p>Left' + (last && visit.end !== 'ordered' ? ' from <b>' + esc(last.name) + '</b>' : '') + '</p></li>';
+          return (visit.rough ? '<p class="note">This visit is from before the steps were kept: only its pages are known.</p>' : '') + '<ol>' + out + '</ol>';
+        }
+        function about(visit) {
+          return '<b>' + esc(from(visit)) + '</b>' + (visit.campaign ? '<span>' + esc(visit.campaign) + (visit.ad && visit.ad !== visit.campaign ? ' · ' + esc(visit.ad) : '') + '</span>' : '') +
+            '<span>' + (visit.phone ? 'Phone' : 'Computer') + '</span>' + (visit.of > 1 ? '<span>Visit ' + visit.nth + ' of ' + visit.of + '</span>' : '');
+        }
+        function ending(visit) {
+          return visit.here && visit.end !== 'ordered' ? '<span class="end here">In the shop now</span>' : '<span class="end ' + visit.end + '">' + (visit.order ? 'Ordered ' + (visit.order.total ? taka(visit.order.total) : '#' + esc(visit.order.number)) : ENDS[visit.end]) + '</span>';
+        }
+        /** Every visit of one person, as one story. */
+        function allVisits(list, id) {
+          return list.map(function (visit) {
+            return '<h3>Visit ' + visit.nth + ': ' + esc(from(visit)) + '<small>' + ago(visit.at) + ' · ' + (visit.here && visit.end !== 'ordered' ? 'in the shop now' : ENDS[visit.end].toLowerCase()) + (visit.id === id && list.length > 1 ? ' · this visit' : '') + '</small></h3>' + story(visit);
+          }).join('');
+        }
+
+        /* ---------- The list ---------- */
+        function rowHtml(visit) {
+          var isOpen = !!open[visit.id], others = whole[visit.id];
+          return '<button aria-expanded="' + isOpen + '"><span class="who">' + about(visit) + '</span><span class="when">' + ago(visit.at) + (visit.seconds ? ' · ' + long(visit.seconds) : '') + '</span><span class="chain">' + chain(visit) + '</span>' + ending(visit) + '</button>' +
+            (isOpen ? '<div class="story">' + (others && others.visits ? allVisits(others.visits, visit.id) : story(visit)) +
+              (visit.of > 1 && !others ? '<p class="others"><button class="link" data-whole="' + esc(visit.id) + '">See all ' + visit.of + ' visits of this person</button></p>' : others === 1 ? '<p class="others muted">Loading…</p>' : others && others.failed ? '<p class="others muted">The other visits could not be loaded.</p>' : '') + '</div>' : '');
+        }
+        function drawList() {
+          var list = $('visits');
+          if (!rows.length) { list.innerHTML = '<li class="empty">' + (Object.keys(filter).length ? 'No visits like this in this period.' : 'No visits in this period yet.<br>New ones appear here by themselves.') + '</li>'; $('more').hidden = true; return; }
+          var kept = {};
+          Array.prototype.forEach.call(list.children, function (row) { if (row.dataset.id) kept[row.dataset.id] = row; });
+          rows.forEach(function (visit, index) {
+            var row = kept[visit.id] || document.createElement('li'), html = rowHtml(visit);
+            if (!row.dataset.id) { row.dataset.id = visit.id; row.className = 'visit'; }
+            if (row.kept !== html) {
+              var focus = row.contains(document.activeElement);
+              row.kept = html; row.innerHTML = html;
+              if (focus) row.firstChild.focus({ preventScroll: true });
+            }
+            if (list.children[index] !== row) list.insertBefore(row, list.children[index] || null);
+          });
+          while (list.children.length > rows.length) list.lastElementChild.remove();
+          $('more').hidden = !next;
+        }
+        function address(before) {
+          var params = new URLSearchParams(Object.assign({ days: days }, filter, before ? { before: before } : {}));
+          return '?' + params.toString();
+        }
+        /** From the top; `quiet` keeps what is on screen until the answer is here, and does not push it down. */
+        function loadList(quiet) {
+          var turn = quiet ? listTurn : ++listTurn, longList = rows.length > 25;
+          if (!quiet) { $('visits').classList.add('stale'); $('new').hidden = true; }
+          return request(address()).then(function (data) {
+            if (turn !== listTurn) return;
+            $('visits').classList.remove('stale');
+            put('count', data.total === null ? '' : visitsWord(data.total) + (Object.keys(filter).length ? ' like this' : ''));
+            if (quiet) {
+              var fresh = {}, known = {};
+              data.visits.forEach(function (visit) { fresh[visit.id] = visit; });
+              rows.forEach(function (visit) { known[visit.id] = true; });
+              var added = data.visits.filter(function (visit) { return !known[visit.id]; }).length;
+              // Somebody is reading: what changed is drawn, new visits wait behind a button.
+              if (longList || (added && ($('visits').getBoundingClientRect().top < 0 || Object.keys(open).length))) {
+                rows = rows.map(function (visit) { return fresh[visit.id] || visit; });
+                $('new').hidden = !added;
+                put('new', added >= 25 ? 'Show new visits' : 'Show ' + added + (added === 1 ? ' new visit' : ' new visits'));
+                return drawList();
+              }
+            } else { open = {}; whole = {}; }
+            rows = data.visits; next = data.next;
+            $('new').hidden = true;
+            drawList();
+          }).catch(function (error) { if (turn === listTurn) { $('visits').classList.remove('stale'); trouble(error); if (!quiet) { rows = []; next = ''; put_html($('visits'), '<li class="empty">The visits could not be loaded. Trying again.</li>'); $('visits').kept = ''; $('more').hidden = true; } } });
+        }
+        $('new').onclick = function () { loadList(); };
+        $('more').onclick = function () {
+          var turn = listTurn, button = this;
+          button.disabled = true;
+          request(address(next)).then(function (data) {
+            if (turn !== listTurn) return;
+            var known = {};
+            rows.forEach(function (visit) { known[visit.id] = true; });
+            rows = rows.concat(data.visits.filter(function (visit) { return !known[visit.id]; })); next = data.next;
+            drawList();
+          }).catch(trouble).finally(function () { button.disabled = false; });
+        };
+        $('visits').onclick = function (event) {
+          var all = event.target.closest('[data-whole]'), row = event.target.closest('.visit');
+          if (all) {
+            var id = all.dataset.whole;
+            whole[id] = 1; drawList();
+            request('/person/' + encodeURIComponent(id)).then(function (data) { whole[id] = data; }).catch(function () { whole[id] = { failed: true }; }).finally(drawList);
+          } else if (row && event.target.closest('button') === row.firstChild) {
+            var key = row.dataset.id;
+            if (open[key]) { delete open[key]; delete whole[key]; } else open[key] = true;
+            drawList();
+          }
+        };
+
+        /* ---------- One visitor, opened from Live Visitors ---------- */
+        function loadOne() {
+          var found = /[#&]visit=([\w-]+)/.exec(location.hash), id = found && found[1];
+          $('one').hidden = !id;
+          if (!id) return;
+          request('/person/' + encodeURIComponent(id)).then(function (data) {
+            put('one-title', data.visits.length > 1 ? 'One visitor, ' + data.visits.length + ' visits' : 'One visitor');
+            put_html($('one-body'), data.visits.length ? '<div class="story">' + allVisits(data.visits, id) + '</div>' : '<p class="empty">This visit was not found.</p>');
+          }).catch(function (error) { if (!$('one-body').kept) put_html($('one-body'), '<p class="empty">Not loaded yet. Trying again.</p>'); trouble(error); });
+        }
+        $('one-close').onclick = function () { history.replaceState(null, '', location.pathname + location.search); $('one-body').kept = ''; loadOne(); };
+        window.addEventListener('hashchange', loadOne);
+
+        /* ---------- What to improve ---------- */
+        var FOUND = {
+          cart: function (f) { return ['of visitors with books in the cart never opened checkout (' + num(f.count) + ' of ' + num(f.of) + ')', 'See below what they did after adding a book. If many look on and leave, try making the way from the cart to the order shorter or easier to see.', 'Left with books in cart']; },
+          checkout: function (f) { return ['of those who reached checkout did not order (' + num(f.count) + ' of ' + num(f.of) + ')', 'See below where the form stops them. If many leave without typing, try showing the delivery charge before checkout.', 'Left at checkout']; },
+          failed: function (f) { return [f.count === 1 ? 'buyer pressed Order and got an error' : 'buyers pressed Order and got an error', 'These people wanted to buy. Open the visits, note the time and error number, and have it repaired first.', STUCK.failed]; },
+          mistake: function (f) { return ['of those who reached checkout had a mistake in the ' + box(f.name) + ' box (' + num(f.count) + ' of ' + num(f.of) + ')', 'Try clearer help under that box, or accept more ways of writing it.', 'Mistake in ' + box(f.name)]; },
+          book: function (f) { return ['who opened “' + f.name + '” did not put it in the cart (usual: ' + percent(1 - f.extra, 1) + ')', 'Compare its price, photos, sample pages and description with a book that sells well.', 'Opened “' + f.name + '”']; },
+          search: function (f) { return [(f.count === 1 ? 'visitor' : 'visitors') + ' searched for “' + f.name + '”, which the shop does not have by that name', 'If you can get this book, add it. If you already sell it, add this spelling to its search words.', 'Searched for “' + f.name + '”']; },
+          ad: function (f) { return ['who came from the ad “' + f.name + '” put nothing in the cart (all ads together: ' + percent(1 - f.extra, 1) + ')', 'See which page the ad opens and whether it shows the promised book and price. If not, change the ad or the page before spending more.', 'Ad: ' + f.name]; },
+          door: function (f) { return ['who began on “' + f.name + '” left without a second page (usual: ' + percent(f.extra, 1) + ')', 'If an ad leads here, check that the page shows at once what the ad promised.', 'Began on “' + f.name + '”']; },
+        };
+        function meterRows(place, list, wordsOf, total, note) {
+          put_html(place, list.map(function (row) {
+            return '<button data-key="' + esc(row.key) + '"><span>' + wordsOf[row.key] + '</span><b>' + num(row.visits) + '</b><span class="meter"><i style="width:' + ((row.visits / total) * 100).toFixed(1) + '%"></i></span>' + (note ? '<small>' + note(row) + '</small>' : '') + '</button>';
+          }).join('') || '<p class="empty">Nothing to show for this period yet.</p>');
+        }
+        function drawImprove() {
+          var data = summaries[days];
+          $('improve').classList.toggle('stale', !data);
+          if (!data) return;
+          put('find-note', visitsWord(data.visits));
+          put_html($('findings'), data.findings.map(function (f, index) {
+            var w = FOUND[f.key](f);
+            return '<li><span class="big">' + (f.key === 'failed' || f.key === 'search' ? num(f.count) : percent(f.count, f.of)) + '</span><div><p class="say">' + esc(w[0]) + '</p><p class="try">' + esc(w[1]) + '</p></div><button data-index="' + index + '">See these visits</button></li>';
+          }).join('') || '<li class="empty" style="display:block">Not enough visits yet to say something useful. This fills by itself once 30 visitors have put a book in the cart or reached checkout.</li>');
+          drawDid(data.buyers);
+          var sum = function (list) { return list.reduce(function (total, row) { return total + row.visits; }, 0) || 1; };
+          meterRows($('after'), data.after, AFTER, sum(data.after), function (row) { return num(row.checkout) + ' reached checkout, ' + num(row.ordered) + ' ordered' + (row.visits >= 20 ? ' (' + percent(row.ordered, row.visits) + ')' : ''); });
+          var again = data.again, once = data.once;
+          put('after-foot', (data.asked.visits ? num(data.asked.visits) + (data.asked.visits === 1 ? ' visitor' : ' visitors') + ' tapped WhatsApp or the phone number; ' + num(data.asked.visits - data.asked.ordered) + ' of them did not order on the website and may have ordered there. ' : '') +
+            num(again.people) + ' of ' + num(again.people + once.people) + ' people came more than once in this period; ' + num(again.ordered) + ' of those ' + num(again.people) + ' ordered, against ' + num(once.ordered) + ' of the ' + num(once.people) + ' who came once.');
+          meterRows($('stuck'), data.stuck, STUCK, sum(data.stuck));
+          put('stuck-foot', data.mistakes.length ? 'Boxes with mistakes: ' + data.mistakes.map(function (row) { return box(row.box) + ' (' + num(row.visits) + ')'; }).join(', ') + '. ' + num(data.mistakes[0].ordered) + ' of ' + num(data.mistakes[0].visits) + ' with a mistake in ' + box(data.mistakes[0].box) + ' still ordered.' : data.stuck.length ? 'Nobody pressed Order with a mistake in the form.' : '');
+          drawTable();
+        }
+        function drawDid(all) {
+          var enough = all.buyers >= 20 && all.others >= 20;
+          put_html($('did-note'), enough ? '<i class="key"></i>' + num(all.buyers) + ' buyers<i class="key rest"></i>' + num(all.others) + ' others' : '');
+          var more = function (row) { return row.buyers / all.buyers - row.others / all.others; };
+          // Clear differences first, the biggest at the top.
+          var list = enough ? all.did.slice().sort(function (a, b) { return b.sure - a.sure || Math.abs(more(b)) - Math.abs(more(a)); }) : [];
+          put_html($('did'), list.map(function (row) {
+            var yes = row.buyers + row.others, no = all.buyers + all.others - yes;
+            var bar = function (part, of, css) { return '<span class="meter ' + css + '"><i style="width:' + ((part / of) * 100).toFixed(1) + '%"></i></span>' + (css ? '<span>' : '<b>') + percent(part, of) + (css ? '</span>' : '</b>'); };
+            return '<button class="rows-one" data-key="' + row.key + '"><strong>' + DID[row.key][0] + '</strong>' + bar(row.buyers, all.buyers, '') + bar(row.others, all.others, 'rest') +
+              '<small>' + percent(row.buyers, yes) + ' of those who did this ordered' + (no ? ', against ' + percent(all.buyers - row.buyers, no) + ' of those who did not' : '') + '. ' + (!row.sure ? 'This difference may be chance.' : more(row) > 0 ? DID[row.key][1] : 'Buyers do this less.') + '</small></button>';
+          }).join('') || '<p class="empty">This fills by itself once 20 visitors have ordered. So far: ' + num(all.buyers) + '.</p>');
+        }
+        var HEADS = {
+          ads: '<th>Campaign and ad</th><th>Visits</th><th class="hide-small">Left at once</th><th>Book in cart</th><th class="hide-small">Checkout</th><th>Ordered</th>',
+          searches: '<th>Searched for</th><th>Visits</th><th class="hide-small">Opened a book</th><th>Book in cart</th><th>Ordered</th>',
+          books: '<th>Book</th><th>Opened</th><th>In cart</th><th class="hide-small">Share</th><th>Ordered</th>',
+          entries: '<th>First page of the visit</th><th>Visits</th><th>Left at once</th><th class="hide-small">Book in cart</th><th>Ordered</th>',
+        };
+        var FOOT = {
+          ads: 'Every campaign with its ads. Orange: clearly fewer books in the cart than your other ads bring. What each campaign costs is on the Profit page, under Ads.',
+          searches: '“Not in your shop” means no book by that name was found; the visitor saw similar books. Opened, in cart and ordered count what happened later in the same visit.',
+          books: '', entries: '',
+        };
+        function drawTable() {
+          var data = summaries[days];
+          if (!data) return;
+          var find = $('find').value.normalize('NFC').toLowerCase().trim();
+          $('missing').hidden = table !== 'searches';
+          $('missing').setAttribute('aria-pressed', String(missingOnly));
+          put('table-foot', FOOT[table]); $('table-foot').hidden = !FOOT[table];
+          var list = data[table].filter(function (row) { return (table !== 'searches' || !missingOnly || row.none) && (!find || (row.name + ' ' + (row.path || '') + ' ' + (row.ads || []).map(function (ad) { return ad.name; }).join(' ')).normalize('NFC').toLowerCase().indexOf(find) > -1); });
+          var share = function (part, of) { return of >= 20 ? percent(part, of) : '<span class="muted" title="Shown from 20 visits">–</span>'; };
+          var part = function (count, of, css, low) { return '<td class="' + css + '"><span class="' + (low ? 'low' : '') + '">' + num(count) + '</span>' + (of >= 20 ? '<small>' + percent(count, of) + '</small>' : '') + '</td>'; };
+          var adRow = function (row, name, index, sub) {
+            return '<tr class="' + (sub === undefined ? '' : 'sub') + '"><td><button class="link" data-row="' + index + '"' + (sub === undefined ? '' : ' data-sub="' + sub + '"') + '>' + esc(name) + '</button>' + (sub === undefined ? '<small>' + esc(row.sources.join(', ')) + '</small>' : '') + '</td><td>' + num(row.visits) + '</td>' +
+              part(row.once, row.visits, 'hide-small') + part(row.cart, row.visits, '', row.weak) + part(row.checkout, row.visits, 'hide-small') + part(row.ordered, row.visits, '') + '</tr>';
+          };
+          put_html($('thead'), '<tr>' + HEADS[table] + '</tr>');
+          tableRows = allRows ? list : list.slice(0, 12);
+          put_html($('tbody'), tableRows.map(function (row, index) {
+            if (table === 'ads') return adRow(row, row.name || 'No campaign name', index) + row.ads.map(function (ad, sub) { return adRow(ad, ad.name || 'No ad name', index, sub); }).join('');
+            if (table === 'searches') return '<tr><td><button class="link" data-row="' + index + '">' + esc(row.name) + '</button>' + (row.none ? '<small><span class="low">Not in your shop</span>' + (row.none < row.visits ? ' in ' + num(row.none) + ' of ' + num(row.visits) + ' visits' : '') + '</small>' : '') + '</td><td>' + num(row.visits) + '</td>' + part(row.opened, row.visits, 'hide-small') + part(row.added, row.visits, '') + part(row.ordered, row.visits, '') + '</tr>';
+            return '<tr><td><button class="link" data-path="' + esc(row.path) + '">' + esc(row.name) + '</button></td>' + (table === 'books'
+              ? '<td>' + num(row.opened) + '</td><td>' + num(row.added) + '</td><td class="hide-small">' + share(Math.min(row.added, row.opened), row.opened) + '</td><td>' + num(row.ordered) + '</td>'
+              : '<td>' + num(row.visits) + '</td><td>' + share(row.once, row.visits) + '</td><td class="hide-small">' + num(row.cart) + '</td><td>' + num(row.ordered) + '</td>') + '</tr>';
+          }).join('') || '<tr><td colspan="6" class="muted">' + (find ? 'Nothing has these words.' : table === 'searches' && missingOnly ? 'Everything they searched for was found.' : { ads: 'Nobody came from an ad in this period yet.', searches: 'Nobody searched in this period yet.' }[table] || 'No visits in this period yet.') + '</td></tr>');
+          $('all').hidden = allRows || list.length <= 12;
+          put('all', 'Show all ' + num(list.length));
+        }
+        $('find').oninput = drawTable;
+        $('missing').onclick = function () { missingOnly = !missingOnly; allRows = false; drawTable(); };
+        $('did').onclick = function (event) { var b = event.target.closest('[data-key]'); if (b) showVisits({ did: b.dataset.key }, DID[b.dataset.key][0]); };
+        $('all').onclick = function () { allRows = true; drawTable(); };
+        $('tbody').onclick = function (event) {
+          var picked = event.target.closest('[data-row]'), row = picked && tableRows[picked.dataset.row];
+          if (row && table === 'searches') return showVisits({ search: row.name }, 'Searched for “' + row.name + '”');
+          if (row) {
+            var ad = picked.dataset.sub === undefined ? null : row.ads[picked.dataset.sub];
+            return showVisits(Object.assign({}, (ad || row).filter), 'Ad: ' + (row.name || row.sources[0] + ', no campaign name') + (ad ? ' · ' + (ad.name || 'no ad name') : ''));
+          }
+          var button = event.target.closest('[data-path]');
+          if (!button || !button.dataset.path) return;
+          showVisits(table === 'books' ? { page: button.dataset.path } : { entry: button.dataset.path }, (table === 'books' ? 'Opened “' : 'Began on “') + button.textContent + '”');
+        };
+        $('findings').onclick = function (event) {
+          var button = event.target.closest('[data-index]'), f = button && summaries[days].findings[button.dataset.index];
+          if (!f) return;
+          var change = Object.assign({}, f.filter);
+          showVisits(change, change.end ? '' : FOUND[f.key](f)[2]);
+        };
+        $('after').onclick = function (event) { var b = event.target.closest('[data-key]'); if (b) showVisits({ after: b.dataset.key }, AFTER[b.dataset.key]); };
+        $('stuck').onclick = function (event) { var b = event.target.closest('[data-key]'); if (b) showVisits({ stuck: b.dataset.key }, STUCK[b.dataset.key]); };
+
+        /* ---------- Together ---------- */
+        function draw() { if (view === 'journeys') { drawFlow(); drawFilters(); } else drawImprove(); }
+        function loadSummary() {
+          var period = days;
+          return request('/summary?days=' + period).then(function (data) {
+            summaries[period] = data;
+            $('problem').hidden = true;
+            if (period !== days) return;
+            $('since').hidden = !(data.since && data.since > data.from);
+            put('since', data.since ? 'Steps are kept since ' + new Date(data.since + 'T12:00:00+06:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', timeZone: 'Asia/Dhaka' }) + '. Earlier visits show their pages, but not the order or the time.' : '');
+            if (!hover) draw();
+          }).catch(function (error) { trouble(error); });
+        }
+        /** Today moves; the longer periods change little and cost the server more. */
+        function plan() {
+          clearTimeout(timer);
+          if (document.hidden || $('login').open) return;
+          timer = setTimeout(function () {
+            Promise.all([loadSummary(), loadList(rows.length > 0), $('one').hidden ? null : loadOne()]).then(plan);
+          }, days === 1 ? 15000 : 60000);
+        }
+        function start() {
+          if (!token()) return signIn();
+          drawFilters(); loadOne();
+          Promise.all([loadSummary(), loadList()]).then(plan);
+        }
+        document.addEventListener('visibilitychange', function () { if (document.hidden) clearTimeout(timer); else if (token() && !$('login').open) Promise.all([loadSummary(), loadList(rows.length > 0)]).then(plan); });
+
+        $('menu').onclick = function () { $('navigation').classList.toggle('open'); };
+        $('logout').onclick = function () { clearTimeout(timer); localStorage.removeItem('co_admin_token'); signIn(); };
+        $('login-form').onsubmit = function (event) {
+          event.preventDefault();
+          $('login-button').disabled = true;
+          put('login-status', 'Signing in…');
+          fetch(API + '/api/admin/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username: $('username').value, password: $('password').value }) })
+            .then(function (response) { return response.json().then(function (payload) { if (!response.ok || !payload.token) throw new Error(payload.message || 'Sign in failed'); return payload.token; }); })
+            .then(function (value) { localStorage.setItem('co_admin_token', value); $('password').value = ''; put('login-status', ''); $('login').close(); start(); })
+            .catch(function (error) { put('login-status', error.message); })
+            .finally(function () { $('login-button').disabled = false; });
+        };
+        start();
+      })();
+    </script>
+  </body>
+</html>

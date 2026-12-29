@@ -2,7 +2,7 @@
 // admin panel (api/src/pages/live-visitors). Random ids only: no name, phone number or address.
 // Nothing in the shop waits for this, and every failure is silent.
 import api from '@/lib/api';
-import { attribution, ordering, visitorId } from '@/lib/visitor';
+import { attribution, note, notes, ordering, visitorId } from '@/lib/visitor';
 import { cartTotal, useCartStore } from '@/store/useCartStore';
 
 const KEY = 'amol_visit_v1';
@@ -20,8 +20,8 @@ const randomId = () => (typeof crypto?.randomUUID === 'function'
 const source = (): Visit['s'] => {
   const touch = attribution().lastTouch;
   if (!touch || Date.parse(touch.capturedAt || '') < performance.timeOrigin - 1000) return { source: 'direct' };
-  const { source: from = 'direct', medium = '', campaign, campaignId, gclid, wbraid, gbraid } = touch;
-  return { source: from.slice(0, 80), medium: medium.slice(0, 60), campaign: (campaign || campaignId || '').slice(0, 120), ...(gclid || wbraid || gbraid ? { click: 1 } : {}) };
+  const { source: from = 'direct', medium = '', campaign, campaignId, ad, gclid, wbraid, gbraid } = touch;
+  return { source: from.slice(0, 80), medium: medium.slice(0, 60), campaign: (campaign || campaignId || '').slice(0, 120), ...(ad ? { ad: ad.slice(0, 120) } : {}), ...(gclid || wbraid || gbraid ? { click: 1 } : {}) };
 };
 
 let visit: Visit | null = null;
@@ -33,12 +33,21 @@ const current = (): Visit => {
   return visit;
 };
 
-const message = (bye?: boolean) => {
+/** When the page on screen was opened. */
+const page = { path: '', at: 0 };
+/** What happened since the last message: at most ten things, each with how long ago it was. */
+const message = (told: typeof notes.list, bye?: boolean) => {
   const { id, s } = current();
   const { items } = useCartStore.getState();
-  const page = { v: id, p: visitorId() || id, u: location.pathname, k: new URLSearchParams(location.search).get('collection') || undefined };
-  return JSON.stringify(bye ? { ...page, g: 1 } : {
-    ...page, s, c: items.slice(0, 10).map((l) => [l._id, l.quantity]), a: Math.round(cartTotal(items)), o: ordering.path === location.pathname ? 1 : undefined,
+  if (page.path !== location.pathname) {
+    // This runs some seconds after the first page of a load, and 0.8 seconds after a later one.
+    page.at = Date.now() - (page.path ? 800 : Math.round(performance.now()));
+    page.path = location.pathname;
+  }
+  const c = items.slice(0, 10).map((l) => [l._id, l.quantity]);
+  const said = { v: id, p: visitorId() || id, u: location.pathname, k: new URLSearchParams(location.search).get('collection') || undefined, t: Date.now() - page.at, c, e: told.length ? told.map(([kind, value, at]) => [kind, value, Date.now() - at]) : undefined };
+  return JSON.stringify(bye ? { ...said, g: 1 } : {
+    ...said, s, j: 1, a: Math.round(cartTotal(items)), o: ordering.path === location.pathname ? 1 : undefined,
   });
 };
 
@@ -57,17 +66,35 @@ export function here(): void {
   sentAt = Date.now();
   next = window.setTimeout(here, EVERY);
   // Plain text: the browser then needs no extra request to ask for permission first.
-  fetch(ADDRESS, { method: 'POST', body: message(), headers: { 'Content-Type': 'text/plain' }, credentials: 'omit', keepalive: true })
+  const told = notes.list.splice(0, 10);
+  fetch(ADDRESS, { method: 'POST', body: message(told), headers: { 'Content-Type': 'text/plain' }, credentials: 'omit', keepalive: true })
     .then(async (res) => {
+      if (res.status >= 500) throw new Error();
       // Switched off in the panel, or an older API that does not know this address.
       if (res.status === 404 || (res.ok && (await res.json()).on === 0)) stopped = true;
     })
-    .catch(() => {});
+    .catch(() => { notes.list.unshift(...told); }); // told with the next message
 }
 
 function listen(): void {
   document.addEventListener('visibilitychange', () => { if (Date.now() - sentAt > 10_000) here(); });
-  window.addEventListener('pagehide', () => { try { if (!stopped) navigator.sendBeacon?.(ADDRESS, message(true)); } catch { /* the next message is simply missing */ } });
+  window.addEventListener('pagehide', () => { try { if (!stopped) navigator.sendBeacon?.(ADDRESS, message(notes.list.splice(0, 10), true)); } catch { /* the next message is simply missing */ } });
   let wait = 0;
-  useCartStore.subscribe(() => { window.clearTimeout(wait); wait = window.setTimeout(here, 1000); });
+  const soon = () => { window.clearTimeout(wait); wait = window.setTimeout(here, 1000); };
+  useCartStore.subscribe(soon);
+  notes.tell = soon;
+  // Orders also come by WhatsApp and phone; and did somebody begin to fill in the order form?
+  document.addEventListener('click', (e) => {
+    const href = (e.target as Element | null)?.closest?.('a[href]')?.getAttribute('href') || '';
+    const kind = /^https:\/\/(wa\.me|api\.whatsapp\.com)\//.test(href) ? 'w' : href.startsWith('tel:') ? 't' : null;
+    if (!kind) return;
+    note(kind);
+    here(); // at once: another app is about to cover the shop
+  }, { capture: true, passive: true });
+  let typed = '';
+  document.addEventListener('input', (e) => {
+    if (typed === location.pathname || !/^(co|lo)-/.test((e.target as Element | null)?.id || '')) return;
+    typed = location.pathname;
+    note('i');
+  }, { capture: true, passive: true });
 }

@@ -55,6 +55,8 @@ const until = async (check, label, ms = 15000) => {
   const active = ['scheduled', 'sending', 'failed'];
   // Delivered by the courier but still Confirmed here: delivered. Cancelled afterwards: not.
   for (const orderStatus of [2, 6]) await orders.updateOne({ orderStatus }, { $set: { courierStatus: { status: 'delivered' } } });
+  // The sample shop has no orders of today before eight in the morning.
+  await orders.updateOne({ orderStatus: 5 }, { $set: { createdAt: new Date() } });
   const first = await live();
   const unscheduled = { 'courierSchedule.status': { $nin: active } };
   assert.equal(first.orders.processing, await orders.countDocuments({ orderStatus: { $in: [0, 1, 3, 4, 8] }, ...unscheduled }));
@@ -87,7 +89,7 @@ const until = async (check, label, ms = 15000) => {
   const again = await new Promise((resolve, reject) => http.get(base + '/upload/static/custom-orders.html', { headers: { 'if-none-match': etag } }, (response) => { response.resume(); resolve(response.statusCode); }).on('error', reject));
   assert.equal(again, 304, 'an unchanged page is not sent again');
   const menus = [];
-  for (const name of ['custom-orders', 'customer-manager', 'whatsapp-inbox', 'staff-performance', 'team-tasks', 'book-gift-offers', 'publication-costs', 'profit-dashboard', 'live-visitors', 'search-insights', 'review-requests', 'import-woo-orders']) {
+  for (const name of ['custom-orders', 'customer-manager', 'whatsapp-inbox', 'staff-performance', 'team-tasks', 'book-gift-offers', 'publication-costs', 'profit-dashboard', 'live-visitors', 'customer-journeys', 'search-insights', 'review-requests', 'import-woo-orders']) {
     const html = await (await fetch(base + '/upload/static/' + name + '.html')).text();
     assert.equal(html.split('class="ab-sb"').length, 2, name + ' has the one menu');
     assert.match(html, /amol-mark\.v1\.webp/, name + ' has the logo');
@@ -274,12 +276,12 @@ const until = async (check, label, ms = 15000) => {
     await until(async () => (await stored('Post the reader review of the week')).status === 'todo' && (await page.locator('.task.saving').count()) === 0, 'undo is saved');
     await page.unroute('**/api/team-tasks/*/status*');
 
-    // When saving fails the task goes back to what it was.
-    await page.route('**/api/team-tasks/*/status*', (route) => route.abort());
+    // When saving fails the task goes back to what it was, also when nothing can be read either.
+    await page.route('**/api/team-tasks**', (route) => route.abort());
     await task('Raise the budget').locator('.check').click();
     await page.locator('#toast button', { hasText: 'Try again' }).waitFor();
     assert.equal(await task('Raise the budget').locator('.check').getAttribute('aria-pressed'), 'false');
-    await page.unroute('**/api/team-tasks/*/status*');
+    await page.unroute('**/api/team-tasks**');
     await page.locator('#toast button', { hasText: 'Try again' }).click();
     await until(async () => (await stored('Raise the budget of the Dua book campaign')).status === 'done', 'the second try is saved');
     await page.context().setOffline(true);

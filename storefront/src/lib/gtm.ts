@@ -2,7 +2,7 @@
 // names, so every shop event is pushed under its plain name and then under that one.
 import api from '@/lib/api';
 import { firstOf, sellingPrice } from '@/lib/product';
-import { customerHashes, metaIds, ordering, visitorId } from '@/lib/visitor';
+import { customerHashes, metaIds, note, noteSearched, ordering, visitorId } from '@/lib/visitor';
 import type { CartLine } from '@/store/useCartStore';
 import type { Product } from '@/types';
 
@@ -125,6 +125,7 @@ export const trackCheckout = (lines: CartLine[]) => {
 };
 /** Name, number and address are complete, so the delivery is known. */
 export const trackShipping = (lines: CartLine[], area: 'inside' | 'outside', free: boolean) => {
+  note('d');
   const items = linesOf(lines);
   shopEvent('add_shipping_info', { value: total(items), items, shipping_tier: free ? 'Free delivery' : area === 'inside' ? 'Inside Dhaka' : 'Outside Dhaka' }, { plain: false });
 };
@@ -134,11 +135,12 @@ export const trackPayment = (lines: CartLine[], online: boolean) => {
 };
 
 /** The words are already in the address, so only once per search. */
-export const trackSearch = (term: string) => {
+export const trackSearch = (term: string, found: boolean) => {
   try {
     if (sessionStorage.getItem('ab_search_tracked') === location.href) return;
     sessionStorage.setItem('ab_search_tracked', location.href);
   } catch { /* storage blocked */ }
+  noteSearched(term, found);
   send({ ecommerce: null }, { event: 'search_submitted_stape', ecommerce: { search_term: term }, event_id: newId('search_submitted_stape'), __stape: true });
 };
 

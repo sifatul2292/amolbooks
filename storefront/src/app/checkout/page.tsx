@@ -24,7 +24,7 @@ import { pushCart } from '@/lib/serverCart';
 import { getShipping, whatsappUpdatesOn } from '@/lib/shopData';
 import { useFreshCart } from '@/lib/useFreshCart';
 import { useGift } from '@/lib/useGift';
-import { attribution, rememberCustomer } from '@/lib/visitor';
+import { attribution, note, rememberCustomer } from '@/lib/visitor';
 import { useAuthStore } from '@/store/useAuthStore';
 import { cartCount, cartTotal, useCartStore } from '@/store/useCartStore';
 import type { Product, ShippingCharge } from '@/types';
@@ -194,7 +194,7 @@ function Checkout() {
     setErrors(next);
     // Take the shopper straight to the first box that needs fixing.
     const firstBad = FIELD_ORDER.find((f) => next[f]);
-    if (firstBad) document.getElementById(`co-${firstBad}`)?.focus();
+    if (firstBad) { note('e', FIELD_ORDER.filter((f) => next[f]).join(',')); document.getElementById(`co-${firstBad}`)?.focus(); }
     return !firstBad;
   };
 
@@ -208,6 +208,7 @@ function Checkout() {
     e.preventDefault();
     if (loading || !validateForm()) return;
     setLoading(true);
+    note('o');
     reportShipping();
     if (!paymentTracked.current) {
       paymentTracked.current = true;
@@ -246,6 +247,7 @@ function Checkout() {
       clearCart();
       router.push(`/checkout/order-success/${order._id}`);
     } catch (err) {
+      note('x', String((err as { response?: { status?: number } }).response?.status ?? 'no answer'));
       const said = (err as { response?: { data?: { message?: string | string[] } } }).response?.data?.message;
       // The server's own words are in English unless they are written for shoppers.
       const text = [said].flat().find((m) => typeof m === 'string' && /[\u0980-\u09FF]/.test(m));

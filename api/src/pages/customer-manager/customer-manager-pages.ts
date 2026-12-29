@@ -26,6 +26,10 @@ const PAGES: Record<string, { file: string; sidebar: SharedSidebarPage }> = {
     file: 'gtm-snippets/live-visitors.html',
     sidebar: { active: 'live-visitors.html', asideId: 'navigation', breakpoint: 900, offset: '.workspace', addMenuButton: false },
   },
+  '/upload/static/customer-journeys.html': {
+    file: 'gtm-snippets/customer-journeys.html',
+    sidebar: { active: 'customer-journeys.html', asideId: 'navigation', breakpoint: 900, offset: '.workspace', addMenuButton: false },
+  },
   '/upload/static/search-insights.html': {
     file: 'gtm-snippets/search-insights.html',
     sidebar: { active: 'search-insights.html', asideId: 'navigation', breakpoint: 900, offset: '.workspace', addMenuButton: false },

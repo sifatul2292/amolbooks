@@ -9,6 +9,7 @@ import { IcCheck, IcChevron, IcPlus, IcSearch } from '@/components/shop/icons';
 import { addToCart } from '@/lib/cart';
 import { bnNum, coverImage, discountPercent, firstOf, isInStock, listPrice, productHref, sellingPrice, taka } from '@/lib/product';
 import { noteSearch } from '@/lib/shopData';
+import { noteSearched } from '@/lib/visitor';
 import type { Product } from '@/types';
 
 interface Name { kind: 'author' | 'publisher' | 'category'; slug: string; name: string; image?: string; count: number }
@@ -45,6 +46,14 @@ export default function HeaderSearch({ onOpen }: { onOpen: (open: boolean) => vo
   const timer = useRef(0);
   const noteTimer = useRef(0);
   const turn = useRef(0);
+  // What was typed and not yet told to Customer Journeys (the admin's page), and the answer to it.
+  const untold = useRef(false);
+  const answer = useRef<Promise<Found> | null>(null);
+  const tell = (result: Found | null) => {
+    if (!untold.current || !result?.query) return;
+    untold.current = false;
+    noteSearched(result.query, !result.related && result.books.length + result.names.length > 0);
+  };
 
   useEffect(() => { onOpen(open); }, [open, onOpen]);
   useEffect(() => { setOpen(false); }, [pathname]);
@@ -84,9 +93,11 @@ export default function HeaderSearch({ onOpen }: { onOpen: (open: boolean) => vo
     if (q.length === 1) { setBusy(false); setOpen(false); return; }
     setBusy(true);
     // The shop keeps a list of what customers look for: noted once they stop typing.
-    if (q && delay) noteTimer.current = window.setTimeout(() => noteSearch(q), 900);
+    untold.current = Boolean(q && delay);
+    if (q && delay) noteTimer.current = window.setTimeout(() => { noteSearch(q); answer.current?.then((result) => { if (mine === turn.current) tell(result); }).catch(() => {}); }, 900);
     timer.current = window.setTimeout(() => {
-      search(q).then((result) => { if (mine === turn.current) { setFound(result); setOpen(true); } })
+      answer.current = search(q);
+      answer.current.then((result) => { if (mine === turn.current) { setFound(result); setOpen(true); } })
         .catch(() => {}).finally(() => { if (mine === turn.current) setBusy(false); });
     }, delay);
   };
@@ -99,11 +110,13 @@ export default function HeaderSearch({ onOpen }: { onOpen: (open: boolean) => vo
     router.push(`/product-list?searchQuery=${encodeURIComponent(q)}`);
   };
   const add = (book: Product) => {
+    tell(found);
     addToCart(book);
     setAdded(book._id);
     window.setTimeout(() => setAdded(''), 1600);
   };
-  const close = () => setOpen(false);
+  /** An answer was chosen, perhaps before the pause that tells a search. */
+  const close = () => { tell(found); setOpen(false); };
   const nothing = found && !found.books.length && !found.names.length;
 
   // Arrow keys walk through the answers; up from the first one goes back to the box.

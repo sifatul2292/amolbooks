@@ -143,7 +143,7 @@ export default function ProductsClient({ query, page, facets, collectionName, su
   useEffect(() => {
     if (!query.q || !page || trackedSearch.current === query.q) return;
     trackedSearch.current = query.q;
-    trackSearch(query.q);
+    trackSearch(query.q, page.total > 0 && !page.related);
     noteSearch(query.q);
   }, [query.q, page]);
 

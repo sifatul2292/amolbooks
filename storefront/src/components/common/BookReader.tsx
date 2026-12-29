@@ -3,6 +3,7 @@
 import dynamic from 'next/dynamic';
 import { useEffect, useRef } from 'react';
 import { IcClose } from '@/components/shop/icons';
+import { note } from '@/lib/visitor';
 
 const PdfViewer = dynamic(() => import('./PdfViewer'), { ssr: false });
 
@@ -18,6 +19,7 @@ export default function BookReader({ title, file, coming = false, onClose }: { t
     window.addEventListener('keydown', key);
     return () => { document.body.style.overflow = before; window.removeEventListener('keydown', key); };
   }, [coming]);
+  useEffect(() => { if (!coming) note('l', title); }, [coming, title]);
   return (
     <div className={`pdp-reader${coming ? ' is-coming' : ''}`} inert={coming} role="dialog" aria-modal="true" aria-label={`${title}: একটু পড়ে দেখুন`} onClick={onClose}>
       <div className="pdp-reader-panel" onClick={(e) => e.stopPropagation()}>

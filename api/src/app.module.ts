@@ -83,6 +83,7 @@ import { PosthogModule } from './shared/posthog/posthog.module';
 import { GtmModule } from './pages/gtm/gtm.module';
 import { CourierModule } from './shared/courier/courier.module';
 import { PreOrderModule } from './pages/pre-order/pre-order.module';
+import { GoogleAdsModule } from './pages/google-ads/google-ads.module';
 import { MetaAdsModule } from './pages/meta-ads/meta-ads.module';
 @Module({
   imports: [
@@ -204,6 +205,7 @@ import { MetaAdsModule } from './pages/meta-ads/meta-ads.module';
     FbCatalogModule,
     CourierModule,
     PreOrderModule,
+    GoogleAdsModule,
     MetaAdsModule,
   ],
   controllers: [AppController],

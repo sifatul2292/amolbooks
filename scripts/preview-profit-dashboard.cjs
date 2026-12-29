@@ -33,10 +33,14 @@ const { ConfigModule } = require('@nestjs/config');
 const src = (file) => require(api + '/src/' + file);
 const { DashboardModule } = src('pages/dashboard/dashboard.module');
 const { MetaAdsModule } = src('pages/meta-ads/meta-ads.module');
+const { GoogleAdsModule } = src('pages/google-ads/google-ads.module');
+const { GoogleAdsService } = src('pages/google-ads/google-ads.service');
 const { DecisionDashboardService } = src('pages/dashboard/decision-dashboard.service');
 const { MetaAdsService } = src('pages/meta-ads/meta-ads.service');
 const { AdminLiveModule } = src('pages/admin-live/admin-live.module');
 const { LiveVisitorsModule } = src('pages/live-visitors/live-visitors.module');
+const { JourneysService } = src('pages/live-visitors/journeys.service');
+const { LiveVisitorsService } = src('pages/live-visitors/live-visitors.service');
 const { TeamTasksModule } = src('pages/team-tasks/team-tasks.module');
 const { StaffActivityModule } = src('pages/staff-activity/staff-activity.module');
 const { StaffActivityService } = src('pages/staff-activity/staff-activity.service');
@@ -75,6 +79,8 @@ const pick = (weighted) => {
 const NAMES = ['Abdullah Rahman', 'Fatima Akter', 'নুসরাত জাহান', 'Mahmudul Hasan', 'তানভীর আহমেদ', 'Sadia Islam', 'Rakib Hossain', 'মরিয়ম বেগম', 'Imran Khan', 'Tasnim Ara', 'Yusuf Ali', 'আয়েশা সিদ্দিকা'];
 const AREAS = [['Dhaka', 'House 12, Road 5, Mirpur 10'], ['Chattogram', 'Agrabad C/A, Access Road'], ['Sylhet', 'Zindabazar, Block B'], ['Rajshahi', 'Shaheb Bazar, Zero Point'], ['Khulna', 'Sonadanga R/A, Road 3'], ['Rangpur', 'Jahaj Company More']];
 const ADMIN_ID = '65f000000000000000000001';
+
+const GOOGLE_AD = '550001'; // the sample campaign on Google, on for 13 days
 
 const oid = () => new mongoose.Types.ObjectId();
 let books = [];
@@ -141,68 +147,95 @@ async function seedPanel(db, orders) {
 }
 
 /** People walking through the shop. They send the same messages as storefront/src/lib/live.ts does. */
-function pretendShoppers(base, db, many) {
+function pretendShoppers(base, db, many, service) {
   const PHONE = 'Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/140.0 Mobile Safari/537.36';
   const COMPUTER = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 Chrome/140.0 Safari/537.36';
-  const ad = (campaign) => ({ source: 'facebook', medium: 'cpc', campaign });
-  const from = () => pick([[ad('120001'), 34], [ad('120002'), 22], [{ source: 'ig', medium: 'cpc', campaign: '120003' }, 10], [{ source: 'google.com', medium: 'referral' }, 14], [{ source: 'direct' }, 12], [{ source: 'l.facebook.com', medium: 'referral' }, 5], [{ source: 'wa.me', medium: 'referral' }, 3]]);
+  const ad = (campaign, name) => ({ source: 'facebook', medium: 'cpc', campaign, ad: name });
+  const from = () => pick([[ad('120001', 'Winter video'), 22], [ad('120001', 'Cover photo'), 12], [ad('120002', 'Dua carousel'), 22], [{ source: 'ig', medium: 'cpc', campaign: '120003' }, 10], [{ source: 'tiktok', medium: 'cpc', campaign: 'Dua reel' }, 7], [{ source: 'google.com', medium: 'referral' }, 8], [{ source: 'google', medium: 'referral', campaign: GOOGLE_AD, click: 1 }, 6], [{ source: 'direct' }, 12], [{ source: 'l.facebook.com', medium: 'referral' }, 5], [{ source: 'wa.me', medium: 'referral' }, 3]]);
+  const message = (one, extra) => {
+    const e = one.notes.splice(0);
+    return JSON.stringify({ v: one.v, p: one.p, u: one.u, k: one.k, s: one.s, j: 1, e: e.length ? e.map((note, index) => [...note, (e.length - index) * 1200]) : undefined, o: one.form ? 1 : undefined, c: one.cart.map((row) => [String(row._id), 1]), a: one.cart.reduce((sum, row) => sum + row.salePrice, 0), ...extra });
+  };
   const say = (one, extra) => fetch(base + '/api/live-visitors/here', {
-    method: 'POST', headers: { 'Content-Type': 'text/plain', 'User-Agent': one.phone ? PHONE : COMPUTER, 'X-Forwarded-For': one.ip },
-    body: JSON.stringify({ v: one.v, p: one.p, u: one.u, k: one.k, s: one.s, c: one.cart.map((row) => [String(row._id), 1]), a: one.cart.reduce((sum, row) => sum + row.salePrice, 0), ...extra }),
+    method: 'POST', headers: { 'Content-Type': 'text/plain', 'User-Agent': one.phone ? PHONE : COMPUTER, 'X-Forwarded-For': one.ip }, body: message(one, extra),
   }).catch(() => {});
+  // The same message, some time ago: over the network everybody would have come in this minute.
+  const said = (one, at, extra) => service.hear(message(one, extra), { 'user-agent': one.phone ? PHONE : COMPUTER }, one.ip, at);
   const code = () => 'sample-' + Math.floor(random() * 1e9).toString(36) + Math.floor(random() * 1e9).toString(36);
+  const known = []; // people who may come back
   const enter = () => {
-    const s = from();
-    const one = { v: code(), p: code(), s, ip: '10.0.' + between(0, 255) + '.' + between(1, 254), phone: random() < 0.86, cart: [], at: 0, order: null };
+    const back = known.length > 40 && random() < 0.16 ? known[between(0, known.length - 1)] : null;
+    const one = { v: code(), p: back ? back.p : code(), s: from(), ip: '10.' + between(0, 255) + '.' + between(0, 255) + '.' + between(1, 254), phone: back ? back.phone : random() < 0.86, cart: back ? [...back.cart] : [], notes: [], order: null };
     const start = pick([['/', 25], ['book', 50], ['landing', 25]]);
     if (start === 'landing') { one.u = '/product-list'; one.k = pick([['dua-bishwokosh', 2], ['sahabi-series', 1]]); } else one.u = start === 'book' ? book() : '/';
+    known.push(one);
     return one;
   };
   const book = () => '/product-details/sample-book-' + pick(books.map((row, index) => [index + 1, row.weight]));
-  const step = async (one) => {
+  const bookOf = (one) => books[Number(one.u.split('-').pop()) - 1];
+  /** What the shopper does next; false: leaves. `orders` are those of an earlier day, else a new one is placed. */
+  const step = async (one, orders) => {
     if (one.order) return false;
-    if (one.u === '/checkout') {
-      if (random() < 0.45) return false;
-      const order = newOrder({ orderedItems: one.cart.map((row) => ({ _id: row._id, name: row.name, quantity: 1, salePrice: row.salePrice, regularPrice: row.salePrice, costPriceAtOrder: row.costPrice, publisher: row.publisher })) });
-      await db.collection('orders').insertOne(order);
-      one.order = order; one.cart = []; one.u = '/checkout/order-success/' + order._id;
+    if (one.u === '/checkout' || one.form) {
+      const typed = one.typed;
+      if (!typed) {
+        if (random() < 0.28) return false;
+        one.typed = true;
+        one.notes.push(['i', '']);
+        return true;
+      }
+      const next = pick([['leave', 22], ['mistake', one.wrong ? 6 : 26], ['order', 50], ['failed', 2], ['whatsapp', 5]]);
+      if (next === 'leave') return false;
+      if (next === 'mistake') { one.wrong = true; one.notes.push(['e', pick([['phone', 6], ['address', 2], ['name,phone', 1]])]); return true; }
+      if (next === 'whatsapp') { one.notes.push(['w', '']); return true; }
+      one.notes.push(['d', ''], ['o', '']);
+      if (next === 'failed') { one.notes.push(['x', '500']); return true; }
+      let order = orders && orders.pop();
+      if (orders && !order) return false;
+      if (!order) {
+        const wanted = one.cart.length ? one.cart : [books[6]];
+        order = newOrder({ orderedItems: wanted.map((row) => ({ _id: row._id, name: row.name, quantity: 1, salePrice: row.salePrice, regularPrice: row.salePrice, costPriceAtOrder: row.costPrice, publisher: row.publisher })) });
+        await db.collection('orders').insertOne(order);
+      }
+      one.order = order; one.cart = []; one.form = false; one.k = undefined; one.u = '/checkout/order-success/' + order._id;
       return true;
     }
-    const next = pick([['leave', 36], ['book', 34], ['cart', one.u.startsWith('/product-details') ? 20 : 0], ['checkout', one.cart.length ? 38 : 0], ['list', 10]]);
+    const here = one.u.startsWith('/product-details');
+    const next = pick([['leave', (here ? 24 : 34) / (one.keen ? 2 : 1)], ['book', 30], ['cart', here && !one.cart.includes(bookOf(one)) ? 22 * (one.keen ? 1.6 : one.s.campaign === '120002' ? 0.4 : 1) : 0], ['checkout', one.cart.length ? 30 : 0], ['cartPage', one.cart.length && one.u !== '/cart' ? 12 : 0], ['list', one.u === '/product-list' ? 0 : 8], ['search', 5], ['inside', here ? 9 : 0], ['whatsapp', here ? 2 : 0], ['form', one.k ? 22 : 0], ['remove', one.cart.length && one.u === '/cart' ? 14 : 0]]);
     if (next === 'leave') return false;
+    if (next === 'inside') { one.keen = true; one.notes.push(['l', bookOf(one).name]); return true; }
+    if (next === 'whatsapp') { one.notes.push(['w', '']); return true; }
+    if (next === 'form') { one.form = true; return true; }
+    if (next === 'remove') { one.cart.pop(); return true; }
+    if (next === 'cart') { one.cart.push(bookOf(one)); return true; }
     one.k = undefined;
-    if (next === 'cart') one.cart.push(books[Number(one.u.split('-').pop()) - 1]);
-    else one.u = next === 'book' ? book() : next === 'checkout' ? '/checkout' : '/product-list';
+    if (next === 'search') { one.u = '/product-list'; one.keen = true; one.notes.push(pick([[['s', 'দোয়া'], 3], [['s', 'sahabi'], 2], [['s', 'প্রোডাক্টিভ মুসলিম'], 2], [['s', 'namaz'], 1], [['n', 'আর রাহীকুল মাখতূম'], 1], [['n', 'atomic habits'], 1]])); return true; }
+    one.u = next === 'book' ? book() : next === 'checkout' ? '/checkout' : next === 'cartPage' ? '/cart' : '/product-list';
     return true;
   };
+  /** One whole visit at an earlier time. */
+  const past = async (at, orders) => {
+    const one = enter();
+    const stay = () => { for (let left = between(0, 3); left >= 0 && at < Date.now() - 60000; left--) said(one, at += between(9, 30) * 1000); };
+    said(one, at);
+    for (let moves = 0; moves < 14 && await step(one, orders); moves++) stay();
+    said(one, at, { g: 1 });
+  };
   return {
-    // The 29 days before today, written straight into the sample database.
+    // The 29 days before today, told to the real service as if they happened then.
     async history() {
-      const rows = [];
-      for (let back = 1; back < 30; back++) {
-        const day = new Date(Date.now() - back * 864e5 + 6 * 36e5).toISOString().slice(0, 10);
-        for (let left = between(120, 260); left > 0; left--) {
-          const seen = new Set([pick([['/', 25], [book(), 50], ['/product-list/dua-bishwokosh', 15], ['/product-list/sahabi-series', 8], ['/offers', 2]])]);
-          while (random() < 0.45) seen.add(pick([[book(), 60], ['/product-list', 20], ['/author-list', 6], ['/order-track', 5], ['/', 9]]));
-          let step = [...seen].some((page) => /^\/product-(details|list)\//.test(page)) ? 2 : 1;
-          if (step === 2 && random() < 0.24) step = 3;
-          if (step === 3 && random() < 0.5) { step = 4; seen.add('/checkout'); }
-          if (step === 4 && random() < 0.6) { step = 5; seen.add('/checkout/order-success'); }
-          const at = new Date(day + 'T' + String(between(8, 23)).padStart(2, '0') + ':' + String(between(0, 59)).padStart(2, '0') + ':00+06:00');
-          rows.push({ _id: code(), day, visitor: code(), source: 'Facebook', paid: true, campaign: '120001', phone: true, entry: [...seen][0], step, pages: seen.size, seen: [...seen], startedAt: at, lastAt: at });
-        }
+      for (let back = 29; back > 0; back--) {
+        const start = moment.tz('Asia/Dhaka').startOf('day').subtract(back, 'days');
+        const orders = await db.collection('orders').find({ createdAt: { $gte: start.toDate(), $lt: start.clone().add(1, 'day').toDate() } }).project({ _id: 1 }).toArray();
+        for (let left = between(120, 260); left > 0; left--) await past(start.valueOf() + between(8 * 60, 23 * 60) * 60000, orders);
+        await new Promise((resolve) => setTimeout(resolve, 60)); // the orders are looked up
+        await service.save();
       }
-      await db.collection('shopvisits').insertMany(rows);
     },
     // The visits of earlier today, then a shop with `many` people in it.
     async open() {
       const now = [];
-      for (let round = 0; round < 320; round++) {
-        const one = enter();
-        await say(one);
-        for (let moves = 0; moves < 6 && await step(one); moves++) await say(one);
-        await say(one, { g: 1 });
-      }
+      for (let round = 0; round < 320; round++) await past(Date.now() - between(3, 330) * 60000);
       for (let index = 0; index < many; index++) { const one = enter(); await say(one); for (let moves = between(0, 2); moves > 0 && await step(one); moves--) await say(one); now.push(one); }
       this.people = now;
     },
@@ -289,7 +322,10 @@ async function seedData(db) {
         actualCourierCost: status === 5 && random() < 0.7 ? deliveryCharge + 5 : undefined,
         paymentType: pick([['Cash on Delivery', 86], ['bKash', 14]]), division: { name: pick([['Dhaka', 48], ['Chattogram', 20], ['Sylhet', 10], ['Rajshahi', 9], ['Khulna', 8], ['Rangpur', 5]]) },
         orderFrom: web ? 'Website' : 'Admin', orderOrigin: origin,
-        attribution: web && source ? { lastTouch: { source, campaignId: campaign?.[0], campaign: campaign?.[1] }, firstTouch: { source } } : undefined,
+        attribution: web && source ? { lastTouch: { source, campaignId: campaign?.[0], campaign: campaign?.[1],
+          // Two of three Google orders came from the ad. Some of these people once clicked a Facebook ad too.
+          ...(source === 'google' && back < 13 && number % 3 ? { gclid: 'sample-' + number, campaignId: GOOGLE_AD } : {}), ...(source === 'google' && number % 4 === 0 ? { fbc: 'fb.1.1.sample' } : {}) }, firstTouch: { source } }
+          : web && number % 4 === 0 ? { lastTouch: { source: 'tiktok', medium: 'cpc', campaign: 'Dua reel', fbc: 'fb.1.1.sample' }, firstTouch: { source: 'tiktok' } } : undefined,
         metaPurchaseStatus: random() < 0.93 ? 'sent' : pick([['failed', 1], ['pending', 3]]),
         browserPurchaseFiredAt: web && random() < 0.8 ? createdAt.toDate() : null,
         metaPurchaseError: undefined,
@@ -392,7 +428,7 @@ process.on('exit', () => { if (mongo.exitCode === null) mongo.kill('SIGTERM'); }
   Global()(PanelModule);
   class PreviewModule {}
   Module({
-    imports: [PassportModule, ConfigModule.forRoot({ isGlobal: true, ignoreEnvFile: true }), MongooseModule.forRoot(mongoUrl), UtilsModule, DashboardModule, MetaAdsModule, TeamTasksModule, AdminLiveModule, LiveVisitorsModule, PanelModule],
+    imports: [PassportModule, ConfigModule.forRoot({ isGlobal: true, ignoreEnvFile: true }), MongooseModule.forRoot(mongoUrl), UtilsModule, DashboardModule, MetaAdsModule, GoogleAdsModule, TeamTasksModule, AdminLiveModule, LiveVisitorsModule, PanelModule],
     providers: [{ provide: JwtAdminStrategy, useValue: new JwtAdminStrategy({ get: () => secret }) }],
   })(PreviewModule);
   app = await NestFactory.create(PreviewModule, { logger: ['error', 'warn'] });
@@ -408,6 +444,21 @@ process.on('exit', () => { if (mongo.exitCode === null) mongo.kill('SIGTERM'); }
     if (delay && req.path.includes('/decision-analytics')) return setTimeout(next, delay);
     next();
   });
+  // Google's cost as its script would send it: 90 days, two campaigns, one of them long over.
+  const google = app.get(GoogleAdsService);
+  const sendGoogleCost = async (key) => {
+    const day = (back) => moment.tz(TZ).subtract(back, 'days').format('YYYY-MM-DD');
+    const rows = [];
+    for (let back = 0; back < 13; back++) rows.push([day(back), GOOGLE_AD, 'Shopping – 8 best sellers', [2.1, 4.62, 4.4, 4.87, 3.95, 4.71, 4.2][back % 7], 3100 + back * 40, 96 + (back % 5) * 7, back % 3, (back % 3) * 3.4]);
+    for (let back = 44; back < 50; back++) rows.push([day(back), '550002', 'Performance Max – old', 2.8, 900, 41, 1, 3.1]);
+    await google.receive(key, { account: '123-456-7890', name: 'Sample account', currency: 'USD', timeZone: TZ, from: day(89), to: day(0), rows });
+  };
+  if (!process.env.PREVIEW_NO_GOOGLE) {
+    const made = await google.makeScript({ rate: 122, address: 'http://localhost/api/google-ads/cost' });
+    const key = made.data.script.match(/KEY = '(\w+)'/)[1];
+    await sendGoogleCost(key);
+    setInterval(() => sendGoogleCost(key).catch(() => {}), 30 * 60000).unref(); // stops when a new script is made
+  }
   app.use(customerManagerPages(root));
   app.use('/upload/static', express.static(api + '/upload/static'));
   app.use('/api/storefront-assets/delivery-zone-core.js', (req, res) => res.type('js').sendFile(root + '/gtm-snippets/delivery-zone-core.js'));
@@ -422,9 +473,10 @@ process.on('exit', () => { if (mongo.exitCode === null) mongo.kill('SIGTERM'); }
   app.setGlobalPrefix('api');
   app.enableVersioning({ type: VersioningType.URI });
   await app.listen(port, '127.0.0.1');
+  process.on('SIGUSR2', () => app.get(JourneysService).shared.clear()); // for the checks: count again now
   const people = process.env.PREVIEW_PEOPLE === undefined ? 14 : Number(process.env.PREVIEW_PEOPLE);
   if (people) {
-    const shop = pretendShoppers('http://127.0.0.1:' + port, connection.db, people);
+    const shop = pretendShoppers('http://127.0.0.1:' + port, connection.db, people, app.get(LiveVisitorsService));
     shop.history().then(() => shop.open()).then(() => setInterval(() => !stopping && shop.walk().catch(() => {}), 9000).unref());
   }
   const every = process.env.PREVIEW_ORDER_S === undefined ? 25 : Number(process.env.PREVIEW_ORDER_S);
