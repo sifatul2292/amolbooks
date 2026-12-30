@@ -23,6 +23,14 @@ async function main() {
   for (const url of ['/api/product/get-all', '/api/upload/images/book.webp', '/upload/static/custom-orders.html', '/invoice/order.pdf', '/assets/logo.png', '/main.123.js', '/robots.txt', '/sitemap.xml', '/storefront-catalog/library']) {
     assert.equal((await get(url, 'apisub.amolbooks.com')).status, 200, url + ' stays on its original host');
   }
+  for (const url of ['/api/upload/files/book-cb18.pdf', '/upload/files/book-cb18.PDF']) {
+    const response = await get(url, 'apisub.amolbooks.com');
+    assert.equal(response.status, 200, url);
+    assert.equal(response.headers['x-robots-tag'], 'noindex', url + ' stays readable but out of search results');
+  }
+  for (const url of ['/api/upload/images/book.webp', '/api/product/get-all', '/invoice/order.pdf', '/product-details/book.pdf']) {
+    assert.equal((await get(url)).headers['x-robots-tag'], undefined, url + ' keeps its own rules');
+  }
   assert.equal((await request(app).post('/api/product/get-all').set('Host', 'apisub.amolbooks.com')).status, 200);
   assert.equal((await get('/home/?utm_source=test')).headers.location, 'https://www.amolbooks.com/?utm_source=test');
   assert.equal((await get('/index.html')).status, 301);

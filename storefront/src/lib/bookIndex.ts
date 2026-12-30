@@ -169,6 +169,29 @@ export async function getBoughtWith(id: string): Promise<Product[]> {
   }
 }
 
+/**
+ * More books by the author and in the subject, for the first HTML of a book's page, so search engines
+ * find these links without running scripts. Same picks as the page makes itself in the browser.
+ */
+export async function getShelvesFor(product: Product): Promise<{ byAuthor: Product[]; bySubject: Product[] }> {
+  const slugOf = (value: unknown) => list(value)[0]?.slug;
+  const author = slugOf(product.author);
+  const subject = slugOf(product.category);
+  const pick = async (filter: object, pageSize: number, sort: Record<string, 1 | -1>): Promise<Product[]> => {
+    try {
+      const { data } = await postBooks({ filter: { status: 'publish', ...filter }, pagination: { pageSize, currentPage: 0 }, sort, select: CARD_FIELDS }, 600);
+      return data.filter((p) => p._id !== product._id);
+    } catch {
+      return [];
+    }
+  };
+  const [byAuthor, bySubject] = await Promise.all([
+    author ? pick({ 'author.slug': author }, 9, { createdAt: -1 }) : [],
+    pick(subject ? { 'category.slug': subject } : {}, 13, { totalSold: -1 }),
+  ]);
+  return { byAuthor, bySubject };
+}
+
 /** Books to offer when a search finds nothing. */
 export async function getBestsellers(limit = 12): Promise<Product[]> {
   try {

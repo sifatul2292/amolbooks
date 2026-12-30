@@ -43,6 +43,10 @@ interface Props {
   initialAuthors?: Author[];
   /** Books customers most often take with this one, most customers first. */
   boughtWith?: Product[];
+  /** The first books of the author and subject shelves, already in the page's HTML. */
+  shelves?: { byAuthor: Product[]; bySubject: Product[] };
+  /** The author's main address, when the author is saved under more than one. */
+  authorPage?: string;
 }
 
 type Named = { _id?: string; name?: string; slug?: string };
@@ -167,7 +171,8 @@ function BoughtTogether({ product, others }: { product: Product; others: Product
                       disabled={i === 0}
                       onChange={() => setOff((list) => (list.includes(p._id) ? list.filter((id) => id !== p._id) : [...list, p._id]))}
                     />
-                    <BookCover src={coverImage(p)} title={p.name} sizes="110px" decorative />
+                    {/* Named, so search engines do not take another book's cover for this one's. */}
+                    <BookCover src={coverImage(p)} title={p.name} sizes="110px" />
                     <span>
                       <b>{p.name}</b>
                       <small>{[i === 0 && 'এই বইটি', firstOf(more?.author ?? p.author)?.name].filter(Boolean).join(' · ')}</small>
@@ -374,7 +379,7 @@ function MoreBooks({ shown }: { shown: Set<string> }) {
   );
 }
 
-export default function ProductDetailClient({ params, initialProduct, initialAuthors, boughtWith = [] }: Props) {
+export default function ProductDetailClient({ params, initialProduct, initialAuthors, boughtWith = [], shelves, authorPage }: Props) {
   const router = useRouter();
   const [product, setProduct] = useState<Product | null>(initialProduct ?? null);
   const [loading, setLoading] = useState(!initialProduct);
@@ -383,8 +388,8 @@ export default function ProductDetailClient({ params, initialProduct, initialAut
   const [activeImage, setActiveImage] = useState(0);
   const [shipping, setShipping] = useState<ShippingCharge | null>(null);
   const [authorRecord, setAuthorRecord] = useState<Author | null>(initialAuthors?.[0] ?? null);
-  const [authorBooks, setAuthorBooks] = useState<Product[]>([]);
-  const [similar, setSimilar] = useState<Product[]>([]);
+  const [authorBooks, setAuthorBooks] = useState<Product[]>(shelves?.byAuthor ?? []);
+  const [similar, setSimilar] = useState<Product[]>(shelves?.bySubject ?? []);
   const [best, setBest] = useState<Product[]>([]);
   const [publisherBooks, setPublisherBooks] = useState<Product[]>([]);
   const cartLine = useCartStore((s) => s.items.find((l) => l._id === product?._id));
@@ -532,7 +537,7 @@ export default function ProductDetailClient({ params, initialProduct, initialAut
   const previewUrl = product.pdfFile || product.previewPdfUrl;
   const hasPreview = Boolean(previewUrl);
   const youtubeId = getYoutubeId(product.videoUrl);
-  const authorHref = authorSlug ? `/author-list/author-details/${encodeURIComponent(authorSlug)}` : `/product-list?searchQuery=${encodeURIComponent(author?.name || '')}`;
+  const authorHref = authorSlug ? `/author-list/author-details/${encodeURIComponent((product._id === initialProduct?._id && authorPage) || authorSlug)}` : `/product-list?searchQuery=${encodeURIComponent(author?.name || '')}`;
   // What customers take with this book comes first; the books picked in the admin fill the places left.
   // The admin's list can name the book itself.
   const together = [...(product._id === initialProduct?._id ? boughtWith : []), ...(product.boughtTogetherProducts || [])]
@@ -656,7 +661,7 @@ export default function ProductDetailClient({ params, initialProduct, initialAut
 
               {available && giftFor > 0 && offer?.giftProduct && (
                 <div className="bk-gift-card">
-                  <BookCover src={offer.giftProduct.image} title={offer.giftProduct.name} sizes="64px" decorative />
+                  <BookCover src={offer.giftProduct.image} title={offer.giftProduct.name} sizes="64px" />
                   <p><b>ফ্রি উপহার</b>{giftFor === 1 ? 'এই বইটি অর্ডার করলে' : `এই বইয়ের ${bnNum(giftFor)} কপি নিলে`} সাথে পাবেন ৭২ পৃষ্ঠার এই নোটবুকটি।</p>
                 </div>
               )}
@@ -718,7 +723,7 @@ export default function ProductDetailClient({ params, initialProduct, initialAut
                     {beside.map((b) => (
                       <li key={b._id}>
                         <Link href={productHref(b)}>
-                          <BookCover src={coverImage(b)} title={b.name} sizes="64px" decorative />
+                          <BookCover src={coverImage(b)} title={b.name} sizes="64px" />
                           <span>
                             <b>{b.name}</b>
                             {firstOf(b.author)?.name && <small>{firstOf(b.author)!.name}</small>}

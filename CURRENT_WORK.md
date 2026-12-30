@@ -1,3 +1,13 @@
+## Google ranking fixes (2026-12-30, branch claude/seo-ranking off a0c633de, pushed to the Sunday branch, not deployed when written)
+
+- The owner asked why book pages rank low and why one result shows another book's cover. Found: a sample PDF on apisub ranked on page 1 where the book's own page did not; the test shop uisub is in Google; other books' covers in "take together" had an empty alt; each book's first HTML linked to only 2 other books.
+- API: sample PDFs (`/api/upload/files/*.pdf`, `/upload/files/*.pdf`) answer `X-Robots-Tag: noindex`. They open as before. Do not block them in robots.txt: Google has to open them to see the header.
+- Shop: covers of other books are named, `primaryImageOfPage` names the right cover, the author and subject shelves are in the first HTML (2 links -> 7 to 24 in 14 books, about 3 to 10 KB more after gzip), and an author saved under two addresses is linked by the main one.
+- Test shop: `scripts/hide-test-shop.py` (look only; `apply` changes nginx). Needs the owner to run it as root.
+- Checks: `check-seo-routing.cjs`, `check-seo-nginx.py`, `check-hide-test-shop.py`, API build, shop build, type check; desktop and phone width looked at in Chromium. Not tried: a real nginx, a real iPhone.
+- After release: clear Cloudflare's copies of the PDFs (kept for a year), then ask Search Console to read a few book pages again.
+- Books that need text, reviews or ISBN, best sellers first: `output/seo/2026-12-30/books-to-improve.csv` (on the Mac only, not in git: it has sales numbers).
+
 ## WhatsApp: books add themselves, and a true "To answer" count (2026-12-29, on the Sunday branch, not deployed yet)
 
 - The owner showed order "আরও বই নিবো", customer writes "4", staff add the book by hand. Now a number or a clear book name in answer to the list goes into the order by itself, with the new total and an undo button. No AI, no extra cost. Rules and the off switch: `scripts/WHATSAPP_ORDERS.md`.

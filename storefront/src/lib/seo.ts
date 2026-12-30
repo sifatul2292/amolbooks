@@ -148,7 +148,7 @@ function validIsbn(value?: string): string {
 }
 
 /** Product + Book structured data and a breadcrumb trail for rich results. */
-export function productNode(product: any, slug: string, authors: any[] = []): object {
+export function productNode(product: any, slug: string, authors: any[] = [], authorSlug = firstNamed(product.author)?.slug): object {
   const url = productUrl(product.slug || slug);
   const images = (Array.isArray(product.images) ? product.images : [])
     .map((img: string) => absoluteImage(img))
@@ -175,7 +175,7 @@ export function productNode(product: any, slug: string, authors: any[] = []): ob
       author: {
         '@type': 'Person',
         name: author.name,
-        ...(author.slug ? { url: `${SITE_URL}/author-list/author-details/${routePart(author.slug)}` } : {}),
+        ...(authorSlug ? { url: `${SITE_URL}/author-list/author-details/${routePart(authorSlug)}` } : {}),
         ...(authors[0]?.image ? { image: absoluteImage(authors[0].image) } : {}),
         ...(authors[0]?.description ? { description: stripHtml(authors[0].description, 300) } : {}),
       },
@@ -201,9 +201,15 @@ export function productNode(product: any, slug: string, authors: any[] = []): ob
   };
 }
 
-export function buildProductJsonLd(product: any, slug: string, authors: any[] = []) {
+export function buildProductJsonLd(product: any, slug: string, authors: any[] = [], authorSlug?: string) {
   const category = firstNamed(product.category);
-  return graph(productNode(product, slug, authors), crumbs(
+  const url = productUrl(product.slug || slug);
+  const cover = absoluteImage(product.images?.[0]);
+  return graph(productNode(product, slug, authors, authorSlug), {
+    // Which picture stands for the page: other books' covers are on it too.
+    '@type': 'WebPage', '@id': `${url}#webpage`, url, name: product.name, inLanguage: 'bn', mainEntity: { '@id': `${url}#product` },
+    ...(cover ? { primaryImageOfPage: { '@type': 'ImageObject', url: cover, contentUrl: cover, caption: `${product.name} বইয়ের প্রচ্ছদ` } } : {}),
+  }, crumbs(
     ['বই', '/product-list'],
     ...(category?.name && category?.slug ? [[category.name, `/product-list?categories=${encodeURIComponent(category.slug)}`] as [string, string]] : []),
     [product.name, `/product-details/${routePart(product.slug || slug)}`],

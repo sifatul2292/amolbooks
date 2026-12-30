@@ -16,6 +16,8 @@ const PAGE_PATH =
 const DETAIL_PATH =
   /^\/(product-details\/[^/]+|special-package-details\/[^/]+|author-list\/author-details\/[^/]+|blogs\/blog-details\/[^/]+|activities\/activities-details\/[^/]+|pages\/[^/]+)\/?$/;
 
+const SAMPLE_PDF = /^\/(?:api\/)?upload\/files\/[^/]+\.pdf$/i;
+
 // Keep operational endpoints and assets on their original host. Only storefront
 // documents redirect; API clients, admin pages, feeds and uploaded images do not.
 export function storefrontSeoRouting(
@@ -23,6 +25,9 @@ export function storefrontSeoRouting(
   res: Response,
   next: NextFunction
 ) {
+  // A book's sample PDF must not take the place of the book's own page in search results.
+  if (['GET', 'HEAD'].includes(req.method) && SAMPLE_PDF.test(req.path))
+    res.setHeader('X-Robots-Tag', 'noindex');
   if (
     !['GET', 'HEAD'].includes(req.method) ||
     !STOREFRONT_HOSTS.has(req.hostname)
