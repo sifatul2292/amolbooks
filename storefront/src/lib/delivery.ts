@@ -12,7 +12,11 @@ export const placeOf = (address: string): (Place & { zone: Zone | null; label: s
   return { ...place, zone: core.zoneFor(place.district, place.area), label: core.label(place) };
 };
 
-export const metaCityOf = (address: string): string => core.metaCity(core.detect(address).district || '');
+/** District and division, spelled the way Meta matches them. */
+export const metaPlaceOf = (address: string): { city: string; region: string } => {
+  const district = core.detect(address).district || '';
+  return { city: core.metaCity(district), region: core.metaRegion(district) };
+};
 
 /** Weights are saved in grams, a few old ones in kilograms. */
 export const gramsOf = (weight: unknown): number => core.weightGram(weight);

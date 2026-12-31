@@ -149,11 +149,13 @@ export interface OrderAttributionTouch {
   landingPage?: string;
   referrer?: string;
   fbclid?: string;
+  ttclid?: string;
   gclid?: string;
   wbraid?: string;
   gbraid?: string;
   fbc?: string;
   fbp?: string;
+  ttp?: string;
   capturedAt?: Date;
 }
 

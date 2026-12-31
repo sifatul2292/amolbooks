@@ -516,6 +516,10 @@
     if (!d) return '';
     return META_CITY[d[0]] || String(d[2]).toLowerCase().replace(/[^a-z]/g, '');
   }
+  // Division for Meta's region match (st), spelled like its main district.
+  function metaRegion(districtId) {
+    return metaCity(Object.keys(DIVISIONS).filter(function (id) { return id === districtId || inDivision(districtId, id); })[0]);
+  }
 
   function label(location) {
     var loc = location || {};
@@ -542,6 +546,6 @@
     DISTRICTS: DISTRICTS, DHAKA_CITY: DHAKA_CITY, DHAKA_OUTER: DHAKA_OUTER, UPAZILAS: UPAZILAS,
     norm: norm, district: district, area: area, detect: detect, zoneFor: zoneFor,
     mismatch: mismatch, weightGram: weightGram, chargeFor: chargeFor, smallOrderCharge: smallOrderCharge, SMALL_ORDER: SMALL_ORDER, label: label, withLocation: withLocation,
-    metaCity: metaCity, editDistance: editDistance,
+    metaCity: metaCity, metaRegion: metaRegion, editDistance: editDistance,
   };
 });

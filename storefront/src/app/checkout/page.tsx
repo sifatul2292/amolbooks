@@ -14,7 +14,7 @@ import { IcBack, IcBag, IcCash, IcCheck, IcGift, IcMinus, IcPlus, IcTrash } from
 import { getAddresses, getProfile } from '@/lib/account';
 import api from '@/lib/api';
 import core from '@/lib/delivery-zone-core';
-import { DELIVERY_DAYS, cleanPhone, deliveryFee as feeFor, gramsOf, isMobile, metaCityOf, placeOf, type DeliveryArea } from '@/lib/delivery';
+import { DELIVERY_DAYS, cleanPhone, deliveryFee as feeFor, gramsOf, isMobile, metaPlaceOf, placeOf, type DeliveryArea } from '@/lib/delivery';
 import { hasFreeDelivery } from '@/lib/freeDelivery';
 import { forgetPurchase, itemOf, preparePurchase, trackCheckout, trackPayment, trackRemove, trackShipping } from '@/lib/gtm';
 import { nextBox, showBox, useFilledBoxes } from '@/lib/orderForm';
@@ -137,7 +137,7 @@ function Checkout() {
   // Whoever is buying: hashed and kept, so that later visits and the sale can be matched to the ad.
   const shopper = {
     name: gift ? formData.senderName : formData.name, phone: gift ? formData.senderPhone : formData.phone,
-    email: formData.email, city: gift ? '' : metaCityOf(formData.address),
+    email: formData.email, ...(gift ? {} : metaPlaceOf(formData.address)),
   };
   const addressReady = mounted && items.length > 0 && formData.name.trim().length >= 2 && isMobile(formData.phone) && formData.address.trim().length >= 5;
   const reportShipping = () => {
@@ -249,7 +249,7 @@ function Checkout() {
       preparePurchase({
         online,
         orderId: order.orderId || order._id, grandTotal, shipping: deliveryFee, items: items.map((i) => itemOf(i.product, i.quantity)),
-        name: gift ? senderName : formData.name, phone: gift ? senderPhone : formData.phone, email, city: metaCityOf(formData.address),
+        name: gift ? senderName : formData.name, phone: gift ? senderPhone : formData.phone, email, ...metaPlaceOf(formData.address),
       });
       if (online) {
         rememberPending(order._id, same);

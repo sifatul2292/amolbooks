@@ -22,29 +22,62 @@ confirm the browser Meta Purchase tag shows `{{dlv - event_id}}` instead of
 `{{Unique Event ID}}` and `[Stape] DT - purchase` is paused; then publish. Keep
 the GA4 Purchase tag enabled. Do not import this file into the server container.
 
-## Checkout customer data for Meta
+## Customer details for Meta and TikTok
 
-`GTM-NNZV54QJ_checkout-customer-data.json` is a focused Web GTM merge import
-(built from workspace 23). It adds `phone_number`, `country` and `city` rows,
-from the existing `dlv - user_data.*` variables, to `[Stape] DT - begin_checkout`
-and `[Stape] DT - add_payment_info`. The server Meta tags already map those keys.
-`city` (added 2026-11-14) is the district picked at checkout, hashed; the
-purchase Data Tag already had a `city` row, which now gets the district too.
-It bundles the installed Data Tag template, the two triggers and the folder.
+`GTM-NNZV54QJ_meta-match.json` is a Web GTM merge import (built from workspace 26, equal
+to live version 26 for every tag in it on 2026-12-29). It replaces
+`GTM-NNZV54QJ_checkout-customer-data.json`, which was never imported. It changes nine tags,
+adds two variables, and nothing else:
 
-The storefront supplies the values: `meta-match-data.html` puts the visitor's
-saved hashes (phone, email, name, country, town) on `add_payment_info_stape` (from the
-details typed at checkout) and on `begin_checkout_stape` (returning customers),
-then clears them, because the GA4 purchase tag sends `user_data` to Google as
-raw user-provided data.
+- `[Stape] DT - search`, `begin_checkout`, `add_payment_info`, `add_to_cart`, `view_item`:
+  added `phone_number`, `city`, `region` (division) and `country`.
+- `[Stape] DT - page_view`: had no customer fields; now the visitor id and all of them. Phone
+  and email are named `phone` and `email` there on purpose: the server's PageView tag has no
+  field list and reads those names from the event by itself.
+- `[Stape] Meta - PageView`: same fields. The pixel keeps the details it starts with, and it
+  starts with this tag.
+- `TT-…-Pixel_Setup` (TikTok's base code): `ttq.identify` with the hashed visitor id, phone and email before
+  the page view. All later pixel events, also the purchase, keep them.
+- `TikTok - Send shopping event to server`: added `tiktok_external_id`, `tiktok_sha256_phone` and
+  `tiktok_sha256_email`.
+- New variables `dlv - tt_external_id` and `dlv - user_data.sha256_phone_number`.
 
-Import it into Web container `GTM-NNZV54QJ`, choose **Merge**, then
-**Overwrite** for the two conflicting Data Tags. In Preview, on checkout, the
-`add_payment_info` Data Tag should list `phone_number`, `country` and (once a
-district is picked) `city`. Then
-publish. Either order with the site deploy is safe: until the site sends the
-values, the new rows are empty and skipped. Do not import into the server
-container.
+For Meta the server container needs no change. Do not import this file there. TikTok needs the steps below.
+
+**TikTok's hashes are not Meta's.** TikTok hashes a phone number with its `+`, Meta without. TikTok's pixel sends
+an `external_id` on as it gets it, so the shop hashes it. TikTok's event tag reads `user_data.phone_number` by
+itself, so Meta's hash stands under `user_data.phone` (the container's phone variable falls back to it) and
+TikTok's under `user_data.sha256_phone_number`.
+
+The shop supplies the values (`storefront/src/lib/visitor.ts`): a script in the page's head puts
+the visitor id, and the hashes of a shopper who has typed an order here before, in the
+dataLayer before the container loads. They stay there for the visit. Around `purchase_stape`
+they are taken out, because GA4's purchase tag sends `user_data` to Google as typed details:
+no other GA4 tag may read `user_data`.
+
+1. Release the shop first. With the older shop the PageView pixel would lose the details it
+   remembers by itself.
+2. Web container `GTM-NNZV54QJ` → Admin → Import Container → this file → existing workspace →
+   **Merge** → **Overwrite conflicting tags, triggers and variables**.
+3. The summary must show 9 modified tags, 2 new variables and nothing deleted. If it shows more, or the live
+   version is no longer 26, stop: another change would be undone.
+4. Submit and publish. To go back, publish version 26 again.
+5. Check in Meta Test Events (Tag Assistant is not reliable here): PageView from the server shows
+   External ID; after typing an order, Add payment info shows phone, city and region.
+
+### TikTok, in the server container `GTM-PZPN8VW3` (by hand, after the API release)
+
+There is no import file: a tag import would replace the saved access token.
+
+1. Variables → New → **Event Data**, twice: `ed - tiktok_external_id` with key path `tiktok_external_id`, and
+   `ed - tiktok_sha256_email` with key path `tiktok_sha256_email`. The phone variable exists since version 40.
+2. Open the TikTok Events API tag → Advanced Matching (Hashed) → **SHA256 Hashed External ID** =
+   `{{ed - tiktok_external_id}}`, **SHA256 Hashed Email** = `{{ed - tiktok_sha256_email}}`. Leave the phone.
+3. Open the transformation that hides customer fields from this tag. Leave it on. It must not list `ttclid` or
+   a name that starts with `tiktok_`.
+4. Submit and publish. To go back, publish the version before it.
+5. Events Manager → Purchase, after a day: External ID, Phone, Email. Click ID can only cover buyers who came
+   from a TikTok ad. The `_ttp` cookie needs no setting: the API passes it on as a cookie.
 
 ## GA4 website-purchase fallback
 

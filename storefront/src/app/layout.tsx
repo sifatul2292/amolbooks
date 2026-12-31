@@ -13,6 +13,7 @@ import FloatingCart from "@/components/common/FloatingCart";
 import RouteProgress from "@/components/common/RouteProgress";
 import { GTM_ID } from "@/lib/gtm";
 import { API_BASE, SHOP, SITE_URL, SLOGAN } from "@/lib/seo";
+import { KNOWN_VISITOR } from "@/lib/visitor";
 
 export const viewport: Viewport = {
   themeColor: '#ffffff',
@@ -69,7 +70,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <link rel="preconnect" href={API_BASE} crossOrigin="" />
         <link rel="dns-prefetch" href={API_BASE} />
         <script dangerouslySetInnerHTML={{ __html: EARLY }} />
-        <script dangerouslySetInnerHTML={{ __html: TAGS }} />
+        <script dangerouslySetInnerHTML={{ __html: KNOWN_VISITOR + TAGS }} />
       </head>
       <body className={anekBangla.variable}>
         {process.env.NODE_ENV === 'production' && (

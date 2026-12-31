@@ -2,7 +2,7 @@
 // names, so every shop event is pushed under its plain name and then under that one.
 import api from '@/lib/api';
 import { firstOf, sellingPrice } from '@/lib/product';
-import { customerHashes, metaIds, note, noteSearched, ordering, visitorId } from '@/lib/visitor';
+import { BD, NO_CUSTOMER, customerHashes, metaIds, note, noteSearched, ordering, tagCustomer, visitorId } from '@/lib/visitor';
 import type { CartLine } from '@/store/useCartStore';
 import type { Product } from '@/types';
 
@@ -10,8 +10,6 @@ type Queue = ((...args: unknown[]) => void) & { q?: unknown[] };
 declare global { interface Window { dataLayer: object[]; clarity?: Queue; fbq?: (...args: unknown[]) => void } }
 
 const META_PIXEL = '1294682478263474';
-/** "bd", hashed the way Meta asks for it. */
-const BD = '5e657ff6158d3e2a6d23e2a523917a2305acee9423365e268695c4b7b8919f4c';
 
 /** Same id as the tag loader in app/layout.tsx. */
 export const GTM_ID = 'GTM-NNZV54QJ';
@@ -45,30 +43,19 @@ const send = (...messages: object[]) => {
 
 const newId = (event: string) => `amol_${event}_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
 
-const shopEvent = (name: string, shop: Shop, { plain = true, customer = false } = {}) => {
+const shopEvent = (name: string, shop: Shop, { plain = true } = {}) => {
   const ecommerce = { currency: 'BDT', ...shop };
   const event = `${name}_stape`;
-  const user = customer ? customerData() : null;
   send(
     { ecommerce: null },
     ...(plain ? [{ event: name, ecommerce }, { ecommerce: null }] : []),
-    { event, ecommerce, event_id: newId(event), __stape: true, ...(user ? { user_data: user } : {}) },
-    // GA4 would otherwise send the hashes on as raw customer data with the next event.
-    ...(user ? [{ user_data: Object.fromEntries(Object.keys(user).map((k) => [k, undefined])) }] : []),
+    { event, ecommerce, event_id: newId(event), __stape: true },
   );
 };
 
-function customerData(): Record<string, string> | null {
-  const h = customerHashes();
-  const data = Object.fromEntries(Object.entries({
-    phone_number: h.ph, email_address: h.em, first_name: h.fn, last_name: h.ln, city: h.ct,
-  }).filter(([, v]) => v)) as Record<string, string>;
-  return Object.keys(data).length ? { ...data, country: BD, customer_id: visitorId() } : null;
-}
-
 // The shop's own server keeps a copy of these three events for its reports.
 const tellServer = (path: string, name: string, custom_data: object) => {
-  const user_data = Object.fromEntries(Object.entries({ external_id: visitorId(), ...metaIds(), ...customerHashes(), savedAt: undefined, country: BD }).filter(([, v]) => v));
+  const user_data = Object.fromEntries(Object.entries({ external_id: visitorId(), ...metaIds(), ...customerHashes(), tt: undefined, savedAt: undefined, country: BD }).filter(([, v]) => v));
   api.post(`/gtag/${path}`, {
     event_name: name, event_time: Math.floor(Date.now() / 1000), event_id: newId(name), action_source: 'website',
     event_source_url: location.href, custom_data, user_data,
@@ -117,7 +104,7 @@ export const trackCart = (lines: CartLine[]) => {
 export const trackCheckout = (lines: CartLine[]) => {
   ordering.path = location.pathname;
   const items = linesOf(lines);
-  shopEvent('begin_checkout', { value: total(items), items }, { plain: false, customer: true });
+  shopEvent('begin_checkout', { value: total(items), items }, { plain: false });
   // Clarity may load later; it replays what waits in this queue.
   window.clarity ||= Object.assign((...args: unknown[]) => { (window.clarity!.q ||= []).push(args); }, { q: [] as unknown[] });
   window.clarity('event', 'begin_checkout');
@@ -131,7 +118,7 @@ export const trackShipping = (lines: CartLine[], area: 'inside' | 'outside', fre
 };
 export const trackPayment = (lines: CartLine[], online: boolean) => {
   const items = linesOf(lines);
-  shopEvent('add_payment_info', { value: total(items), items, payment_type: online ? 'Online Payment' : 'Cash on Delivery' }, { plain: false, customer: true });
+  shopEvent('add_payment_info', { value: total(items), items, payment_type: online ? 'Online Payment' : 'Cash on Delivery' }, { plain: false });
 };
 
 /** The words are already in the address, so only once per search. */
@@ -146,7 +133,7 @@ export const trackSearch = (term: string, found: boolean) => {
 
 // ── Purchase: prepared when the order is placed, sent from the thank-you page. ──
 const PENDING = '_pendingPurchase';
-interface Placed { orderId: string; grandTotal: number; shipping: number; items: Item[]; name: string; phone: string; email?: string; city?: string; online: boolean }
+interface Placed { orderId: string; grandTotal: number; shipping: number; items: Item[]; name: string; phone: string; email?: string; city?: string; region?: string; online: boolean }
 
 export const preparePurchase = (order: Placed) => {
   const [first = '', ...rest] = order.name.trim().toLowerCase().split(/\s+/);
@@ -156,7 +143,7 @@ export const preparePurchase = (order: Placed) => {
     ecommerce: { currency: 'BDT', value: order.grandTotal, shipping: order.shipping, transaction_id: order.orderId, items: order.items },
     user_data: {
       country: 'bd', phone_number: order.phone ? `88${order.phone}` : undefined, first_name: first, last_name: rest.join(' ') || undefined,
-      email_address: order.email?.trim().toLowerCase() || undefined, city: order.city || undefined,
+      email_address: order.email?.trim().toLowerCase() || undefined, city: order.city || undefined, region: order.region || undefined,
       fbc: fbc || undefined, fbp: fbp || undefined, external_id: visitorId(), customer_id: visitorId(),
     },
   };
@@ -192,7 +179,9 @@ export const sendPurchase = (paid: boolean) => {
   } catch { /* storage blocked */ }
   if (!saved) return;
   const { online: _online, ...payload } = saved;
-  send({ ecommerce: null }, payload);
+  // GA4's purchase tag passes user_data to Google as typed details, so no hash may be left in it. The
+  // tags get the hashes back right after, and the typed details do not stay behind for later events.
+  send({ ecommerce: null }, { user_data: NO_CUSTOMER }, payload, { user_data: { ...NO_CUSTOMER, ...tagCustomer() } });
   metaPurchase(payload);
   // Tells the shop's server the browser reported this order, so it does not send it a second time.
   api.post('/order/purchase-fired', { orderId: payload.ecommerce.transaction_id, eventId: payload.event_id }).catch(() => {});

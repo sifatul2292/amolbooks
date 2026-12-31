@@ -10,6 +10,7 @@ declare const core: {
   weightGram(value: unknown): number;
   label(place: Place): string;
   metaCity(district: string): string;
+  metaRegion(district: string): string;
   SMALL_ORDER: { below: number; outside: number };
 };
 export default core;

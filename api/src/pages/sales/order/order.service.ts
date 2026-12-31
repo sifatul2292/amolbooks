@@ -1859,7 +1859,9 @@ export class OrderService {
             claimedOrder.area?.name ||
             claimedOrder.zone?.name,
         );
-      const region = this.metaLocationName(claimedOrder.division?.name);
+      const region =
+        claimedOrder.deliveryLocation?.metaRegion ||
+        this.metaLocationName(claimedOrder.division?.name);
       const tagiooUserData: any = {
         address: { country_code: 'BD' },
       };
@@ -2292,6 +2294,7 @@ export class OrderService {
       const contentIds = contents.map((item: any) => item.id);
       const eventTime = this.metaEventTime(claimedOrder.createdAt);
       const eventSourceUrl = touch.landingPage || 'https://amolbooks.com/';
+      const tiktok = this.buildTiktokUserData(claimedOrder, userData.external_id);
 
       try {
         const tagiooUserData: any = {
@@ -2362,7 +2365,8 @@ export class OrderService {
             user_agent: userData.client_user_agent,
             _fbc: userData.fbc,
             _fbp: userData.fbp,
-          });
+            ...tiktok,
+          }, { _ttp: touch.ttp });
 
         if (!tagiooResult?.accepted) {
           throw new Error('Tagioo did not accept the server event');
@@ -2528,6 +2532,27 @@ export class OrderService {
     return Math.floor(Math.min(Math.max(usable, floor), now) / 1000);
   }
 
+  /**
+   * TikTok's own copy of the buyer's details, under names no other tag reads:
+   * the server container hides the Meta ones from the TikTok tag. TikTok hashes
+   * a phone number with its leading +, Meta without it.
+   */
+  private buildTiktokUserData(order: any, externalId?: string): any {
+    const phone = this.normalizedBdPhone(order.phoneNo);
+    const email = String(order.email || '').trim();
+    const touch =
+      order.attribution?.lastTouch || order.attribution?.firstTouch || {};
+    return {
+      tiktok_sha256_phone: /^8801\d{9}$/.test(phone)
+        ? this.metaHash(`+${phone}`)
+        : undefined,
+      tiktok_sha256_email: email.includes('@')
+        ? this.metaHash(email)
+        : undefined,
+      tiktok_external_id: externalId ? this.metaHash(externalId) : undefined,
+      ttclid: touch.ttclid || undefined,
+    };
+  }
   private buildMetaUserDataFromOrder(order: any): any {
     const userData: any = {};
     const phone = this.normalizedBdPhone(order.phoneNo);
@@ -2555,7 +2580,9 @@ export class OrderService {
       this.metaLocationName(
         order.city || order.area?.name || order.zone?.name,
       );
-    const region = this.metaLocationName(order.division?.name);
+    const region =
+      order.deliveryLocation?.metaRegion ||
+      this.metaLocationName(order.division?.name);
     if (city) userData.ct = this.metaHash(city);
     if (region) userData.st = this.metaHash(region);
     userData.country = this.metaHash('bd');
@@ -3107,6 +3134,7 @@ export class OrderService {
         landingPage: text(input.landingPage),
         referrer: text(input.referrer),
         fbclid: text(input.fbclid, 300),
+        ttclid: text(input.ttclid, 1000),
         gclid: text(input.gclid, 300),
         wbraid: text(input.wbraid, 300),
         gbraid: text(input.gbraid, 300),
@@ -3115,6 +3143,7 @@ export class OrderService {
         // so they must survive normalization.
         fbc: text(input.fbc, 300),
         fbp: text(input.fbp, 300),
+        ttp: text(input.ttp, 300),
         capturedAt: input.capturedAt ? new Date(input.capturedAt) : undefined,
       };
     };

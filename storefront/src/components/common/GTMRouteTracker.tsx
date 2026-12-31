@@ -2,7 +2,7 @@
 import { useEffect, useRef } from 'react';
 import { usePathname, useSearchParams } from 'next/navigation';
 import { trackPage } from '@/lib/gtm';
-import { captureVisit, visitorId } from '@/lib/visitor';
+import { captureVisit } from '@/lib/visitor';
 
 /** One page_view per address, after the page has set its title. */
 export default function GTMRouteTracker() {
@@ -14,7 +14,6 @@ export default function GTMRouteTracker() {
     if (!started.current) {
       started.current = true;
       captureVisit();
-      (window.dataLayer ||= []).push({ user_data: { customer_id: visitorId() } });
     }
     const wait = window.setTimeout(trackPage, 600);
     return () => window.clearTimeout(wait);

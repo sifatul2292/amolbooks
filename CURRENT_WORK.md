@@ -1,3 +1,26 @@
+## TikTok match quality (2026-12-29, branch claude/meta-match, same release as Meta match quality)
+
+- Owner showed TikTok's coverage (Email 26%, Phone 93%, IP and user agent 100%, Click ID 23%, External ID 0%) and asked for all fixes, without a deploy. Moved onto the Sunday branch's code on 2026-12-31 (with the order form fix); not deployed or imported when written.
+- **Phone was about to be lost:** the 18 December code (`tiktok_sha256_phone`) was hot-deployed and never committed, so releases from the Sunday branch since 27 December do not have it. It is back in `OrderService.buildTiktokUserData`. Whether live has lost it was not checked.
+- **New:** hashed visitor id, email when given, `ttclid` and `_ttp` with the order; the same visitor id, phone and email from the pixel and the server relay. Details and why the hashes differ from Meta's: `gtm-snippets/README.md`.
+- The saved landing page no longer contains the `ttclid`.
+- Release order: API, shop, web GTM import, then the server GTM steps by hand.
+- Checks: `scripts/check-tiktok-match.cjs` (new, needs a built API); the live web container (version 26) with the import put in and TikTok's real pixel in Chrome, all events caught locally; the order event through TikTok's published server tag code. API build, shop type check and production compile pass.
+- Checked again on 2026-12-31 together with the Sunday branch: API and shop builds, type check, the order form test (Chrome and WebKit), the tracking walk in Chrome with web container 26, `check-tiktok-match`, `check-delivery-zone`, `check-seo-routing`, `check-whatsapp-add-books`, `check-guest-orders`, `check-customer-journeys`, `check-live-visitors`, `check-google-ads` pass. `check-eps-payment` fails the same way on the Sunday branch without this work.
+- Seen on the live site on 2026-12-31: neither 30ead2d3 (PDF header) nor d47669f3 (order form) was released yet.
+- Not checked: the import in GTM itself, the real server container (its hiding rule was not seen), TikTok's own numbers, Safari.
+
+## Meta match quality: more details for browsing and checkout events (2026-12-29, branch claude/meta-match off the Sunday branch)
+
+- Owner asked how to raise Meta's match quality, then for the GTM fixes and the division. Moved onto the Sunday branch's code on 2026-12-31 (with the order form fix); not deployed or imported when written.
+- Before (Events Manager, 1-28 December): Purchase 8.1, AddPaymentInfo 7.2, the others 6.1. PageView had the visitor id on 40%, InitiateCheckout the phone on 0.2%. The October GTM import was never published.
+- **Shop:** visitor id and a known shopper's hashes are in the dataLayer from the page's head (`KNOWN_VISITOR`), so every event has them, not only checkout. Fixed: starting a checkout wiped the visitor id for the rest of the visit. Fixed: another phone number typed on the same device kept the last person's surname and email.
+- **Division (st):** `metaRegion()` in both copies of `delivery-zone-core.js`; orders keep `deliveryLocation.metaRegion`; both server Purchase paths and the browser send it.
+- **GTM:** `gtm-snippets/GTM-NNZV54QJ_meta-match.json`, steps in `gtm-snippets/README.md`. Order: API, shop, then the import.
+- Checked: the live container's own code (version 26) in Chrome with these tag changes put in, every request answered locally: new and returning visitor, checkout, purchase, after purchase; no hash in GA4's purchase. The exported server Meta tag's code maps every PageView field. Type checks, API build, shop production compile and `check-delivery-zone.cjs` pass. `check-meta-match-data.cjs` stops at its first check of `main.ts`, as before.
+- Not checked: the import in GTM itself, live Meta events, a real iPhone.
+- Still open: `server.amolbooks.com` has no IPv6 (Meta: 84% of events have shared IP addresses, seen since 27 December); orders staff add without a customer IP probably carry the server's IP; the direct Meta fallback for those orders has no `event_source_url`, which Meta blocks for this site.
+
 ## Order form refused filled boxes (2026-12-31, branch claude/checkout-form off the Sunday branch)
 
 - Owner showed three Customer Journeys from Facebook ads with "Mistake in form" up to five times and asked to find and fix it. Storefront only; pushed to the Sunday branch on 2026-12-31, not deployed when written.
@@ -7,7 +30,6 @@
 - **First press on an untouched form** (the order button sits where the book page's order button was, above the form) now leads to the name box without red text and without a "Mistake in form" note. A second press shows what is missing. So "Mistake in form" counts will also drop for this reason.
 - Checks: checkout and landing page, old and fixed build side by side, in Chrome at phone size and the landing page in macOS WebKit; orders answered locally. Type check and production compile pass.
 - Not checked: a real phone, Facebook's own browser (no published proof was found of how it fills forms), a signed-in shopper, a gift order. Which fault each of the three visitors met is not recorded.
-- `claude/meta-match` changes the same two pages (checkout, LandingOrder): expect a small merge.
 
 ## Google ranking fixes (2026-12-30, branch claude/seo-ranking off a0c633de, pushed to the Sunday branch, not deployed when written)
 

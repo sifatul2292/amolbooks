@@ -6,7 +6,7 @@ import Field from '@/components/shop/Field';
 import { IcCash } from '@/components/shop/icons';
 import { getAddresses, getProfile } from '@/lib/account';
 import api from '@/lib/api';
-import { DELIVERY_DAYS, cleanPhone, deliveryFee, isMobile, metaCityOf, placeOf, type DeliveryArea } from '@/lib/delivery';
+import { DELIVERY_DAYS, cleanPhone, deliveryFee, isMobile, metaPlaceOf, placeOf, type DeliveryArea } from '@/lib/delivery';
 import { hasFreeDelivery } from '@/lib/freeDelivery';
 import { giftState } from '@/lib/gift';
 import { forgetPurchase, itemOf, preparePurchase, trackCheckout, trackChoice, trackPayment, trackShipping } from '@/lib/gtm';
@@ -124,7 +124,7 @@ export default function LandingOrder({ landing, lines, pack = false, onGift, chi
     ...(pack && user ? { user: user._id } : {}),
   } : null, pack && Boolean(token));
 
-  const shopper = { name: form.name, phone: form.phone, city: metaCityOf(form.address) };
+  const shopper = { name: form.name, phone: form.phone, ...metaPlaceOf(form.address) };
   const reportShipping = () => {
     if (shippingTracked.current || !quote) return;
     shippingTracked.current = true;

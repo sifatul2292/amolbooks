@@ -16,6 +16,8 @@ export interface DeliveryLocationRecord {
   districtEn: string;
   /** Town sent to Meta as ct (lowercase letters, e.g. "coxsbazar", "chittagong"). */
   metaCity: string;
+  /** Its division, sent to Meta as st (e.g. "chittagong"). */
+  metaRegion: string;
   area: string;
   areaName: string;
   zone: 'inside' | 'outside' | null;
@@ -147,6 +149,7 @@ export class DeliveryZoneService {
         districtName: districtEntry[1],
         districtEn: districtEntry[2],
         metaCity: zone.metaCity(district),
+        metaRegion: zone.metaRegion(district),
         area,
         areaName: areaEntry ? areaEntry[1] : '',
         zone: zone.zoneFor(district, area),
@@ -235,6 +238,7 @@ export class DeliveryZoneService {
           districtName: districtEntry[1],
           districtEn: districtEntry[2],
           metaCity: zone.metaCity(district),
+          metaRegion: zone.metaRegion(district),
           area,
           areaName: areaEntry ? areaEntry[1] : '',
           zone: where,

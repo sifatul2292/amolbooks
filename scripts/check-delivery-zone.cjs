@@ -312,6 +312,11 @@ assert.equal(zone.label({ district: 'dhaka', area: 'uttara' }), 'উত্তর
 // Meta town: English, letters only, the spelling Facebook uses for renamed districts.
 assert.deepEqual(['dhaka', 'feni', 'chattogram', 'cumilla', 'coxsbazar', 'chapainawabganj', 'nowhere'].map(zone.metaCity),
   ['dhaka', 'feni', 'chittagong', 'comilla', 'coxsbazar', 'chapainawabganj', '']);
+// Its division, for Meta's region: every district has one, spelled the same way.
+assert.deepEqual(['dhaka', 'gazipur', 'feni', 'chattogram', 'barishal', 'bhola', 'sherpur', 'nowhere'].map(zone.metaRegion),
+  ['dhaka', 'dhaka', 'chittagong', 'chittagong', 'barisal', 'barisal', 'mymensingh', '']);
+assert.deepEqual([...new Set(zone.DISTRICTS.map(([id]) => zone.metaRegion(id)))].sort(),
+  ['barisal', 'chittagong', 'dhaka', 'khulna', 'mymensingh', 'rajshahi', 'rangpur', 'sylhet']);
 
 // Wiring: the checkout picker, the script route, the order hook and the dashboard.
 const read = (file) => fs.readFileSync(path.join(__dirname, '..', file), 'utf8');
@@ -435,14 +440,18 @@ assert.match(orders, /freeDelivery,\s+cartSubTotal - cartDiscountAmount,\s+\);/,
 assert.match(orders, /deliveryLocation: deliveryLocation\?\.record,/, 'Orders store the district');
 assert.match(orders, /city: deliveryLocation \? deliveryLocation\.city : orderData\?\.city,/, 'Order city is the district');
 assert.equal((orders.match(/deliveryLocation\?\.metaCity \|\|/g) || []).length, 2, 'Both server Meta Purchase paths use the district as ct');
+assert.equal((orders.match(/deliveryLocation\?\.metaRegion \|\|/g) || []).length, 2, 'Both server Meta Purchase paths use the division as st');
+assert.equal((service.match(/metaRegion: zone\.metaRegion\(district\),/g) || []).length, 2, 'Orders and unfinished checkouts keep the division');
 const metaMatch = read('gtm-snippets/meta-match-data.html');
 assert.match(metaMatch, /ct: city \? sha256\(city\) : null/, 'Browser keeps the town hashed');
 assert.match(metaMatch, /\['ph', 'em', 'fn', 'ln', 'ct'\]/, 'Storefront Meta events get the town');
 assert.match(metaMatch, /ct: 'city' \}/, 'Checkout Data Tag events get the town');
-const gtmImport = JSON.parse(read('gtm-snippets/GTM-NNZV54QJ_checkout-customer-data.json'));
-for (const tag of gtmImport.containerVersion.tag) {
-  const rows = tag.parameter.find((p) => p.key === 'user_data').list.map((row) => Object.fromEntries(row.map.map((m) => [m.key, m.value])));
-  assert.ok(rows.some((row) => row.name === 'city' && row.value === '{{dlv - user_data.city}}'), tag.name + ' maps city');
+const gtmImport = JSON.parse(read('gtm-snippets/GTM-NNZV54QJ_meta-match.json'));
+for (const tag of gtmImport.containerVersion.tag.filter((t) => t.name.startsWith('[Stape]'))) {
+  const rows = tag.parameter.find((p) => p.key === 'user_data' || p.key === 'userDataList').list.map((row) => Object.fromEntries(row.map.map((m) => [m.key, m.value])));
+  for (const field of ['city', 'region', 'country', 'phone_number', 'customer_id']) {
+    assert.ok(rows.some((row) => row.value === `{{dlv - user_data.${field}}}`), `${tag.name} maps ${field}`);
+  }
 }
 // The storefront's purchase tracking reads the request's city into user_data.city.
 assert.match(read('ui/dist/angular-ui/browser/index.html'), /if\(req\.city\)ud\.city=req\.city\.trim\(\)\.toLowerCase\(\);/, 'Purchase tracking sends the request city');

@@ -17,6 +17,8 @@ export class AnalyticsService {
   public async trackServerContainerEvent(
     eventName: string,
     eventData: Record<string, any>,
+    // The buyer's own first-party cookies, for tags that read an id only from there.
+    cookies: Record<string, string | undefined> = {},
   ): Promise<any> {
     if (this.trackingDisabled) {
       return { accepted: false, status: null, disabled: true };
@@ -31,10 +33,16 @@ export class AnalyticsService {
       JSON.stringify(eventData),
       'utf8',
     ).toString('base64');
+    // Ids come from the browser: anything that is not a plain cookie value is left out.
+    const cookie = Object.entries(cookies)
+      .filter(([, value]) => value && /^[\w.~:%+/=-]+$/.test(value))
+      .map(([name, value]) => `${name}=${value}`)
+      .join('; ');
     const response = await firstValueFrom(
       this.httpService.get(
         endpoint,
         {
+          ...(cookie ? { headers: { Cookie: cookie } } : {}),
           params: { v: 2, event: eventName, dtdc: encodedEventData },
           timeout: 10000,
         },
