@@ -82,14 +82,19 @@ export class BulkSmsService {
     const params = new URLSearchParams({ token, to: phoneNo, message });
     try {
       const response = await firstValueFrom(this.httpService.post(
-        'https://api.bdbulksms.net/api.php', params.toString(),
+        // Without ?json the gateway answers in plain text ("Ok: ..." or "Error: ...").
+        'https://api.bdbulksms.net/api.php?json', params.toString(),
         { timeout: 10000, headers: { 'Content-Type': 'application/x-www-form-urlencoded' } },
       ));
       let result = response.data;
       if (typeof result === 'string') result = JSON.parse(result);
       const rows = Array.isArray(result) ? result : [result];
-      if (!rows.length || rows.some(row => String(row?.status).toUpperCase() !== 'SENT')) throw new Error();
-    } catch (_) { throw new ServiceUnavailableException('SMS unavailable'); }
+      if (!rows.length || rows.some(row => String(row?.status).toUpperCase() !== 'SENT')) throw new Error('not accepted by the SMS gateway');
+    } catch (error) {
+      // Only the kind of failure: the gateway's words can hold the token, the number and the code.
+      this.logger.warn(`Code SMS failed: ${error?.name === 'SyntaxError' ? 'unreadable gateway answer' : error?.code || error?.response?.status || 'not accepted by the SMS gateway'}`);
+      throw new ServiceUnavailableException('SMS unavailable');
+    }
   }
 
   public sentSingleSms(phoneNo: string, message: string) {

@@ -5915,12 +5915,15 @@ export class OrderService {
         return null;
       }
 
+      // The picture as the notebook has it now: the copy in the offer can point to a deleted file.
+      // No picture is no reason to lose the gift.
+      const notebook: any = await this.productModel.findOne({ _id: giftId }).select('images').lean().catch(() => null);
       return {
         _id: cfg.giftProduct._id,
         name: cfg.giftProduct.name || cfg.giftLabel || 'উপহার',
         nameEn: cfg.giftProduct.nameEn || 'Free Gift',
         slug: cfg.giftProduct.slug || null,
-        image: cfg.giftProduct.image || null,
+        image: notebook?.images?.[0] || cfg.giftProduct.image || null,
         regularPrice: 0,
         unitPrice: 0,
         salePrice: 0,

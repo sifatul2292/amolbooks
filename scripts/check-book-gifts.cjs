@@ -108,7 +108,7 @@ const productModel = {
   findOne: (filter) => ({
     select: () => ({
       lean: async () =>
-        filter.slug === 'Amol Notebook'
+        filter.slug === 'Amol Notebook' || String(filter._id) === config.giftProduct._id
           ? { ...config.giftProduct, images: [config.giftProduct.image] }
           : null,
     }),
@@ -134,6 +134,7 @@ const adminService = new OrderOfferService(
 );
 const orderService = Object.create(OrderService.prototype);
 orderService.orderOfferModel = model;
+orderService.productModel = productModel;
 orderService.logger = {
   error: (message) => {
     throw Error(message);
@@ -159,6 +160,20 @@ let app, browser;
 (async () => {
   assert.equal(config.giftBookOffers[0].bookSlug, 'productive muslim');
   assert.equal((await gift([book()])).salePrice, 0);
+  // The offer keeps a copy of the notebook's picture; the file behind it can be gone.
+  const picture = (lean) => ({ findOne: () => ({ select: () => ({ lean }) }) });
+  const offerModel = { findOne: () => ({ select: async () => config }) };
+  const shown = async (products) => (await new OrderOfferService(offerModel, products, null, null, null, null).getOrderOffer('')).data.giftProduct;
+  const current = picture(async () => ({ images: ['current.webp'] })), noPicture = picture(async () => ({ images: [] }));
+  orderService.productModel = current;
+  assert.equal((await gift([book()])).image, 'current.webp');
+  assert.deepEqual([(await shown(current)).image, (await shown(current)).name], ['current.webp', 'Amol Notebook']);
+  assert.equal((await shown(noPicture)).image, config.giftProduct.image);
+  for (const products of [noPicture, picture(async () => { throw Error('database'); })]) {
+    orderService.productModel = products;
+    assert.equal((await gift([book()])).image, config.giftProduct.image, 'the gift stays when the picture cannot be read');
+  }
+  orderService.productModel = productModel;
   assert.equal(await gift([book('unrelated')]), null);
   assert.equal((await gift([book('unrelated')], 750)).isGift, true);
   assert.equal((await gift([book('legacy book', 2)])).isGift, true);

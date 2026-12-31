@@ -123,7 +123,12 @@ export class OrderOfferService {
 
   async getOrderOffer(select: string): Promise<ResponsePayload> {
     try {
-      const data = await this.orderOfferModel.findOne({}).select(select);
+      const data: any = JSON.parse(JSON.stringify(await this.orderOfferModel.findOne({}).select(select)));
+      if (data?.giftProduct && Types.ObjectId.isValid(data.giftProduct._id)) {
+        // The picture as the notebook has it now: the copy in the offer can point to a deleted file.
+        const notebook: any = await this.productModel.findOne({ _id: data.giftProduct._id }).select('images').lean();
+        if (notebook?.images?.[0]) data.giftProduct = { ...data.giftProduct, image: notebook.images[0] };
+      }
       return {
         success: true,
         message: 'Success',

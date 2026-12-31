@@ -14,6 +14,7 @@ require(deps + '/ts-node').register({ transpileOnly: true, project: api + '/tsco
 require('reflect-metadata');
 const mongoose = require('mongoose');
 const { Module } = require('@nestjs/common');
+const { from } = require('rxjs');
 const { NestFactory } = require('@nestjs/core');
 const src = (file) => require(api + '/src/' + file);
 const { OrderOtpSchema } = src('pages/guest-orders/order-otp.schema');
@@ -21,6 +22,7 @@ const { OrderOtpService } = src('pages/guest-orders/order-otp.service');
 const { OrderOtpController } = src('pages/guest-orders/order-otp.controller');
 const { OrderSchema } = src('schema/order.schema');
 const { OrderService } = src('pages/sales/order/order.service');
+const { BulkSmsService } = src('shared/bulk-sms/bulk-sms.service');
 const { WhatsappService } = src('shared/whatsapp/whatsapp.service');
 
 const API_PORT = 4013, SHOP_PORT = 3013, shots = process.argv[2];
@@ -40,7 +42,15 @@ const until = async (check, label, ms = 15000) => {
   await Otp.init();
   const sent = [];
   let smsFails = false, smsDelay = 0;
-  const sms = { sendOrderAccessOtp: async (phone, text) => { await new Promise((r) => setTimeout(r, smsDelay)); if (smsFails) throw new Error('no SMS'); sent.push({ phone, text, code: text.match(/\b\d{4}\b/)[0] }); } };
+  // The real SMS code against a stand-in gateway that answers as api.bdbulksms.net does (its API page,
+  // 2026-12-31): plain text, or JSON when the address ends in ?json.
+  const sms = new BulkSmsService({ post: (url, body) => from((async () => {
+    await new Promise((r) => setTimeout(r, smsDelay));
+    const form = new URLSearchParams(body), to = '+88' + form.get('to'), message = form.get('message');
+    const statusmsg = smsFails ? to + ' Invalid Number' : 'SMS Sent Successfully To ' + to;
+    if (!smsFails) sent.push({ phone: form.get('to'), text: message, code: message.match(/\b\d{4}\b/)[0] });
+    return { data: /\?json$/.test(url) ? [{ to, message, status: smsFails ? 'FAILED' : 'SENT', statusmsg }] : `${smsFails ? 'Error' : 'Ok'}: ${statusmsg}` };
+  })()) }, { get: () => 'test-only' });
   const whatsapp = new WhatsappService(Order);
   const service = new OrderOtpService(Otp, Order, sms, whatsapp);
   let number = 50000, phones = 0;
