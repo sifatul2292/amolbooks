@@ -476,7 +476,7 @@ export const OrderSchema = new mongoose.Schema(
     },
     // The customer's answer on the WhatsApp order message: confirmed (status set to
     // Confirmed). Older orders may have status change (now customerRequest). Unset until
-    // they tap a button.
+    // they tap a button. via: whatsapp, or otp (the SMS code after checkout, OrderOtpService).
     customerConfirmation: {
       status: { type: String },
       at: { type: Date },
@@ -553,6 +553,8 @@ export const OrderSchema = new mongoose.Schema(
     // settles it: SMS when not delivered in time, else orderSmsSkippedAt).
     orderSmsDueAt: { type: Date, required: false },
     orderSmsSkippedAt: { type: Date, required: false },
+    // WhatsApp order message waiting for the SMS code after checkout (WhatsappService.holdOrderMessage).
+    whatsappDueAt: { type: Date, required: false },
     // Staff whose action booked the courier parcel.
     courierSentBy: {
       _id: { type: Schema.Types.ObjectId, ref: 'Admin' },
@@ -644,6 +646,7 @@ OrderSchema.index({ 'whatsappMessages.messageId': 1 }, { sparse: true });
 // Held order SMS (only orders waiting for their WhatsApp delivery) and the hand-over
 // answer's latest order for a customer's number.
 OrderSchema.index({ orderSmsDueAt: 1 }, { sparse: true });
+OrderSchema.index({ whatsappDueAt: 1 }, { sparse: true });
 // Review request: the review page finds the order by its link; the 30-day "asked already" check per number.
 OrderSchema.index(
   { 'reviewRequest.token': 1 },

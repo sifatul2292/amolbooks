@@ -6,11 +6,13 @@ import Link from '@/components/common/Link';
 import Header from '@/components/layout/Header';
 import Footer from '@/components/layout/Footer';
 import OrderBill, { isPaid, paysCash, type FullOrder } from '@/components/account/OrderBill';
+import OrderOtp from '@/components/shop/OrderOtp';
 import { IcBag, IcCheck, IcPhone } from '@/components/shop/icons';
 import api from '@/lib/api';
 import { DELIVERY_DAYS } from '@/lib/delivery';
 import { sendPurchase } from '@/lib/gtm';
 import { ONLINE_PAYMENT, forgetPending, isOrderId, paymentPage } from '@/lib/onlinePayment';
+import { askOtp, passOtp } from '@/lib/orderOtp';
 import { taka } from '@/lib/product';
 import { getShopInfo, whatsappUpdatesOn } from '@/lib/shopData';
 import { useCartStore } from '@/store/useCartStore';
@@ -34,6 +36,8 @@ function OrderSuccessContent() {
   const [loading, setLoading] = useState(true);
   const [phone, setPhone] = useState('');
   const [whatsapp, setWhatsapp] = useState(false);
+  // Seconds until another code can be asked for; null when the thank-you page can be shown.
+  const [otpWait, setOtpWait] = useState<number | null>(null);
   useEffect(() => { whatsappUpdatesOn().then(setWhatsapp); }, []);
 
   useEffect(() => { getShopInfo().then((v) => setPhone(v?.phones?.find((p) => p.value)?.value || '')).catch(() => {}); }, []);
@@ -43,7 +47,10 @@ function OrderSuccessContent() {
     let current = true;
     // Not after the order details below: on slow internet people leave before those arrive.
     sendPurchase(false);
-    api.get(`/order/${id}`).then((res) => {
+    // Asked together with the order, so that nobody waits twice. A slow SMS service does not hold the
+    // page: the step opens and the code comes when it comes.
+    const otp = Promise.race([askOtp(id), new Promise<number>((done) => { setTimeout(() => done(60), 5000); })]);
+    api.get(`/order/${id}`).then(async (res) => {
       const found: FullOrder | null = res.data?.data ?? null;
       if (!current || !found) return;
       if (found.paymentType === ONLINE_PAYMENT) {
@@ -52,8 +59,11 @@ function OrderSuccessContent() {
         // A collection page has its own small form; the cart was not part of that order.
         if (!collection) emptyPaidCart(id);
       }
-      setOrder(found);
       sendPurchase(true);
+      const wait = paysCash(found) && found.customerConfirmation?.status !== 'confirmed' ? await otp : null;
+      if (!current) return;
+      setOtpWait(wait);
+      setOrder(found);
     }).catch(() => {}).finally(() => { if (current) setLoading(false); });
     return () => { current = false; };
   }, [id, router, collection]);
@@ -72,12 +82,24 @@ function OrderSuccessContent() {
     );
   }
 
+  if (otpWait !== null) {
+    return (
+      <OrderOtp id={id} phone={order.phoneNo} firstWait={otpWait} onDone={(confirmed) => {
+        if (confirmed) setOrder({ ...order, customerConfirmation: { status: 'confirmed', via: 'otp' } });
+        else passOtp(id);
+        setOtpWait(null);
+        window.scrollTo(0, 0);
+      }} />
+    );
+  }
+
   const cash = paysCash(order);
+  const confirmed = order.customerConfirmation?.status === 'confirmed';
   return (
     <main className="bk-wrap">
       <section className="bk-thanks">
         <span><IcCheck size={34} /></span>
-        <h1>ধন্যবাদ, অর্ডারটি পেয়েছি</h1>
+        <h1>{confirmed ? 'ধন্যবাদ, অর্ডার কনফার্ম হয়েছে' : 'ধন্যবাদ, অর্ডারটি পেয়েছি'}</h1>
         <p>অর্ডার নম্বর <b>{order.orderId}</b></p>
         {isPaid(order) && <p className="bk-paid"><IcCheck size={18} />{taka(order.paidAmount || order.grandTotal || 0)} পরিশোধিত{order.paymentFinancialEntity && ` (${order.paymentFinancialEntity})`}</p>}
       </section>
@@ -86,7 +108,7 @@ function OrderSuccessContent() {
         <section className="bk-next">
           <h2>এরপর যা হবে</h2>
           <ol>
-            <li><b>আমরা যোগাযোগ করব</b><span>{order.phoneNo} নম্বরে।{whatsapp && ' অর্ডারের আপডেট এই নম্বরের WhatsApp-এ যাবে।'}</span></li>
+            <li><b>{confirmed ? 'অর্ডার কনফার্ম হয়েছে' : 'আমরা যোগাযোগ করব'}</b><span>{confirmed ? 'ফোনে আলাদা করে কনফার্ম করতে হবে না।' : `${order.phoneNo} নম্বরে।`}{whatsapp && ' অর্ডারের আপডেট এই নম্বরের WhatsApp-এ যাবে।'}</span></li>
             <li><b>বই পাঠানো হবে</b><span>ঢাকায় {DELIVERY_DAYS.inside}, ঢাকার বাইরে {DELIVERY_DAYS.outside}।</span></li>
             <li><b>{cash ? 'হাতে পেয়ে টাকা দেবেন' : 'বই হাতে পাবেন'}</b><span>{cash ? `ডেলিভারির সময় ${taka(order.grandTotal || 0)} দেবেন।` : 'টাকা দেওয়া হয়ে গেছে, কুরিয়ারকে আর কিছু দিতে হবে না।'}</span></li>
           </ol>

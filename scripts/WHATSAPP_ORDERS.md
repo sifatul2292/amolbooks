@@ -95,6 +95,36 @@ Two **Quick reply** buttons (type "Custom"), in this order: **অর্ডার
 `more:<order id>`. The "same delivery charge" line is an offer, so Meta may file the template as
 Marketing (dearer per message); check the category Meta shows before switching to it.
 
+**`order_confirmed`** (order already confirmed with the SMS code after checkout; written 2026-12-31, not submitted yet)
+
+```
+আসসালামু আলাইকুম {{1}},
+আমল বুকস থেকে আপনার অর্ডার #{{2}} কনফার্ম হয়েছে।
+বই: {{3}}
+মোট: ৳{{4}} (ডেলিভারি চার্জসহ)
+একই ডেলিভারি চার্জে আরও বই যোগ করতে চাইলে নিচের বাটনে চাপুন।
+৩ দিনের মধ্যে ডেলিভারি করা হবে ইনশাআল্লাহ।
+— amolbooks.com
+```
+
+Utility, Bengali, same sample values as `order_received`, and one **Quick reply** button (type "Custom"):
+**একই ডেলিভারি চার্জে আরও বই নিবো** (payload `more:<order id>`). After Meta approves it, set
+`WHATSAPP_TEMPLATE_ORDER_CONFIRMED=order_confirmed` and restart the API. The order message (and the
+backup SMS with it) waits for the code step: right code = this message at once; code skipped or
+its SMS not sent = `order_confirm_v2` at once; page closed = `order_confirm_v2` after 3 minutes
+(`WHATSAPP_OTP_WAIT_SECONDS`). A code typed later than that still confirms the order, but no second
+message goes out. Empty = after a right code no WhatsApp message at all, only the order SMS ("অর্ডারটি
+কনফার্ম হয়েছে"): somebody who typed the code is never asked to confirm again.
+
+Which order message a customer gets (owner, 2026-12-31):
+
+| | Number has WhatsApp | No WhatsApp |
+|---|---|---|
+| Code right | `order_confirmed`: confirmed, "more books" button | order SMS |
+| Code not entered | `order_confirm_v2`: "confirm" and "more books" buttons | order SMS |
+
+"No WhatsApp" = Meta says it cannot deliver, or it is not delivered within 2 minutes.
+
 **`order_confirm`** (first version with buttons; approved 2026-11-10)
 
 Same body as `order_received`, but the line about questions is replaced by
@@ -308,6 +338,8 @@ WHATSAPP_WEBHOOK_VERIFY_TOKEN=<any long random text you choose>
 WHATSAPP_TEMPLATE_ORDER_PLACED=order_confirm_v2
 # true: second button follows the template (order_confirm = পরিবর্তন চাই, order_confirm_v2 = একই ডেলিভারি চার্জে আরও বই নিবো)
 WHATSAPP_CONFIRM_BUTTONS=true
+# order confirmed with the SMS code: order_confirmed once Meta approved it (empty = they get the order SMS)
+WHATSAPP_TEMPLATE_ORDER_CONFIRMED=
 # courier message off (owner, 2026-11-10); set to order_shipped to turn it on
 WHATSAPP_TEMPLATE_ORDER_SHIPPED=
 # optional

@@ -234,6 +234,9 @@ let server;
   const before = calls.length;
   await orderService.processOrderBackgroundTasks({ ...C }, { phoneNo: C.phoneNo });
   await sleep(300);
+  // It waits for the SMS code after checkout (scripts/check-order-otp.cjs), here ended without a code.
+  assert.equal(calls.length, before, 'Nothing goes out while the code is asked for');
+  await whatsapp.releaseOrderMessage(String(C._id));
   assert.equal(calls.length, before + 1, 'Order placed sends one WhatsApp message');
   assert.equal(calls.at(-1).body.template.name, 'order_received');
   // The order SMS waits for the WhatsApp message...
@@ -253,7 +256,7 @@ let server;
   // Not delivered when the wait is over: the SMS goes out (once).
   const C2 = await seed();
   await orderService.processOrderBackgroundTasks({ ...C2 }, { phoneNo: C2.phoneNo });
-  await sleep(300);
+  await whatsapp.releaseOrderMessage(String(C2._id));
   assert.equal(orderSms(), 0);
   await Order.updateOne({ _id: C2._id }, { $set: { orderSmsDueAt: new Date(Date.now() - 1000) } });
   assert.deepEqual(await Promise.all([whatsapp.settleOrderSms(), whatsapp.settleOrderSms(String(C2._id))]).then((r) => r[0] + r[1]), 1, 'Decided once');
@@ -265,14 +268,14 @@ let server;
   reply = 'undeliverable';
   const C3 = await seed();
   await orderService.processOrderBackgroundTasks({ ...C3 }, { phoneNo: C3.phoneNo });
-  await sleep(300);
+  await whatsapp.releaseOrderMessage(String(C3._id));
   reply = 'ok';
   assert.equal(orderSms(), 2, 'WhatsApp failed: SMS right away');
   assert.equal((await get(C3)).orderSmsSent, true);
   // Failed later (webhook, e.g. no WhatsApp on the number): SMS at the next check.
   const C4 = await seed();
   await orderService.processOrderBackgroundTasks({ ...C4 }, { phoneNo: C4.phoneNo });
-  await sleep(300);
+  await whatsapp.releaseOrderMessage(String(C4._id));
   hook = signed(statusBody((await get(C4)).whatsappMessages[0].messageId, 'failed', [{ code: 131026, title: 'Message undeliverable' }]));
   await controller.receive(hook.req, hook.signature, hook.payload);
   assert.equal(orderSms(), 2);

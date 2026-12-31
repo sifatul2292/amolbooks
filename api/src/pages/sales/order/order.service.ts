@@ -933,7 +933,8 @@ export class OrderService {
 
       // 6) WhatsApp order message (off unless WHATSAPP_* is set); customers' own orders only
       if (saveData['paymentType'] === 'cash_on_delivery' && !this.staffAddedOrder(saveData)) {
-        this.notifyWhatsapp('order_placed', saveData);
+        // It waits for the SMS code after checkout: see WhatsappService.holdOrderMessage.
+        if (!(await this.holdWhatsappForOtp(saveData))) this.notifyWhatsapp('order_placed', saveData);
       }
     } catch (error) {
       this.logger.error(
@@ -3521,6 +3522,17 @@ export class OrderService {
     }
   }
 
+  /** True when the WhatsApp order message waits for the customer's SMS code (WhatsappService.holdOrderMessage). */
+  private async holdWhatsappForOtp(order: any): Promise<boolean> {
+    if (!this.whatsappService) return false;
+    try {
+      return await this.whatsappService.holdOrderMessage(order);
+    } catch (error) {
+      this.logger.warn(`WhatsApp hold failed for order ${order?.orderId}: ${error?.message || error}`);
+      return false;
+    }
+  }
+
   /** The WhatsApp order message was not delivered in time: send the order SMS that was held back. */
   private async sendHeldOrderSms(orderId: string): Promise<void> {
     const order: any = await this.orderModel.findById(orderId).select('orderId phoneNo').lean();
@@ -3560,7 +3572,7 @@ export class OrderService {
   /** Attribution fields are server-owned; never accept them from a request body. */
   private stripStaffStamps<T>(data: T): T {
     if (data && typeof data === 'object') {
-      for (const key of ['adminNoteBy', 'adminNotes', 'courierSentBy', 'convertedBy', 'staffCredit', 'whatsappAdds']) {
+      for (const key of ['adminNoteBy', 'adminNotes', 'courierSentBy', 'convertedBy', 'staffCredit', 'whatsappAdds', 'customerConfirmation']) {
         delete (data as any)[key];
       }
     }
@@ -5433,8 +5445,9 @@ export class OrderService {
         await this.restockProducts(id, data['orderedItems'], restockReason);
       }
 
-      // No SMS when the customer already confirmed on WhatsApp (they got the answer there).
-      if (orderStatus === 2 && !options.skipConfirmSms && data?.customerConfirmation?.status !== 'confirmed') {
+      // No SMS when the customer already confirmed on WhatsApp (they got the answer there). One who
+      // confirmed with the SMS code (via 'otp') still gets it: nobody calls them.
+      if (orderStatus === 2 && !options.skipConfirmSms && (data?.customerConfirmation?.status !== 'confirmed' || data.customerConfirmation.via === 'otp')) {
         const message = `আপনার অর্ডার আইডি ${data?.orderId} নিশ্চিত করা হয়েছে। ডেলিভারি সময়: ঢাকার ভিতরে ১–২ কার্যদিবস, ঢাকার বাইরে ৩–৬ কার্যদিবস। আমল বুকসের সঙ্গে থাকার জন্য ধন্যবাদ।`;
         //const message = `Your order No: ${data?.orderId} has been Shipped. Total Amount ${data?.grandTotal} Tk. Thanks from amolbooks.com`;
         // const message = `Hi ${data.name} \nwe just confirmed your order from amolbooks.com. Your order is estimated to arrive in 1-2 business days.`;

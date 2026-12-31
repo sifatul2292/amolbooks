@@ -96,11 +96,15 @@ export type WhatsappAutoReply = 'inbox' | 'handover' | 'off';
 const STATUS_RANK: Record<string, number> = { sending: 0, sent: 1, delivered: 2, read: 3, failed: 4 };
 const SEND_TIMEOUT_MS = 10000;
 const MAX_PARAM_LENGTH = 200;
+/** Cancelled, refunded, returned or in the trash (OrderStatus). */
+const GONE_STATUSES = [6, 7, 9, 10];
 /** One hand-over answer per customer in this time, however many messages they send. */
 const HANDOVER_EVERY_MS = 12 * 60 * 60 * 1000;
 const SEEN_LIMIT = 2000;
 /** How long an order SMS waits for the WhatsApp message to be delivered (WHATSAPP_SMS_WAIT_SECONDS). */
 const DEFAULT_SMS_WAIT_SECONDS = 120;
+/** How long the order message waits for the SMS code after checkout (WHATSAPP_OTP_WAIT_SECONDS). */
+const DEFAULT_OTP_WAIT_SECONDS = 180;
 const SMS_CHECK_EVERY_MS = 15 * 1000;
 const SMS_BATCH = 100;
 const MAX_MEDIA_BYTES = 16 * 1024 * 1024;
@@ -164,8 +168,10 @@ export class WhatsappService implements OnModuleInit, OnModuleDestroy {
 
   /** Held SMS are checked all the time (also after WhatsApp is switched off), so none is lost. */
   onModuleInit() {
-    this.smsTimer = setInterval(() => void this.settleOrderSms().catch((error) =>
-      this.logger.warn(`WhatsApp SMS check failed: ${error?.message || error}`)), SMS_CHECK_EVERY_MS);
+    this.smsTimer = setInterval(() => {
+      void this.sendHeldOrderMessages().catch((error) => this.logger.warn(`WhatsApp held message check failed: ${error?.message || error}`));
+      void this.settleOrderSms().catch((error) => this.logger.warn(`WhatsApp SMS check failed: ${error?.message || error}`));
+    }, SMS_CHECK_EVERY_MS);
     if (typeof this.smsTimer.unref === 'function') this.smsTimer.unref();
   }
 
@@ -194,6 +200,10 @@ export class WhatsappService implements OnModuleInit, OnModuleDestroy {
         // When staff approve a review from the review page; empty = no message.
         review_approved: String(env.WHATSAPP_TEMPLATE_REVIEW_APPROVED || '').trim(),
       } as Record<WhatsappOrderKind, string>,
+      // Order message for an order already confirmed with the SMS code (template order_confirmed): same
+      // four values, one button ("more books"). Empty = those customers get the order SMS instead.
+      confirmedTemplate: String(env.WHATSAPP_TEMPLATE_ORDER_CONFIRMED || '').trim(),
+      otpWaitMs: Math.max(30, Number(env.WHATSAPP_OTP_WAIT_SECONDS) || DEFAULT_OTP_WAIT_SECONDS) * 1000,
       appSecret: String(env.WHATSAPP_APP_SECRET || '').trim(),
       verifyToken: String(env.WHATSAPP_WEBHOOK_VERIFY_TOKEN || '').trim(),
       // The order template has two quick-reply buttons: "অর্ডার কনফার্ম" and a second one.
@@ -418,9 +428,62 @@ export class WhatsappService implements OnModuleInit, OnModuleDestroy {
     if (!WhatsappService.toWhatsappNumber(order.phoneNo)) return false;
     const held = await this.orderModel.updateOne(
       { _id: order._id, orderSmsSent: { $ne: true }, orderSmsDueAt: { $exists: false } },
-      { $set: { orderSmsDueAt: new Date(Date.now() + this.config().smsWaitMs) } },
+      { $set: { orderSmsDueAt: new Date(Date.now() + this.config().smsWaitMs + (this.waitsForOtp() ? this.config().otpWaitMs : 0)) } },
     );
     return held.modifiedCount > 0;
+  }
+
+  private waitsForOtp(): boolean {
+    return this.isActive('order_placed');
+  }
+
+  /**
+   * Hold the order message while the customer is asked for the SMS code (owner, 2026-12-31): a
+   * confirmed order must not be asked to confirm again. true when held (the caller sends nothing).
+   * It goes out when the code is right or skipped (releaseOrderMessage), or when the wait is over.
+   */
+  async holdOrderMessage(order: any): Promise<boolean> {
+    if (!order?._id || !this.waitsForOtp()) return false;
+    // Already released or sent (a quick customer, slow order tasks): nothing is left to hold.
+    await this.orderModel.updateOne(
+      { _id: order._id, whatsappDueAt: { $exists: false }, 'whatsappMessages.kind': { $ne: 'order_placed' } },
+      { $set: { whatsappDueAt: new Date(Date.now() + this.config().otpWaitMs) } },
+    );
+    return true;
+  }
+
+  /** The code step is over (OrderOtpService): the order message goes out now. */
+  async releaseOrderMessage(orderId: string): Promise<void> {
+    if (!this.waitsForOtp()) return;
+    await this.orderModel.updateOne(
+      { _id: orderId, 'whatsappMessages.kind': { $ne: 'order_placed' } },
+      { $set: { whatsappDueAt: new Date() } },
+    );
+    await this.sendHeldOrderMessages(orderId);
+  }
+
+  /** Send held order messages whose wait is over: one order, or all of them (the 15-second check). */
+  async sendHeldOrderMessages(orderId?: string): Promise<number> {
+    const due: Record<string, any> = { whatsappDueAt: { $lte: new Date() }, ...(orderId ? { _id: orderId } : {}) };
+    const orders: any[] = await this.orderModel.find(due).select('_id').sort({ whatsappDueAt: 1 }).limit(SMS_BATCH).lean();
+    let sent = 0;
+    for (const { _id } of orders) {
+      // Claimed and read in one step, so the message has the order as it is now and goes out once.
+      const order: any = await this.orderModel.findOneAndUpdate({ ...due, _id }, { $unset: { whatsappDueAt: 1 } }, { new: true }).lean();
+      if (!order) continue;
+      if (order.customerCancelledAt || GONE_STATUSES.includes(Number(order.orderStatus))) {
+        // Cancelled or put in the trash while it waited: no message and no "order confirmed" SMS.
+        await this.orderModel.updateOne({ _id }, { $unset: { orderSmsDueAt: 1 } });
+        continue;
+      }
+      // The backup SMS counts from this message, not from the end of the longest possible wait.
+      await this.orderModel.updateOne(
+        { _id, orderSmsDueAt: { $exists: true } },
+        { $set: { orderSmsDueAt: new Date(Date.now() + this.config().smsWaitMs) } },
+      );
+      if ((await this.notifyOrder('order_placed', order)) === 'sent') sent += 1;
+    }
+    return sent;
   }
 
   /**
@@ -598,7 +661,15 @@ export class WhatsappService implements OnModuleInit, OnModuleDestroy {
     const config = this.config();
     const to = WhatsappService.toWhatsappNumber(order.phoneNo);
     if (!to) return 'skipped';
-    const template = config.templates[kind];
+    // Confirmed with the SMS code: "your order is confirmed", and only the "more books" button.
+    const confirmed = kind === 'order_placed' && order.customerConfirmation?.status === 'confirmed';
+    if (confirmed && !config.confirmedTemplate) {
+      // Never ask them to confirm again (owner, 2026-12-31). The held order SMS says it is confirmed.
+      await this.orderModel.updateOne({ _id: order._id, orderSmsDueAt: { $exists: true } }, { $set: { orderSmsDueAt: new Date() } });
+      await this.settleOrderSms(String(order._id));
+      return 'skipped';
+    }
+    const template = confirmed ? config.confirmedTemplate : config.templates[kind];
     const now = new Date();
     const claim = await this.orderModel.updateOne(
       { _id: order._id, 'whatsappMessages.kind': { $ne: kind } },
@@ -609,7 +680,9 @@ export class WhatsappService implements OnModuleInit, OnModuleDestroy {
     const params = WhatsappService.templateParams(kind, order, courierData);
     const chat: WhatsappChatEntry = { wa: to, direction: 'out', kind: 'order', type: 'template', text: WhatsappService.templateSummary(kind, params), orderId: String(order.orderId || '') };
     try {
-      const buttons = kind === 'order_placed' && config.confirmButtons
+      const buttons = confirmed
+        ? [`more:${order._id}`]
+        : kind === 'order_placed' && config.confirmButtons
         ? [`confirm:${order._id}`, `${config.secondButton}:${order._id}`]
         : kind === 'review_request' || kind === 'review_approved'
           ? WhatsappService.reviewButtons(kind, order)

@@ -3757,7 +3757,8 @@
     var stamp = function(at){ return at ? new Date(at).toLocaleString('en-GB', { timeZone: 'Asia/Dhaka', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : ''; };
     var html = '';
     var when = stamp(c.at);
-    if (c.status === 'confirmed') html += '<span class="cc-badge is-confirmed" title="Customer tapped অর্ডার কনফার্ম on WhatsApp'+(when?' · '+esc(when):'')+'">✓ Customer confirmed</span>';
+    if (c.status === 'confirmed' && c.via === 'otp') html += '<span class="cc-badge is-confirmed" title="Customer typed the code sent to this number'+(when?' · '+esc(when):'')+' — no call needed">✓ OTP confirmed</span>';
+    else if (c.status === 'confirmed') html += '<span class="cc-badge is-confirmed" title="Customer tapped অর্ডার কনফার্ম on WhatsApp'+(when?' · '+esc(when):'')+'">✓ Customer confirmed</span>';
     // Older orders kept "change" in customerConfirmation; newer taps are in customerRequest.
     // Handled in the WhatsApp Inbox ("Mark done"): no longer flagged.
     var ask = r.kind ? (r.doneAt ? '' : r.kind) : (c.status === 'change' ? 'change' : '');

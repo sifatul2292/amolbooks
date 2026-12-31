@@ -9,6 +9,7 @@ export interface FullOrder extends ShopperOrder {
   email?: string;
   giftWrapCharge?: number;
   paidAmount?: number;
+  customerConfirmation?: { status?: string; via?: string };
   paymentFinancialEntity?: string;
   deliveryLocation?: { zone?: string; clientCharge?: number; areaName?: string; districtName?: string };
 }
