@@ -12,6 +12,7 @@ import { giftState } from '@/lib/gift';
 import { forgetPurchase, itemOf, preparePurchase, trackCheckout, trackChoice, trackPayment, trackShipping } from '@/lib/gtm';
 import { dropDraft, readDraft, saveDraft } from './draft';
 import type { Landing } from '@/lib/landings';
+import { nextBox, showBox, useFilledBoxes } from '@/lib/orderForm';
 import { ONLINE_PAYMENT, onlinePaymentOn, openPayment, paymentPage, pendingOrder, rememberPending, retryPayment } from '@/lib/onlinePayment';
 import { bnNum, sellingPrice, taka } from '@/lib/product';
 import { pushCart } from '@/lib/serverCart';
@@ -71,6 +72,7 @@ export default function LandingOrder({ landing, lines, pack = false, onGift, chi
   const started = useRef(false);
   const shippingTracked = useRef(false);
   const paymentTracked = useRef(false);
+  const ledToForm = useRef(false);
   const doneFields = useRef(new Set<Name>());
   const formRef = useRef<HTMLFormElement>(null);
   const [near, setNear] = useState(false);
@@ -113,6 +115,7 @@ export default function LandingOrder({ landing, lines, pack = false, onGift, chi
     setForm((d) => ({ ...d, [field]: value }));
     if (errors[field]) setErrors((e) => ({ ...e, [field]: '' }));
   };
+  const catchUp = useFilledBoxes('lo', form, set);
 
   const bookCount = lines.reduce((n, l) => n + l.quantity, 0);
   const settleUnfinished = useUnfinishedOrder(!sending && started.current ? {
@@ -193,6 +196,11 @@ export default function LandingOrder({ landing, lines, pack = false, onGift, chi
   const submit = async (e: FormEvent) => {
     e.preventDefault();
     if (sending || !quote) return;
+    // Text the page did not know of can change the delivery charge, so the sums are made again first.
+    const button = (e.currentTarget as HTMLFormElement).querySelector<HTMLButtonElement>('button[type=submit]');
+    if (catchUp()) { setTimeout(() => button?.click()); return; }
+    // The first press on an untouched form leads to it; nothing has gone wrong yet.
+    if (!ledToForm.current && Object.values(form).every((text) => !text.trim())) { ledToForm.current = true; showBox('lo-name'); return; }
     const next = {
       name: form.name.trim() ? '' : 'আপনার নাম লিখুন',
       phone: isMobile(form.phone) ? '' : 'নম্বরটি ০১ দিয়ে শুরু ১১ সংখ্যার হতে হবে',
@@ -201,7 +209,7 @@ export default function LandingOrder({ landing, lines, pack = false, onGift, chi
     };
     setErrors(next);
     const bad = (Object.keys(next) as Name[]).find((f) => next[f]);
-    if (bad) { note('e', (Object.keys(next) as Name[]).filter((f) => next[f]).join(',')); document.getElementById(`lo-${bad}`)?.focus(); return; }
+    if (bad) { note('e', (Object.keys(next) as Name[]).filter((f) => next[f]).join(',')); showBox(`lo-${bad}`); return; }
     setSending(true);
     note('o');
     setProblem('');
@@ -254,13 +262,13 @@ export default function LandingOrder({ landing, lines, pack = false, onGift, chi
   useEffect(() => { onGift?.(hasGift); }, [hasGift, onGift]);
 
   return (
-    <form ref={formRef} className="bk-co-grid bk-co-grid--pay" onSubmit={submit} noValidate>
+    <form ref={formRef} className="bk-co-grid bk-co-grid--pay" onSubmit={submit} onKeyDown={nextBox} noValidate>
       <div className="bk-co-main">
         <section className="bk-co-form">
           <h2>এখানেই অর্ডার করুন</h2>
           <div className="bk-two">
-            <Field id="lo-name" label="আপনার নাম" error={errors.name}><input {...input('name')} maxLength={100} autoComplete="name" onChange={(e) => set('name', e.target.value)} /></Field>
-            <Field id="lo-phone" label="মোবাইল নম্বর" error={errors.phone}><input {...input('phone')} type="tel" inputMode="tel" autoComplete="tel" placeholder="01XXXXXXXXX" onChange={(e) => set('phone', cleanPhone(e.target.value))} /></Field>
+            <Field id="lo-name" label="আপনার নাম" error={errors.name}><input {...input('name')} maxLength={100} autoComplete="name" enterKeyHint="next" onChange={(e) => set('name', e.target.value)} /></Field>
+            <Field id="lo-phone" label="মোবাইল নম্বর" error={errors.phone}><input {...input('phone')} type="tel" inputMode="tel" autoComplete="tel" enterKeyHint="next" placeholder="01XXXXXXXXX" onChange={(e) => set('phone', cleanPhone(e.target.value))} /></Field>
           </div>
           <Field id="lo-address" label="পুরো ঠিকানা" error={errors.address}><textarea {...input('address')} rows={3} maxLength={500} autoComplete="street-address" placeholder="বাসা, রোড, এলাকা, থানা, জেলা" onChange={(e) => set('address', e.target.value)} /></Field>
           <fieldset className="bk-area">

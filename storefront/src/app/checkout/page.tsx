@@ -17,6 +17,7 @@ import core from '@/lib/delivery-zone-core';
 import { DELIVERY_DAYS, cleanPhone, deliveryFee as feeFor, gramsOf, isMobile, metaCityOf, placeOf, type DeliveryArea } from '@/lib/delivery';
 import { hasFreeDelivery } from '@/lib/freeDelivery';
 import { forgetPurchase, itemOf, preparePurchase, trackCheckout, trackPayment, trackRemove, trackShipping } from '@/lib/gtm';
+import { nextBox, showBox, useFilledBoxes } from '@/lib/orderForm';
 import { ONLINE_PAYMENT, forgetPending, onlinePaymentOn, openPayment, paymentPage, pendingOrder, rememberPending, retryPayment } from '@/lib/onlinePayment';
 import { bnNum, coverImage, firstOf, listPrice, sellingPrice, taka } from '@/lib/product';
 import { useUnfinishedOrder } from '@/lib/useUnfinishedOrder';
@@ -59,6 +60,7 @@ function Checkout() {
   const beginCheckoutTracked = useRef(false);
   const shippingTracked = useRef(false);
   const paymentTracked = useRef(false);
+  const ledToForm = useRef(false);
 
   const gift = wantsGift && onlineOn;
   useFreshCart(mounted);
@@ -151,6 +153,12 @@ function Checkout() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [addressReady, formData, deliveryLocation]);
 
+  const setField = (field: FieldName, value: string) => {
+    setFormData((d) => ({ ...d, [field]: value }));
+    if (errors[field]) setErrors((e) => ({ ...e, [field]: '' }));
+  };
+  const catchUp = useFilledBoxes('co', formData, setField);
+
   if (!mounted || placed) return <div className="bk"><Header /><main className="bk-wrap bk-empty" aria-busy="true"><span className="bk-ghost bk-ghost--page" /></main><Footer /></div>;
 
   if (items.length === 0) {
@@ -174,12 +182,14 @@ function Checkout() {
     onYes: () => { removeItem(product._id); trackRemove(product, quantity); },
   });
 
-  const setField = (field: FieldName, value: string) => {
-    setFormData((d) => ({ ...d, [field]: value }));
-    if (errors[field]) setErrors((e) => ({ ...e, [field]: '' }));
-  };
-
   const validateForm = () => {
+    // On phones the order button is on screen before the form is. The first press on an untouched form
+    // leads to it; nothing has gone wrong yet.
+    if (!ledToForm.current && FIELD_ORDER.every((f) => !formData[f].trim())) {
+      ledToForm.current = true;
+      showBox(gift ? 'co-senderName' : 'co-name');
+      return false;
+    }
     const badPhone = (phone: string) => (!phone ? 'মোবাইল নম্বর লিখুন' : isMobile(phone) ? '' : 'নম্বরটি ০১ দিয়ে শুরু ১১ সংখ্যার হতে হবে');
     const next: Record<FieldName, string> = {
       senderName: gift && !formData.senderName.trim() ? 'আপনার নাম লিখুন' : '',
@@ -194,7 +204,7 @@ function Checkout() {
     setErrors(next);
     // Take the shopper straight to the first box that needs fixing.
     const firstBad = FIELD_ORDER.find((f) => next[f]);
-    if (firstBad) { note('e', FIELD_ORDER.filter((f) => next[f]).join(',')); document.getElementById(`co-${firstBad}`)?.focus(); }
+    if (firstBad) { note('e', FIELD_ORDER.filter((f) => next[f]).join(',')); showBox(`co-${firstBad}`); }
     return !firstBad;
   };
 
@@ -206,7 +216,11 @@ function Checkout() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (loading || !validateForm()) return;
+    if (loading) return;
+    // Text the page did not know of can change the delivery charge, so the order is drawn again first.
+    const button = (e.currentTarget as HTMLFormElement).querySelector<HTMLButtonElement>('button[type=submit]');
+    if (catchUp()) { setTimeout(() => button?.click()); return; }
+    if (!validateForm()) return;
     setLoading(true);
     note('o');
     reportShipping();
@@ -278,7 +292,7 @@ function Checkout() {
           <Link href="/cart"><IcBack size={18} />কার্টে ফিরুন</Link>
         </div>
 
-        <form onSubmit={handleSubmit} className="bk-co-grid bk-co-grid--pay" noValidate>
+        <form onSubmit={handleSubmit} onKeyDown={nextBox} className="bk-co-grid bk-co-grid--pay" noValidate>
           <div className="bk-co-main">
             {gift && (
               <section className="bk-co-form" aria-labelledby="co-step-gift">

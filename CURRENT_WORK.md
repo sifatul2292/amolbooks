@@ -1,3 +1,14 @@
+## Order form refused filled boxes (2026-12-31, branch claude/checkout-form off the Sunday branch)
+
+- Owner showed three Customer Journeys from Facebook ads with "Mistake in form" up to five times and asked to find and fix it. Storefront only; pushed to the Sunday branch on 2026-12-31, not deployed when written.
+- **Boxes filled by the browser were emptied:** when a browser fills a box without React noticing, React wrote its own empty text over it at the next redraw, and Order was refused with "name / phone / address missing". `useFilledBoxes` in `storefront/src/lib/orderForm.ts` reads the real boxes on every input event, every 0.4 seconds, before each redraw and before an order is checked. The same fault wiped a name typed on a landing page before its scripts were ready.
+- **"Next" on the keyboard sent the form:** `nextBox` now goes to the next box.
+- **Boxes hidden while typing:** with the keyboard open in a browser that shrinks the page, the order bar and the header covered the address box. Under 500px height both now scroll with the page.
+- **First press on an untouched form** (the order button sits where the book page's order button was, above the form) now leads to the name box without red text and without a "Mistake in form" note. A second press shows what is missing. So "Mistake in form" counts will also drop for this reason.
+- Checks: checkout and landing page, old and fixed build side by side, in Chrome at phone size and the landing page in macOS WebKit; orders answered locally. Type check and production compile pass.
+- Not checked: a real phone, Facebook's own browser (no published proof was found of how it fills forms), a signed-in shopper, a gift order. Which fault each of the three visitors met is not recorded.
+- `claude/meta-match` changes the same two pages (checkout, LandingOrder): expect a small merge.
+
 ## Google ranking fixes (2026-12-30, branch claude/seo-ranking off a0c633de, pushed to the Sunday branch, not deployed when written)
 
 - The owner asked why book pages rank low and why one result shows another book's cover. Found: a sample PDF on apisub ranked on page 1 where the book's own page did not; the test shop uisub is in Google; other books' covers in "take together" had an empty alt; each book's first HTML linked to only 2 other books.
