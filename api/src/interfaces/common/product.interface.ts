@@ -11,6 +11,7 @@ export interface Product {
   country?: string;
   url?: string;
   isbn?: string;
+  barcodes?: string[];
   pdfFile?: string;
   edition?: string;
   nameEn?: string;

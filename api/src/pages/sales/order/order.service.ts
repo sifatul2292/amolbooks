@@ -4026,6 +4026,8 @@ export class OrderService {
     }
 
     if (searchQuery) {
+      // The whole parcel ID or tracking code, as scanned from the courier label.
+      const parcelCode = String(searchQuery).trim();
       mFilter = {
         $and: [
           mFilter,
@@ -4034,6 +4036,13 @@ export class OrderService {
               { orderId: { $regex: searchQuery, $options: 'i' } },
               { phoneNo: { $regex: searchQuery, $options: 'i' } },
               { name: { $regex: searchQuery, $options: 'i' } },
+              { 'courierData.consignmentId': parcelCode },
+              {
+                'courierData.trackingId': {
+                  $regex: '^' + parcelCode.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '$',
+                  $options: 'i',
+                },
+              },
             ],
           },
         ],

@@ -1,3 +1,15 @@
+## Barcode scanner on Orders and Stock (2026-12-31, branch claude/barcode-scan on the newest Sunday code, pushed to the Sunday branch, not deployed when written)
+
+- Owner has a wired scanner (Asianwell AW-U4) and asked for: parcel label opens the order, book barcode finds the book. A USB scanner types like a fast keyboard, so nothing is installed. No manual for this model was found.
+- **Orders:** a scan of our courier label (barcode = parcel ID, QR = tracking code) opens the order, whatever tab or filter is on. The order search now also finds a whole parcel ID or tracking code typed by hand.
+- **Stock:** a scan shows the book, by ISBN (dashes or a list of ISBNs are fine) or by a saved barcode. An unknown barcode asks once which book it is. It is kept in the new product field `barcodes`, and fills the ISBN when that is empty and the code is a real ISBN-13, so it then shows on the shop. "Wrong book?" undoes both. With the Restock window open, each scan of that book adds one copy.
+- **Safety:** keys less than 60 ms apart count as a scan. A scan into a stock box is taken out again (that box saves by itself), its Enter presses no button, and notes and customer fields keep what is scanned into them. A Bangla keyboard setting is understood for digits.
+- API: `PUT /api/product/stock/:id/barcode`, `DELETE /api/product/stock/:id/barcode/:barcode` (admin login). Only the API needs a release; the page is part of it.
+- On 2026-12-31, 103 of 516 published books had a valid ISBN-13; the rest need one scan each.
+- The sample preview (`scripts/preview-profit-dashboard.cjs`) now runs the real Stock page too.
+- Checks: `scripts/check-barcode-scan.cjs` (new; Chrome, keys at scanner speed), type check, API build in a separate copy, `check-admin-live`, `check-stock-buy-first`, `check-guest-orders`, `check-whatsapp-add-books` pass. Not tried: the real scanner on this page, Windows. The owner scanned a Steadfast label on 2026-12-31: it gives the parcel ID, which this search matches.
+- Seen, not changed: saving a restock with an empty unit cost sets the book's cost to 0, unless its publisher has an automatic cost rate.
+
 ## TikTok match quality (2026-12-29, branch claude/meta-match, same release as Meta match quality)
 
 - Owner showed TikTok's coverage (Email 26%, Phone 93%, IP and user agent 100%, Click ID 23%, External ID 0%) and asked for all fixes, without a deploy. Moved onto the Sunday branch's code on 2026-12-31 (with the order form fix); not deployed or imported when written.

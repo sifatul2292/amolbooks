@@ -41,6 +41,7 @@ import { Throttle } from '@nestjs/throttler';
 import {
   CreateStockPurchaseDto,
   GetStockMovementsDto,
+  SaveBarcodeDto,
   UpdateStockDto,
 } from '../../dto/stock.dto';
 
@@ -180,6 +181,25 @@ export class ProductController {
       _id: user?._id,
       name: user?.username,
     });
+  }
+
+  @Put('/stock/:id/barcode')
+  @UseGuards(AdminJwtAuthGuard)
+  @UsePipes(ValidationPipe)
+  async saveBarcode(
+    @Param('id', MongoIdValidationPipe) id: string,
+    @Body() body: SaveBarcodeDto,
+  ): Promise<ResponsePayload> {
+    return await this.productService.saveBarcode(id, body.barcode);
+  }
+
+  @Delete('/stock/:id/barcode/:barcode')
+  @UseGuards(AdminJwtAuthGuard)
+  async removeBarcode(
+    @Param('id', MongoIdValidationPipe) id: string,
+    @Param('barcode') barcode: string,
+  ): Promise<ResponsePayload> {
+    return await this.productService.removeBarcode(id, barcode);
   }
 
   @Post('/stock/purchase')

@@ -12,6 +12,7 @@ import { InjectModel } from '@nestjs/mongoose';
 import { renderProductSeo } from './product-seo.utils';
 import { AMOL_BOOKS_SORT_FIELDS } from '../../storefront-list-sort';
 import { prepareCandidates, rankSearch, relatedSearch } from './product-search.util';
+import { barcodeDigits, barcodeFilter, isIsbn13 } from './barcode.util';
 import { BOUGHT_WITH_DAYS, BoughtWithTable, buildBoughtWith, holdsSameBook } from './bought-with.util';
 import { Model, Types } from 'mongoose';
 import { ConfigService } from '@nestjs/config';
@@ -372,6 +373,7 @@ export class ProductService {
       product.sku = `${product.sku}-${this.utilsService.getRandomInt(0, 100)}`;
       product.quantity = 0;
       delete product._id;
+      delete product.barcodes; // a barcode opens one book
       delete product.createdAt;
       delete product.updatedAt;
 
@@ -1916,11 +1918,13 @@ ${items.join('\n')}
       const filter: any = {};
       if (q) {
         const rx = this.utilsService.createRegexFromString(q);
+        const barcode = barcodeDigits(q);
         filter.$or = [
           { name: rx },
           { nameEn: rx },
           { sku: rx },
           { 'publisher.name': rx },
+          ...(barcode ? barcodeFilter(barcode) : []),
         ];
       }
       if (publisherId) {
@@ -1942,7 +1946,7 @@ ${items.join('\n')}
       // sort=sold30: most sold in 30 days. sort=total: all-time sales. sort=name: A-Z.
       const sortKey = ['buy', 'sold30', 'total', 'name'].includes(String(query?.sort)) ? String(query.sort) : 'buy';
       const select =
-        'name nameEn sku images salePrice afterDiscountPrice discountAmount discountType costPrice stock lowStockThreshold totalSold publisher';
+        'name nameEn sku isbn barcodes images salePrice afterDiscountPrice discountAmount discountType costPrice stock lowStockThreshold totalSold publisher';
       const priced = (product: any) => ({
         ...product,
         effectivePrice:
@@ -2238,6 +2242,38 @@ ${items.join('\n')}
     } catch (err) {
       throw new InternalServerErrorException(err.message);
     }
+  }
+
+  /**
+   * Remember a scanned barcode for a book (Stock page). It also becomes the book's ISBN
+   * when it is one and the book has none.
+   */
+  async saveBarcode(id: string, value: string): Promise<ResponsePayload> {
+    const barcode = barcodeDigits(value);
+    if (!barcode) throw new BadRequestException('A barcode has 8 to 14 digits');
+    const product: any = await this.productModel.findById(id).select('name isbn').lean();
+    if (!product) throw new NotFoundException('Product not found');
+    const other: any = await this.productModel
+      .findOne({ _id: { $ne: id }, $or: barcodeFilter(barcode) })
+      .select('name')
+      .lean();
+    if (other) throw new BadRequestException(`This barcode already belongs to "${other.name}"`);
+
+    const update: any = { $addToSet: { barcodes: barcode } };
+    if (!String(product.isbn || '').trim() && isIsbn13(barcode)) update.$set = { isbn: barcode };
+    await this.productModel.updateOne({ _id: id }, update);
+    return { success: true, message: 'Barcode saved' } as ResponsePayload;
+  }
+
+  /** Undo saveBarcode after a wrong choice, with the ISBN it filled in. */
+  async removeBarcode(id: string, value: string): Promise<ResponsePayload> {
+    const barcode = barcodeDigits(value);
+    const product: any = barcode && await this.productModel.findOne({ _id: id, barcodes: barcode }).select('isbn').lean();
+    if (!product) throw new NotFoundException('This book does not have that barcode');
+    const update: any = { $pull: { barcodes: barcode } };
+    if (barcodeDigits(product.isbn) === barcode) update.$unset = { isbn: 1 };
+    await this.productModel.updateOne({ _id: id }, update);
+    return { success: true, message: 'Barcode removed' } as ResponsePayload;
   }
 
   /**

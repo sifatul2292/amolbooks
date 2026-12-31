@@ -24,6 +24,11 @@ export class UpdateStockDto {
   note?: string;
 }
 
+export class SaveBarcodeDto {
+  @IsString()
+  barcode: string;
+}
+
 export class CreateStockPurchaseDto {
   @IsMongoId()
   productId: string;

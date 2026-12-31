@@ -1212,6 +1212,18 @@
     .stock-wait .stock-wait-buy { margin-left: auto; background: #ea580c; color: #fff; border-radius: 999px; padding: 3px 10px; font-weight: 900; }
     .stock-wait .stock-wait-buy.covered { background: #059669; }
     .stock-wait-ids { width: 100%; color: #b45309; font-size: 11px; font-weight: 600; }
+    .barcode-link { grid-column: 1/-1; max-width: 620px; width: 100%; margin: 0 auto; padding: 26px 4px; color: #1e293b; }
+    .barcode-link h3 { margin: 0 0 4px; font-size: 16px; font-weight: 800; }
+    .barcode-link > p { margin: 0 0 14px; color: var(--g500); font-size: 13px; }
+    .barcode-link > input { width: 100%; box-sizing: border-box; border: 1.5px solid var(--g200); border-radius: 10px; padding: 11px 13px; font: 500 14px inherit; font-family: inherit; }
+    .barcode-link > input:focus { outline: none; border-color: var(--p); }
+    .barcode-choice { display: flex; align-items: center; gap: 12px; padding: 10px 2px; border-bottom: 1px solid var(--g200); }
+    .barcode-choice img { width: 36px; height: 50px; object-fit: cover; border-radius: 4px; flex: none; }
+    .barcode-choice > div { flex: 1; min-width: 0; font-size: 13.5px; font-weight: 700; }
+    .barcode-choice small { display: block; margin-top: 2px; color: var(--g500); font-size: 12px; font-weight: 500; }
+    .barcode-choice .stock-action { flex: none; }
+    .barcode-found { grid-column: 1/-1; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; color: var(--g500); font-size: 12.5px; font-weight: 600; }
+    .barcode-found button { border: 0; background: none; padding: 6px 0; color: var(--red); font: inherit; text-decoration: underline; cursor: pointer; }
     .buy-list-tools { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
     .buy-list-tools button, .buy-group-head button {
       border: 1.5px solid var(--g200); background: #fff; color: var(--g700); border-radius: 9px; padding: 7px 11px;
@@ -1519,7 +1531,7 @@
       <div class="topbar-spacer"></div>
       <div class="search-wrap">
         <i class="fas fa-search"></i>
-        <input type="text" id="searchInput" placeholder="Search order / phone / name…">
+        <input type="text" id="searchInput" placeholder="Search order / phone / name / parcel ID…">
       </div>
       <button class="ai-topbar-btn" onclick="openAiAssist()">
         <i class="fas fa-magic"></i><span class="btn-label"> AI Assist</span>
@@ -1672,7 +1684,7 @@
         <div class="stock-tools">
           <div class="stock-search">
             <i class="fas fa-search"></i>
-            <input type="text" id="stockSearch" placeholder="Search product / SKU / publisher…">
+            <input type="text" id="stockSearch" placeholder="Search or scan: product / ISBN / SKU / publisher…">
           </div>
           <div class="stock-publisher-filter">
             <i class="fas fa-building"></i>
@@ -2272,7 +2284,7 @@
     var title = document.getElementById('pageTitle');
     if (title) title.textContent = isIncompleteView ? 'Incomplete Orders' : 'Order List';
     var search = document.getElementById('searchInput');
-    if (search) search.placeholder = isIncompleteView ? 'Search abandoned order / phone / name...' : 'Search order / phone / name...';
+    if (search) search.placeholder = isIncompleteView ? 'Search abandoned order / phone / name...' : 'Search order / phone / name / parcel ID...';
     if (search && state.search && !search.value) search.value = state.search;
     var totalLabel = document.getElementById('totalOrdersLabel');
     if (totalLabel) totalLabel.textContent = isIncompleteView ? 'Incomplete Orders' : 'Processing Orders';
@@ -2809,7 +2821,8 @@
     state.page = 0; loadOrders();
   };
 
-  window.resetAllFilters = function () {
+  window.resetAllFilters = function () { clearAllFilters(); loadOrders(); };
+  function clearAllFilters() {
     state.paymentStatus = ''; state.paymentType = ''; state.orderStatus = '';
     state.createdFrom = ''; state.createdTo = '';
     state.deliveryFrom = ''; state.deliveryTo = '';
@@ -2827,8 +2840,7 @@
     document.querySelectorAll('.status-tab').forEach(function(t){ t.classList.remove('active'); });
     var allTab = document.getElementById('tab-all'); if(allTab) allTab.classList.add('active');
     updateInReviewTools();
-    loadOrders();
-  };
+  }
 
   /* ── Selection ── */
   function getSelectedIds() {
@@ -4997,8 +5009,10 @@
     return '<span class="stock-pill ok"><i class="fas fa-check"></i> '+stock+' in stock</span>';
   }
 
+  var stockRequest = 0;
   window.loadStockList = function () {
     if (!getToken()) { showLogin('Please log in to manage stock.'); return; }
+    var request = ++stockRequest;
     var body = document.getElementById('stockBody');
     body.innerHTML = '<div class="stock-grid-message"><div class="spinner"></div><div>Loading products…</div></div>';
     var url = API + '/api/product/stock-list?page=' + stockState.page + '&limit=' + stockState.limit
@@ -5009,15 +5023,17 @@
     fetch(url, { headers: authHeaders() })
       .then(function(r){ if (r.status===401){ clearToken(); showLogin('Session expired. Please log in again.'); throw new Error('auth'); } return r.json(); })
       .then(function(resp){
+        if (request !== stockRequest) return;
         var rows = (resp && resp.data) || [];
         stockState.totalCount = (resp && resp.count) || 0;
         renderStockRows(rows);
+        if (resp && resp.success) renderBarcodeResult(rows);
         updateStockPager();
         loadStockSummary();
         loadBuyListCount();
       })
       .catch(function(err){
-        if (err.message==='auth') return;
+        if (err.message==='auth' || request !== stockRequest) return;
         body.innerHTML = '<div class="stock-grid-message"><i class="fas fa-circle-exclamation"></i><div>Failed to load. '+esc(err.message)+'</div></div>';
       });
   };
@@ -5443,14 +5459,14 @@
       });
   };
 
+  var stockSearchTimer;
   (function(){
     var si = document.getElementById('stockSearch');
     if (si) {
-      var st;
       si.addEventListener('input', function(){
         var v = this.value;
-        clearTimeout(st);
-        st = setTimeout(function(){ stockState.q = v; stockState.page = 1; loadStockList(); }, 400);
+        clearTimeout(stockSearchTimer);
+        stockSearchTimer = setTimeout(function(){ stockState.q = v; stockState.page = 1; loadStockList(); }, 400);
       });
     }
     var publisher = document.getElementById('stockPublisher');
@@ -5463,6 +5479,204 @@
       });
     }
   })();
+
+  /* ── Book barcodes on the Stock page ── */
+  function barcodeOf(text) {
+    var digits = String(text || '').replace(/[-\s]/g, '');
+    return /^\d{8,14}$/.test(digits) ? digits : '';
+  }
+  // After a search for a barcode: ask which book it is, or offer to undo a wrong choice.
+  function renderBarcodeResult(rows) {
+    var code = barcodeOf(stockState.q);
+    if (!code) return;
+    var body = document.getElementById('stockBody');
+    if (rows.length === 1 && (rows[0].barcodes || []).indexOf(code) >= 0) {
+      body.insertAdjacentHTML('afterbegin', '<div class="barcode-found"><span><i class="fas fa-barcode"></i> Barcode ' + code + ' opens this book</span>'
+        + '<button type="button" onclick="removeBarcode(\'' + rows[0]._id + '\',\'' + code + '\')">Wrong book? Remove the barcode</button></div>');
+    }
+    if (rows.length || stockState.publisherId || stockState.lowOnly) return;
+    body.innerHTML = '<div class="barcode-link"><h3>No book has the barcode ' + code + '</h3>'
+      + '<p>Choose the book once. The next scan opens it.</p>'
+      + '<input type="text" id="barcodeBook" placeholder="Type the book name…" aria-label="Find the book for this barcode" autocomplete="off">'
+      + '<div id="barcodeBooks" aria-live="polite"></div></div>';
+    var input = document.getElementById('barcodeBook'), timer;
+    input.addEventListener('input', function () { clearTimeout(timer); timer = setTimeout(function () { findBarcodeBooks(input, code); }, 300); });
+    input.focus();
+  }
+  function findBarcodeBooks(input, code) {
+    var q = input.value.trim(), list = document.getElementById('barcodeBooks');
+    if (!list || !document.body.contains(input)) return;
+    if (q.length < 2) { list.innerHTML = ''; return; }
+    stockLookup(q, 8).then(function (rows) {
+      if (input.value.trim() !== q || !document.body.contains(list)) return;
+      list.innerHTML = rows.map(function (p) {
+        var facts = [p.publisher && p.publisher.name, p.isbn ? 'ISBN ' + p.isbn : ''].filter(Boolean).join(' · ');
+        return '<div class="barcode-choice">' + (p.images && p.images[0] ? '<img src="' + esc(p.images[0]) + '" alt="">' : '')
+          + '<div>' + esc(p.name || '—') + (facts ? '<small>' + esc(facts) + '</small>' : '') + '</div>'
+          + '<button type="button" class="stock-action primary" onclick="saveBarcode(\'' + p._id + '\',\'' + code + '\',this)">This book</button></div>';
+      }).join('') || '<p style="color:var(--g500);font-size:13px">No book found with this name.</p>';
+    }).catch(function (err) { if (err.message !== 'auth') list.innerHTML = '<p style="color:var(--red);font-size:13px">Search failed. Type again to retry.</p>'; });
+  }
+  function stockRequestJson(path, options) {
+    return fetch(API + '/api/product/' + path, Object.assign({ headers: authHeaders() }, options)).then(function (r) {
+      if (r.status === 401) { clearToken(); showLogin('Session expired. Please log in again.'); throw new Error('auth'); }
+      return r.json();
+    }).then(function (resp) {
+      if (!resp || !resp.success) throw new Error([].concat((resp && resp.message) || 'The server did not answer').join(', '));
+      return resp;
+    });
+  }
+  function stockLookup(q, limit) {
+    return stockRequestJson('stock-list?page=1&limit=' + limit + '&includeSalesMetrics=false&sort=total&q=' + encodeURIComponent(q)).then(function (resp) { return resp.data || []; });
+  }
+  window.saveBarcode = function (id, code, btn) {
+    btn.disabled = true;
+    stockRequestJson('stock/' + id + '/barcode', { method: 'PUT', body: JSON.stringify({ barcode: code }) })
+      .then(function () { showToast('Barcode saved', 'success'); if (barcodeOf(stockState.q) === code) loadStockList(); })
+      .catch(function (err) { btn.disabled = false; if (err.message !== 'auth') showToast(err.message, 'error'); });
+  };
+  window.removeBarcode = function (id, code) {
+    if (!confirm('Remove barcode ' + code + ' from this book?')) return;
+    stockRequestJson('stock/' + id + '/barcode/' + code, { method: 'DELETE' })
+      .then(function () { showToast('Barcode removed', 'success'); if (barcodeOf(stockState.q) === code) loadStockList(); })
+      .catch(function (err) { if (err.message !== 'auth') showToast(err.message, 'error'); });
+  };
+
+  /* ── Barcode scanner (owner, 2026-12-31) ──
+     A USB scanner types like a very fast keyboard, usually with Enter at the end.
+     Orders: a parcel label opens its order. Stock: a book barcode shows the book, and with its
+     Restock window open every scan of that book adds one copy. */
+  var SCAN_GAP = 60, SCAN_PAUSE = 150; // ms between two keys of a scan; silence after one without Enter
+  var scan = null;
+  function scanKey(e) {
+    var digit = /^(?:Digit|Numpad)(\d)$/.exec(e.code || '');
+    if (digit && !e.shiftKey && (e.key.length === 1 || e.key === 'Process')) return digit[1]; // also with a Bangla keyboard on
+    if (e.key.length !== 1) return '';
+    var bangla = '০১২৩৪৫৬৭৮৯'.indexOf(e.key);
+    return bangla >= 0 ? String(bangla) : e.key;
+  }
+  function typesText(el) {
+    return !!el && (el.isContentEditable || el.matches('textarea, input:not([type=checkbox]):not([type=radio]):not([type=button])'));
+  }
+  // Notes, customer details and the sign-in form keep what is scanned into them.
+  function scanIsOurs(el) {
+    if (isInsightsView || isIncompleteView || !getToken()) return false;
+    return !typesText(el) || el.matches('#searchInput, #stockSearch, #barcodeBook, .stock-input');
+  }
+  function dialogOpen() {
+    return (deleteBox && !deleteBox.hidden) || (scheduleBox && !scheduleBox.hidden) ||
+      !document.getElementById('login-overlay').classList.contains('hidden') ||
+      !!document.querySelector('#aiAssistModal.open, #buyListModal.open, #historyModal.open');
+  }
+  document.addEventListener('keydown', function (e) {
+    if (!e.key || e.key === 'Shift' || e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
+    var joined = scan && e.timeStamp - scan.at <= SCAN_GAP;
+    var key = scanKey(e);
+    if (key) {
+      if (!joined) {
+        var el = document.activeElement, card = el && el.closest('.stock-card');
+        if (scan) clearTimeout(scan.timer);
+        scan = { text: '', el: el, value: typesText(el) ? el.value : null, unsaved: !!(card && card.querySelector('.stock-save-state.dirty')) };
+      }
+      scan.text += key;
+      scan.at = e.timeStamp;
+      clearTimeout(scan.timer);
+      scan.timer = setTimeout(finishScan, SCAN_PAUSE, scan, 8);
+      return;
+    }
+    if (e.key === 'Enter' && joined && scan.text.length >= 5 && scanIsOurs(scan.el)) {
+      e.preventDefault(); // Enter must not press the button that has the focus
+      e.stopImmediatePropagation();
+      finishScan(scan, 5);
+    } else if (scan) { clearTimeout(scan.timer); scan = null; }
+  }, true);
+
+  function finishScan(done, least) {
+    clearTimeout(done.timer);
+    if (scan === done) scan = null;
+    if (done.text.length < least || !scanIsOurs(done.el)) return;
+    var el = done.el, card = el && el.closest('.stock-card');
+    // Take the code out of the box again; a stock box would save it as the number of copies.
+    if (typesText(el)) el.value = done.value;
+    if (card) {
+      clearTimeout(stockSaveTimers[card.getAttribute('data-id')]);
+      updateStockCardStatus(card);
+      if (done.unsaved) queueStockSave(card); else setStockSaveState(card, 'saved', 'Up to date');
+    }
+    clearTimeout(searchTimer);
+    clearTimeout(stockSearchTimer);
+    if (dialogOpen()) { showToast('Close this window, then scan again', 'info'); return; }
+    var code = done.text.trim();
+    if (isStockView) scanBook(code); else scanParcel(code);
+  }
+
+  var scanAsked = 0;
+  function scanParcel(code) {
+    var asked = ++scanAsked, box = document.getElementById('searchInput');
+    box.value = state.search;
+    var missing = function () { showToast('No order has the parcel code ' + code, 'error'); };
+    if (!/^[\w-]{5,40}$/.test(code)) { missing(); return; }
+    fetch(API + '/api/order/get-all?q=' + encodeURIComponent(code), {
+      method: 'POST', headers: authHeaders(),
+      body: JSON.stringify({ pagination: { pageSize: 25, currentPage: 0 }, sort: { createdAt: -1 }, select: buildRequestBody().select }),
+    }).then(function (r) {
+      if (r.status === 401 || r.status === 403) { clearToken(); showLogin('Session expired. Please log in again.'); throw new Error('auth'); }
+      return r.json();
+    }).then(function (resp) {
+      if (asked !== scanAsked) return;
+      if (resp.success === false || !Array.isArray(resp.data)) throw new Error(resp.message || 'The order could not be read.');
+      var same = function (value) { return String(value || '').toLowerCase() === code.toLowerCase(); };
+      var found = resp.data.filter(function (o) {
+        var parcel = o.courierData || {};
+        return same(parcel.consignmentId) || same(parcel.trackingId) || same(o.orderId);
+      });
+      if (!found.length) { missing(); return; }
+      found.forEach(function (o) { allOrdersById[String(o._id)] = o; });
+      // The list shows the order too, unless someone is working in it.
+      if (!getSelectedIds().length && !document.querySelector('.admin-note-input')) {
+        clearAllFilters();
+        state.search = box.value = code;
+        loadOrders();
+      }
+      if (found.length === 1) openProducts(String(found[0]._id));
+    }).catch(function (err) { if (err.message !== 'auth' && asked === scanAsked) showToast('Scan failed: ' + err.message, 'error'); });
+  }
+
+  function scanBook(code) {
+    var box = document.getElementById('stockSearch'), digits = barcodeOf(code);
+    box.value = stockState.q;
+    if (!digits) { showToast('Not a book barcode: ' + code, 'error'); return; }
+    if (document.getElementById('restockModal').classList.contains('open')) { scanCopy(digits); return; }
+    // Save what was just typed before the cards go away.
+    document.querySelectorAll('.stock-card').forEach(function (card) {
+      if (!card.querySelector('.stock-save-state.dirty')) return;
+      clearTimeout(stockSaveTimers[card.getAttribute('data-id')]);
+      saveStockCard(card, Number(card.getAttribute('data-save-version') || 0));
+    });
+    if (stockState.publisherId) {
+      stockState.publisherId = document.getElementById('stockPublisher').value = '';
+      loadUrgentStock();
+    }
+    stockState.lowOnly = false;
+    document.getElementById('stockLowToggle').classList.remove('active');
+    stockState.page = 1;
+    stockState.q = box.value = digits;
+    loadStockList();
+  }
+  function scanCopy(code) {
+    var target = restockTargetId;
+    stockLookup(code, 50).then(function (rows) {
+      var open = document.getElementById('restockModal').classList.contains('open') && !document.getElementById('restockSubmitBtn').disabled;
+      if (!open || target !== restockTargetId) { showToast('That scan was not counted', 'error'); return; }
+      if (!rows.some(function (p) { return String(p._id) === String(target); })) {
+        showToast(rows.length ? 'Another book: ' + rows[0].name + '. Not counted.' : 'Unknown barcode ' + code + '. Not counted.', 'error');
+        return;
+      }
+      var qty = document.getElementById('restockQty');
+      qty.value = Math.max(0, Math.floor(Number(qty.value)) || 0) + 1;
+      showToast(qty.value + (qty.value === '1' ? ' copy' : ' copies') + ' counted', 'success');
+    }).catch(function (err) { if (err.message !== 'auth') showToast('That scan was not counted: ' + err.message, 'error'); });
+  }
 
   // Keep the courier queue current without interrupting checkbox selections.
   setInterval(function(){

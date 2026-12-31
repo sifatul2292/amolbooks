@@ -46,6 +46,8 @@ const { StaffActivityModule } = src('pages/staff-activity/staff-activity.module'
 const { StaffActivityService } = src('pages/staff-activity/staff-activity.service');
 const { OrderController } = src('pages/sales/order/order.controller');
 const { OrderService } = src('pages/sales/order/order.service');
+const { ProductController } = src('pages/product/product.controller');
+const { ProductService } = src('pages/product/product.service');
 const { WhatsappInboxController } = src('shared/whatsapp/whatsapp-inbox.controller');
 const { WhatsappInboxService } = src('shared/whatsapp/whatsapp-inbox.service');
 const { WhatsappService } = src('shared/whatsapp/whatsapp.service');
@@ -478,6 +480,15 @@ process.on('exit', () => { if (mongo.exitCode === null) mongo.kill('SIGTERM'); }
       return service;
     },
   };
+  // The Stock page: the real list, restock, history and barcodes, without the shop around it.
+  const productService = {
+    provide: ProductService,
+    inject: ['Product', 'Publisher', 'Order', 'StockMovement', 'StockPurchase'].map((name) => getModelToken(name)),
+    useFactory: (productModel, publisherModel, orderModel, stockMovementModel, stockPurchaseModel) => Object.assign(Object.create(ProductService.prototype), {
+      productModel, publisherModel, orderModel, stockMovementModel, stockPurchaseModel,
+      utilsService: new UtilsService(productModel), logger: { log() {}, warn() {}, error: console.error },
+    }),
+  };
   class PanelModule {}
   Module({
     imports: [
@@ -485,12 +496,14 @@ process.on('exit', () => { if (mongo.exitCode === null) mongo.kill('SIGTERM'); }
       MongooseModule.forFeature([
         { name: 'Order', schema: OrderSchema }, { name: 'IncompleteOrder', schema: IncompleteOrderSchema },
         { name: 'Admin', schema: src('schema/admin.schema').AdminSchema }, { name: 'Product', schema: src('schema/product.schema').ProductSchema },
+        { name: 'Publisher', schema: src('schema/publisher.schema').PublisherSchema }, { name: 'StockMovement', schema: src('schema/stock-movement.schema').StockMovementSchema },
+        { name: 'StockPurchase', schema: src('schema/stock-purchase.schema').StockPurchaseSchema },
         { name: 'WhatsappChat', schema: WhatsappChatSchema }, { name: 'WhatsappChatMessage', schema: WhatsappChatMessageSchema },
       ]),
     ],
-    controllers: [OrderController, WhatsappInboxController],
+    controllers: [OrderController, WhatsappInboxController, ProductController],
     exports: [WhatsappInboxService],
-    providers: [orderService, WhatsappInboxService, WhatsappService],
+    providers: [orderService, productService, WhatsappInboxService, WhatsappService],
   })(PanelModule);
   Global()(PanelModule);
   class PreviewModule {}
@@ -535,7 +548,7 @@ process.on('exit', () => { if (mongo.exitCode === null) mongo.kill('SIGTERM'); }
   app.use('/api/storefront-assets', express.static(root + '/gtm-snippets/assets'));
   // The pages that need more of the shop than the preview has say so in plain words.
   app.use((req, res, next) => {
-    if (/^\/api\/(customer-manager|search-insights|order-offer|order-review|publisher|courier-schedule|order-assist|review|product)\b/.test(req.path)) return res.status(503).json({ success: false, message: 'This part is not in the sample preview.' });
+    if (/^\/api\/(customer-manager|search-insights|order-offer|order-review|publisher|courier-schedule|order-assist|review|product(?!\/stock))\b/.test(req.path)) return res.status(503).json({ success: false, message: 'This part is not in the sample preview.' });
     next();
   });
   customerPhone(app, connection.db, app.get(WhatsappService));

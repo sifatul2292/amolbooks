@@ -75,6 +75,12 @@ export const ProductSchema = new mongoose.Schema(
       type: String,
       required: false,
     },
+    // Barcodes staff matched to this book with the scanner on the Stock page.
+    barcodes: {
+      type: [String],
+      required: false,
+      default: undefined,
+    },
     pdfFile: {
       type: String,
       required: false,
