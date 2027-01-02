@@ -215,13 +215,15 @@ export class TeamTasksReportService {
   /** Campaigns paired with books on Profit & Growth. Today's spend is often not synced yet, so yesterday will do. */
   private async adResults(from: string, to: string) {
     try {
+      // A gap on a platform without a paired campaign does not touch these books.
+      const whole = (one: any) => one.complete || (one.results.length > 0 && one.results.every((row: any) => row.complete));
       let report: any = (await this.campaigns.report(from, to)).data;
       const yesterday = shiftDay(to, -1);
-      if (!report.complete && to === dhakaToday() && yesterday >= from) {
+      if (!whole(report) && to === dhakaToday() && yesterday >= from) {
         const earlier: any = (await this.campaigns.report(from, yesterday)).data;
-        if (earlier.complete) report = earlier;
+        if (whole(earlier)) report = earlier;
       }
-      return { rows: report.results as any[], to: report.endDate, complete: report.complete };
+      return { rows: report.results as any[], to: report.endDate, complete: whole(report) };
     } catch (error) {
       this.logger.warn(`Ad results left out of the monthly report: ${error?.message}`);
       return { rows: [] as any[], to, complete: false };

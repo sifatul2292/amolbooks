@@ -44,6 +44,13 @@
   #ab-campaign-products .ab-product-line { display: block; white-space: normal; margin-bottom: .4rem; }
   #ab-campaign-products th, #ab-campaign-products td { vertical-align: top; }
   #ab-campaign-products td:first-child { min-width: 12rem; max-width: 22rem; overflow-wrap: anywhere; white-space: normal; }
+  #ab-campaign-products .ab-channels { display: flex; flex-wrap: wrap; gap: 0 .75rem; color: var(--color-muted, #555); font-size: .8rem; font-weight: 400; line-height: 1.6; }
+  #ab-campaign-products .ab-channels span { white-space: nowrap; }
+  #ab-campaign-products .ab-channels .ad-logo { width: 15px; height: 15px; margin-right: 5px; vertical-align: -3px; }
+  #ab-campaign-products .ab-platforms { display: flex; gap: var(--space-2xs); margin-bottom: var(--space-xs); }
+  #ab-campaign-products .ab-platforms .button { flex: 1; min-width: 0; padding-inline: .4rem; }
+  #ab-campaign-products .ab-platforms .ad-logo { margin: 0; }
+  #ab-campaign-products .ab-platforms .button[aria-pressed="true"] { border-color: var(--color-accent); background: var(--color-accent-soft); color: var(--color-accent-strong); }
   #ab-campaign-products .ab-note { margin: .75rem 0; color: var(--color-muted, #555); font-size: .8rem; line-height: 1.6; }
   #ab-campaign-products .ab-state { min-height: 1.5rem; overflow-wrap: anywhere; }
   #ab-campaign-products .ab-state[data-error="true"] { color: #a42323; }
@@ -77,6 +84,11 @@
   var API_BASE = /^(localhost|127\.0\.0\.1)$/.test(location.hostname)
     ? location.origin + '/api' : 'https://apisub.amolbooks.com/api';
   var panel, dialog, currentCampaign, previousOverflow, campaignList = [], range, requestVersion = 0, catalogue = [], selections = {}, drafts = {};
+  var CHANNELS = { meta: 'Meta', google: 'Google', tiktok: 'TikTok' };
+  function logo(channel) { return window.adLogo ? window.adLogo(channel) : ''; } // the page has the pictures
+  function channelOf(campaign) { return campaign.channel || 'meta'; }
+  function ofPlatform(channel) { return campaignList.filter(function (campaign) { return channelOf(campaign) === channel; }); }
+  function channelName(campaign) { return CHANNELS[campaign.channel] || 'Meta'; }
   function esc(value) { return String(value == null ? '' : value).replace(/[&<>"']/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]; }); }
   function number(value) { return value == null ? '—' : Number(value).toLocaleString('en-BD', { maximumFractionDigits: 2 }); }
   function money(value) { return value == null ? '—' : '৳' + number(value); }
@@ -102,8 +114,10 @@
     var campaign = campaignList.find(function (item) { return item.campaignId === id; });
     if (!campaign) return;
     currentCampaign = id;
+    dialog.querySelector('[data-campaign-select]').innerHTML = ofPlatform(channelOf(campaign)).map(function (item) { return '<option value="' + esc(item.campaignId) + '">' + esc(item.campaignName) + ' · ' + money(item.spend) + '</option>'; }).join('');
     dialog.querySelector('[data-campaign-select]').value = id;
-    dialog.querySelector('[data-popup-spend]').textContent = 'Campaign spend: ' + money(campaign.spend);
+    dialog.querySelectorAll('[data-platform]').forEach(function (button) { button.setAttribute('aria-pressed', String(button.dataset.platform === channelOf(campaign))); });
+    dialog.querySelector('[data-popup-spend]').textContent = channelName(campaign) + ' campaign spend: ' + money(campaign.spend);
     dialog.querySelector('[data-pair]').dataset.pair = id;
     dialog.querySelector('[data-editor-body]').innerHTML = '<div class="ab-picker" data-campaign="' + esc(id) + '"><label class="ab-search-label" for="ab-search-' + esc(id) + '">Search products</label><input type="search" class="control" id="ab-search-' + esc(id) + '" data-product-search placeholder="Book title or package name" aria-label="Search products for ' + esc(campaign.campaignName) + '" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="ab-results-' + esc(id) + '"><p class="ab-search-status" data-search-status role="status" aria-live="polite"></p><div class="ab-search-results" id="ab-results-' + esc(id) + '" role="listbox" aria-label="Matching products" data-search-results hidden></div><div class="ab-selected"></div><div class="ab-note" data-draft></div></div>';
     updatePicker(dialog.querySelector('[data-campaign]'));
@@ -156,10 +170,10 @@
     panel = document.createElement('section');
     panel.id = 'ab-campaign-products';
     panel.className = 'panel panel-gap';
-    panel.innerHTML = '<header class="panel-head"><div class="panel-title"><h3>Campaigns &amp; product ROAS</h3><p>Meta campaigns only: combined spend and results for your linked products.</p></div><button type="button" class="button" data-refresh>Refresh</button></header>' +
+    panel.innerHTML = '<header class="panel-head"><div class="panel-title"><h3>Campaigns &amp; product ROAS</h3><p>Choose the same book for its Meta, Google and TikTok campaigns to see its whole ad cost and sales.</p></div><button type="button" class="button" data-refresh>Refresh</button></header>' +
       '<div class="panel-body"><p class="ab-state" role="status" aria-live="polite"></p><div class="ab-summary" data-summary></div><div data-campaigns></div><div data-results></div>' +
       '<details class="ab-calculation-notes"><summary>How this is calculated</summary><p class="ab-note" data-summary-note></p><p class="ab-note">Product-based estimates include all order sources. Counts use orders created in the selected Dhaka dates, excluding cancelled, returned, refunded orders and marked gifts. Revenue excludes shipping and allocates order discounts and refunds. Product/package lines are counted directly; books inside packages are not expanded. Saved pairings apply to every date range.</p></details></div>' +
-      '<dialog class="ab-popup" id="ab-campaign-editor" aria-labelledby="ab-editor-title"><header class="ab-popup-head"><h4 id="ab-editor-title">Campaign products</h4><button type="button" class="button ab-popup-close" data-close-editor aria-label="Close campaign editor">×</button></header><div class="ab-popup-body"><label class="ab-search-label" for="ab-editor-campaign">Campaign</label><select class="control ab-popup-campaign" id="ab-editor-campaign" data-campaign-select></select><p class="ab-popup-spend" data-popup-spend></p><div data-editor-body></div><p class="ab-popup-status" data-popup-status role="status" aria-live="polite"></p></div><footer class="ab-popup-foot"><button type="button" class="button" data-close-editor>Close</button><button type="button" class="button primary" data-pair>Save campaign</button></footer></dialog>';
+      '<dialog class="ab-popup" id="ab-campaign-editor" aria-labelledby="ab-editor-title"><header class="ab-popup-head"><h4 id="ab-editor-title">Campaign products</h4><button type="button" class="button ab-popup-close" data-close-editor aria-label="Close campaign editor">×</button></header><div class="ab-popup-body"><div class="ab-platforms" role="group" aria-label="Ads on">' + Object.keys(CHANNELS).map(function (channel) { return '<button type="button" class="button" data-platform="' + channel + '" aria-pressed="false">' + logo(channel) + CHANNELS[channel] + '</button>'; }).join('') + '</div><label class="ab-search-label" for="ab-editor-campaign">Campaign</label><select class="control ab-popup-campaign" id="ab-editor-campaign" data-campaign-select></select><p class="ab-popup-spend" data-popup-spend></p><div data-editor-body></div><p class="ab-popup-status" data-popup-status role="status" aria-live="polite"></p></div><footer class="ab-popup-foot"><button type="button" class="button" data-close-editor>Close</button><button type="button" class="button primary" data-pair>Save campaign</button></footer></dialog>';
     var slot = document.getElementById('campaignProductsSlot');
     if (slot) slot.replaceWith(panel); // Ads section of the profit page
     else products.closest('section').before(panel);
@@ -219,6 +233,13 @@
     panel.addEventListener('click', function (event) {
       if (event.target.closest('[data-open-editor]')) { openEditor(); return; }
       if (event.target.closest('[data-close-editor]')) { dialog.close(); return; }
+      var platform = event.target.closest('[data-platform]');
+      if (platform) {
+        var first = ofPlatform(platform.dataset.platform)[0];
+        if (first) showCampaign(first.campaignId);
+        else popupStatus('No ' + CHANNELS[platform.dataset.platform] + ' campaign had cost in these dates. Check Ad accounts, or choose other dates.', true);
+        return;
+      }
       var toggle = event.target.closest('[data-result-toggle]');
       if (toggle) {
         var expanded = toggle.closest('tr').classList.toggle('ab-result-expanded');
@@ -259,7 +280,7 @@
     selections = {};
     campaigns.forEach(function (campaign) { selections[campaign.campaignId] = (drafts[campaign.campaignId] || campaign.productIds || (campaign.productId ? [campaign.productId] : [])).slice(); });
     state((message || '') + data.startDate + ' → ' + data.endDate + ' · ' +
-      (data.complete ? 'Campaign spend synced for all selected days.' : 'Incomplete campaign spend: ' + data.coveredDays + '/' + data.expectedDays + ' days. Sync Meta for this range; ROAS and cost per order are unavailable.'), !data.complete);
+      (data.complete ? 'Campaign spend synced for all selected days.' : data.gaps.join(' ') + ' See Ad accounts. ROAS and cost per order are left out where that cost belongs.'), !data.complete);
     var summary = data.summary || {};
     panel.querySelector('[data-summary]').innerHTML = [
       ['Total ad spend', money(summary.totalAdSpend)], ['Paired ad spend', money(summary.pairedAdSpend)],
@@ -268,8 +289,7 @@
     panel.querySelector('[data-summary-note]').textContent = 'Average ROAS = total linked product revenue ÷ paired ad spend. Total ad spend includes unpaired campaigns. ' + number(summary.unpairedCampaigns || 0) + ' campaigns unpaired. Shared products and campaign spend are counted once.';
     panel.querySelector('[data-campaigns]').innerHTML = campaigns.length
       ? '<div class="ab-customize"><span>' + number(campaigns.length - (summary.unpairedCampaigns || 0)) + ' of ' + number(campaigns.length) + ' campaigns paired</span><button type="button" class="button" data-open-editor>Customize campaigns</button></div>'
-      : '<div class="empty">No campaign spend in this range. Use Sync Meta to pull campaign spend.</div>';
-    dialog.querySelector('[data-campaign-select]').innerHTML = campaigns.map(function (campaign) { return '<option value="' + esc(campaign.campaignId) + '">' + esc(campaign.campaignName) + ' · ' + money(campaign.spend) + '</option>'; }).join('');
+      : '<div class="empty">No campaign spend in this range. Open Ad accounts to sync Meta, Google or TikTok.</div>';
     if (dialog.open && campaigns.length) showCampaign(campaigns.some(function (campaign) { return campaign.campaignId === currentCampaign; }) ? currentCampaign : campaigns[0].campaignId);
     else if (!campaigns.length && dialog.open) dialog.close();
     panel.querySelector('[data-results]').innerHTML = rows.length
@@ -283,11 +303,18 @@
           if (extra) controls.push(id);
           return '<td data-label="' + ['Campaigns', 'Spend', 'Orders', 'Units', 'Product revenue', 'ROAS', 'Cost / order', 'Delivered orders', 'Delivered ROAS'][index] + '"' + (extra ? ' class="ab-result-extra" id="' + id + '"' : '') + '>' + value + '</td>';
         }).join('');
-        return '<tr><td><div class="ab-group-heading"><div class="ab-group-title">' + products + (!row.revenueAvailable || !row.unitsAvailable ? '<div class="ab-note">Some order prices, totals or quantities are missing.</div>' : '') + '</div><button type="button" class="button ab-result-toggle" data-result-toggle data-result-name="' + esc(row.name) + '" aria-label="View details for ' + esc(row.name) + '" aria-expanded="false" aria-controls="' + controls.join(' ') + '">Details</button></div></td>' + cells + '</tr>';
+        return '<tr><td><div class="ab-group-heading"><div class="ab-group-title">' + products + '<div class="ab-channels">' + row.channels.map(function (channel) { return '<span>' + logo(channel.key) + esc(channel.label) + ' ' + money(channel.spend) + '</span>'; }).join('') + '</div>' + (row.missing.length ? '<div class="ab-note">' + esc(row.missing.join(' and ')) + ' cost is not complete.</div>' : '') + (!row.revenueAvailable || !row.unitsAvailable ? '<div class="ab-note">Some order prices, totals or quantities are missing.</div>' : '') + '</div><button type="button" class="button ab-result-toggle" data-result-toggle data-result-name="' + esc(row.name) + '" aria-label="View details for ' + esc(row.name) + '" aria-expanded="false" aria-controls="' + controls.join(' ') + '">Details</button></div></td>' + cells + '</tr>';
       }).join('') + '</tbody></table></div>'
       : '<div class="empty">Linked product results appear here after you save campaign pairings.</div>';
   }
   // The page's Overview shows the same report beside the books sold.
+  // For the minutes of a release, or after going back: an API from before Google and TikTok were added.
+  function fromOldApi(data) {
+    if (data.gaps) return data;
+    data.gaps = data.complete ? [] : ['Meta campaign spend is saved for ' + data.coveredDays + '/' + data.expectedDays + ' days.'];
+    (data.results || []).forEach(function (row) { row.missing = []; row.complete = data.complete; row.channels = [{ key: 'meta', label: 'Meta', spend: row.spend }]; });
+    return data;
+  }
   function tellPage(result) {
     window.dispatchEvent(new CustomEvent('amol:campaign-report', { detail: Object.assign({ startDate: range.startDate, endDate: range.endDate }, result) }));
   }
@@ -303,7 +330,7 @@
     panel.querySelector('[data-campaigns]').textContent = '';
     panel.querySelector('[data-results]').textContent = '';
     return request('/meta-ads/campaign-products?startDate=' + encodeURIComponent(range.startDate) + '&endDate=' + encodeURIComponent(range.endDate))
-      .then(function (payload) { if (version === requestVersion) { render(payload.data, message); tellPage({ data: payload.data }); } })
+      .then(function (payload) { if (version === requestVersion) { fromOldApi(payload.data); render(payload.data, message); tellPage({ data: payload.data }); } })
       .catch(function (error) { if (version === requestVersion) { state(error.message, true); tellPage({ error: error.message }); } });
   }
   window.addEventListener('amol:profit-range', function (event) {

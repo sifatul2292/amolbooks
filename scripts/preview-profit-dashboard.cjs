@@ -4,7 +4,8 @@
 // PREVIEW_PEOPLE invented visitors (default 14, 0 = nobody) walk through the shop for Live Visitors.
 // Runs the real page and the real API code from api/src against a throwaway
 // MongoDB. It never reads .env, the local database or production, and it makes
-// no Meta, Google, courier or WhatsApp requests. Stop it with Ctrl+C; the sample database is removed.
+// no Meta, Google, TikTok, courier or WhatsApp requests (tiktok-ads-stand-in.cjs plays TikTok).
+// PREVIEW_TIKTOK=off shows TikTok not connected, =broken a token that stopped working. Stop it with Ctrl+C; the sample database is removed.
 //   node scripts/preview-profit-dashboard.cjs            → http://localhost:3000/preview
 //   PORT=3055 node scripts/preview-profit-dashboard.cjs
 const fs = require('node:fs');
@@ -35,6 +36,8 @@ const { DashboardModule } = src('pages/dashboard/dashboard.module');
 const { MetaAdsModule } = src('pages/meta-ads/meta-ads.module');
 const { GoogleAdsModule } = src('pages/google-ads/google-ads.module');
 const { GoogleAdsService } = src('pages/google-ads/google-ads.service');
+const { TiktokAdsModule } = src('pages/tiktok-ads/tiktok-ads.module');
+const { TiktokAdsService } = src('pages/tiktok-ads/tiktok-ads.service');
 const { DecisionDashboardService } = src('pages/dashboard/decision-dashboard.service');
 const { MetaAdsService } = src('pages/meta-ads/meta-ads.service');
 const { AdminLiveModule } = src('pages/admin-live/admin-live.module');
@@ -153,7 +156,7 @@ function pretendShoppers(base, db, many, service) {
   const PHONE = 'Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/140.0 Mobile Safari/537.36';
   const COMPUTER = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 Chrome/140.0 Safari/537.36';
   const ad = (campaign, name) => ({ source: 'facebook', medium: 'cpc', campaign, ad: name });
-  const from = () => pick([[ad('120001', 'Winter video'), 22], [ad('120001', 'Cover photo'), 12], [ad('120002', 'Dua carousel'), 22], [{ source: 'ig', medium: 'cpc', campaign: '120003' }, 10], [{ source: 'tiktok', medium: 'cpc', campaign: 'Dua reel' }, 7], [{ source: 'google.com', medium: 'referral' }, 8], [{ source: 'google', medium: 'referral', campaign: GOOGLE_AD, click: 1 }, 6], [{ source: 'direct' }, 12], [{ source: 'l.facebook.com', medium: 'referral' }, 5], [{ source: 'wa.me', medium: 'referral' }, 3]]);
+  const from = () => pick([[ad('120001', 'Winter video'), 22], [ad('120001', 'Cover photo'), 12], [ad('120002', 'Dua carousel'), 22], [{ source: 'ig', medium: 'cpc', campaign: '120003' }, 10], [{ source: 'tiktok', medium: 'cpc', campaign: 'Productive Muslim reel' }, 7], [{ source: 'google.com', medium: 'referral' }, 8], [{ source: 'google', medium: 'referral', campaign: GOOGLE_AD, click: 1 }, 6], [{ source: 'direct' }, 12], [{ source: 'l.facebook.com', medium: 'referral' }, 5], [{ source: 'wa.me', medium: 'referral' }, 3]]);
   const message = (one, extra) => {
     const e = one.notes.splice(0);
     return JSON.stringify({ v: one.v, p: one.p, u: one.u, k: one.k, s: one.s, j: 1, e: e.length ? e.map((note, index) => [...note, (e.length - index) * 1200]) : undefined, o: one.form ? 1 : undefined, c: one.cart.map((row) => [String(row._id), 1]), a: one.cart.reduce((sum, row) => sum + row.salePrice, 0), ...extra });
@@ -330,6 +333,30 @@ async function pretendWhatsapp() {
   };
 }
 
+/** TikTok's side: 40 days of two campaigns and one video boosted from the phone. PREVIEW_TIKTOK=own leaves it to a check. */
+async function pretendTiktok() {
+  const mode = process.env.PREVIEW_TIKTOK || 'on';
+  if (mode === 'own') return null;
+  for (const key of Object.keys(process.env)) if (key.startsWith('TIKTOK_')) delete process.env[key];
+  if (mode === 'off') return null;
+  const account = '7000000000000000001', rows = [];
+  const day = (back) => moment.tz(TZ).subtract(back, 'days').format('YYYY-MM-DD');
+  for (let back = 0; back < 40; back++) rows.push({ account, date: day(back), id: '1800000000000001', name: 'Productive Muslim reel', spend: [1.9, 3.1, 2.84, 3.4, 2.65, 3.02, 2.47][back % 7], impressions: 5200 + back * 30, clicks: 84 + (back % 5) * 6, purchases: back % 3, value: (back % 3) * 3.2 });
+  for (let back = 8; back < 15; back++) rows.push({ account, date: day(back), id: '1800000000000002', name: 'Winter books video', spend: 1.6, impressions: 2400, clicks: 31, deleted: true });
+  for (let back = 3; back < 6; back++) rows.push({ account, date: day(back), id: '1800000000000003', name: 'Promote: reader review', spend: 1, impressions: 1900, clicks: 22, origin: 'PROMOTE' });
+  const standIn = await require('./tiktok-ads-stand-in.cjs')({ token: 'sample-token', accounts: { [account]: { name: 'Sample Books Ads', currency: 'USD', timezone: 'Etc/GMT-6', display_timezone: TZ } }, rows });
+  Object.assign(process.env, { TIKTOK_ADS_API_BASE: standIn.base, TIKTOK_ADS_ACCESS_TOKEN: 'sample-token', TIKTOK_ADS_ADVERTISER_ID: account });
+  return async (service, db) => {
+    await service.syncRecent();
+    await service.saveRate({ rate: 122, from: day(89) });
+    if (mode !== 'broken') return;
+    standIn.world.token = 'another-token';
+    await service.syncRecent().catch(() => {});
+    await db.collection('tiktokaddays').deleteMany({ date: { $gte: day(1) } });
+    await db.collection('tiktokadsettings').updateOne({}, { $set: { lastAt: new Date(Date.now() - 50 * 36e5) } });
+  };
+}
+
 async function seedData(db) {
   const id = () => new mongoose.Types.ObjectId();
   const book = (name, publisher, price, cost, stock, weight) => ({
@@ -352,7 +379,7 @@ async function seedData(db) {
     book('Amol Notebook', null, 120, 55, 500, 6),
   ];
   books = products;
-  products.forEach((row, index) => { row.slug = 'sample-book-' + (index + 1); row.status = 'publish'; });
+  products.forEach((row, index) => { row.slug = 'sample-book-' + (index + 1); row.status = 'publish'; if (index !== 12) row.images = ['/sample-cover/' + index + '.svg']; });
   await db.collection('products').insertMany(products.map(({ weight, ...row }) => row));
 
   const today = moment.tz(TZ).startOf('day');
@@ -392,7 +419,7 @@ async function seedData(db) {
         attribution: web && source ? { lastTouch: { source, campaignId: campaign?.[0], campaign: campaign?.[1],
           // Two of three Google orders came from the ad. Some of these people once clicked a Facebook ad too.
           ...(source === 'google' && back < 13 && number % 3 ? { gclid: 'sample-' + number, campaignId: GOOGLE_AD } : {}), ...(source === 'google' && number % 4 === 0 ? { fbc: 'fb.1.1.sample' } : {}) }, firstTouch: { source } }
-          : web && number % 4 === 0 ? { lastTouch: { source: 'tiktok', medium: 'cpc', campaign: 'Dua reel', fbc: 'fb.1.1.sample' }, firstTouch: { source: 'tiktok' } } : undefined,
+          : web && number % 4 === 0 ? { lastTouch: { source: 'tiktok', medium: 'cpc', campaign: 'Productive Muslim reel', fbc: 'fb.1.1.sample' }, firstTouch: { source: 'tiktok' } } : undefined,
         metaPurchaseStatus: random() < 0.93 ? 'sent' : pick([['failed', 1], ['pending', 3]]),
         browserPurchaseFiredAt: web && random() < 0.8 ? createdAt.toDate() : null,
         metaPurchaseError: undefined,
@@ -413,7 +440,11 @@ async function seedData(db) {
     const list = rows.map((row) => ({ productId: row._id, productName: row.name, kind: 'product' }));
     return { campaignId, ...list[0], products: list };
   };
-  await db.collection('campaignproducts').insertMany([pair('120001', [products[0]]), pair('120002', [products[2], products[1]])]); // the third stays unpaired
+  await db.collection('campaignproducts').insertMany([
+    // One book advertised on all three platforms; the other campaigns stay unpaired.
+    pair('120001', [products[0]]), pair('google:' + GOOGLE_AD, [products[0]]), pair('tiktok:1800000000000001', [products[0]]),
+    pair('120002', [products[2], products[1]]),
+  ]);
   orderNumber = number;
   await seedPanel(db, orders);
   return { orders: orders.length, products: products.length };
@@ -508,10 +539,11 @@ process.on('exit', () => { if (mongo.exitCode === null) mongo.kill('SIGTERM'); }
   Global()(PanelModule);
   class PreviewModule {}
   Module({
-    imports: [PassportModule, ConfigModule.forRoot({ isGlobal: true, ignoreEnvFile: true }), MongooseModule.forRoot(mongoUrl), UtilsModule, DashboardModule, MetaAdsModule, GoogleAdsModule, TeamTasksModule, AdminLiveModule, LiveVisitorsModule, PanelModule],
+    imports: [PassportModule, ConfigModule.forRoot({ isGlobal: true, ignoreEnvFile: true }), MongooseModule.forRoot(mongoUrl), UtilsModule, DashboardModule, MetaAdsModule, GoogleAdsModule, TiktokAdsModule, TeamTasksModule, AdminLiveModule, LiveVisitorsModule, PanelModule],
     providers: [{ provide: JwtAdminStrategy, useValue: new JwtAdminStrategy({ get: () => secret }) }],
   })(PreviewModule);
   const customerPhone = await pretendWhatsapp();
+  const tiktok = await pretendTiktok();
   app = await NestFactory.create(PreviewModule, { logger: ['error', 'warn'] });
   // /preview signs in as the owner, /preview?role=salesman as sales staff.
   const token = (role) => jwt.sign(role === 'salesman' ? { _id: '65f000000000000000000003', username: 'rahima', role } : { _id: ADMIN_ID, username: 'preview', role: 'super_admin' }, secret, { expiresIn: '12h' });
@@ -530,7 +562,7 @@ process.on('exit', () => { if (mongo.exitCode === null) mongo.kill('SIGTERM'); }
   const sendGoogleCost = async (key) => {
     const day = (back) => moment.tz(TZ).subtract(back, 'days').format('YYYY-MM-DD');
     const rows = [];
-    for (let back = 0; back < 13; back++) rows.push([day(back), GOOGLE_AD, 'Shopping – 8 best sellers', [2.1, 4.62, 4.4, 4.87, 3.95, 4.71, 4.2][back % 7], 3100 + back * 40, 96 + (back % 5) * 7, back % 3, (back % 3) * 3.4]);
+    for (let back = 0; back < 13; back++) rows.push([day(back), GOOGLE_AD, 'Shopping – Productive Muslim', [2.1, 4.62, 4.4, 4.87, 3.95, 4.71, 4.2][back % 7], 3100 + back * 40, 96 + (back % 5) * 7, back % 3, (back % 3) * 3.4]);
     for (let back = 44; back < 50; back++) rows.push([day(back), '550002', 'Performance Max – old', 2.8, 900, 41, 1, 3.1]);
     await google.receive(key, { account: '123-456-7890', name: 'Sample account', currency: 'USD', timeZone: TZ, from: day(89), to: day(0), rows });
   };
@@ -540,7 +572,12 @@ process.on('exit', () => { if (mongo.exitCode === null) mongo.kill('SIGTERM'); }
     await sendGoogleCost(key);
     setInterval(() => sendGoogleCost(key).catch(() => {}), 30 * 60000).unref(); // stops when a new script is made
   }
+  if (tiktok) await tiktok(app.get(TiktokAdsService), connection.db);
   app.use(customerManagerPages(root));
+  app.use('/sample-cover/:n', (req, res) => {
+    const n = parseInt(req.params.n, 10) || 0;
+    res.type('svg').set('Cache-Control', 'public, max-age=3600').send(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 76 108"><rect width="76" height="108" fill="hsl(${(n * 47) % 360} 45% 38%)"/><rect x="8" y="8" width="60" height="92" fill="none" stroke="#fff" stroke-opacity=".5"/><path d="M20 40h36M20 50h36M28 60h20" stroke="#fff" stroke-width="4"/></svg>`);
+  });
   app.use('/upload/static', express.static(api + '/upload/static'));
   app.use('/api/storefront-assets/delivery-zone-core.js', (req, res) => res.type('js').sendFile(root + '/gtm-snippets/delivery-zone-core.js'));
   app.use('/incomplete-order-editor.js', (req, res) => res.type('js').send(src('admin-incomplete-order-editor-script').ADMIN_INCOMPLETE_ORDER_EDITOR_SCRIPT));

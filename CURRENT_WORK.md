@@ -1,3 +1,20 @@
+## TikTok ad cost in Profit & Growth (2027-01-02, branch claude/tiktok-spend off the Sunday branch 2386904a, pushed to it the same day, not deployed when written)
+
+- Owner asked for TikTok cost beside Meta. The server reads it every hour from TikTok's Marketing API (read only): 90 days the first time, then the last 30, by campaign and day. Cost, profit, trend, campaigns and the Ads tab include it, in taka.
+- **Never a silent zero:** not connected, failed, late, missing days or no rate = a message on the page, "—" for the cost and profit marked as an estimate. A failed or half answer saves nothing.
+- **Never twice:** one row per day for each account, replaced on every read. Only the connected account counts. A day with hand-typed Meta cost and TikTok cost gets a warning.
+- **Money:** dollars need a rate (as for Google, with a start day). Google's rate is offered in the form but counts only after saving. A taka account needs none.
+- Code: `api/src/pages/tiktok-ads/`, `joinAdDays` in `google-ads.util.ts`, `decision-dashboard.service.ts`, `profit-dashboard.html`. Owner steps: `scripts/TIKTOK_ADS.md` (developer account needs a company email, TikTok's review takes days; then `scripts/connect-tiktok-ads.cjs` on the server writes the two `.env` lines).
+- **One book on all three platforms (owner asked, same day):** the product pairing (Ads tab, Customize campaigns) now lists Meta, Google and TikTok campaigns. A book gets one line: total cost, cost on each platform, its sales once. Before, only Meta campaigns could be paired. Google and TikTok pairings are saved as `google:<id>` and `tiktok:<id>` in `campaignproducts`; Meta ones are unchanged, so an older version still works with them. ROAS is left out only for books whose platform has missing cost. The Overview book table and the Team Tasks monthly report use the same numbers, so book ad cost there now includes Google and TikTok once paired.
+- **Logos (owner: hard to understand without):** Meta, Google and TikTok logos in the Ads tab, the Ad accounts menu, the book table and the pairing window (`adLogo()` in `profit-dashboard.html`, drawn in the page itself). A dropdown cannot show pictures, so the pairing window has three logo buttons; the list below shows the campaigns of the chosen one.
+- **Covers and best days (owner asked):** the Overview book table shows each book's cover (`image` in `productPerformance`: one more field in the same query; loaded by the browser only near the screen, live covers average 49 KB and are kept for a year). The calendar marks the days with the most copies sold with a star (one in four days with sales, at most three); `copies` is new in `trend`, and a day's details show it.
+- Also fixed: on phones the buttons in the "Ad accounts" menu were squashed into circles.
+- Release: API only. It can go live before TikTok is connected; the page then says "not connected".
+- Checks: `scripts/check-tiktok-ads.cjs` (new; a stand-in answers as TikTok's documentation shows), `check-google-ads`, `check-profit-dashboard-ui` (both parts), `-packages`, `-publisher`, `check-campaign-products` (extended with the three platforms), `check-publication-costs`, `check-team-tasks`, `check-admin-live`, `check-live-visitors`, `check-customer-journeys`, type check, API build in a separate copy.
+- Not checked: the real TikTok API (no access yet), a real phone.
+- Limits: GMV Max is not in TikTok's report; TikTok's free ad credit may count as cost.
+- Seen, not changed: Meta cost is not automatic. It comes in only when somebody presses "Sync ad spend for this period" or types it.
+
 ## OTP to confirm a cash order after checkout (2026-12-31, branch claude/barcode-scan, live since 2026-12-31)
 
 - Owner: after an order is placed, ask for a code sent to the mobile number. Right code = "OTP confirmed" on the Orders page, and the parcel goes out without a call. Wrong code or no code: the thank-you page still comes. Purchase must fire either way.

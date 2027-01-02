@@ -106,6 +106,9 @@ STEADFAST_WEBHOOK_TOKEN=<random-webhook-secret>
 META_APP_ID=<meta-app-id>
 META_APP_SECRET=<meta-secret>
 META_REDIRECT_URI=https://apisub.amolbooks.com/api/meta-ads/callback
+# TikTok ad cost in Profit & Growth; written by scripts/connect-tiktok-ads.cjs (scripts/TIKTOK_ADS.md)
+TIKTOK_ADS_ACCESS_TOKEN=<tiktok-marketing-api-token>
+TIKTOK_ADS_ADVERTISER_ID=<amolbooks-advertiser-id>
 ```
 
 **Gotcha:** `PRODUCTION_BUILD` false/missing on VPS => site silently connects to Atlas test

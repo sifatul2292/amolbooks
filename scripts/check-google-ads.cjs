@@ -207,9 +207,9 @@ const day = (back) => new Date(Date.now() + 6 * 36e5 - back * 864e5).toISOString
   if (shots) await page.screenshot({ path: path.join(shots, 'google-setup.png') });
   await google(pasted, rows);
   await load();
-  assert.equal(await page.locator('main img, .drawer img').count(), 0, 'a campaign name is never page code');
+  assert.equal(await page.locator('main img:not(.book-cover), .drawer img').count(), 0, 'a campaign name is never page code');
   assert.ok((await page.locator('[data-channel="google"]').innerText()).includes('1,220'));
-  assert.ok((await page.locator('#campaignTable tr', { hasText: 'Shopping' }).innerText()).includes('Google'));
+  assert.ok((await page.locator('#campaignTable tr', { hasText: 'Shopping' }).getByRole('img').getAttribute('aria-label')) === 'Google');
   await db.collection('orders').deleteMany({ 'attribution.lastTouch.source': 'google' });
   await page.locator('#refreshBtn').click();
   await page.locator('.ad-alert.stop', { hasText: 'has spent $10.00 without one order' }).waitFor();
@@ -226,7 +226,7 @@ const day = (back) => new Date(Date.now() + 6 * 36e5 - back * 864e5).toISOString
   assert.equal((await google(pasted, rows)).code, 401);
   await page.keyboard.press('Escape');
   await page.locator('#tab-overview').click();
-  assert.ok((await page.locator('#bookNote').innerText()).includes('is not divided by book'));
+  assert.ok((await page.locator('#bookNote').innerText()).includes('ad spend is not paired with a book'));
   if (shots) { await page.locator('#tab-ads').click(); await page.waitForTimeout(300); await page.screenshot({ path: path.join(shots, 'google-ads.png'), fullPage: true }); }
   // Phone.
   await page.setViewportSize({ width: 390, height: 844 });

@@ -11,8 +11,9 @@ import * as moment from 'moment-timezone';
 import { createHash } from 'crypto';
 import { google } from 'googleapis';
 import { OrderStatus } from '../../enum/order.enum';
-import { AdDay, joinAdDays, missingGoogleDays } from '../google-ads/google-ads.util';
+import { AdDay, googlePeriodState, GoogleState, joinAdDays } from '../google-ads/google-ads.util';
 import { knownSource } from '../live-visitors/live-visitors.util';
+import { TiktokAdsService, TiktokState } from '../tiktok-ads/tiktok-ads.service';
 
 const DASHBOARD_TIME_ZONE = 'Asia/Dhaka';
 const DEFAULT_PACKAGING_COST = 2.5;
@@ -41,12 +42,6 @@ interface CostResult {
   totalItems: number;
 }
 
-interface GoogleState {
-  used: boolean;
-  missingDays: number;
-  noRate: boolean;
-}
-
 @Injectable()
 export class DecisionDashboardService {
   private readonly logger = new Logger(DecisionDashboardService.name);
@@ -60,13 +55,14 @@ export class DecisionDashboardService {
     private readonly configService: ConfigService,
     @InjectModel('SpecialPackage') private readonly specialPackageModel: Model<any>,
     @InjectModel('GoogleAdDay') private readonly googleAdDays: Model<any>,
+    private readonly tiktokAds: TiktokAdsService,
   ) {}
 
   async getDecisionAnalytics(startDate: string, endDate: string): Promise<any> {
     const selected = this.parseRange(startDate, endDate);
     const previous = this.previousRange(selected.startMoment, selected.endMoment);
 
-    const [orders, previousOrders, manualSales, previousManualSales, spendRows, previousSpendRows, google, analytics] =
+    const [orders, previousOrders, manualSales, previousManualSales, spendRows, previousSpendRows, google, tiktok, analytics] =
       await Promise.all([
         this.getOrders(selected.start, selected.end),
         this.getOrders(previous.start, previous.end),
@@ -75,6 +71,7 @@ export class DecisionDashboardService {
         this.getSpendRows(startDate, endDate),
         this.getSpendRows(previous.startDate, previous.endDate),
         this.googleState(startDate, endDate),
+        this.tiktokState(startDate, endDate),
         // Never rejects; run beside the database so Google does not add its own wait.
         this.getGa4Analytics(selected.start, selected.end),
       ]);
@@ -91,7 +88,7 @@ export class DecisionDashboardService {
     const products = productIds.length
       ? await this.productModel
           .find({ _id: { $in: productIds } })
-          .select('_id name stock quantity totalSold costPrice publisher.name')
+          .select('_id name images stock quantity totalSold costPrice publisher.name')
           .lean()
       : [];
     const productMap = new Map(products.map((product: any) => [String(product._id), product]));
@@ -99,7 +96,7 @@ export class DecisionDashboardService {
     const packages = packageIds.length
       ? await this.specialPackageModel
           .find({ _id: { $in: packageIds } })
-          .select('_id name products')
+          .select('_id name image products')
           .populate('products.product', 'costPrice')
           .lean()
       : [];
@@ -123,6 +120,7 @@ export class DecisionDashboardService {
       analytics,
       customerHistory,
       google,
+      tiktok,
     );
     const prior = this.buildPeriod(
       previousOrders,
@@ -276,27 +274,23 @@ export class DecisionDashboardService {
       .lean();
   }
 
-  /** Meta and Google together, one row a day. */
+  /** Meta, Google and TikTok together, one row a day. */
   private async getSpendRows(startDate: string, endDate: string): Promise<AdDay[]> {
     const range = { date: { $gte: startDate, $lte: endDate } };
-    const [meta, google]: any[][] = await Promise.all([
+    const [meta, google, tiktok]: any[][] = await Promise.all([
       this.metaSpendModel.find(range).lean(),
       this.googleAdDays.find(range).lean(),
+      this.tiktokAds.costDays(startDate, endDate),
     ]);
-    return joinAdDays(meta, google);
+    return joinAdDays(meta, google, tiktok);
   }
 
-  private async googleState(startDate: string, endDate: string): Promise<GoogleState> {
-    const [first, days]: any[] = await Promise.all([
-      this.googleAdDays.findOne().sort({ date: 1 }).select('date').lean(),
-      this.googleAdDays.find({ date: { $gte: startDate, $lte: endDate } }).select('date rate cost').lean(),
-    ]);
-    const today = moment.tz(DASHBOARD_TIME_ZONE).format('YYYY-MM-DD');
-    return {
-      used: days.length > 0,
-      missingDays: missingGoogleDays(days.map((day: any) => day.date), first?.date || null, startDate, endDate, today).length,
-      noRate: days.some((day: any) => day.cost > 0 && !day.rate),
-    };
+  private tiktokState(startDate: string, endDate: string): Promise<TiktokState> {
+    return this.tiktokAds.periodState(startDate, endDate);
+  }
+
+  private googleState(startDate: string, endDate: string): Promise<GoogleState> {
+    return googlePeriodState(this.googleAdDays, startDate, endDate);
   }
 
   private async getCustomerHistory(phones: string[], end: Date): Promise<Map<string, any>> {
@@ -332,6 +326,7 @@ export class DecisionDashboardService {
     analytics: any,
     customerHistory: Map<string, any>,
     google: GoogleState = { used: false, missingDays: 0, noRate: false },
+    tiktok: TiktokState = { connected: false, missingDays: 0, noRate: false, staleSince: null },
   ): any {
     const spend = spendRows.reduce((sum, row) => sum + this.number(row.spend), 0);
     const validOrders = orders.filter((order) => !this.isLossOrder(order));
@@ -446,10 +441,13 @@ export class DecisionDashboardService {
       : 0;
     // Google alone is not enough: Meta is the larger cost and must be known for every day.
     const hasSpendCoverage = this.metaDays(spendRows) >= days;
-    const googleIncomplete = google.missingDays > 0 || google.noRate;
+    const adChannels = this.buildAdChannels(orders, spendRows, orderContribution, hasSpendCoverage, google.used, tiktok, days);
+    // Orders from TikTok ads while their cost is not known: that profit is before a cost.
+    const tiktokUnknown = !tiktok.connected && adChannels.some((row) => row.key === 'tiktok' && row.orders > 0);
+    const otherAdsIncomplete = google.missingDays > 0 || google.noRate || tiktok.missingDays > 0 || tiktok.noRate || !!tiktok.staleSince || tiktokUnknown;
     const profitUnavailable = quality.missingItems > 0 || quality.manualMissingCosts > 0 || !hasSpendCoverage;
     const profitBasis: MoneyBasis =
-      quality.fallbackItems || quality.missingItems || costCompleteness < 1 || !hasSpendCoverage || googleIncomplete
+      quality.fallbackItems || quality.missingItems || costCompleteness < 1 || !hasSpendCoverage || otherAdsIncomplete
         ? 'estimated'
         : 'actual';
 
@@ -492,7 +490,7 @@ export class DecisionDashboardService {
         basis: profitUnavailable ? 'unavailable' : profitBasis,
       },
       adSpend: hasSpendCoverage
-        ? this.money(spend, googleIncomplete ? 'estimated' : 'actual')
+        ? this.money(spend, otherAdsIncomplete ? 'estimated' : 'actual')
         : this.money(null, 'unavailable', ['Meta spend is not connected or logged for this range.']),
       costPerDeliveredOrder: hasSpendCoverage && deliveredOrderCount
         ? this.money(spend / deliveredOrderCount, 'allocated')
@@ -528,7 +526,6 @@ export class DecisionDashboardService {
       validOrderCount,
     );
     const trend = this.buildTrend(orders, manualSales, spendRows, orderContribution);
-    const adChannels = this.buildAdChannels(orders, spendRows, orderContribution, hasSpendCoverage, google.used);
     const dataQuality = this.buildDataQuality(
       quality,
       orders.length,
@@ -536,6 +533,8 @@ export class DecisionDashboardService {
       analytics,
       days,
       google,
+      tiktok,
+      tiktokUnknown,
     );
 
     return {
@@ -752,6 +751,7 @@ export class DecisionDashboardService {
             productId: String(item._id || ''),
             name: item.name || product?.name || 'Unknown product',
             publisher: this.publisherName(product?.publisher),
+            image: product?.images?.[0] || product?.image || null,
             units: 0,
             orderIds: new Set<string>(),
             lossOrderIds: new Set<string>(),
@@ -814,6 +814,7 @@ export class DecisionDashboardService {
         productId: row.productId,
         name: row.name,
         publisher: row.publisher,
+        image: row.image,
         units: row.units,
         orders: row.orderIds.size,
         sourceMix: Object.entries(row.sourceUnits)
@@ -929,7 +930,7 @@ export class DecisionDashboardService {
    * Meta, Google and TikTok side by side: what the ads cost and the orders whose last click was such
    * an ad. Orders from the same place that carry no sign of an ad are counted apart (`unmarked`).
    */
-  private buildAdChannels(orders: any[], spendRows: AdDay[], contribution: Map<string, any>, metaKnown: boolean, googleUsed: boolean): any[] {
+  private buildAdChannels(orders: any[], spendRows: AdDay[], contribution: Map<string, any>, metaKnown: boolean, googleUsed: boolean, tiktok: TiktokState, days: number): any[] {
     const row = (key: string, label: string) => ({ key, label, orders: 0, delivered: 0, lost: 0, revenue: 0, contribution: 0, costKnown: true, unmarked: 0 });
     const rows: Record<string, any> = { meta: row('meta', 'Meta'), google: row('google', 'Google'), tiktok: row('tiktok', 'TikTok') };
     const channelOf: Record<string, string> = { Facebook: 'meta', Instagram: 'meta', Google: 'google', TikTok: 'tiktok' };
@@ -953,13 +954,15 @@ export class DecisionDashboardService {
       if (result?.cogs?.missingItems) channel.costKnown = false;
       if (this.isDeliveredOrder(order)) channel.delivered++;
     });
-    const sum = (field: 'metaSpend' | 'googleSpend' | 'views' | 'clicks') => spendRows.reduce((total, day) => total + day[field], 0);
+    const sum = (field: 'metaSpend' | 'googleSpend' | 'tiktokSpend' | 'views' | 'clicks' | 'tiktokViews' | 'tiktokClicks') => spendRows.reduce((total, day) => total + this.number(day[field]), 0);
     const reported = (channel: string) => spendRows.reduce((total, day) => total + day.breakdown.filter((ad) => ad.channel === channel).reduce((count, ad) => count + ad.purchases, 0), 0);
     Object.assign(rows.meta, { spend: metaKnown ? sum('metaSpend') : null, views: null, clicks: null, reported: reported('meta') });
     Object.assign(rows.google, { spend: googleUsed ? sum('googleSpend') : null, views: googleUsed ? sum('views') : null, clicks: googleUsed ? sum('clicks') : null, reported: googleUsed ? reported('google') : null });
-    Object.assign(rows.tiktok, { spend: null, views: null, clicks: null, reported: null });
+    // A cost that is not known is never a zero.
+    const tiktokUsed = tiktok.connected && tiktok.missingDays < days;
+    Object.assign(rows.tiktok, { spend: tiktokUsed && !tiktok.noRate ? sum('tiktokSpend') : null, views: tiktokUsed ? sum('tiktokViews') : null, clicks: tiktokUsed ? sum('tiktokClicks') : null, reported: tiktokUsed ? reported('tiktok') : null, missingDays: tiktok.missingDays });
     return Object.values(rows)
-      .filter((one) => one.key === 'meta' || one.spend || one.views || one.orders || one.unmarked || (one.key === 'google' && googleUsed))
+      .filter((one) => one.key === 'meta' || one.spend || one.views || one.orders || one.unmarked || (one.key === 'google' && googleUsed) || (one.key === 'tiktok' && tiktok.connected))
       .map(({ costKnown, contribution: beforeAds, ...one }) => ({
         ...one,
         costPerOrder: one.spend !== null && one.orders ? one.spend / one.orders : null,
@@ -1408,6 +1411,7 @@ export class DecisionDashboardService {
           date,
           revenue: 0,
           orders: 0,
+          copies: 0,
           deliveredOrders: 0,
           realizedRevenue: 0,
           expectedContributionBeforeAds: 0,
@@ -1424,6 +1428,8 @@ export class DecisionDashboardService {
       if (!this.isLossOrder(order)) {
         row.revenue += this.number(order.grandTotal);
         row.orders++;
+        // Counted like the books table: every line of a valid order.
+        (order.orderedItems || []).forEach((item: any) => { row.copies += Math.max(1, this.number(item.quantity, 1)); });
         row.expectedContributionBeforeAds += contribution.get(String(order._id))?.amount || 0;
         if (contribution.get(String(order._id))?.cogs?.missingItems) row.profitUnavailable = true;
       }
@@ -1489,6 +1495,8 @@ export class DecisionDashboardService {
     analytics: any,
     days: number,
     google: GoogleState,
+    tiktok: TiktokState,
+    tiktokUnknown: boolean,
   ): any {
     const costRecords = quality.totalItems + quality.manualSales;
     const knownManualCosts = quality.manualSales - quality.manualMissingCosts;
@@ -1518,6 +1526,14 @@ export class DecisionDashboardService {
     if (spendCoverage < 100) warnings.push(`Advertising spend covers ${Math.round(spendCoverage)}% of selected days.`);
     if (google.missingDays) warnings.push(`Google Ads cost is missing for ${google.missingDays} day${google.missingDays === 1 ? '' : 's'}, so profit is shown too high by that cost.`);
     if (google.noRate) warnings.push('Google Ads cost is not counted yet: enter the dollar rate in the Google ads menu.');
+    const tiktokWarnings: string[] = [];
+    if (tiktokUnknown) tiktokWarnings.push('TikTok ads brought orders, but their cost is not connected, so profit is shown too high by that cost.');
+    if (tiktok.missingDays) tiktokWarnings.push(`TikTok ads cost is missing for ${tiktok.missingDays} day${tiktok.missingDays === 1 ? '' : 's'}, so profit is shown too high by that cost.`);
+    if (tiktok.staleSince) tiktokWarnings.push(`TikTok ads cost last came in on ${moment(tiktok.staleSince).tz(DASHBOARD_TIME_ZONE).format('D MMMM [at] HH:mm')}. What was spent after that is not in the profit yet.`);
+    if (tiktok.noRate) tiktokWarnings.push('TikTok ads cost is not counted yet: enter the dollar rate in the TikTok ads menu.');
+    const typedTwice = spendRows.filter((row) => row.metaTyped && this.number(row.tiktokSpend) > 0).length;
+    if (typedTwice) tiktokWarnings.push(`On ${typedTwice} day${typedTwice === 1 ? '' : 's'} the Meta cost was typed in by hand. If TikTok cost was part of that amount, it now counts twice: sync Meta for ${typedTwice === 1 ? 'that day' : 'those days'}.`);
+    warnings.push(...tiktokWarnings);
     if (!analytics.available) warnings.push(analytics.reason || 'GA4 funnel data is unavailable.');
     return {
       score: Math.round(score),
@@ -1530,6 +1546,7 @@ export class DecisionDashboardService {
       adSpendCoverage: Math.round(spendCoverage),
       funnelAvailable: analytics.available,
       warnings,
+      tiktokWarnings, // also shown next to the profit
     };
   }
 

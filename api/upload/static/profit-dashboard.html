@@ -122,6 +122,10 @@
     .hero-value.missing { font-size: 24px; color: var(--color-ink-2); }
     .hero-note { color: var(--color-muted); font-size: 14px; }
     .tag { display: inline-flex; min-height: 24px; align-items: center; padding: 0 9px; border: 0; border-radius: var(--radius-pill); background: var(--color-paper-3); color: var(--color-ink-2); font-size: 13px; }
+    /* Meta, Google and TikTok logos: adLogo() */
+    .ad-logo { width: 18px; height: 18px; flex: none; margin-right: 7px; vertical-align: -4px; }
+    .ad-logos { display: flex; justify-content: flex-end; gap: 5px; margin-top: 4px; }
+    .ad-logos .ad-logo { width: 15px; height: 15px; margin: 0; }
     .tag.unavailable { background: var(--color-warning-soft); color: var(--color-warning-strong); }
     .delta { color: var(--color-muted); font-size: 14px; }
     .delta b { color: var(--color-ink-2); font-weight: 500; }
@@ -171,6 +175,13 @@
     .cal-day { display: block; width: 100%; min-height: 84px; padding: 8px 10px; border: 1px solid transparent; border-radius: var(--radius-s); background: var(--color-paper); text-align: left; }
     button.cal-day:hover { border-color: var(--color-rule-strong); }
     .cal-day[aria-pressed="true"] { border-color: var(--color-accent); box-shadow: inset 0 0 0 1px var(--color-accent); }
+    .cal-day.best { border-color: #d99a00; box-shadow: inset 0 0 0 1px #d99a00; }
+    .cal-day.best[aria-pressed="true"] { border-color: var(--color-accent); box-shadow: inset 0 0 0 1px var(--color-accent); }
+    .cal-best { padding: 0 7px; border-radius: var(--radius-pill); background: var(--color-warning-soft); color: var(--color-warning-strong); font-size: 13px; font-weight: 600; white-space: nowrap; }
+    .cal-day { position: relative; }
+    .cal-day .cal-best { position: absolute; top: 7px; right: 7px; }
+    .cal-best b { font-weight: inherit; }
+    .cal-key .cal-best { margin-left: 6px; }
     .cal-day.later { background: none; }
     .cal-date { display: block; color: var(--color-muted); font-size: 13px; }
     .cal-day.today .cal-date { color: var(--color-accent-strong); font-weight: 600; }
@@ -254,6 +265,9 @@
     .product-row { cursor: pointer; }
     .product-row:hover { background: var(--color-paper); }
     .product-name { max-width: 340px; font-weight: 500; }
+    .book-line { display: flex; align-items: center; gap: 12px; }
+    .book-line > div:last-child { min-width: 0; }
+    .book-cover { width: 38px; height: 54px; flex: none; border-radius: 4px; background: var(--color-paper-3); object-fit: cover; }
     .product-publisher { display: block; color: var(--color-muted); font-size: 14px; font-weight: 400; }
     .expand { display: inline-grid; width: 36px; height: 36px; place-items: center; border: 0; border-radius: 50%; background: none; color: var(--color-muted); }
     .expand:hover { background: var(--color-paper-3); }
@@ -334,6 +348,7 @@
 
     @media (max-width: 1280px) {
       .cal-line i { display: none; }
+      .cal-day .cal-best { position: static; display: table; margin: 2px 0; }
     }
     @media (max-width: 1380px) {
       .period .segmented { display: none; }
@@ -351,7 +366,7 @@
       .topbar { padding-top: 12px; }
       .topbar h1 { font-size: 19px; }
       .updated, .topbar .button .text { display: none; }
-      .topbar .button { width: var(--control-height); padding: 0; }
+      .topbar > .button, .topbar-actions > .button, .pop-anchor > #metaBtn { width: var(--control-height); padding: 0; }
       .rail-inner { flex-direction: column; align-items: stretch; gap: 4px; padding-block: 4px 10px; }
       .tabs { margin-inline: calc(var(--pad) * -1); padding-inline: var(--pad); }
       .period { margin-left: 0; }
@@ -390,6 +405,7 @@
       .book-table .product-name { max-width: none; grid-column: 1 / 4; }
       .book-table td[data-label='Copies sold'] { text-align: right; font-size: 17px; }
       .book-table small { white-space: nowrap; }
+      .book-table .ad-logos { justify-content: flex-start; }
       .book-table td[data-label='Copies sold']::before { display: none; }
       .book-table td[data-label='Copies sold']::after { content: ' sold'; color: var(--color-muted); font-size: 13px; }
       .book-table td[data-label='Ad cost per copy']::before { content: 'Per copy'; }
@@ -399,6 +415,7 @@
       .cal-wait { height: 380px; }
       .calendar { border-spacing: 3px; margin-inline: -8px; width: calc(100% + 16px); }
       .cal-day { min-height: 66px; padding: 5px 2px; text-align: center; }
+      .cal-day .cal-best { margin: 1px auto; padding: 0 3px; font-size: 12px; letter-spacing: -0.02em; }
       .cal-day.today .cal-date::after { content: none; }
       .cal-day.today .cal-date { text-decoration: underline; text-underline-offset: 3px; }
       .cal-line { justify-content: center; font-size: 13px; letter-spacing: -0.02em; }
@@ -417,12 +434,19 @@
       .plain-row, .plain-row > td { display: block; border: 0; }
       .more-grid { gap: 12px 24px; padding: 14px; }
     }
+    /* Too narrow for three digits: the star stays, the number is in the day's details. */
+    @media (max-width: 360px) { .cal-day .cal-best b { display: none; } }
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
     }
   </style>
 </head>
 <body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="ad-logo-meta" viewBox="0 0 24 24"><path fill="#0081fb" d="M6.915 4.03c-1.968 0-3.683 1.28-4.871 3.113C.704 9.208 0 11.883 0 14.449c0 .706.07 1.369.21 1.973a6.624 6.624 0 0 0 .265.86 5.297 5.297 0 0 0 .371.761c.696 1.159 1.818 1.927 3.593 1.927 1.497 0 2.633-.671 3.965-2.444.76-1.012 1.144-1.626 2.663-4.32l.756-1.339.186-.325c.061.1.121.196.183.3l2.152 3.595c.724 1.21 1.665 2.556 2.47 3.314 1.046.987 1.992 1.22 3.06 1.22 1.075 0 1.876-.355 2.455-.843a3.743 3.743 0 0 0 .81-.973c.542-.939.861-2.127.861-3.745 0-2.72-.681-5.357-2.084-7.45-1.282-1.912-2.957-2.93-4.716-2.93-1.047 0-2.088.467-3.053 1.308-.652.57-1.257 1.29-1.82 2.05-.69-.875-1.335-1.547-1.958-2.056-1.182-.966-2.315-1.303-3.454-1.303zm10.16 2.053c1.147 0 2.188.758 2.992 1.999 1.132 1.748 1.647 4.195 1.647 6.4 0 1.548-.368 2.9-1.839 2.9-.58 0-1.027-.23-1.664-1.004-.496-.601-1.343-1.878-2.832-4.358l-.617-1.028a44.908 44.908 0 0 0-1.255-1.98c.07-.109.141-.224.211-.327 1.12-1.667 2.118-2.602 3.358-2.602zm-10.201.553c1.265 0 2.058.791 2.675 1.446.307.327.737.871 1.234 1.579l-1.02 1.566c-.757 1.163-1.882 3.017-2.837 4.338-1.191 1.649-1.81 1.817-2.486 1.817-.524 0-1.038-.237-1.383-.794-.263-.426-.464-1.13-.464-2.046 0-2.221.63-4.535 1.66-6.088.454-.687.964-1.226 1.533-1.533a2.264 2.264 0 0 1 1.088-.285z"/></symbol>
+    <symbol id="ad-logo-google" viewBox="0 0 24 24"><path fill="#4285f4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34a853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#fbbc05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z"/><path fill="#ea4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></symbol>
+    <symbol id="ad-logo-tiktok" viewBox="0 0 24 24"><path fill="#000" d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"/></symbol>
+  </svg>
   <aside class="sidebar" id="sidebar" aria-label="Admin navigation">
     <a class="brand" href="custom-orders.html"><i class="fas fa-book-open" aria-hidden="true"></i>Amolbooks</a>
     <div class="nav-label">Sales</div>
@@ -447,7 +471,7 @@
           <button class="button" id="metaBtn" type="button" aria-expanded="false" aria-controls="metaPop" aria-label="Ad accounts"><i class="fas fa-bullhorn" aria-hidden="true"></i><span class="text" id="metaBtnText">Ad accounts</span></button>
           <div class="pop" id="metaPop" hidden>
             <div class="pop-part">
-            <h2>Meta ads</h2>
+            <h2><svg class="ad-logo" aria-hidden="true"><use href="#ad-logo-meta"></use></svg>Meta ads</h2>
             <p class="helper" id="metaState">Checking the connection…</p>
             <div id="metaConnectedTools" hidden>
               <div class="pop-actions"><button class="button primary" id="syncBtn" type="button" onclick="syncSpend()"><i class="fas fa-rotate" aria-hidden="true"></i>Sync ad spend for this period</button></div>
@@ -460,9 +484,14 @@
             <div class="pop-actions" id="metaConnectTools" hidden><button class="button primary" type="button" onclick="connectMeta()">Connect Meta</button></div>
             </div>
             <div class="pop-part">
-              <h2>Google ads</h2>
+              <h2><svg class="ad-logo" aria-hidden="true"><use href="#ad-logo-google"></use></svg>Google ads</h2>
               <p class="helper" id="googleState">Checking the connection…</p>
               <div class="pop-actions"><button class="button small" id="googleOpen" type="button" onclick="openDrawer('google')">Set up</button></div>
+            </div>
+            <div class="pop-part">
+              <h2><svg class="ad-logo" aria-hidden="true"><use href="#ad-logo-tiktok"></use></svg>TikTok ads</h2>
+              <p class="helper" id="tiktokState">Checking the connection…</p>
+              <div class="pop-actions"><button class="button small" id="tiktokSync" type="button" onclick="syncTiktok()" hidden>Read this period again</button><button class="button small" id="tiktokOpen" type="button" onclick="openDrawer('tiktok')">How to connect</button></div>
             </div>
           </div>
         </div>
@@ -517,6 +546,7 @@
             <div class="hero" id="heroRealized"></div>
             <dl class="facts" id="overviewFacts"></dl>
           </section>
+          <div class="ad-alerts" id="tiktokGap"></div>
 
           <section class="panel" id="bookSales">
             <header class="panel-head">
@@ -684,7 +714,7 @@
           <div class="field"><label for="spendDate">Date</label><input class="control" id="spendDate" type="date" required></div>
           <div class="field"><label for="spendAmount">Amount (৳)</label><input class="control" id="spendAmount" type="number" min="0" step="1" required></div>
         </div>
-        <p class="helper">For Meta ads only. It replaces the Meta amount already saved for that date. Google cost comes from its own script.</p>
+        <p class="helper">For Meta ads only. It replaces the Meta amount already saved for that date. Leave TikTok and Google out: their cost comes in by itself and would count twice.</p>
         <p class="helper" id="spendStatus" role="status"></p>
         <div class="form-actions"><button class="button primary" id="spendSave" type="submit"><i class="fas fa-check"></i>Save ad spend</button></div>
       </form>
@@ -712,6 +742,28 @@
           </ol>
         </div>
         <div class="pop-actions" id="googleAgain" hidden><button class="button small" type="button" onclick="newGoogleScript()">Make a new script</button></div>
+      </form>
+
+      <form id="tiktokForm" onsubmit="saveTiktok(event)" hidden>
+        <p class="helper" id="tiktokDetail" style="margin-top:0"></p>
+        <div id="tiktokRatePart" hidden>
+          <div class="form-grid" style="margin-top:14px">
+            <div class="field"><label for="tiktokRate" id="tiktokRateLabel">Taka for one dollar</label><input class="control" id="tiktokRate" type="number" min="1" max="1000" step="0.01" inputmode="decimal" required></div>
+            <div class="field"><label for="tiktokFrom">Use from</label><input class="control" id="tiktokFrom" type="date"></div>
+          </div>
+          <p class="helper" id="tiktokRateHelp"></p>
+          <div class="form-actions"><button class="button primary" id="tiktokSave" type="submit">Save the rate</button></div>
+        </div>
+        <p class="helper" id="tiktokStatus" role="status"></p>
+        <div id="tiktokSteps" hidden>
+          <ol class="steps">
+            <li>At <strong>business-api.tiktok.com</strong> press <strong>Become a Developer</strong>. It needs a company email, like name@amolbooks.com. TikTok refuses Gmail.</li>
+            <li>When TikTok says yes, press <strong>Create an App</strong>. Redirect address: <span class="code">https://localhost/</span>. Allow only <strong>Ad Account Information</strong> (read) and <strong>Reporting</strong>.</li>
+            <li>When the app is approved, open its <strong>Advertiser authorization URL</strong> and press <strong>Confirm</strong>. The page after it does not open. That is right: copy its whole address.</li>
+            <li>Within one hour run <span class="code">node scripts/connect-tiktok-ads.cjs</span> on the server, choose the Amolbooks account and restart the API.</li>
+          </ol>
+          <p class="helper">TikTok takes about 3 working days for each yes. Never send the secret or the address to anybody.</p>
+        </div>
       </form>
 
       <form id="costsForm" onsubmit="saveOrderCosts(event)" hidden>
@@ -783,6 +835,7 @@
   var trackingLoaded = false;
   var metaAdAccountId = null;
   var googleAds = null;   // answer of /api/google-ads/status
+  var tiktokAds = null;   // answer of /api/tiktok-ads/status
   var lastFocus = null;
   var toastTimer = null;
 
@@ -810,6 +863,12 @@
   function headers() { return { 'Content-Type': 'application/json', administrator: getToken() || '' }; }
   function esc(value) { return String(value == null ? '' : value).replace(/[&<>'"]/g, function (char) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' })[char]; }); }
   function fmt(value) { return Math.round(Number(value) || 0).toLocaleString('en-BD'); }
+  // `alone`: no name stands beside the logo, so it says its own.
+  var AD_NAMES = { meta: 'Meta', google: 'Google', tiktok: 'TikTok' };
+  window.adLogo = function (channel, alone) {
+    var name = AD_NAMES[channel];
+    return name ? '<svg class="ad-logo" ' + (alone ? 'role="img" aria-label="' + name + '"' : 'aria-hidden="true"') + '>' + (alone ? '<title>' + name + '</title>' : '') + '<use href="#ad-logo-' + channel + '"></use></svg>' : '';
+  };
   function money(value, basis) { if (value == null) return '—'; var amount = Math.round(Number(value) || 0); return (basis === 'estimated' || basis === 'allocated' ? '~' : '') + (amount < 0 ? '−' : '') + TAKA + fmt(Math.abs(amount)); }
   function pct(value) { return value == null ? '—' : String(Math.round(value * 10) / 10).replace('-', '−') + '%'; }
   function plural(count, one, many) { return fmt(count) + ' ' + (Number(count) === 1 ? one : many); }
@@ -877,6 +936,7 @@
     showTab(TABS.indexOf(location.hash.slice(1)) >= 0 ? location.hash.slice(1) : 'overview', true);
     checkMetaStatus();
     checkGoogleStatus();
+    checkTiktokStatus();
     loadDashboard();
     loadManualSalesList();
     var metaResult = new URLSearchParams(window.location.search).get('meta');
@@ -933,6 +993,7 @@
     forget();
     trackingLoaded = false;
     checkGoogleStatus();
+    checkTiktokStatus();
     if (rangeType !== 'custom') { var dates = presetDates(rangeType); useRange(rangeType, dates.start, dates.end); }
     loadDashboard();
   };
@@ -1072,6 +1133,7 @@
       + fact('Ad spend', money(summary.adSpend.amount), deltaHtml('adSpend', 0))
       + fact('Average order', money(summary.averageOrderValue.amount), deltaHtml('averageOrderValue', 1))
       + fact('Profit margin', pct(summary.contributionMargin.value), deltaHtml('contributionMargin', 1, true));
+    byId('tiktokGap').innerHTML = ((dashboardData.dataQuality || {}).tiktokWarnings || []).map(function (warning) { return '<div class="ad-alert">' + esc(warning) + ' <button class="link-button" type="button" data-drawer-open="tiktok">Open TikTok ads</button></div>'; }).join('');
   }
 
   /* ── Overview: where the money went ── */
@@ -1106,13 +1168,18 @@
   });
   window.setBookOrder = function (value, button) { bookOrder = value; document.querySelectorAll('[data-books]').forEach(function (item) { item.classList.toggle('active', item === button); }); byId('bookScroll').scrollTop = 0; if (dashboardData) renderBooks(); };
   window.findBook = function () { byId('bookScroll').scrollTop = 0; if (dashboardData) renderBooks(); };
+  function bookCover(url) {
+    return /^(https?:\/\/|\/)/.test(url || '') ? '<img class="book-cover" src="' + esc(url) + '" alt="" width="38" height="54" loading="lazy" decoding="async">' : '<div class="book-cover"></div>';
+  }
+  // A cover that is gone leaves a quiet box, not a broken picture.
+  byId('bookRows').addEventListener('error', function (event) { if (event.target.matches('.book-cover')) event.target.outerHTML = bookCover(); }, true);
   function renderBooks() {
     var answer = adReports[shown.key], report = answer && answer.data, groups = (report && report.results) || [], groupOf = {}, used = [];
     groups.forEach(function (group) { group.productIds.forEach(function (id) { groupOf[id] = group; }); });
     var rows = ((dashboardData.productPerformance || {}).rows || []).map(function (row) {
       var group = groupOf[String(row.productId || '').toLowerCase()];
       if (group && used.indexOf(group) < 0) used.push(group);
-      return { name: row.name, publisher: row.publisher, units: row.units, sales: row.netSales.amount, group: group };
+      return { name: row.name, publisher: row.publisher, image: row.image, units: row.units, sales: row.netSales.amount, group: group };
     });
     // Advertised but not sold, or a package sold under its own name.
     groups.forEach(function (group) { if (used.indexOf(group) < 0) rows.push({ name: group.name, publisher: 'Advertised', units: group.units, sales: group.revenue, group: group, whole: true }); });
@@ -1123,9 +1190,9 @@
     setText('bookCount', rows.length ? plural(sold.length, 'book', 'books') + ' sold, ' + plural(sold.reduce(function (sum, row) { return sum + row.units; }, 0), 'copy', 'copies') : '');
     byId('bookRows').innerHTML = list.length ? list.map(function (row) {
       var group = row.group, together = group && !row.whole && group.productIds.length > 1 ? '<small>shared by ' + group.productIds.length + ' books</small>' : '';
-      var cost = !answer ? '…' : answer.error ? '—' : group ? money(group.spend) + together : '<span class="quiet">No paired ad</span>';
-      var perCopy = group && report.complete && group.units ? money(group.spend / group.units) : '—';
-      return '<tr' + (group ? '' : ' class="no-ad"') + '><td class="product-name">' + esc(row.name) + '<span class="product-publisher">' + (row.publisher ? esc(row.publisher) : '—') + '</span></td>'
+      var cost = !answer ? '…' : answer.error ? '—' : group ? money(group.spend) + together + '<span class="ad-logos">' + group.channels.map(function (channel) { return adLogo(channel.key, true); }).join('') + '</span>' : '<span class="quiet">No paired ad</span>';
+      var perCopy = group && group.complete && group.spend != null && group.units ? money(group.spend / group.units) : '—';
+      return '<tr' + (group ? '' : ' class="no-ad"') + '><td class="product-name"><div class="book-line">' + bookCover(row.image) + '<div>' + esc(row.name) + '<span class="product-publisher">' + (row.publisher ? esc(row.publisher) : '—') + '</span></div></div></td>'
         + '<td class="num" data-label="Copies sold"><strong>' + (row.units == null ? '—' : fmt(row.units)) + '</strong></td><td class="num" data-label="Sales">' + money(row.sales) + '</td><td class="num" data-label="Ad cost">' + cost + '</td>'
         + '<td class="num" data-label="Ad cost per copy">' + perCopy + '</td><td class="num" data-label="ROAS">' + (group && group.roas != null ? group.roas.toLocaleString('en-BD', { maximumFractionDigits: 2 }) + '×' : '—') + '</td></tr>';
     }).join('') : '<tr class="plain-row"><td colspan="6"><div class="empty">' + (needle ? 'No sold book matches.' : 'No books sold in this period.') + '</div></td></tr>';
@@ -1133,9 +1200,8 @@
     if (answer && answer.error) note = 'Ad cost could not be loaded. ' + esc(answer.error);
     if (report) {
       var unpaired = report.summary.totalAdSpend - report.summary.pairedAdSpend;
-      if (!report.complete) note = 'Campaign spend is saved for ' + fmt(report.coveredDays) + ' of ' + plural(report.expectedDays, 'day', 'days') + ', so ad cost is not complete and cost per copy and ROAS are left out. Sync from the Ad accounts menu. ';
+      if (!report.complete) note = esc(report.gaps.join(' ')) + ' Cost per copy and ROAS are left out for the books it concerns. See the Ad accounts menu. ';
       if (Math.round(unpaired) > 0) note += money(unpaired) + ' of ' + money(report.summary.totalAdSpend) + ' ad spend is not paired with a book. <button class="link-button" type="button" data-go="ads">Pair campaigns</button> ';
-      if (googleSpend() > 0) note += 'Google Ads cost of ' + money(googleSpend()) + ' is not divided by book, so it is not in this table.';
     }
     byId('bookNote').innerHTML = note;
     byId('bookNote').hidden = !note;
@@ -1176,14 +1242,18 @@
       return;
     }
     (entry.data.trend || []).forEach(function (row) { days[row.date] = row; if (row[calProfit] != null) largest = Math.max(largest, Math.abs(row[calProfit])); });
+    // The best-selling days: one in four days with sales, at most three.
+    var sellers = Object.keys(days).map(function (date) { return days[date]; }).filter(function (row) { return row.copies > 0; })
+      .sort(function (a, b) { return b.copies - a.copies || b.revenue - a.revenue; });
+    var best = sellers.length < 2 ? [] : sellers.slice(0, Math.min(3, Math.ceil(sellers.length / 4))).map(function (row) { return row.date; });
     var cells = [];
     for (var blank = 0; blank < span.weekday; blank++) cells.push('<td></td>');
     for (var day = 1; day <= span.last; day++) {
       var date = calMonth + '-' + pad(day), row = days[date], profit = row ? row[calProfit] : null, revenue = row ? row.revenue : 0;
       if (date > today) { cells.push('<td><span class="cal-day later"><span class="cal-date">' + day + '</span></span></td>'); continue; }
       var strength = profit ? (0.05 + 0.17 * Math.abs(profit) / largest).toFixed(3) : 0;
-      cells.push('<td><button class="cal-day' + (date === today ? ' today' : '') + '" type="button" data-day="' + date + '" aria-pressed="' + (date === calDay) + '" aria-label="' + esc(dayLabel(date) + (date === today ? ', today' : '') + ': revenue ' + money(revenue) + ', ' + profitName.toLowerCase() + ' ' + (profit == null ? 'not available' : money(profit))) + '"'
-        + (strength ? ' style="background-color:rgba(' + (profit < 0 ? '196,43,31,' : '12,116,64,') + strength + ')"' : '') + '><span class="cal-date">' + day + '</span>'
+      cells.push('<td><button class="cal-day' + (date === today ? ' today' : '') + (best.indexOf(date) >= 0 ? ' best' : '') + '" type="button" data-day="' + date + '" aria-pressed="' + (date === calDay) + '" aria-label="' + esc(dayLabel(date) + (date === today ? ', today' : '') + (best.indexOf(date) >= 0 ? ', one of the best-selling days, ' + plural(row.copies, 'copy', 'copies') + ' sold' : '') + ': revenue ' + money(revenue) + ', ' + profitName.toLowerCase() + ' ' + (profit == null ? 'not available' : money(profit))) + '"'
+        + (strength ? ' style="background-color:rgba(' + (profit < 0 ? '196,43,31,' : '12,116,64,') + strength + ')"' : '') + '><span class="cal-date">' + day + '</span>' + (best.indexOf(date) >= 0 ? '<span class="cal-best" title="Copies sold">★<b> ' + fmt(row.copies) + '</b></span>' : '')
         + '<span class="cal-line"><i>Revenue</i><span class="wide">' + money(revenue) + '</span><span class="tight">' + shortMoney(revenue) + '</span></span>'
         + '<span class="cal-line profit' + (profit < 0 ? ' money-negative' : '') + '"><i>Profit</i><span class="wide">' + money(profit) + '</span><span class="tight">' + (profit == null ? '—' : shortMoney(profit)) + '</span></span></button></td>');
     }
@@ -1192,7 +1262,7 @@
     for (var index = 0; index < cells.length; index += 7) weeks += '<tr>' + cells.slice(index, index + 7).join('') + '</tr>';
     var summary = entry.data.summary;
     byId('calBody').innerHTML = '<dl class="facts cal-totals">' + fact('Revenue', money(amountOf(summary.netRevenue))) + fact(profitName, money(amountOf(summary[calProfit]))) + fact('Ad spend', money(summary.adSpend.amount)) + fact('Valid orders', fmt(summary.placedOrders.value)) + '</dl>'
-      + '<p class="cal-key">In each day: revenue on top, profit below.</p>'
+      + '<p class="cal-key">In each day: revenue on top, profit below.' + (best.length ? ' <span class="cal-best">★</span> ' + (best.length > 1 ? 'Days' : 'Day') + ' with the most copies sold.' : '') + '</p>'
       + '<table class="calendar"><caption class="sr-only">Revenue and ' + profitName.toLowerCase() + ' by day, ' + esc(sayMonth(calMonth)) + '</caption><thead><tr>' + [['Sun', 'Sunday'], ['Mon', 'Monday'], ['Tue', 'Tuesday'], ['Wed', 'Wednesday'], ['Thu', 'Thursday'], ['Fri', 'Friday'], ['Sat', 'Saturday']].map(function (name) { return '<th scope="col"><abbr title="' + name[1] + '">' + name[0] + '</abbr></th>'; }).join('') + '</tr></thead><tbody>' + weeks + '</tbody></table>';
     renderCalendarDay(days[calDay]);
   }
@@ -1201,7 +1271,7 @@
     row = row || { revenue: 0, orders: 0, deliveredOrders: 0, expectedContribution: null, realizedContribution: null, adSpend: null };
     var reason = row.expectedContribution != null ? '' : row.adSpend == null ? 'Ad spend is not saved for this day, so profit cannot be worked out. <button class="link-button" type="button" data-drawer-open="spend">Add ad spend</button>' : 'Some product costs are missing for this day, so profit cannot be worked out.';
     byId('calDay').innerHTML = '<div class="cal-detail"><div class="cal-detail-head"><h3>' + esc(localDate(calDay).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })) + '</h3><button class="button small" type="button" onclick="openCalendarDay()">Show books and ads for this day</button></div>'
-      + '<dl class="facts">' + fact('Revenue', money(row.revenue)) + fact('Expected profit', money(row.expectedContribution)) + fact('Delivered profit', money(row.realizedContribution)) + fact('Ad spend', money(row.adSpend)) + fact('Valid orders', fmt(row.orders)) + fact('Delivered', fmt(row.deliveredOrders)) + '</dl>' + (reason ? '<p class="helper">' + reason + '</p>' : '') + '</div>';
+      + '<dl class="facts">' + fact('Revenue', money(row.revenue)) + fact('Expected profit', money(row.expectedContribution)) + fact('Delivered profit', money(row.realizedContribution)) + fact('Ad spend', money(row.adSpend)) + fact('Valid orders', fmt(row.orders)) + fact('Copies sold', fmt(row.copies || 0)) + fact('Delivered', fmt(row.deliveredOrders)) + '</dl>' + (reason ? '<p class="helper">' + reason + '</p>' : '') + '</div>';
   }
   byId('calBody').addEventListener('click', function (event) {
     var button = event.target.closest('[data-day]');
@@ -1490,19 +1560,19 @@
 
   /* ── Ads ── */
   function channelRow(key) { return (dashboardData && dashboardData.adChannels || []).filter(function (row) { return row.key === key; })[0]; }
-  function googleSpend() { var row = channelRow('google'); return Math.round(Number(row && row.spend) || 0); }
   function renderChannels() {
     var rows = dashboardData.adChannels || [], notes = [];
     byId('channelTable').innerHTML = '<div class="table-wrap"><table class="mini-table channel-table"><thead><tr><th>Ads on</th><th class="num">Cost</th><th class="num">Clicks</th><th class="num">Sales it reports</th><th class="num">Your orders</th><th class="num">Cost per order</th><th class="num">Revenue</th><th class="num">Profit after ads</th></tr></thead><tbody>' + rows.map(function (row) {
       var cell = function (label, value, cls) { return '<td class="num' + (cls || '') + '" data-label="' + label + '">' + value + '</td>'; };
       var known = function (value) { return value == null ? '—' : fmt(value); };
-      return '<tr data-channel="' + esc(row.key) + '"><td><strong>' + esc(row.label) + '</strong>' + (row.unmarked ? '<small>+ ' + plural(row.unmarked, 'order', 'orders') + ' without a sign of an ad</small>' : '') + '</td>'
+      return '<tr data-channel="' + esc(row.key) + '"><td>' + adLogo(row.key) + '<strong>' + esc(row.label) + '</strong>' + (row.unmarked ? '<small>+ ' + plural(row.unmarked, 'order', 'orders') + ' without a sign of an ad</small>' : '') + '</td>'
         + cell('Cost', money(row.spend)) + cell('Clicks', known(row.clicks)) + cell('Sales it reports', known(row.reported)) + cell('Your orders', fmt(row.orders))
         + cell('Cost per order', money(row.costPerOrder)) + cell('Revenue', money(row.revenue)) + cell('Profit after ads', money(row.profitAfterAds, 'estimated'), row.profitAfterAds < 0 ? ' money-negative' : '') + '</tr>';
     }).join('') + '</tbody></table></div>';
     var google = channelRow('google'), tiktok = channelRow('tiktok');
     if (!google || google.spend == null) notes.push('Google cost is not in these numbers. <button class="link-button" type="button" data-drawer-open="google">Set up Google ads</button>');
-    if (tiktok && tiktok.orders) notes.push('TikTok cost is not known here, so profit is before that cost.');
+    if (!tiktok || tiktok.spend == null) notes.push('TikTok cost is not in these numbers. <button class="link-button" type="button" data-drawer-open="tiktok">' + (tiktokAds && tiktokAds.connected ? 'Open TikTok ads' : 'Connect TikTok ads') + '</button>');
+    else if (tiktok.missingDays) notes.push('TikTok cost is missing for ' + plural(tiktok.missingDays, 'day', 'days') + ' of this period. <button class="link-button" type="button" onclick="syncTiktok()">Read this period again</button>');
     notes.push('Cancelled, returned and refunded orders are left out.');
     byId('channelNote').innerHTML = notes.join(' ');
   }
@@ -1519,6 +1589,14 @@
       if (state.late) say('Google Ads last sent its cost ' + esc(ago(state.lastAt)) + '. Check that the script in Google Ads still runs every hour.');
       if (state.ordersWithoutCampaign) say(plural(state.ordersWithoutCampaign, 'Google ad order does', 'Google ad orders do') + ' not say which campaign. Put <span class="code">campaign_id={campaignid}</span> in Final URL suffix in the campaign settings.');
     }
+    var tiktok = tiktokAds;
+    if (tiktok) {
+      var last = tiktok.lastAt ? ' The last cost came in ' + esc(ago(tiktok.lastAt)) + '.' : ' No cost has come in yet.';
+      if (tiktok.error) say('TikTok cost could not be read ' + esc(ago(tiktok.errorAt)) + '. ' + esc(tiktok.error) + last);
+      else if (tiktok.connected && !tiktok.ready) say('The TikTok access is not on the server any more.' + last);
+      else if (tiktok.connected && tiktok.late) say('TikTok cost is read every hour, but nothing came in for some time.' + last);
+      if (tiktok.needsRate) say('TikTok cost is not counted yet, because the rate for ' + esc(tiktok.currency) + ' is missing. <button class="link-button" type="button" data-drawer-open="tiktok">Enter the rate</button>');
+    }
     byId('adAlerts').innerHTML = list.join('');
   }
   function renderAds() {
@@ -1527,7 +1605,7 @@
     byId('adFacts').innerHTML = fact('Ad spend', money(summary.adSpend.amount), deltaHtml('adSpend', 0)) + fact('Ad cost per delivered order', money(summary.costPerDeliveredOrder.amount), deltaHtml('costPerDeliveredOrder', -1)) + fact('Average order', money(summary.averageOrderValue.amount), deltaHtml('averageOrderValue', 1));
     byId('campaignTable').innerHTML = rows.length ? '<div class="table-wrap"><table class="mini-table" style="min-width:820px"><thead><tr><th>Campaign</th><th class="num">Spend</th><th class="num">Sales reported</th><th class="num">Value reported</th><th class="num">Store orders</th><th class="num">Delivered</th><th class="num">Cost per delivered</th><th class="num">Profit after ads</th></tr></thead><tbody>' + rows.map(function (row) {
       var profit = row.attributedContributionAfterAds;
-      return '<tr><td>' + esc(row.campaignName) + (row.channel === 'google' ? ' <span class="tag">Google</span>' : '') + '</td><td class="num">' + money(row.spend) + '</td><td class="num">' + fmt(row.reportedPurchases) + '</td><td class="num">' + money(row.reportedPurchaseValue) + '</td><td class="num">' + fmt(row.orders) + '</td><td class="num">' + fmt(row.delivered) + '</td><td class="num">' + money(row.costPerDeliveredOrder) + '</td><td class="num' + (profit < 0 ? ' money-negative' : '') + '">' + money(profit, 'estimated') + '</td></tr>';
+      return '<tr><td>' + adLogo(row.channel, true) + esc(row.campaignName) + '</td><td class="num">' + money(row.spend) + '</td><td class="num">' + fmt(row.reportedPurchases) + '</td><td class="num">' + money(row.reportedPurchaseValue) + '</td><td class="num">' + fmt(row.orders) + '</td><td class="num">' + fmt(row.delivered) + '</td><td class="num">' + money(row.costPerDeliveredOrder) + '</td><td class="num' + (profit < 0 ? ' money-negative' : '') + '">' + money(profit, 'estimated') + '</td></tr>';
     }).join('') + '</tbody></table></div>' : '<div class="empty">No campaign spend saved for this period. Open Ad accounts at the top and sync.</div>';
   }
 
@@ -1608,7 +1686,7 @@
     setTimeout(function () { if (!drawer.classList.contains('open')) backdrop.hidden = true; }, 230);
     if (lastFocus && lastFocus.focus) lastFocus.focus();
   };
-  window.showDrawerTab = function (tab, button) { ['manual', 'spend', 'costs', 'google'].forEach(function (name) { byId(name + 'Form').hidden = name !== tab; }); byId('drawerTabs').hidden = tab === 'google'; setText('drawerTitle', tab === 'google' ? 'Google ads' : 'Add data'); document.querySelectorAll('[data-drawer]').forEach(function (item) { item.classList.toggle('active', button ? item === button : item.getAttribute('data-drawer') === tab); }); };
+  window.showDrawerTab = function (tab, button) { ['manual', 'spend', 'costs', 'google', 'tiktok'].forEach(function (name) { byId(name + 'Form').hidden = name !== tab; }); byId('drawerTabs').hidden = tab === 'google' || tab === 'tiktok'; byId('drawerTitle').innerHTML = { google: adLogo('google') + 'Google ads', tiktok: adLogo('tiktok') + 'TikTok ads' }[tab] || 'Add data'; document.querySelectorAll('[data-drawer]').forEach(function (item) { item.classList.toggle('active', button ? item === button : item.getAttribute('data-drawer') === tab); }); };
   byId('drawerBackdrop').addEventListener('click', closeDrawer);
 
   window.saveManualSale = function (event) {
@@ -1748,6 +1826,47 @@
     var done = function () { toast('Script copied'); };
     var old = function () { box.focus(); box.select(); if (document.execCommand('copy')) done(); else toast('Select the text and copy it'); };
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(box.value).then(done, old); else old();
+  };
+
+  /* ── TikTok ads: the server reads the cost every hour ── */
+  function checkTiktokStatus() {
+    return request('/api/tiktok-ads/status').then(function (payload) {
+      var state = tiktokAds = payload.data, last = state.lastAt ? 'Last received: ' + ago(state.lastAt) + '.' : '';
+      setText('tiktokState', state.error ? 'The last try failed. ' + state.error + ' ' + last
+        : state.ready ? last || 'Connected on the server. The first cost comes in a minute.'
+          : state.connected ? 'The access is not on the server any more. ' + last : 'Not connected. Its cost is not in your profit.');
+      byId('tiktokSync').hidden = !state.ready;
+      setText('tiktokOpen', state.connected ? 'Settings' : 'How to connect');
+      renderTiktokForm();
+      if (dashboardData) { renderChannels(); renderAdAlerts(); }
+    }).catch(function () { setText('tiktokState', 'Could not check the connection.'); });
+  }
+  function renderTiktokForm() {
+    var state = tiktokAds, own = state.currency === 'BDT', one = state.currency === 'USD' ? 'dollar' : state.currency;
+    setText('tiktokDetail', state.connected
+      ? 'Account ' + (state.accountName ? state.accountName + ' ' : '') + '(' + state.account + '). ' + (state.lastAt ? 'Last received: ' + ago(state.lastAt) + '.' : '') + (own ? ' It is in taka, so no rate is needed.' : '') + (state.sameDays ? '' : ' Its days follow ' + state.timeZone + ' time, so a late evening order can fall on another day than its ad cost.')
+      : state.ready ? 'The access is on the server, but no cost has come in yet.' : 'The server reads the cost from TikTok every hour. It only reads and cannot change your ads.');
+    byId('tiktokRatePart').hidden = !state.connected || own;
+    byId('tiktokSteps').hidden = state.ready;
+    setText('tiktokRateLabel', 'Taka for one ' + one);
+    setText('tiktokRateHelp', !state.rate && state.googleRate ? 'This is your rate for Google ads. Change it if TikTok is paid another way, then save.' : 'Enter what your bank or card really takes for one ' + one + ', with its fees.');
+    if (document.activeElement !== byId('tiktokRate')) byId('tiktokRate').value = state.rate || state.googleRate || '';
+    if (!byId('tiktokFrom').value) byId('tiktokFrom').value = state.firstUnpriced || state.today;
+  }
+  window.saveTiktok = function (event) {
+    event.preventDefault();
+    setButtonLoading('tiktokSave', true);
+    request('/api/tiktok-ads/rate', { method: 'POST', body: JSON.stringify({ rate: byId('tiktokRate').value, from: byId('tiktokFrom').value }) })
+      .then(function () { setStatus('tiktokStatus', 'Rate saved.', 'success'); checkTiktokStatus(); reloadAfterChange(); })
+      .catch(function (error) { if (!recoverAuthentication(error)) setStatus('tiktokStatus', error.message, 'error'); })
+      .finally(function () { setButtonLoading('tiktokSave', false); });
+  };
+  window.syncTiktok = function () {
+    setButtonLoading('tiktokSync', true);
+    return request('/api/tiktok-ads/sync', { method: 'POST', body: JSON.stringify({ startDate: rangeStart, endDate: rangeEnd }) })
+      .then(function () { closePops(); toast('TikTok cost updated'); reloadAfterChange(); })
+      .catch(function (error) { if (!recoverAuthentication(error)) { closePops(); showError(error.message); } })
+      .finally(function () { setButtonLoading('tiktokSync', false); checkTiktokStatus(); });
   };
 
   /* ── Small menus and navigation ── */

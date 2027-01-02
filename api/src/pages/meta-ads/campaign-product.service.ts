@@ -3,14 +3,29 @@ import { InjectModel } from '@nestjs/mongoose';
 import { Model, Types } from 'mongoose';
 import * as moment from 'moment-timezone';
 import { OrderStatus } from '../../enum/order.enum';
+import { googlePeriodState } from '../google-ads/google-ads.util';
+import { TiktokAdsService } from '../tiktok-ads/tiktok-ads.service';
 
 const amount = (value: any): number | null =>
   value == null || value === '' || typeof value === 'boolean' ||
   !Number.isFinite(Number(value)) || Number(value) < 0 ? null : Number(value);
 const round = (value: number) => Math.round(value * 100) / 100;
+const plainId = (value: any) => /^\d{1,40}$/.test(String(value ?? ''));
+const dayCount = (days: number) => days + (days === 1 ? ' day' : ' days');
 const key = (value: any) => String(value || '').toLowerCase();
 const selectedProducts = (mapping: any) => mapping?.products?.length
   ? mapping.products : mapping?.productId ? [mapping] : [];
+
+/**
+ * A Meta campaign is saved under its bare number, as before; the others as "google:123" and "tiktok:123",
+ * so two platforms can never share a pairing.
+ */
+const CHANNELS = { meta: 'Meta', google: 'Google', tiktok: 'TikTok' };
+type Channel = keyof typeof CHANNELS;
+const channelOf = (campaignId: any): Channel => {
+  const before = String(campaignId).split(':')[0];
+  return before === 'google' || before === 'tiktok' ? before : 'meta';
+};
 
 @Injectable()
 export class CampaignProductService {
@@ -20,11 +35,21 @@ export class CampaignProductService {
     @InjectModel('Order') private readonly orders: Model<any>,
     @InjectModel('Product') private readonly products: Model<any>,
     @InjectModel('SpecialPackage') private readonly packages: Model<any>,
+    @InjectModel('GoogleAdDay') private readonly googleDays: Model<any>,
+    private readonly tiktokAds: TiktokAdsService,
   ) {}
+
+  private async campaignExists(campaignId: string): Promise<boolean> {
+    const id = campaignId.split(':').pop();
+    const channel = channelOf(campaignId);
+    if (channel === 'google') return !!await this.googleDays.exists({ 'campaigns.id': id });
+    if (channel === 'tiktok') return this.tiktokAds.hasCampaign(id);
+    return !!await this.spend.exists({ 'breakdown.campaignId': id });
+  }
 
   async pair(input: { campaignId?: string; productId?: string | null; productIds?: string[] }) {
     const { campaignId, productId, productIds } = input || {};
-    if (typeof campaignId !== 'string' || !/^\d{1,40}$/.test(campaignId))
+    if (typeof campaignId !== 'string' || !/^(google:|tiktok:)?\d{1,40}$/.test(campaignId))
       throw new BadRequestException('Select a synced campaign.');
     const multiple = productIds !== undefined;
     const selection = multiple ? productIds : productId === null ? [] : [productId];
@@ -32,8 +57,8 @@ export class CampaignProductService {
         selection.some((id) => typeof id !== 'string' || !/^[a-f\d]{24}$/i.test(id)))
       throw new BadRequestException('Select valid products, or clear the pairing.');
     const ids = Array.from(new Set(selection.map(key)));
-    if (!await this.spend.exists({ 'breakdown.campaignId': campaignId }))
-      throw new NotFoundException('Campaign not found. Sync Meta spend first.');
+    if (!await this.campaignExists(campaignId))
+      throw new NotFoundException('Campaign not found. Sync ' + CHANNELS[channelOf(campaignId)] + ' spend first.');
     const existing: any = await this.mappings.findOne({ campaignId }).lean();
     if (!multiple && existing?.products?.length > 1)
       throw new BadRequestException('Reload the panel to edit a multi-product pairing.');
@@ -73,11 +98,17 @@ export class CampaignProductService {
     if (!start.isValid() || !end.isValid() || start.isAfter(end))
       throw new BadRequestException('Choose a valid date range.');
 
-    const [spendDays, mappings, products, packages]: any[][] = await Promise.all([
+    const [[spendDays, mappings, products, packages, googleDays, tiktokDays], google, tiktok]: [any[][], any, any] = await Promise.all([Promise.all([
+
       this.spend.find({ date: { $gte: startDate, $lte: endDate } }).sort({ date: 1 }).lean(),
       this.mappings.find().lean(),
       this.products.find().select('_id name').sort({ name: 1 }).lean(),
       this.packages.find().select('_id name').sort({ name: 1 }).lean(),
+      this.googleDays.find({ date: { $gte: startDate, $lte: endDate } }).lean(),
+      this.tiktokAds.costDays(startDate, endDate),
+    ]) as Promise<any[][]>,
+      googlePeriodState(this.googleDays, startDate, endDate),
+      this.tiktokAds.periodState(startDate, endDate),
     ]);
     const options = new Map<string, any>();
     products.forEach((product) => options.set(key(product._id), { productId: key(product._id), name: product.name, kind: 'product' }));
@@ -90,6 +121,16 @@ export class CampaignProductService {
     const byCampaign = new Map(mappings.map((mapping) => [mapping.campaignId, mapping]));
     const campaigns = new Map<string, any>();
     const coveredDates = new Set<string>();
+    const campaignFor = (campaignId: string, name: any) => {
+      if (!campaigns.has(campaignId)) campaigns.set(campaignId, {
+        campaignId, channel: channelOf(campaignId), campaignName: name || campaignId,
+        spend: 0, unpriced: false, productId: key(byCampaign.get(campaignId)?.productId) || null,
+        productIds: selectedProducts(byCampaign.get(campaignId)).map((product) => key(product.productId)),
+      });
+      const campaign = campaigns.get(campaignId);
+      campaign.campaignName = name || campaign.campaignName;
+      return campaign;
+    };
     for (const day of spendDays) {
       const breakdown = day.breakdown || [];
       const dailyTotal = breakdown.reduce((sum, row) => sum + (amount(row.spend) ?? 0), 0);
@@ -99,27 +140,54 @@ export class CampaignProductService {
           breakdown.every((row) => row.campaignId && amount(row.spend) !== null)) coveredDates.add(day.date);
       for (const row of breakdown) {
         if (!row.campaignId || amount(row.spend) === null) continue;
-        if (!campaigns.has(row.campaignId)) campaigns.set(row.campaignId, {
-          campaignId: row.campaignId, campaignName: row.campaignName || row.campaignId,
-          spend: 0, productId: key(byCampaign.get(row.campaignId)?.productId) || null,
-          productIds: selectedProducts(byCampaign.get(row.campaignId)).map((product) => key(product.productId)),
-        });
-        const campaign = campaigns.get(row.campaignId);
-        campaign.spend += Number(row.spend);
-        campaign.campaignName = row.campaignName || campaign.campaignName;
+        campaignFor(row.campaignId, row.campaignName).spend += Number(row.spend);
+      }
+    }
+    // Google and TikTok keep the money of the ads account and the taka rate of each day.
+    let otherSpend = 0;
+    for (const [channel, days] of [['google', googleDays], ['tiktok', tiktokDays]] as [Channel, any[]][]) {
+      for (const day of days.slice().sort((a, b) => a.date.localeCompare(b.date))) {
+        otherSpend += (amount(day.cost) ?? 0) * (day.rate || 0);
+        for (const row of day.campaigns || []) {
+          if (!plainId(row.id) || !(amount(row.cost) > 0)) continue;
+          const campaign = campaignFor(channel + ':' + row.id, row.name);
+          if (day.rate) campaign.spend += Number(row.cost) * day.rate;
+          else campaign.unpriced = true;
+        }
       }
     }
     const expectedDays = end.diff(start, 'days') + 1;
-    const complete = coveredDates.size === expectedDays;
-    const campaignRows = Array.from(campaigns.values()).map((row) => ({ ...row, spend: round(row.spend) }))
-      .sort((a, b) => b.spend - a.spend);
+    // What is not known, for each platform. Its cost is then too low, so no ratio is made from it.
+    const gaps: { channel: Channel; text: string }[] = [];
+    if (coveredDates.size !== expectedDays) gaps.push({ channel: 'meta', text: `Meta campaign spend is saved for ${coveredDates.size}/${expectedDays} days.` });
+    for (const [channel, one] of [['google', google], ['tiktok', tiktok]] as [Channel, any][]) {
+      const name = CHANNELS[channel];
+      if (one.missingDays) gaps.push({ channel, text: `${name} cost is missing for ${dayCount(one.missingDays)}.` });
+      else if (one.staleSince) gaps.push({ channel, text: `${name} cost has stopped coming in.` });
+      if (one.noRate) gaps.push({ channel, text: `${name} cost has no taka rate yet.` });
+    }
+    const unsure = new Set(gaps.map((gap) => gap.channel));
+    const complete = !gaps.length;
+    const missingOf = new Map<string, Set<Channel>>();
+    mappings.forEach((mapping) => {
+      const channel = channelOf(mapping.campaignId);
+      if (unsure.has(channel)) selectedProducts(mapping).forEach((product) => {
+        const id = key(product.productId);
+        missingOf.set(id, (missingOf.get(id) || new Set<Channel>()).add(channel));
+      });
+    });
+    // Cost without a rate is unknown, not zero.
+    const campaignRows = Array.from(campaigns.values())
+      .map(({ unpriced, ...row }) => ({ ...row, spend: unpriced && !row.spend ? null : round(row.spend) }))
+      .sort((a, b) => (b.spend ?? 0) - (a.spend ?? 0));
+    const add = (one: any, other: any): number | null => (one == null && other == null ? null : (one ?? 0) + (other ?? 0));
     const groups = new Set<any>();
     const productGroups = new Map<string, any>();
     campaignRows.forEach((campaign) => {
       if (!campaign.productIds.length) return;
       const shared = new Set<any>(campaign.productIds.map((id) => productGroups.get(id)).filter(Boolean));
       const row = shared.values().next().value || {
-        productIds: [], campaignIds: [], spend: 0, orders: 0, units: 0,
+        productIds: [], campaignIds: [], channels: {}, spend: null, orders: 0, units: 0,
         deliveredOrders: 0, deliveredRevenue: 0, revenue: 0, revenueAvailable: true, unitsAvailable: true,
       };
       // Connected campaigns share one product group so no spend or product revenue is repeated.
@@ -127,12 +195,14 @@ export class CampaignProductService {
         if (other === row) return;
         row.productIds.push(...other.productIds);
         row.campaignIds.push(...other.campaignIds);
-        row.spend += other.spend;
+        row.spend = add(row.spend, other.spend);
+        Object.entries(other.channels).forEach(([channel, spend]) => { row.channels[channel] = add(row.channels[channel], spend); });
         groups.delete(other);
       });
       row.productIds = Array.from(new Set([...row.productIds, ...campaign.productIds]));
       row.productIds.forEach((id) => productGroups.set(id, row));
-      row.spend += campaign.spend;
+      row.spend = add(row.spend, campaign.spend);
+      row.channels[campaign.channel] = add(row.channels[campaign.channel], campaign.spend);
       row.campaignIds.push(campaign.campaignId);
       groups.add(row);
     });
@@ -174,30 +244,35 @@ export class CampaignProductService {
         }
       }
     }
-    const grouped = Array.from(groups);
-    const pairedSpend = grouped.reduce((sum, row) => sum + row.spend, 0);
+    const grouped = Array.from(groups).map((row) => {
+      const missing = (Object.keys(CHANNELS) as Channel[]).filter((channel) => row.productIds.some((id) => missingOf.get(id)?.has(channel)));
+      return { ...row, missing: missing.map((channel) => CHANNELS[channel]), complete: !missing.length };
+    });
+    const pairedSpend = grouped.reduce((sum, row) => sum + (row.spend ?? 0), 0);
     const revenue = grouped.every((row) => row.revenueAvailable)
       ? grouped.reduce((sum, row) => sum + row.revenue, 0) : null;
     return { success: true, data: {
-      startDate, endDate, complete, coveredDays: coveredDates.size, expectedDays,
+      startDate, endDate, complete, gaps: gaps.map((gap) => gap.text), coveredDays: coveredDates.size, expectedDays,
       campaigns: campaignRows, products: Array.from(options.values()),
       summary: {
-        totalAdSpend: round(spendDays.reduce((sum, day) => sum + (amount(day.spend) ?? 0), 0)),
+        totalAdSpend: round(otherSpend + spendDays.reduce((sum, day) => sum + (amount(day.spend) ?? 0), 0)),
         pairedAdSpend: round(pairedSpend), revenue: revenue === null ? null : round(revenue),
-        averageRoas: complete && pairedSpend > 0 && revenue !== null ? round(revenue / pairedSpend) : null,
+        averageRoas: !missingOf.size && pairedSpend > 0 && revenue !== null ? round(revenue / pairedSpend) : null,
         unpairedCampaigns: campaignRows.filter((campaign) => !campaign.productIds.length).length,
       },
       results: grouped.map((row) => ({
-        ...row, spend: round(row.spend), units: row.unitsAvailable ? row.units : null,
+        ...row, spend: row.spend === null ? null : round(row.spend), units: row.unitsAvailable ? row.units : null,
+        channels: (Object.keys(CHANNELS) as Channel[]).filter((channel) => channel in row.channels)
+          .map((channel) => ({ key: channel, label: CHANNELS[channel], spend: row.channels[channel] === null ? null : round(row.channels[channel]) })),
         products: row.productIds.map((id) => options.get(id)),
         productId: row.productIds[0],
         name: row.productIds.map((id) => options.get(id).name).join(' + '),
         kind: row.productIds.length === 1 ? options.get(row.productIds[0]).kind : 'group',
         revenue: row.revenueAvailable ? round(row.revenue) : null,
         deliveredRevenue: row.revenueAvailable ? round(row.deliveredRevenue) : null,
-        roas: complete && row.spend > 0 && row.revenueAvailable ? round(row.revenue / row.spend) : null,
-        deliveredRoas: complete && row.spend > 0 && row.revenueAvailable ? round(row.deliveredRevenue / row.spend) : null,
-        costPerOrder: complete && row.orders > 0 ? round(row.spend / row.orders) : null,
+        roas: row.complete && row.spend > 0 && row.revenueAvailable ? round(row.revenue / row.spend) : null,
+        deliveredRoas: row.complete && row.spend > 0 && row.revenueAvailable ? round(row.deliveredRevenue / row.spend) : null,
+        costPerOrder: row.complete && row.orders > 0 ? round(row.spend / row.orders) : null,
       })).sort((a, b) => b.spend - a.spend),
     } };
   }

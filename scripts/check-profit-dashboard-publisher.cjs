@@ -45,7 +45,7 @@ assert.equal(performance.rows.length, 4);
 
 // 2. The service asks MongoDB for the publisher name.
 const serviceSource = fs.readFileSync(root + '/api/src/pages/dashboard/decision-dashboard.service.ts', 'utf8');
-assert.match(serviceSource, /\.select\('_id name stock quantity totalSold costPrice publisher\.name'\)/);
+assert.match(serviceSource, /\.select\('_id name images stock quantity totalSold costPrice publisher\.name'\)/);
 
 // 3. The page prints it under the product name, "—" when missing, escaped.
 const html = fs.readFileSync(root + '/api/upload/static/profit-dashboard.html', 'utf8');

@@ -84,6 +84,7 @@ import { GtmModule } from './pages/gtm/gtm.module';
 import { CourierModule } from './shared/courier/courier.module';
 import { PreOrderModule } from './pages/pre-order/pre-order.module';
 import { GoogleAdsModule } from './pages/google-ads/google-ads.module';
+import { TiktokAdsModule } from './pages/tiktok-ads/tiktok-ads.module';
 import { MetaAdsModule } from './pages/meta-ads/meta-ads.module';
 @Module({
   imports: [
@@ -206,6 +207,7 @@ import { MetaAdsModule } from './pages/meta-ads/meta-ads.module';
     CourierModule,
     PreOrderModule,
     GoogleAdsModule,
+    TiktokAdsModule,
     MetaAdsModule,
   ],
   controllers: [AppController],

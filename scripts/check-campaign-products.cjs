@@ -21,6 +21,9 @@ const { SpecialPackageSchema } = require('../api/dist/schema/special-package.sch
 const { MetaAdsModule } = require('../api/dist/pages/meta-ads/meta-ads.module');
 const { DecisionDashboardService } = require('../api/dist/pages/dashboard/decision-dashboard.service');
 const { JwtAdminStrategy } = require('../api/dist/pages/admin/jwt-admin.strategy');
+const { TiktokAdsService } = require('../api/dist/pages/tiktok-ads/tiktok-ads.service');
+const { TiktokAdDaySchema, TiktokAdSettingSchema } = require('../api/dist/pages/tiktok-ads/tiktok-ads.schema');
+const { GoogleAdDaySchema, GoogleAdSettingSchema } = require('../api/dist/pages/google-ads/google-ads.schema');
 const { customerManagerPages } = require('../api/dist/pages/customer-manager/customer-manager-pages');
 const dbPath = fs.mkdtempSync(path.join(os.tmpdir(), 'campaign-products-'));
 const mongo = spawn('mongod', ['--dbpath', dbPath, '--port', '27046', '--bind_ip', '127.0.0.1'], { stdio: ['ignore', 'pipe', 'pipe'] });
@@ -36,6 +39,8 @@ let connection, app, browser;
   const Products = plain('Product'), Orders = plain('Order');
   const Packages = connection.model('SpecialPackage', SpecialPackageSchema);
   const Mappings = connection.model('CampaignProduct', CampaignProductSchema), Spend = connection.model('MetaAdSpend', MetaAdSpendSchema);
+  const GoogleDays = connection.model('GoogleAdDay', GoogleAdDaySchema), TiktokDays = connection.model('TiktokAdDay', TiktokAdDaySchema), TiktokSettings = connection.model('TiktokAdSetting', TiktokAdSettingSchema);
+  const tiktokAds = new TiktokAdsService(TiktokDays, TiktokSettings, connection.model('GoogleAdSetting', GoogleAdSettingSchema));
   await Mappings.init();
   const id = () => new mongoose.Types.ObjectId(), a = id(), b = id(), pack = id(), missing = id();
   const date = '2026-12-08';
@@ -49,7 +54,7 @@ let connection, app, browser;
     { campaignId: '333', campaignName: 'Package campaign', spend: 100 },
   ];
   await Spend.create({ date, source: 'api', spend: 250, breakdown });
-  const service = new CampaignProductService(Mappings, Spend, Orders, Products, Packages);
+  const service = new CampaignProductService(Mappings, Spend, Orders, Products, Packages, GoogleDays, tiktokAds);
   let data = (await service.report(date, date)).data;
   assert.equal(data.campaigns.length, 3); assert.equal(data.campaigns.find((row) => row.campaignId === '111').spend, 100);
   assert.equal(data.results.length, 0); assert.equal(data.complete, true);
@@ -146,6 +151,55 @@ let connection, app, browser;
   await service.pair({ campaignId: '111', productIds: [String(a)] });
   await Products.create({ _id: a, name: 'নামাজ হৃদয়ের প্রশান্তি' });
 
+  /* ---------- The same book on Meta, Google and TikTok ---------- */
+  const find = (report, product) => report.results.find((one) => one.productIds.includes(String(product)));
+  const alone = find((await service.report(date, date)).data, a);
+  assert.deepEqual([alone.channels, alone.missing, alone.complete], [[{ key: 'meta', label: 'Meta', spend: 150 }], [], true]);
+  // The Google campaign has the number of a Meta campaign on purpose; campaign 444 has no cost.
+  await GoogleDays.create({ date, rate: 100, cost: 0.75, campaigns: [{ id: '111', name: 'Shopping', cost: 0.5 }, { id: '445', name: 'Other', cost: 0.25 }, { id: '444', name: 'No cost', cost: 0 }] });
+  await TiktokSettings.create({ _id: 'tiktok', account: '7', currency: 'USD', rate: 120, rateFor: 'USD', lastAt: new Date() });
+  await TiktokDays.create([{ account: '7', date, rate: 120, cost: 1, campaigns: [{ id: '888', name: 'Reel <script>bad()</script>', cost: 1 }] }, { account: '8', date, rate: 120, cost: 50, campaigns: [{ id: '999', name: 'Another shop', cost: 50 }] }]);
+  data = (await service.report(date, date)).data;
+  assert.deepEqual(data.campaigns.map((one) => [one.campaignId, one.channel, one.spend, one.productIds.length]),
+    [['tiktok:888', 'tiktok', 120, 0], ['111', 'meta', 100, 1], ['333', 'meta', 100, 1], ['222', 'meta', 50, 1], ['google:111', 'google', 50, 0], ['google:445', 'google', 25, 0]], 'every platform, in taka, and a Meta pairing never leaks to Google');
+  assert.deepEqual([data.complete, data.summary.totalAdSpend, data.summary.pairedAdSpend, data.summary.unpairedCampaigns, find(data, a).spend], [true, 445, 250, 3, 150]);
+  for (const campaignId of ['google:999', 'tiktok:999', 'tiktok:111', '888']) await assert.rejects(service.pair({ campaignId, productIds: [String(a)] }), /Campaign not found/, campaignId);
+  for (const campaignId of ['meta:111', 'google:', 'google:tiktok:1', 'Google:111', 'google:111 ']) await assert.rejects(service.pair({ campaignId, productIds: [String(a)] }), /Select a synced campaign/, campaignId);
+  await service.pair({ campaignId: 'google:111', productIds: [String(a)] });
+  await service.pair({ campaignId: 'tiktok:888', productIds: [String(a)] });
+  data = (await service.report(date, date)).data;
+  row = find(data, a);
+  assert.deepEqual(row.channels, [{ key: 'meta', label: 'Meta', spend: 150 }, { key: 'google', label: 'Google', spend: 50 }, { key: 'tiktok', label: 'TikTok', spend: 120 }]);
+  assert.deepEqual([row.spend, row.campaignIds.length, row.orders, row.units, row.revenue], [320, 4, alone.orders, alone.units, alone.revenue], 'the cost of all three, the sales once');
+  assert.equal(row.roas, Math.round(alone.revenue / 320 * 100) / 100); assert.equal(row.costPerOrder, Math.round(320 / alone.orders * 100) / 100);
+  assert.deepEqual([data.summary.pairedAdSpend, data.summary.averageRoas], [420, Math.round(data.summary.revenue / 420 * 100) / 100]);
+  // Groups that grow together keep the cost of each platform.
+  await service.pair({ campaignId: 'tiktok:888', productIds: [String(a), String(pack)] });
+  row = find((await service.report(date, date)).data, a);
+  assert.deepEqual([row.spend, row.channels.map((one) => one.spend)], [420, [250, 50, 120]]);
+  await service.pair({ campaignId: 'tiktok:888', productIds: [String(a)] });
+  // A cost that is not known is never a zero, and only touches the books of that platform.
+  await TiktokDays.updateOne({ account: '7' }, { $set: { rate: null } });
+  data = (await service.report(date, date)).data;
+  row = find(data, a);
+  assert.deepEqual([data.complete, data.gaps, data.campaigns.find((one) => one.campaignId === 'tiktok:888').spend], [false, ['TikTok cost has no taka rate yet.'], null]);
+  assert.deepEqual([row.missing, row.spend, row.channels[2].spend, row.roas, row.deliveredRoas, row.costPerOrder], [['TikTok'], 200, null, null, null, null]);
+  assert.deepEqual([find(data, pack).roas, find(data, pack).complete, data.summary.averageRoas], [8, true, null], 'the package has no TikTok campaign');
+  await TiktokDays.deleteMany({ account: '7' });
+  data = (await service.report(date, date)).data;
+  assert.deepEqual([data.gaps, find(data, a).roas, find(data, a).missing], [['TikTok cost is missing for 1 day.'], null, ['TikTok']], 'a paired campaign that did not come in');
+  await TiktokDays.create({ account: '7', date, rate: 120, cost: 1, campaigns: [{ id: '888', name: 'Reel', cost: 1 }] });
+  // A Meta gap leaves a book that is only on Google alone.
+  await Spend.updateOne({ date }, { $set: { source: 'manual' } });
+  await service.pair({ campaignId: 'google:445', productIds: [String(b)] });
+  data = (await service.report(date, date)).data;
+  assert.deepEqual([data.complete, find(data, b).complete, find(data, b).roas === null, find(data, a).roas, data.summary.averageRoas], [false, true, false, null, null]);
+  await Spend.updateOne({ date }, { $set: { source: 'api' } });
+  for (const campaignId of ['google:111', 'google:445', 'tiktok:888']) await service.pair({ campaignId, productIds: [] });
+  assert.equal(await Mappings.countDocuments(), 3, 'clearing one platform keeps the others');
+  await Promise.all([GoogleDays.deleteMany({}), TiktokDays.deleteMany({}), TiktokSettings.deleteMany({})]);
+  assert.deepEqual(find((await service.report(date, date)).data, a), alone);
+
   const secret = 'isolated-campaign-products-secret';
   const token = (role) => jwt.sign({ _id: String(id()), username: 'fixture', role }, secret, { expiresIn: '1h' });
   class FixtureModule {}
@@ -186,7 +240,8 @@ let connection, app, browser;
   const analytics = Object.create(DecisionDashboardService.prototype);
   analytics.getOrders = async (start, end) => Orders.find({ createdAt: { $gte: start, $lte: end } }).lean();
   analytics.getManualSales = async () => [];
-  analytics.metaSpendModel = Spend; analytics.googleAdDays = connection.model('GoogleAdDay', require('../api/dist/pages/google-ads/google-ads.schema').GoogleAdDaySchema);
+  analytics.tiktokAds = { costDays: async () => [], periodState: async () => ({ connected: false, missingDays: 0, noRate: false, staleSince: null }) };
+  analytics.metaSpendModel = Spend; analytics.googleAdDays = GoogleDays;
   analytics.productModel = Products; analytics.specialPackageModel = Packages;
   analytics.getCustomerHistory = async () => new Map();
   analytics.getGa4Analytics = async () => ({ available: false, funnel: {}, products: {} });
@@ -231,6 +286,8 @@ let connection, app, browser;
   const productNames = { [a]: 'নামাজ হৃদয়ের প্রশান্তি', [b]: '<img src=x onerror=alert(1)>', [pack]: 'Selected package' };
   const editCampaign = async (campaign) => {
     if (!await editor.isVisible()) await panel.locator('[data-open-editor]').click();
+    const platform = editor.locator('[data-platform="' + (campaign.includes(':') ? campaign.split(':')[0] : 'meta') + '"]');
+    if (await platform.getAttribute('aria-pressed') !== 'true') await platform.click();
     if (await editor.locator('[data-campaign-select]').inputValue() !== campaign) await editor.locator('[data-campaign-select]').selectOption(campaign);
     await picker(campaign).waitFor();
   };
@@ -260,6 +317,9 @@ let connection, app, browser;
   assert.equal(await panel.locator('.ab-campaign-table').count(), 0);
   assert.ok((await panel.boundingBox()).height < 650, 'campaign summary stays compact');
   await editCampaign('111');
+  await editor.getByRole('button', { name: 'TikTok', exact: true }).click();
+  assert.match(await editor.locator('[data-popup-status]').textContent(), /No TikTok campaign had cost/);
+  assert.equal(await editor.locator('[data-campaign-select]').inputValue(), '111', 'an empty platform changes nothing');
   assert.equal(await page.getByRole('dialog', { name: 'Campaign products' }).isVisible(), true);
   await editor.locator('[data-pair]').focus(); await page.keyboard.press('Tab');
   assert.ok(await page.evaluate(() => document.getElementById('ab-campaign-editor').contains(document.activeElement)), 'native popup traps keyboard focus');
@@ -364,6 +424,48 @@ let connection, app, browser;
     assert.ok(await editor.evaluate((element) => element.scrollWidth <= element.clientWidth), 'popup never scrolls horizontally');
     await closeEditor();
   }
+  // The same book on three platforms, chosen on a phone and read on both sizes.
+  await GoogleDays.create({ date, rate: 100, cost: 0.5, campaigns: [{ id: '111', name: 'Shopping', cost: 0.5 }] });
+  await TiktokSettings.create({ _id: 'tiktok', account: '7', currency: 'USD', rate: 120, rateFor: 'USD', lastAt: new Date() });
+  await TiktokDays.create({ account: '7', date, rate: 120, cost: 1, campaigns: [{ id: '888', name: 'Reel <img src=x onerror=alert(1)>', cost: 1 }] });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.reload(); await panel.locator('[data-open-editor]').waitFor();
+  const metaOnly = await panel.locator('[data-results] tbody tr').count();
+  for (const campaign of ['google:111', 'tiktok:888']) {
+    await addProduct(campaign, String(a));
+    assert.ok((await editor.locator('[data-popup-spend]').textContent()).startsWith(campaign.startsWith('google') ? 'Google campaign spend: ৳50' : 'TikTok campaign spend: ৳120'));
+    await panel.locator('[data-pair="' + campaign + '"]').click();
+    await editor.locator('[data-popup-status]', { hasText: 'Campaign saved.' }).waitFor();
+  }
+  const choices = [];
+  for (const button of await editor.locator('[data-platform]').all()) {
+    await button.click();
+    assert.ok((await button.locator('use').boundingBox()).width > 10, 'the logo is drawn');
+    assert.ok(await button.evaluate((one) => one.scrollWidth <= one.clientWidth + 1), 'logo and name fit the button');
+    choices.push(await button.innerText() + await editor.locator('option').count());
+  }
+  assert.deepEqual(choices, ['Meta3', 'Google1', 'TikTok1']);
+  await editor.screenshot({ path: out + '/editor-platforms.png' });
+  await closeEditor();
+  const three = panel.locator('[data-results] tbody tr', { hasText: 'TikTok' });
+  for (const width of [320, 390, 1440]) {
+    await page.setViewportSize({ width, height: 1100 });
+    assert.equal(await panel.locator('[data-results] tbody tr').count(), metaOnly, 'no second line for the same book');
+    assert.match((await three.locator('.ab-channels').innerText()).replace(/\s+/g, ' '), /Meta ৳\d+ Google ৳50 TikTok ৳120/);
+    assert.deepEqual(await three.locator('use').evaluateAll((all) => all.map((one) => one.getAttribute('href') + (one.getBoundingClientRect().width > 8))), ['#ad-logo-metatrue', '#ad-logo-googletrue', '#ad-logo-tiktoktrue']);
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'platforms fit ' + width);
+    await panel.screenshot({ path: out + '/platforms-' + width + '.png', style: screenshotStyle });
+  }
+  assert.equal(await panel.locator('img').count(), 0);
+  await TiktokDays.updateOne({ account: '7' }, { $set: { rate: null } });
+  await panel.locator('[data-refresh]').click();
+  await panel.locator('.ab-state', { hasText: 'TikTok cost has no taka rate yet.' }).waitFor();
+  assert.ok((await three.innerText()).includes('TikTok cost is not complete.') && (await three.locator('.ab-channels').innerText()).includes('TikTok —'));
+  await page.locator('#tab-overview').click();
+  await page.locator('#bookNote', { hasText: 'TikTok cost has no taka rate yet.' }).waitFor();
+  await page.locator('#tab-ads').click();
+  await Promise.all([GoogleDays.deleteMany({}), TiktokDays.deleteMany({}), TiktokSettings.deleteMany({}), Mappings.deleteMany({ campaignId: /:/ })]);
+  await page.reload(); await panel.locator('[data-open-editor]').waitFor();
   await page.setViewportSize({ width: 1440, height: 1100 });
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await editCampaign('111');

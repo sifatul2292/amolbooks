@@ -12,12 +12,14 @@ import { DecisionDashboardService } from './decision-dashboard.service';
 import { AnalyticsActionSchema } from './schema/analytics-action.schema';
 import { MetaAdSpendSchema } from '../meta-ads/schema/meta-ad-spend.schema';
 import { GoogleAdDaySchema } from '../google-ads/google-ads.schema';
+import { TiktokAdsModule } from '../tiktok-ads/tiktok-ads.module';
 import { MetaTrackingHealthService } from './meta-tracking-health.service';
 import { SpecialPackageSchema } from '../../schema/special-package.schema';
 
 @Module({
   imports: [
     HttpModule,
+    TiktokAdsModule,
     MongooseModule.forFeature([
       { name: 'Admin', schema: AdminSchema },
       { name: 'User', schema: UserSchema },

@@ -20,6 +20,7 @@ async function report(orders, packages, products = [{ _id: bookId, costPrice: 10
   service.getManualSales = async () => [];
   service.getSpendRows = async (start) => [{ date: start, spend: 50, metaSpend: 50, googleSpend: 0, views: 0, clicks: 0, metaKnown: true, breakdown: [] }];
   service.googleState = async () => ({ used: false, missingDays: 0, noRate: false });
+  service.tiktokState = async () => ({ connected: false, missingDays: 0, noRate: false, staleSince: null });
   service.getCustomerHistory = async () => new Map();
   service.getGa4Analytics = async () => ({ available: false, funnel: {}, products: {} });
   service.attachExperimentState = async () => {};
