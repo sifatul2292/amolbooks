@@ -11,12 +11,12 @@ You need: a company email such as `name@amolbooks.com` (TikTok refuses Gmail), a
 1. **Become a developer.** Open <https://business-api.tiktok.com>, log in and press **Become a Developer**. Fill in the company name, `https://www.amolbooks.com` and the company email. TikTok answers in about 3 working days.
 2. **Make an app.** Open **My Apps** and press **Create an App**.
    - Name: `Amolbooks cost report`
-   - Description: `Reads the daily cost of our own ads account for our own profit report. It does not change ads.`
-   - Advertiser redirect URL: `https://localhost/`
-   - Permissions: only **Read Ad Account Information** and, under Reporting, **Consolidated Report**.
+   - Description: `Intended use: reads the daily cost of our own ad account for our internal profit report. It needs ad account information and reporting only. It does not create or change ads. Access: internal use by Amolbooks only, not shared with anyone.`
+   - Advertiser redirect URL: `https://apisub.amolbooks.com/tiktok-connected` (the form refuses `https://localhost/`)
+   - Permissions: press the small arrow to open a group and tick only **Read Ad Account Information** (in Ad account management) and **Consolidated Report** (in Reporting). Leave everything else empty, also Ads management.
 
    TikTok answers in 2 to 3 working days.
-3. **Say yes to your own app.** Open the app in **My Apps**, copy its **Advertiser authorization URL** and open it in the browser. Choose the Amolbooks ads account and press **Confirm**. The next page does not open. That is right. Copy the whole address from the address bar.
+3. **Say yes to your own app.** Open the app in **My Apps**, copy its **Advertiser authorization URL** and open it in the browser. Choose the Amolbooks ads account and press **Confirm**. The next page says it was not found (পাতাটি পাওয়া যায়নি). That is right. Copy the whole address from the address bar.
 4. **Connect, within one hour.** On the server, in the project folder:
 
    ```bash

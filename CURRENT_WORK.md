@@ -1,4 +1,4 @@
-## TikTok ad cost in Profit & Growth (2027-01-02, branch claude/tiktok-spend off the Sunday branch 2386904a, pushed to it the same day, not deployed when written)
+## TikTok ad cost in Profit & Growth (2027-01-02, branch claude/tiktok-spend off the Sunday branch 2386904a, live since 2027-01-02 as 84d24fc0)
 
 - Owner asked for TikTok cost beside Meta. The server reads it every hour from TikTok's Marketing API (read only): 90 days the first time, then the last 30, by campaign and day. Cost, profit, trend, campaigns and the Ads tab include it, in taka.
 - **Never a silent zero:** not connected, failed, late, missing days or no rate = a message on the page, "—" for the cost and profit marked as an estimate. A failed or half answer saves nothing.

@@ -758,8 +758,8 @@
         <div id="tiktokSteps" hidden>
           <ol class="steps">
             <li>At <strong>business-api.tiktok.com</strong> press <strong>Become a Developer</strong>. It needs a company email, like name@amolbooks.com. TikTok refuses Gmail.</li>
-            <li>When TikTok says yes, press <strong>Create an App</strong>. Redirect address: <span class="code">https://localhost/</span>. Allow only <strong>Ad Account Information</strong> (read) and <strong>Reporting</strong>.</li>
-            <li>When the app is approved, open its <strong>Advertiser authorization URL</strong> and press <strong>Confirm</strong>. The page after it does not open. That is right: copy its whole address.</li>
+            <li>When TikTok says yes, press <strong>Create an App</strong>. Redirect address: <span class="code">https://apisub.amolbooks.com/tiktok-connected</span>. Allow only <strong>Ad Account Information</strong> (read) and <strong>Reporting</strong>.</li>
+            <li>When the app is approved, open its <strong>Advertiser authorization URL</strong> and press <strong>Confirm</strong>. The page after it says it was not found. That is right: copy its whole address.</li>
             <li>Within one hour run <span class="code">node scripts/connect-tiktok-ads.cjs</span> on the server, choose the Amolbooks account and restart the API.</li>
           </ol>
           <p class="helper">TikTok takes about 3 working days for each yes. Never send the secret or the address to anybody.</p>

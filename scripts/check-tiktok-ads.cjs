@@ -48,7 +48,7 @@ const connect = (base_, file, answers) => new Promise((resolve) => {
   /* ---------- Connecting on the server ---------- */
   const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'tiktok-check-')), env = folder + '/.env', first = 'DB_NAME=x\nTIKTOK_ADS_ACCESS_TOKEN=old\nKEY="a=b $c"';
   fs.writeFileSync(env, first, { mode: 0o640 });
-  const came = (code) => 'https://localhost/?state=x&code=zzz&auth_code=' + code + '&id=1';
+  const came = (code) => 'https://apisub.amolbooks.com/tiktok-connected?state=x&code=zzz&auth_code=' + code + '&id=1';
   for (const answers of [['7333', 'wrong', came('code-1')], ['7333', 'check-secret', came('used')], ['7333', 'check-secret', 'https://localhost/'], ['7333', 'check-secret', came('code-1'), '9'], ['7333']]) {
     const tried = await connect(tiktok.base, env, answers);
     assert.deepEqual([tried.code, tried.text.includes('NOT CONNECTED'), fs.readFileSync(env, 'utf8')], [1, true, first], answers.join());
